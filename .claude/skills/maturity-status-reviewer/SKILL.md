@@ -149,14 +149,49 @@ Findings must trace to nodes — no vibes. If the user then wants the review on
 record, two offers (both only on explicit approval, attributed to the current
 user):
 1. File the block as admin reviewer feedback (POST `add_admin_reviewer_note`).
-2. File each BLOCKING GAP as a **Recommendation** (POST `add_recommendation` —
-   one per gap, the imperative sentence as `recommendation`, the
-   what-closing-it-looks-like line as `detail`). This is the durable home for
-   improvement tracking: recommendations carry a lifecycle (open → addressed /
-   dismissed with resolution) and surface in the review window and the report,
-   so next cycle's review starts by checking THIS cycle's recommendations.
+2. File QUALIFYING blocking gaps as **Recommendations** (POST `add_recommendation`
+   — the imperative sentence as `recommendation`, the what-closing-it-looks-like
+   line as `detail`). This is the durable home for improvement tracking:
+   recommendations carry a lifecycle (open → addressed / dismissed with
+   resolution) and surface in the review window and the report, so next cycle's
+   review starts by checking THIS cycle's recommendations.
 Never touch `status_is`, `ready_for_admin_review`, or the approve flow from
 this skill.
+
+### The Recommendation bar — file few, file real ones
+
+**Not every blocking gap earns a Recommendation.** A recommendation is a work
+order handed to a campus, and a list padded with rubric restatements is noise that
+buries the two or three items anyone will actually act on. Calibration: the
+2026-08-20 SFSU faculty-development review filed **31 across nine indicators and
+the user's verdict was "many of those are junk."**
+
+A gap qualifies ONLY if it clears all four:
+
+1. **Names a specific artifact or action** — not a dimension. *"Attach the
+   third-party content adoption guidelines (athelp article 4401873234707)"*
+   qualifies. *"Document the formal process"*, *"assign owners"*, *"collect
+   metrics"* do not: they restate the rubric back at the campus, who already know.
+   If you cannot name WHICH document, WHICH person, or WHICH number, it is a gap
+   for the review narrative, not a Recommendation.
+2. **Has a plausible owner** — someone in or near the room could actually do it.
+   A gap nobody can be handed is a **Concern**, not a Recommendation (same test
+   `/ontology-ingest` uses: no owner, no decider, no agreed change).
+3. **Is closable this cycle.** Multi-year structural change is a Plan.
+4. **Is the campus's work, not ours.** Wiring evidence, flipping
+   `include_in_report`, rating `strength`, reconciling two indicators' grades —
+   these are the reviewer's own data hygiene. Put them in the review narrative
+   under a "graph maintenance" heading and just do them. Never file them as
+   Recommendations against a campus's YSE.
+
+**Caps.** At most **3 per YSE**, and prefer 1–2. If you have more, you are
+enumerating the rubric rather than finding real work. Across a multi-indicator
+review, **never file the same recommendation on more than one YSE** — dedupe to
+the single strongest anchor and reference it from the others' narrative, or raise
+it once at campus-plan level.
+
+Sequence matters: when one artifact would close gaps on three indicators, that is
+**one** recommendation on the indicator it most belongs to — not three.
 
 ## Calibration example (2026-08-11): 2025-2026-7.11-ins-sfsu
 

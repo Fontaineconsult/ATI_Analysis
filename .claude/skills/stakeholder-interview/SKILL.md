@@ -35,6 +35,34 @@ When the user names a stakeholder / campus / topic, recon the graph (read-only �
 registry runner first, ad-hoc Bolt for the rest) and write the guide to
 `app/database/ontology/interviews/<date>-<campus>-<topic-slug>.md`.
 
+### Step 0 — the time budget (do this FIRST, it sizes everything else)
+
+**Ask how long the meeting is.** If the user doesn't say, assume **60 minutes** and
+say so in the guide header. Every other decision in prep is downstream of this
+number, and a guide that doesn't fit the slot is worse than a short one — the
+2026-08-20 SFSU session ran out of time with planned questions unasked, because
+prep generated nine indicators' worth of material for a one-hour call.
+
+Convert minutes into a hard target cap, allowing for the fixed overheads
+(identity round ~3 min, walkthrough ~15, recap ~5 — roughly 25 minutes that is
+never available for the bar sweep):
+
+| Meeting length | Target indicators | Must-ask questions |
+|---|---|---|
+| 30 min | **1–2** | 4–6 total |
+| 60 min | **3** | 8–10 total |
+| 90 min | **4** | 12–15 total |
+| half day | 6 (the ceiling — never more) | 20 |
+
+**Budget questions, not indicators.** A realistic rate is **1 question per 2–3
+minutes** once discussion is included, and stakeholders answer at their own pace.
+If the arithmetic says 10 questions, write 10 must-ask questions — not 40 with a
+hope of triage in the room.
+
+Everything beyond the cap goes under a clearly marked **"If time allows"** heading
+or is dropped to the next session. Say in the guide which indicators were deferred
+and why, so the next edition starts there.
+
 Recon, in order:
 
 1. **Anchor**: campus abbrev, working group(s) the topic maps to, and the
@@ -71,7 +99,9 @@ Recon, in order:
    bars, the current status, and every implementation / document / note / metric /
    plan already wired. Read the companion guide FIRST and the evidence second —
    the bar decides what counts as a gap, not the other way round.
-6. **Rank the targets by distance to Established** — 3 to 6, no more. Rank by lift,
+6. **Rank the targets by distance to Established**, then **cut to the Step 0 cap**.
+   The cap is a hard limit, not a suggestion — rank everything, keep the top N, and
+   move the rest to "If time allows" or the next session. Rank by lift,
    not by weakness: an indicator two elements short of the bar where one artifact
    closes both outranks a Not Started indicator nobody in the room owns. Promote a
    target when any of these is true:
@@ -121,11 +151,42 @@ Two rules that keep the ledger honest:
 - **Plans never count.** A plan names the gap it would close. If the answer to a bar
   element is "we're going to," the element is unmet and the answer is a Plan node.
 
+### The evidence inventory — what you can already show them
+
+Every target block carries a plain inventory of what the graph already holds for
+that indicator, because **the most productive minutes of an interview are spent
+reading the existing record back and asking "still accurate? what changed?"** —
+not re-eliciting facts already on file. The interviewer must be able to talk
+through this list without opening another tool.
+
+One table per target, listing every implementation on that YSE:
+
+| Implementation | Type | Owner | Documentation | Flag |
+|---|---|---|---|---|
+| <title> | Process | <name or **unowned**> | <doc/webpage names, or **none**> | retired / report-hidden / — |
+
+Rules that keep it usable live:
+- **Name the documents.** "3 docs" is useless in a room; the titles are what
+  prompt "oh, that one's out of date."
+- **Mark `unowned` in bold.** It is the single most common gap and the easiest
+  thing to fix in the room.
+- **Flag `retired` implementations and `include_in_report=false` documentation**
+  — evidence the grader discards. If a status leans on them, that is a reporting
+  exposure to raise out loud.
+- Keep it to what is wired to THIS indicator. Cross-indicator inventories belong
+  in a single appendix table, not repeated per SI.
+
 Guide template — the bar block is the spine; everything else supports it:
 
 ```
 # Interview: <stakeholder> — <topic>
 <date> · <campus> · <working group(s)> · reporting year <YYYY-YYYY>
+Meeting length: <N> min → <M> target indicators, <Q> must-ask questions
+
+## Ask these first  (the <Q> that must happen — tick as you go)
+1. <question> → <key>/<element>
+2. ...
+(Everything below is reference material for these questions, plus overflow.)
 
 ## Follow-ups from last contact (<date of prior minutes>)
 - [ ] <unresolved action item> ...
@@ -139,6 +200,14 @@ Guide template — the bar block is the spine; everything else supports it:
 "<SI text>"
 Bar source: companion guide | generic rubric (no companion authored)
 
+**Evidence on file — read this back, don't re-elicit**
+
+| Implementation | Type | Owner | Documentation | Flag |
+|---|---|---|---|---|
+| <title> | <type> | <name or **unowned**> | <named docs, or **none**> | <retired/hidden/—> |
+
+**The bar**
+
 | Element | On file today | Ask | Would evidence it |
 |---|---|---|---|
 | Position | <owner/implements, or NONE> | <question> | <artifact> |
@@ -149,18 +218,23 @@ Bar source: companion guide | generic rubric (no companion authored)
 Verdict to reach live: <what would have to be true>. Do not claim Established on
 <the element most likely to be talked past>.
 
-## On file — verify, don't re-elicit
-- <implementation title> (evidences <keys>; owner <name>; retired? docs?) — still accurate?
+## If time allows — <deferred indicators, one line each on what to ask>
 
 ## Artifact wishlist  (sourced from examples_of_evidence, not invented)
 - [ ] <artifact> → closes <key>/<element>
 
 ## Excluded from targets this year
 - <key> — introduced_in_year <YYYY-YYYY> / removed — no YSE at this anchor
+- <key> — deferred for time; next session starts here
 
 ## Protocol reminder: identity round → walkthrough → BAR SWEEP → commitments →
 ## pending decisions → artifacts → RECAP ALOUD
 ```
+
+**No decision columns.** Do not add "outcome", "keep/dismiss", or checkbox columns
+for grading or triage decisions — the interviewer is talking, not filling in a
+form, and those columns are never completed live. Decisions are captured by the
+recap (spoken, into the transcript) and applied afterwards from it.
 
 ## Part 2 — The standing protocol (the repeatable method)
 
