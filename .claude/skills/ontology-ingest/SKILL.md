@@ -10,6 +10,29 @@ Turn source material into an idempotent batch Cypher file. Two judgments dominat
 justifies that element at all). When in doubt route DOWN, toward Note — a fact filed
 as a Note is recoverable; a fabricated Process pollutes the evidence chain.
 
+## Graph access: neo4j-cli only
+
+Direct graph work goes through neo4j-cli, in every session. That covers every read
+and every write this skill makes against the graph:
+
+- **Curated reads:** `python -m app.database.cypher_runner.run_query --query <name>`.
+  The runner hands the Cypher to neo4j-cli.
+- **Ad-hoc reads:** `neo4j-cli query '...' --format toon`.
+- **Writes:** a batch file run with
+  `python -m app.database.cypher_runner.run_file <file> --execute`, which passes it to
+  `neo4j-cli query --rw --atomic`. A single edit the user names may go through
+  `neo4j-cli query --rw`. Confirm before any write.
+
+Graph work never goes through the HTTP API, Python that imports the driver, neomodel or
+the queries layer, `cypher-shell`, or a direct connection to port 7687. The `ati-graph`
+MCP server serves Claude Desktop and IDE clients, not this terminal. The hook in
+`.claude/hooks/graph_access_gate.py` refuses the other paths.
+
+Testing the application is the exception. App development runs Flask, calls its
+endpoints, and tests write endpoints with pytest's `flask_client` on sentinel data.
+That checks how the app behaves and changes no graph data, so it is not graph work.
+Setup for the CLI is in `app/database/cypher_runner/cli/README.md`.
+
 ## Before anything: load the principles
 
 Run this once at the start of the session, before recon or any other query, and keep

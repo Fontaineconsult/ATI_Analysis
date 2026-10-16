@@ -1,6 +1,6 @@
 ---
 name: implementation-rectify
-description: Audit and repair how implementations are wired — accountable communities, evidence links, and the sources behind them. Three entry points. From a Community of Practice, walk its indicator stakes and fix accountable_community coverage. From a YearSuccessEvidence, find implementations that SHOULD evidence the indicator and do not. From the /implementations context, take a whole set: refresh its Source Text, find members that describe the same work, sweep the hosts it already cites for pages and downloadable files it does not. Proposes; writes only on approval. Triggered by "rectify", "implementation-rectify", "audit community accountability", "what implementations are we missing on 7.3", "is anything unwired", "check this set for overlap", "sweep the sites we already cite".
+description: Audit and repair how implementations are wired — accountable communities, evidence links, and the sources behind them. Three entry points. From a Community of Practice, walk its indicator stakes and fix accountable_community coverage. From a YearSuccessEvidence, find implementations that SHOULD evidence the indicator and do not. From the /implementations context, take a whole set, refresh its Source Text, find members that describe the same work, sweep the hosts it already cites for pages and downloadable files it does not. Proposes; writes only on approval. Triggered by "rectify", "implementation-rectify", "audit community accountability", "what implementations are we missing on 7.3", "is anything unwired", "check this set for overlap", "sweep the sites we already cite".
 ---
 
 # Implementation rectify — find the wiring that should exist
@@ -22,6 +22,29 @@ Every mode PROPOSES. Nothing is written until the user approves, because all thr
 are judgment about meaning, not shape, and a wrong edge is worse than a missing one:
 an unwired implementation is an honest gap, a wrongly wired one is a false claim
 about evidence that a maturity review will then grade.
+
+## Graph access: neo4j-cli only
+
+Direct graph work goes through neo4j-cli, in every session. That covers every read
+and every write this skill makes against the graph:
+
+- **Curated reads:** `python -m app.database.cypher_runner.run_query --query <name>`.
+  The runner hands the Cypher to neo4j-cli.
+- **Ad-hoc reads:** `neo4j-cli query '...' --format toon`.
+- **Writes:** a batch file run with
+  `python -m app.database.cypher_runner.run_file <file> --execute`, which passes it to
+  `neo4j-cli query --rw --atomic`. A single edit the user names may go through
+  `neo4j-cli query --rw`. Confirm before any write.
+
+Graph work never goes through the HTTP API, Python that imports the driver, neomodel or
+the queries layer, `cypher-shell`, or a direct connection to port 7687. The `ati-graph`
+MCP server serves Claude Desktop and IDE clients, not this terminal. The hook in
+`.claude/hooks/graph_access_gate.py` refuses the other paths.
+
+Testing the application is the exception. App development runs Flask, calls its
+endpoints, and tests write endpoints with pytest's `flask_client` on sentinel data.
+That checks how the app behaves and changes no graph data, so it is not graph work.
+Setup for the CLI is in `app/database/cypher_runner/cli/README.md`.
 
 ## Before anything: load the principles
 

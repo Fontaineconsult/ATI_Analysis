@@ -7,6 +7,24 @@ description: Use when rolling the ATI Analysis app to a new academic year — cr
 
 Roll the ATI Analysis app to a new academic year. This procedure is idempotent — the Cypher skips any `year_identifier` that already exists, so re-running is safe.
 
+## Graph access: neo4j-cli only
+
+Direct graph work goes through neo4j-cli, in every session. Recon reads before and
+after the rollover run through `python -m app.database.cypher_runner.run_query` or
+`neo4j-cli query '...' --format toon`. Any fix-up write goes in a batch file run with
+`python -m app.database.cypher_runner.run_file <file> --execute`, which passes it to
+`neo4j-cli query --rw --atomic`. Confirm before any write. Graph work never goes
+through the HTTP API, ad-hoc Python that imports the driver, neomodel or the queries
+layer, `cypher-shell`, or a direct connection to port 7687.
+
+One exception stands until it is ported: the rollover script
+`app.database.tools.create_new_ay_campus` opens its own connection through
+`set_connection()`. Run it as written in Step 2. Do not copy its approach for any
+other write.
+
+Testing the application is not graph work. Running Flask, calling its endpoints, and
+pytest's `flask_client` on sentinel data are how app behaviour gets checked.
+
 ## Preconditions
 
 1. Ask the user for `OLD_YEAR` and `NEW_YEAR` (format `YYYY-YYYY`, e.g. `2024-2025` → `2025-2026`) if not supplied.

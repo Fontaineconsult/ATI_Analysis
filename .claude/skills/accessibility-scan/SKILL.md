@@ -21,6 +21,16 @@ Companion docs: `claude_files/design-sense.md` §2/§6/§6.1 (token rules + APG 
 - New pages MUST be in `e2e/routes.js` before they can be scanned. If the task mentions a
   page not in the manifest, add it first (name + path under the right area group).
 
+## Graph access
+
+This skill tests the application, so running Flask and loading its pages against the
+graph is expected. It is not graph work. If a scan turns up a defect in graph data
+rather than in the UI, such as a node with a missing property that breaks a page, fix
+the data through neo4j-cli and nothing else: `neo4j-cli query` for reads, and a batch
+file run with `python -m app.database.cypher_runner.run_file <file> --execute` for
+writes, confirmed first. Never fix graph data through the HTTP API, Python that opens
+a driver, or `cypher-shell`.
+
 ## Step 1 — Sweep and health-check
 
 ```bash
