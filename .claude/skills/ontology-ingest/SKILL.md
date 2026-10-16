@@ -150,11 +150,21 @@ until the decision manifest has been presented and approved.**
 Transcripts garble names — ASR wrote "Zach Autry" for **Zach Oshri**; first-name-only
 "Timothy" resolved to **Tim Hensel** via campus + WG-lead context. Order:
 
-1. Exact name match.
-2. First name + campus + role context (WGP `has_group_lead`, `works_at_campus`, dept).
-3. Unresolved AND load-bearing (owns work being modeled) → create, flag **"name as
+1. Email match, when the source gives an address. Email is the unique identity key,
+   stored trimmed and lowercased.
+2. Exact name match at the same campus. A name that exists at a different campus is a
+   collision, not a match: `run_file`'s person-identity gate blocks the file, and the
+   report asks which person is meant.
+3. First name + campus + role context (WGP `has_group_lead`, `works_at_campus`, dept).
+4. Unresolved AND load-bearing (owns work being modeled) → create, flag **"name as
    heard — verify"** in the file header AND the report.
-4. Unresolved and peripheral → Note prose only, no node.
+5. Unresolved and peripheral → Note prose only, no node.
+
+**Involvement.** Set `ati_involvement` `ON CREATE` only, never on an existing person.
+A person who appears in a source without doing ATI work (a signer, a vendor contact, a
+department head named in passing) is a `contact`. Someone the source shows doing ATI
+work without a committee seat is a `contributor`. `member` is for committee or working
+group seats, which come from the roster, not from a transcript.
 
 **Departed people who own no current work get NO node** (calibration: Kristen Denver,
 Doug Ferguson) — Note prose only. Create an inactive Person (`active = false`,
@@ -208,6 +218,35 @@ Calibration: *"there's no 504/ADA Coordinator on campus"* = Concern. *"we should
 reinstate the syllabus statement as required"* = Recommendation. *"I'm pushing the
 provost to reissue the policy"* = Plan. Never upgrade a Concern by inventing the fix
 yourself — the empty resolution path is the fact being recorded.
+
+### Global state, not transactions
+
+Notes and Queries record the standing state of a process: what the rule is, what
+practice is in place, what gap exists, what decision about the process is still open.
+They never record a single transaction moving through that process.
+
+- **Never ingest an individual procurement review.** A requisition, a product's ACR
+  findings, whether one product needs a TAAP, a TAAP for one vendor: none of it becomes
+  a Note, Query, Concern or Plan. Wording such as "Does campus-wide Gradescope need a
+  TAAP?" or "Grubhub does not rise to TAAP level" is a case being worked, not a state
+  of the program. Completed TAAPs reach the graph through the TAAP import, not
+  through meeting ingest.
+- **Strip the case from a general point.** When a review illustrates a rule ("a TAAP is
+  warranted when a task is blocked, not when the product is unpleasant to use"), record
+  the rule. Leave out the product, the requester and the department.
+- **The same test applies to Queries.** A Query asks something about the process ("should
+  the completed impact analysis be shown to requesters?"), never about one review.
+- **Meeting logistics are never ingested.** That covers calendar problems, VPN trouble,
+  who hosts the call and the next meeting date.
+- **Say TAAP.** The program's term is TAAP (Temporary Alternate Access Plan), even
+  when speakers say "TAP" or "EAP". Use TAAP in every node's text.
+- **Settle a Query when the user says the artifact arrived**, even when the source
+  meeting says it is still outstanding. The user's statement is newer than the minutes.
+
+Calibration (2026-10-14 SFBRN procurement): the first manifest carried a Gradescope
+TAAP Query and a Note covering three requisitions (Grubhub, The Economist, The Atlantic).
+The user struck both. Only the process-level items survived: the review outcome
+framework, the WCAG baseline, the impact-matrix gaps and the TAAP review practices.
 
 ### Writing Recommendation and Concern detail
 
@@ -394,7 +433,8 @@ validation or a late finding → stop and re-present the delta first.
 - **Concern** has no natural unique key. MERGE on the `has_concern` pattern with the
   concern text, or guard with an existence check — never blind CREATE.
 - Every `ON CREATE` sets `unique_id = randomUUID()` plus neomodel defaults
-  (`Person.active/can_approve_yse/non_committee_member_active`, `Note.include_in_report`,
+  (`Person.active/can_approve_yse`, `Person.ati_involvement` = `"contact"` unless the source
+  shows ATI work, `Note.include_in_report`,
   `Plan.is_key_plan/is_campus_plan/abandoned`, `Query.status`, `Concern.status`).
 - Note naming `<slug>-<mon>-<year>-yse:<year_identifier>-<8hex>`; attach `has_note` to
   BOTH the YSE and the MeetingMinutes; `created_by` → the ingesting user.
