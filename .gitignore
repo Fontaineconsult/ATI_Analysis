@@ -51,3 +51,7 @@ node_modules/
 
 # Generated annual report documents
 app/database/tools/report_export/out/
+
+# Word lock files
+~$*
+/app/database/ontology/impact-matrix/.claude-env

@@ -38,7 +38,7 @@ const TEXT = '#2D3748';
 const MUTED = '#718096';
 const FONT = 'font-family:Arial,Helvetica,sans-serif;';
 
-const esc = (s) => String(s ?? '')
+export const esc = (s) => String(s ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Stored booleans are sometimes the legacy string "True".
