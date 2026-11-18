@@ -1295,21 +1295,24 @@ class PresidentsSummaryReport(StructuredNode):
     One report exists per CampusPlan. Campus, academic year and executive
     sponsor are read through the plan and are not repeated here.
 
-    The node stores only what the graph does not already hold, which is the
-    executive summary, the submission and the president's acknowledgment.
-    The report generator derives the rest at generation time.
+    The node stores only what the graph does not already hold. That is the
+    executive summary, the support requested prose, the submission and the
+    president's acknowledgment. The report generator derives the rest at
+    generation time.
 
       Status at a glance   YSE status_is counts per working group, for this
                            year and the previous year. Nothing freezes the
                            counts. They follow the graph until the campus
                            generates the report Document.
       Priority areas       one PriorityAreaSummary per working group.
-      Support requested    the SupportRequest nodes linked by requests_support.
+      Support requested    support_requested_narrative, plus the SupportRequest
+                           nodes linked by requests_support.
 
     The generated file is the Document on CampusPlan.has_presidents_report.
 
-    queries/committees/create.py is the only sanctioned creation path, because
-    the has_presidents_summary edge from the CampusPlan is required.
+    get_or_create_presidents_summary in queries/committees/create.py is the
+    only sanctioned creation path, because the has_presidents_summary edge
+    from the CampusPlan is required. The app creates the node on first save.
     """
     unique_id = UniqueIdProperty()
     report_identifier = StringProperty(unique_index=True)  # e.g. "2025-2026-sfsu-psr"
@@ -1354,8 +1357,13 @@ class PriorityAreaSummary(StructuredNode):
     The summarizes edge points at the WorkingGroupPlan whose progress the
     section reports. Working group, campus and year are read through that plan.
 
+    The three narrative properties hold the prose the report prints.
+    get_or_create_priority_area_summary in queries/committees/create.py is
+    the only sanctioned creation path, because the has_priority_area_summary
+    and summarizes edges are required.
+
     The edges record what the campus chose to put in front of the president.
-    `highlights` selects the Accomplishments and completed Plans printed as
+    Nothing writes them yet. `highlights` selects the Accomplishments and completed Plans printed as
     milestones met. `has_top_priority` selects up to three SuccessIndicators
     below Established, with rank and next steps on the relationship. The
     priority points at the SuccessIndicator, and the report reads the
@@ -1415,8 +1423,9 @@ class SupportRequest(StructuredNode):
     Support requests are records. They resolve through `status`, `response`
     and `date_resolved`, and there is no delete path.
 
-    queries/committees/create.py is the only sanctioned creation path, because
-    the for_campus edge is required.
+    The for_campus edge is required. No create function exists yet. When one
+    is written it belongs in queries/committees/create.py, and it becomes the
+    only sanctioned creation path. Until then nothing creates this node.
     """
     unique_id = UniqueIdProperty()
 
