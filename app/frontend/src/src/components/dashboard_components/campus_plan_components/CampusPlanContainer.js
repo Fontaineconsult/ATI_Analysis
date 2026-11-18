@@ -4,6 +4,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import {
     Alert,
     AlertIcon,
+    Badge,
     Box,
     Button,
     Heading,
@@ -26,9 +27,7 @@ import {
     TagCloseButton,
     TagLabel,
     Text,
-    Textarea,
     useDisclosure,
-    useToast,
     VStack,
 } from '@chakra-ui/react';
 import { ChevronDownIcon } from '@chakra-ui/icons';
@@ -39,7 +38,6 @@ import { useCampusPlans } from '../../../hooks/useCampusPlans';
 import {
     assignExecutiveSponsor,
     unassignExecutiveSponsor,
-    updateCampusPlanSummary,
 } from '../../../services/api/post';
 import { fetchCommunitiesByWorkingGroup } from '../../../services/api/get';
 import useResource from '../../../hooks/useResource';
@@ -48,7 +46,10 @@ import PersonAssignmentSelector from '../../functional_components/PersonAssignme
 import Card from '../../graph_components/common/Card';
 import CampusPlanStatStrip from './CampusPlanStatStrip';
 import WorkingGroupCard from './WorkingGroupCard';
+import PresidentsReportModal from './PresidentsReportModal';
+import { InlineList, ListEntry } from './lists';
 import { orderWorkingGroupPlans } from './campusPlanConfig';
+import { summarizeReportInputs } from './presidentsReportConfig';
 
 /** Initials for a sponsor avatar (first + last word). */
 function initials(name) {
@@ -88,15 +89,15 @@ function findWgpForGroup(plan, wgName) {
 
 /**
  * Campus Plan — single-page operational dashboard (design handoff v2). Stat strip
- * (with row filters) → 3-card profile band → cross-campus row → four working-group
- * cards (Steering, Web, Instructional Materials, Procurement).
+ * (with row filters) → profile band (President's Report, Executive Sponsors) →
+ * cross-campus row → four working-group cards (Steering, Web, Instructional
+ * Materials, Procurement).
  */
 function CampusPlanContainer() {
     const { currentCampus, currentAcademicYear, campuses } = useSettings();
     const userCtx = useContext(UserContext);
     const currentUserUniqueId = userCtx && userCtx.currentUser ? userCtx.currentUser.unique_id : null;
     const individuals = userCtx?.individuals || [];
-    const toast = useToast();
 
     // Peers explicitly loaded via the comparison selector. Primary is always loaded.
     const [peerCampusAbbrevs, setPeerCampusAbbrevs] = useState([]);
@@ -129,40 +130,19 @@ function CampusPlanContainer() {
         return [currentCampus, ...peers];
     }, [currentCampus, peerCampusAbbrevs]);
 
-    const { byAbbrev, refreshOne, createPlanFor } = useCampusPlans(allCampusAbbrevs, currentAcademicYear);
+    const { byAbbrev, refreshOne, patchPlan, createPlanFor } = useCampusPlans(allCampusAbbrevs, currentAcademicYear);
 
     const primaryState = byAbbrev[currentCampus] || { plan: null, loading: true, error: null, notFound: false, creating: false };
     const { plan, loading, error, notFound, creating } = primaryState;
 
     const sponsorsModal = useDisclosure();
+    const reportModal = useDisclosure();
 
     // Stat-strip row filter: 'all' | 'risk' | 'stale'.
     const [indicatorFilter, setIndicatorFilter] = useState('all');
 
-    // Inline executive-summary editor state.
-    const [editingSummary, setEditingSummary] = useState(false);
-    const [summaryDraft, setSummaryDraft] = useState('');
-    const [savingSummary, setSavingSummary] = useState(false);
-
     const handleReloadPrimary = () => refreshOne(currentCampus);
     const handleCreatePrimary = () => createPlanFor(currentCampus);
-
-    const openSummaryEditor = () => {
-        setSummaryDraft(plan?.executive_summary || '');
-        setEditingSummary(true);
-    };
-    const saveSummary = async () => {
-        setSavingSummary(true);
-        try {
-            await updateCampusPlanSummary(plan.plan_identifier, summaryDraft);
-            setEditingSummary(false);
-            await handleReloadPrimary();
-        } catch (err) {
-            console.error('Failed to save executive summary', err);
-        } finally {
-            setSavingSummary(false);
-        }
-    };
 
     const campusNameByAbbrev = useMemo(() => {
         const map = {};
@@ -232,6 +212,16 @@ function CampusPlanContainer() {
 
     const presidentsReport = plan.presidents_report;
     const orderedWgps = orderWorkingGroupPlans(plan.working_group_plans);
+    const reportInputs = summarizeReportInputs(plan);
+    // What the graph holds toward the report. `bad` marks a count that blocks a complete
+    // report. That is zero for an input the report needs, and any ungraded indicator.
+    const reportChips = [
+        { label: 'Executive sponsors', count: reportInputs.sponsors, bad: reportInputs.sponsors === 0 },
+        { label: 'Completed plans', count: reportInputs.completedPlans, bad: reportInputs.completedPlans === 0 },
+        { label: 'Plans in progress', count: reportInputs.plansInProgress, bad: false },
+        { label: 'Priorities below Established', count: reportInputs.priorities, bad: reportInputs.priorities === 0 },
+        { label: 'Indicators without a status', count: reportInputs.ungraded, bad: reportInputs.ungraded > 0 },
+    ];
 
     return (
         <Box maxW="1280px" mx="auto" px={6} py={6} pb={14} bg="gray.50">
@@ -255,32 +245,49 @@ function CampusPlanContainer() {
             <HStack align="stretch" spacing={4} mb={4}>
                 <Card
                     flex="2"
-                    title="Executive Summary"
-                    action={!editingSummary && (
-                        <Button size="xs" variant="outline" colorScheme="teal" onClick={openSummaryEditor}>
-                            {plan.executive_summary ? 'Edit' : 'Add'}
-                        </Button>
+                    title="President's Report"
+                    action={(
+                        <Button size="xs" colorScheme="teal" onClick={reportModal.onOpen}>Open report</Button>
                     )}
                 >
-                    {editingSummary ? (
-                        <VStack align="stretch" spacing={2}>
-                            <Textarea
-                                value={summaryDraft}
-                                onChange={(e) => setSummaryDraft(e.target.value)}
-                                size="sm"
-                                rows={4}
-                                placeholder="Plan-level narrative for this campus and year…"
-                            />
-                            <HStack justify="flex-end" spacing={2}>
-                                <Button size="xs" variant="ghost" onClick={() => setEditingSummary(false)} isDisabled={savingSummary}>Cancel</Button>
-                                <Button size="xs" colorScheme="teal" onClick={saveSummary} isLoading={savingSummary} loadingText="Saving…">Save</Button>
-                            </HStack>
-                        </VStack>
-                    ) : plan.executive_summary ? (
-                        <Text color="gray.700" whiteSpace="pre-wrap" lineHeight="1.55">{plan.executive_summary}</Text>
-                    ) : (
-                        <Text fontSize="sm" color="gray.600" fontStyle="italic">No summary yet.</Text>
-                    )}
+                    <VStack align="stretch" spacing={3}>
+                        {presidentsReport ? (
+                            <Link
+                                href={presidentsReport.uri_path || presidentsReport.file_path}
+                                color="teal.700"
+                                fontSize="sm"
+                                isExternal
+                            >
+                                {presidentsReport.name || 'View report'}
+                            </Link>
+                        ) : (
+                            <Alert status="warning" borderRadius="md" fontSize="sm" py={2}>
+                                <AlertIcon />
+                                No report document for {plan.academic_year}.
+                            </Alert>
+                        )}
+                        <InlineList aria-label="What the graph holds toward the report" gap={2} rowGap={2}>
+                            {reportChips.map((chip) => (
+                                <ListEntry
+                                    key={chip.label}
+                                    gap={2}
+                                    px={2.5}
+                                    py={1}
+                                    borderWidth="1px"
+                                    borderRadius="md"
+                                    bg={chip.bad ? 'red.50' : 'gray.100'}
+                                    borderColor={chip.bad ? 'red.200' : 'gray.300'}
+                                >
+                                    <Badge colorScheme={chip.bad ? 'red' : 'teal'} variant="solid" borderRadius="full" px={2} fontSize="xs">
+                                        {chip.count}
+                                    </Badge>
+                                    <Text fontSize="xs" color={chip.bad ? 'red.700' : 'gray.800'} fontWeight="medium">
+                                        {chip.label}
+                                    </Text>
+                                </ListEntry>
+                            ))}
+                        </InlineList>
+                    </VStack>
                 </Card>
 
                 <Card
@@ -305,38 +312,6 @@ function CampusPlanContainer() {
                                     )}
                                 </Box>
                             ))}
-                        </VStack>
-                    )}
-                </Card>
-
-                <Card flex="1" title="President's Report">
-                    {presidentsReport ? (
-                        <Link
-                            href={presidentsReport.uri_path || presidentsReport.file_path}
-                            color="teal.600"
-                            fontSize="sm"
-                            isExternal
-                        >
-                            {presidentsReport.name || 'View report'}
-                        </Link>
-                    ) : (
-                        <VStack align="stretch" spacing={2}>
-                            <Alert status="error" borderRadius="md" fontSize="sm" py={2}>
-                                <AlertIcon />
-                                Not uploaded for {plan.academic_year}.
-                            </Alert>
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                colorScheme="teal"
-                                alignSelf="flex-start"
-                                onClick={() => toast({
-                                    title: "President's report upload isn't wired up yet.",
-                                    status: 'info', duration: 3000, isClosable: true,
-                                })}
-                            >
-                                Upload report
-                            </Button>
                         </VStack>
                     )}
                 </Card>
@@ -405,6 +380,15 @@ function CampusPlanContainer() {
                     />
                 );
             })}
+
+            {/* Keyed by plan so switching campus or year starts from that plan's saved text. */}
+            <PresidentsReportModal
+                key={plan.plan_identifier}
+                isOpen={reportModal.isOpen}
+                onClose={reportModal.onClose}
+                plan={plan}
+                onSaved={(summary) => patchPlan(currentCampus, { presidents_summary: summary })}
+            />
 
             <Modal isOpen={sponsorsModal.isOpen} onClose={sponsorsModal.onClose} size="2xl" scrollBehavior="inside">
                 <ModalOverlay />

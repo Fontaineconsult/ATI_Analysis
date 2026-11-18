@@ -3,6 +3,11 @@
 #
 from neomodel import db
 
+from app.data_config import (
+    working_group_names,
+    presidents_summary_areas,
+    presidents_summary_area_fields,
+)
 from app.database.graph_schema import *
 from app.database.identifiers import make_campus_plan_identifier, previous_academic_year
 from app.endpoints.data_api.errors.custom_exceptions import NotFoundError
@@ -78,10 +83,59 @@ def fetch_campus_plan(campus_abbrev: str, year_name: str) -> dict:
         "executive_summary": plan.executive_summary,
         "executive_sponsors": [p.serialize() for p in plan.executive_sponsors.all()],
         "presidents_report": presidents_report,
+        "presidents_summary": serialize_presidents_summary(plan),
         "working_group_plans": [
             _serialize_working_group_plan(wgp, campus_for_plans, year_for_plans)
             for wgp in plan.working_group_plans.all()
         ],
+    }
+
+
+def serialize_presidents_summary(plan):
+    """
+    The text of a CampusPlan's President's Summary Report, or None when nobody
+    has saved any yet.
+
+    Shape (the same keys save_presidents_summary_text accepts):
+      {
+        "report_identifier": "2025-2026-sfsu-psr",
+        "status": "draft",
+        "executive_summary": str | None,
+        "support_requested": str | None,
+        "areas": {"web": {"milestones": ..., "testing": ..., "priorities": ...},
+                  "ins": {...}, "pro": {...}},
+      }
+
+    Every area in presidents_summary_areas is present, with null fields where
+    no PriorityAreaSummary exists yet.
+    """
+    report = plan.presidents_summary.single()
+    if report is None:
+        return None
+
+    # working_group_names also maps each full name to itself, so the inverse is
+    # built from the report areas only.
+    abbrev_by_name = {working_group_names[abbrev]: abbrev for abbrev in presidents_summary_areas}
+    areas = {
+        abbrev: {name: None for name in presidents_summary_area_fields}
+        for abbrev in presidents_summary_areas
+    }
+    for summary in report.priority_area_summaries.all():
+        wgp = summary.working_group_plan.single()
+        wg_node = wgp.working_group.single() if wgp else None
+        abbrev = abbrev_by_name.get(wg_node.name) if wg_node else None
+        if abbrev in areas:
+            areas[abbrev] = {
+                name: getattr(summary, prop)
+                for name, prop in presidents_summary_area_fields.items()
+            }
+
+    return {
+        "report_identifier": report.report_identifier,
+        "status": report.status,
+        "executive_summary": report.executive_summary,
+        "support_requested": report.support_requested_narrative,
+        "areas": areas,
     }
 
 

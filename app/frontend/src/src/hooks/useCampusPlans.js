@@ -9,6 +9,7 @@ import { DataContext } from '../context/DataContext';
 // identities are stable across renders, keeping `load`'s useCallback stable.
 const NO_CACHE = {
     getCachedCampusPlan: () => undefined,
+    setCachedCampusPlan: () => {},
     getOrFetchCampusPlan: (_key, fetcher) => Promise.resolve().then(fetcher),
     invalidateCampusPlan: () => {},
 };
@@ -43,6 +44,7 @@ export function useCampusPlans(campusAbbrevs, academicYear) {
     // hard-crashes on `useContext(DataContext)` returning undefined.
     const ctx = useContext(DataContext) || NO_CACHE;
     const getCachedCampusPlan = ctx.getCachedCampusPlan || NO_CACHE.getCachedCampusPlan;
+    const setCachedCampusPlan = ctx.setCachedCampusPlan || NO_CACHE.setCachedCampusPlan;
     const getOrFetchCampusPlan = ctx.getOrFetchCampusPlan || NO_CACHE.getOrFetchCampusPlan;
     const invalidateCampusPlan = ctx.invalidateCampusPlan || NO_CACHE.invalidateCampusPlan;
 
@@ -140,6 +142,20 @@ export function useCampusPlans(campusAbbrevs, academicYear) {
         await load(abbrev, { force: true });
     }, [load]);
 
+    // Merge a saved slice into a loaded plan, in view state and in the cache,
+    // without a refetch. For a write whose response already holds the new
+    // slice. refreshOne would put the page into its loading state, and the
+    // loading state unmounts any open modal.
+    const patchPlan = useCallback((abbrev, patch) => {
+        setByAbbrev((prev) => {
+            const current = prev[abbrev];
+            if (!current?.plan) return prev;
+            const plan = { ...current.plan, ...patch };
+            setCachedCampusPlan(cacheKey(abbrev), plan);
+            return { ...prev, [abbrev]: { ...current, plan } };
+        });
+    }, [cacheKey, setCachedCampusPlan]);
+
     const createPlanFor = useCallback(async (abbrev) => {
         if (!abbrev || !academicYear) return;
         setByAbbrev((prev) => ({
@@ -161,7 +177,7 @@ export function useCampusPlans(campusAbbrevs, academicYear) {
         }
     }, [academicYear, load]);
 
-    return { byAbbrev, refreshOne, createPlanFor };
+    return { byAbbrev, refreshOne, patchPlan, createPlanFor };
 }
 
 export default useCampusPlans;

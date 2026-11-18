@@ -3,8 +3,17 @@
 #
 from neomodel import db
 
-from app.data_config import trajectory_choices
+from app.data_config import (
+    trajectory_choices,
+    presidents_summary_areas,
+    presidents_summary_area_fields,
+    presidents_summary_web_only_fields,
+)
 from app.database.graph_schema import *
+from app.database.queries.committees.create import (
+    get_or_create_presidents_summary,
+    get_or_create_priority_area_summary,
+)
 from app.endpoints.data_api.errors.custom_exceptions import (
     CrudError,
     NotFoundError,
@@ -266,6 +275,99 @@ def unassign_group_lead_from_working_group_plan(working_group_plan_identifier: s
     except WorkingGroupPlan.DoesNotExist:
         raise NotFoundError(f"WorkingGroupPlan {working_group_plan_identifier!r} not found")
     return _disconnect_person(wgp, 'group_leads', person_unique_id, what_for='group lead')
+
+
+# Report-level text fields. Keys are the API names and values are the
+# PresidentsSummaryReport properties that store them.
+_PRESIDENTS_SUMMARY_REPORT_FIELDS = {
+    "executive_summary": "executive_summary",
+    "support_requested": "support_requested_narrative",
+}
+
+
+def _clean_report_text(name: str, value):
+    """A text field's stored form. Blank text is stored as null, so an emptied
+    box reads the same as one nobody filled in."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValidationError(f"{name} must be a string or null")
+    return value if value.strip() else None
+
+
+def save_presidents_summary_text(plan_identifier: str, fields: dict) -> PresidentsSummaryReport:
+    """
+    Save text fields of a campus plan's President's Summary Report. The report
+    and its per-area summaries are created on first save.
+
+    `fields` is partial. Only the keys present are written, so one text box can
+    be saved without sending the others.
+
+      {
+        "executive_summary": str | None,
+        "support_requested": str | None,
+        "areas": {"web": {"milestones": str | None, "testing": ..., "priorities": ...},
+                  "ins": {...}, "pro": {...}},
+      }
+
+    The whole payload is validated before the first write, so a bad key cannot
+    leave half of a save behind.
+
+    Raises ValidationError on an unknown key, a non-string value, or a testing
+    statement outside Web. Raises NotFoundError if the CampusPlan or an area's
+    WorkingGroupPlan is missing, CrudError on a write failure.
+    """
+    if not isinstance(fields, dict):
+        raise ValidationError("fields must be an object")
+
+    areas = fields.get("areas") or {}
+    if not isinstance(areas, dict):
+        raise ValidationError("areas must be an object keyed by working-group abbreviation")
+
+    unknown = set(fields) - set(_PRESIDENTS_SUMMARY_REPORT_FIELDS) - {"areas"}
+    if unknown:
+        raise ValidationError(f"Unknown report fields: {sorted(unknown)}")
+
+    report_writes = {
+        prop: _clean_report_text(name, fields[name])
+        for name, prop in _PRESIDENTS_SUMMARY_REPORT_FIELDS.items()
+        if name in fields
+    }
+
+    area_writes = {}
+    for abbrev, area_fields in areas.items():
+        if abbrev not in presidents_summary_areas:
+            raise ValidationError(f"Unknown report area {abbrev!r}; expected one of {presidents_summary_areas}")
+        if not isinstance(area_fields, dict):
+            raise ValidationError(f"areas.{abbrev} must be an object")
+        unknown = set(area_fields) - set(presidents_summary_area_fields)
+        if unknown:
+            raise ValidationError(f"Unknown fields for area {abbrev!r}: {sorted(unknown)}")
+        for name in presidents_summary_web_only_fields:
+            if name in area_fields and abbrev != "web":
+                raise ValidationError(f"The {name} field belongs to the Web area only")
+        if area_fields:
+            area_writes[abbrev] = {
+                presidents_summary_area_fields[name]: _clean_report_text(f"areas.{abbrev}.{name}", value)
+                for name, value in area_fields.items()
+            }
+
+    report = get_or_create_presidents_summary(plan_identifier)
+    try:
+        if report_writes:
+            for prop, value in report_writes.items():
+                setattr(report, prop, value)
+            report.save()
+        for abbrev, writes in area_writes.items():
+            summary = get_or_create_priority_area_summary(plan_identifier, abbrev)
+            for prop, value in writes.items():
+                setattr(summary, prop, value)
+            summary.save()
+    except (NotFoundError, ValidationError, CrudError):
+        raise
+    except Exception as e:
+        raise CrudError(f"Failed to save the President's Summary Report for {plan_identifier!r}: {e}")
+    return report
 
 
 def add_person_to_committee(employee_id, committee_name):

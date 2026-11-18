@@ -451,6 +451,27 @@ export const updateCampusPlanSummary = async (planIdentifier, executiveSummary) 
     }
 }
 
+// Save text fields of a campus plan's President's Summary Report. `fields` is
+// partial: { executive_summary, support_requested, areas: { web: { milestones,
+// testing, priorities }, ins: {...}, pro: {...} } }. Only the keys sent are
+// written. Resolves to the saved summary in `.data`.
+export const savePresidentsSummary = async (planIdentifier, fields) => {
+    try {
+        const response = await axios.post(
+            `${process.env.REACT_APP_API_URL}/campus-plans`,
+            {
+                action: 'save_presidents_summary',
+                plan_identifier: planIdentifier,
+                fields,
+            }
+        );
+        return response.data;
+    } catch (error) {
+        console.error("Error saving the President's Summary Report:", error);
+        throw error;
+    }
+}
+
 export const assignExecutiveSponsor = async (planIdentifier, personUniqueId) => {
     try {
         const response = await axios.post(

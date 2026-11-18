@@ -468,6 +468,56 @@ concern_statuses = {
 
 
 # ---------------------------------------------------------------------------
+# President's Summary Report lifecycle (graph_schema.PresidentsSummaryReport).
+# The report reads live graph data while it is a draft. "submitted" means the
+# campus emailed the generated document to the president, and "acknowledged"
+# means the president signed it.
+# ---------------------------------------------------------------------------
+presidents_summary_statuses = {
+    "draft":        "Draft",
+    "submitted":    "Submitted",
+    "acknowledged": "Acknowledged",
+}
+
+# The three priority areas the template gives a section to, as working-group
+# abbreviations in template order. One PriorityAreaSummary exists per area.
+presidents_summary_areas = ["web", "ins", "pro"]
+
+# Text fields of one area section. Keys are the API names and values are the
+# PriorityAreaSummary properties that store them. The template asks for the
+# testing statement under Web only.
+presidents_summary_area_fields = {
+    "milestones": "milestones_narrative",
+    "testing":    "testing_statement",
+    "priorities": "priorities_narrative",
+}
+presidents_summary_web_only_fields = ["testing"]
+
+
+# ---------------------------------------------------------------------------
+# SupportRequest (graph_schema.SupportRequest). A request the campus ATI
+# program addresses to campus leadership. The need types are the four the
+# Chancellor's Office template names under "Support Requested from Leadership".
+# Support requests are records. They resolve through status and `response`,
+# never deletion.
+# ---------------------------------------------------------------------------
+support_need_types = {
+    "funding":      "Funding",
+    "staffing":     "Staffing",
+    "policy":       "Policy",
+    "coordination": "Coordination across divisions",
+}
+
+support_request_statuses = {
+    "open":              "Open",
+    "granted":           "Granted",
+    "partially_granted": "Partially Granted",
+    "declined":          "Declined",
+    "withdrawn":         "Withdrawn",
+}
+
+
+# ---------------------------------------------------------------------------
 # Evidence strength — how strongly an implementation's is_evidence_for link
 # addresses the requirements of the success indicator it evidences. Stored as
 # an integer 0-3 on the relationship itself (graph_schema.IsEvidenceForRel);

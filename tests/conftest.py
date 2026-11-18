@@ -153,6 +153,23 @@ def cleanup_plan_family(neo4j_connection):
         """,
         {"year": TEST_ACADEMIC_YEAR_NAME},
     )
+    # President's Summary Report nodes, matched by their sentinel-year identifiers.
+    db.cypher_query(
+        """
+        MATCH (s:PriorityAreaSummary)
+        WHERE s.summary_identifier STARTS WITH $year
+        DETACH DELETE s
+        """,
+        {"year": TEST_ACADEMIC_YEAR_NAME},
+    )
+    db.cypher_query(
+        """
+        MATCH (r:PresidentsSummaryReport)
+        WHERE r.report_identifier STARTS WITH $year
+        DETACH DELETE r
+        """,
+        {"year": TEST_ACADEMIC_YEAR_NAME},
+    )
     # WorkingGroupPlans.
     db.cypher_query(
         """

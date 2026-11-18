@@ -12,12 +12,13 @@ from flask import request
 from flask.views import MethodView
 
 from app.database.queries.committees.create import create_campus_plan
-from app.database.queries.committees.read import fetch_campus_plan
+from app.database.queries.committees.read import fetch_campus_plan, serialize_presidents_summary
 from app.database.queries.committees.update import (
     add_prioritized_indicator,
     remove_prioritized_indicator,
     update_campus_plan_summary,
     add_progress_update,
+    save_presidents_summary_text,
     assign_executive_sponsor_to_campus_plan,
     unassign_executive_sponsor_from_campus_plan,
     assign_group_lead_to_working_group_plan,
@@ -139,6 +140,26 @@ class CampusPlansAPI(MethodView):
                     make_response(
                         status="success",
                         message="Executive summary updated.",
+                    ),
+                    200,
+                )
+
+            if action == "save_presidents_summary":
+                required = ["plan_identifier", "fields"]
+                missing = [k for k in required if k not in data]
+                if missing:
+                    return (
+                        make_response(status="error", error=f"Missing required fields: {missing}"),
+                        400,
+                    )
+
+                report = save_presidents_summary_text(data["plan_identifier"], data["fields"])
+                plan = report.campus_plan.single()
+                return (
+                    make_response(
+                        status="success",
+                        data=serialize_presidents_summary(plan),
+                        message="President's Summary Report saved.",
                     ),
                     200,
                 )

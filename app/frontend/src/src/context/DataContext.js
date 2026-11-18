@@ -99,6 +99,9 @@ export const DataProvider = ({ children }) => {
 
     // --- Campus-plan cache: same, keyed plan:<abbrev|year>.
     const getCachedCampusPlan = useCallback((key) => peekResource(`plan:${key}`), [peekResource]);
+    const setCachedCampusPlan = useCallback(
+        (key, value) => setResource(`plan:${key}`, value), [setResource],
+    );
     const invalidateCampusPlan = useCallback(
         (key) => invalidateResource(`plan:${key}`), [invalidateResource],
     );
@@ -279,6 +282,7 @@ export const DataProvider = ({ children }) => {
             clearReportCache,
             getOrFetchReport,
             getCachedCampusPlan,
+            setCachedCampusPlan,
             invalidateCampusPlan,
             getOrFetchCampusPlan
         }}>

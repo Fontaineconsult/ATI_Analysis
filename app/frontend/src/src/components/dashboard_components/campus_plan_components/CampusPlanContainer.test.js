@@ -15,7 +15,7 @@
  *    no-cache path, which is exactly what we want to exercise here.
  */
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ChakraProvider } from '@chakra-ui/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -37,11 +37,11 @@ jest.mock('../../../services/api/post', () => ({
     createCampusPlan: jest.fn(),
     assignExecutiveSponsor: jest.fn(),
     unassignExecutiveSponsor: jest.fn(),
-    updateCampusPlanSummary: jest.fn(),
     assignGroupLead: jest.fn(),
     unassignGroupLead: jest.fn(),
     addProgressUpdate: jest.fn(),
     addPrioritizedIndicator: jest.fn(),
+    savePresidentsSummary: jest.fn(),
 }));
 jest.mock('../../../context/SettingsContext', () => ({
     useSettings: () => ({
@@ -58,7 +58,7 @@ jest.mock('./WgQueriesSection', () => ({ __esModule: true, default: () => null }
 jest.mock('./WgMinutesSection', () => ({ __esModule: true, default: () => null }));
 
 import { fetchCampusPlan, fetchCommunitiesByWorkingGroup } from '../../../services/api/get';
-import { createCampusPlan } from '../../../services/api/post';
+import { createCampusPlan, savePresidentsSummary } from '../../../services/api/post';
 import CampusPlanContainer from './CampusPlanContainer';
 
 
@@ -118,6 +118,7 @@ const renderPage = () => render(
 beforeEach(() => {
     fetchCampusPlan.mockReset();
     createCampusPlan.mockReset();
+    savePresidentsSummary.mockReset();
     fetchCommunitiesByWorkingGroup.mockReset();
     fetchCommunitiesByWorkingGroup.mockResolvedValue({ status: 'success', data: { items: [] } });
 });
@@ -143,8 +144,14 @@ describe('CampusPlanContainer (v2 single-page shell)', () => {
         expect(screen.getByText('Dana Sponsor')).toBeInTheDocument();
         expect(screen.getByText(/VP, IT/)).toBeInTheDocument();
 
-        // President's Report empty-state copy is the v2 "Not uploaded for {year}."
-        expect(screen.getByText(/not uploaded for 2025-2026/i)).toBeInTheDocument();
+        // President's Report card: no document yet, plus the report-input chips.
+        expect(screen.getByText(/no report document for 2025-2026/i)).toBeInTheDocument();
+        const chips = screen.getByRole('list', { name: /what the graph holds toward the report/i });
+        expect(within(chips).getByText('Executive sponsors')).toBeInTheDocument();
+        expect(within(chips).getByText('Priorities below Established')).toBeInTheDocument();
+
+        // The Executive Summary card is gone from the profile band.
+        expect(screen.queryByRole('heading', { name: /executive summary/i })).not.toBeInTheDocument();
 
         // All four working groups render — names are Text, not headings (v2).
         ['Steering', 'Web', 'Instructional Materials', 'Procurement'].forEach((name) => {
@@ -196,6 +203,127 @@ describe('CampusPlanContainer (v2 single-page shell)', () => {
         const link = await screen.findByRole('link', { name: /sfsu-2025-2026-president-summary\.pdf/ });
         expect(link).toHaveAttribute('href', 'https://example.invalid/reports/sfsu-2025-2026.pdf');
     });
+
+    it('opens the report modal with the template text fields and the linked nodes', async () => {
+        const withInputs = {
+            ...PLAN_FIXTURE,
+            working_group_plans: [
+                wgp('2025-2026-sfsu-web', 'Web', {
+                    available_indicators: [
+                        { unique_id: 'w1', composite_key: '1.1-web', status_level: 'Defined', previous_status_level: 'Initiated' },
+                        { unique_id: 'w2', composite_key: '1.2-web', status_level: null, previous_status_level: null },
+                    ],
+                    prioritized_success_indicators: [
+                        { ...priorSi('w1', '1.1-web', 'Web accessibility audit'), status_level: 'Defined', previous_status_level: 'Initiated' },
+                    ],
+                    plans: [
+                        { unique_id: 'pl1', name: 'Template remediation', plan_status: 'Completed', completed_year: '2025-2026' },
+                        { unique_id: 'pl2', name: 'Scan rollout', description: 'Roll the scanner out to every site', plan_status: 'In Progress' },
+                        { unique_id: 'pl3', name: 'Vendor outreach', plan_status: 'Not Started' },
+                    ],
+                }),
+                wgp('2025-2026-sfsu-pro', 'Procurement'),
+                wgp('2025-2026-sfsu-ins', 'Instructional Materials'),
+            ],
+        };
+        fetchCampusPlan.mockResolvedValueOnce({ status: 'success', data: withInputs });
+        renderPage();
+
+        await userEvent.click(await screen.findByRole('button', { name: /open report/i }));
+        const dialog = await screen.findByRole('dialog');
+
+        // Template text fields: one executive summary, one support request, a
+        // milestones and a priorities field per area, and testing for Web only.
+        expect(within(dialog).getByRole('textbox', { name: 'Executive Summary' })).toBeInTheDocument();
+        expect(within(dialog).getByRole('textbox', { name: 'Support Requested from Leadership' })).toBeInTheDocument();
+        expect(within(dialog).getAllByRole('textbox', { name: 'Milestones met' })).toHaveLength(3);
+        expect(within(dialog).getAllByRole('textbox', { name: 'Top priorities below Established' })).toHaveLength(3);
+        expect(within(dialog).getAllByRole('textbox', { name: 'Automated and manual testing' })).toHaveLength(1);
+
+        // Linked nodes: completed and in-progress plans show, and so does the
+        // prioritized indicator below Established.
+        const web = within(dialog).getByRole('region', { name: 'Web' });
+        expect(within(web).getByText('Template remediation')).toBeInTheDocument();
+        expect(within(web).getByText('Scan rollout')).toBeInTheDocument();
+        expect(within(web).getAllByText('Web accessibility audit').length).toBeGreaterThanOrEqual(1);
+
+        // A Not Started plan sits in the collapsed "Other plans" group until opened.
+        expect(within(web).queryByText('Vendor outreach')).not.toBeInTheDocument();
+        await userEvent.click(within(web).getByRole('button', { name: 'Show all 1' }));
+        expect(within(web).getByText('Vendor outreach')).toBeInTheDocument();
+
+        // Each plan name routes to the plan's detail view inside the app.
+        const planLink = within(web).getByRole('link', { name: 'Scan rollout' });
+        expect(planLink).toHaveAttribute('href', '/sfsu/dashboard/plans/pl2');
+        expect(planLink).not.toHaveAttribute('target');
+
+        // A row expands to its secondary detail.
+        const planRow = within(web).getByRole('button', { name: /details for scan rollout/i });
+        expect(planRow).toHaveAttribute('aria-expanded', 'false');
+        await userEvent.click(planRow);
+        expect(planRow).toHaveAttribute('aria-expanded', 'true');
+        await waitFor(() => expect(within(web).getByText('Roll the scanner out to every site')).toBeVisible());
+
+        // Status at a glance: Web has one Defined this year and none last year.
+        const row = within(dialog).getByRole('row', { name: /^Web/ });
+        expect(within(row).getByText('1 (0)')).toBeInTheDocument();
+        expect(within(dialog).getByText(/1 of 2 success indicators have no status level/i)).toBeInTheDocument();
+
+    }, 20000);
+
+    it('loads saved report text, saves a box when it loses focus, and sends only what changed', async () => {
+        const savedSummary = {
+            report_identifier: '2025-2026-sfsu-psr',
+            status: 'draft',
+            executive_summary: 'Saved summary.',
+            support_requested: null,
+            areas: {
+                web: { milestones: 'Saved web milestones.', testing: null, priorities: null },
+                ins: { milestones: null, testing: null, priorities: null },
+                pro: { milestones: null, testing: null, priorities: null },
+            },
+        };
+        fetchCampusPlan.mockResolvedValueOnce({
+            status: 'success',
+            data: { ...PLAN_FIXTURE, presidents_summary: savedSummary },
+        });
+        savePresidentsSummary.mockResolvedValue({ status: 'success', data: savedSummary });
+        renderPage();
+
+        await userEvent.click(await screen.findByRole('button', { name: /open report/i }));
+        const dialog = await screen.findByRole('dialog');
+
+        // Saved text fills the boxes and nothing is dirty.
+        const summaryBox = within(dialog).getByRole('textbox', { name: 'Executive Summary' });
+        expect(summaryBox).toHaveValue('Saved summary.');
+        const web = within(dialog).getByRole('region', { name: 'Web' });
+        const milestonesBox = within(web).getByRole('textbox', { name: 'Milestones met' });
+        expect(milestonesBox).toHaveValue('Saved web milestones.');
+        expect(within(dialog).getByRole('status')).toHaveTextContent('All text saved');
+        expect(within(dialog).getByRole('button', { name: 'Save' })).toBeDisabled();
+
+        // Typing marks the box unsaved. Leaving the box saves that box alone.
+        await userEvent.type(milestonesBox, ' More.');
+        expect(within(dialog).getByRole('status')).toHaveTextContent('1 unsaved text box');
+        await userEvent.tab();
+        await waitFor(() => expect(savePresidentsSummary).toHaveBeenCalledTimes(1));
+        expect(savePresidentsSummary).toHaveBeenCalledWith('2025-2026-sfsu', {
+            areas: { web: { milestones: 'Saved web milestones. More.' } },
+        });
+        await waitFor(() => expect(within(dialog).getByRole('status')).toHaveTextContent('All text saved'));
+
+        // A failed save keeps the text and says so. The Save button retries.
+        savePresidentsSummary.mockRejectedValueOnce(new Error('offline'));
+        await userEvent.type(summaryBox, ' Edited.');
+        await userEvent.tab();
+        await waitFor(() => expect(within(dialog).getByRole('status')).toHaveTextContent(/could not save/i));
+        expect(summaryBox).toHaveValue('Saved summary. Edited.');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(savePresidentsSummary).toHaveBeenLastCalledWith('2025-2026-sfsu', {
+            executive_summary: 'Saved summary. Edited.',
+        }));
+        await waitFor(() => expect(within(dialog).getByRole('status')).toHaveTextContent('All text saved'));
+    }, 20000);
 
     it('shows the Create Campus Plan button when the GET returns 404', async () => {
         const err = new Error('Request failed with status code 404');

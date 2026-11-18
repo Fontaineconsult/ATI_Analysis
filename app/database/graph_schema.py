@@ -15,6 +15,7 @@ from app.data_config import (trajectory_choices, asset_classes, asset_scopes, ta
                              functions, component_kinds, coverage_domains, audiences, interface_provenances,
                              descriptor_kinds, query_categories, query_statuses, evidence_control_choices,
                              recommendation_statuses, concern_statuses, followup_statuses,
+                             presidents_summary_statuses, support_need_types, support_request_statuses,
                              evidence_requirement_levels, evidence_requirement_elements,
                              plan_statuses, ati_involvement_levels)
 
@@ -1204,6 +1205,12 @@ class CampusPlan(StructuredNode):
 
     presidents_report = RelationshipTo("Document", "has_presidents_report", cardinality=ZeroOrOne)
 
+    # The structured President's Summary Report for this plan's year. The
+    # `presidents_report` Document above is the generated file. This node holds
+    # the parts the file is generated from.
+    presidents_summary = RelationshipTo("PresidentsSummaryReport", "has_presidents_summary",
+                                        cardinality=ZeroOrOne)
+
     def serialize(self):
         return {
             "plan_identifier": self.plan_identifier,
@@ -1269,6 +1276,184 @@ class ProgressUpdate(StructuredNode):
             "update_date": self.update_date,
             "note": self.note,
             "trajectory": self.trajectory,
+        }
+
+
+class TopPriorityRel(StructuredRel):
+    """A PriorityAreaSummary's pick of one SuccessIndicator as a top priority
+    below Established (has_top_priority). The template allows up to three per
+    priority area, each with planned next steps."""
+    rank = IntegerProperty()          # 1-3, the order the report lists the picks in
+    next_steps = StringProperty()     # the planned next steps the report prints
+
+
+class PresidentsSummaryReport(StructuredNode):
+    """The President's Summary Report for one campus in one academic year. The
+    Chancellor's Office asks each campus to email the report to its president
+    each December (Guideline "2025-2026 ATI President's Summary Report").
+
+    One report exists per CampusPlan. Campus, academic year and executive
+    sponsor are read through the plan and are not repeated here.
+
+    The node stores only what the graph does not already hold, which is the
+    executive summary, the submission and the president's acknowledgment.
+    The report generator derives the rest at generation time.
+
+      Status at a glance   YSE status_is counts per working group, for this
+                           year and the previous year. Nothing freezes the
+                           counts. They follow the graph until the campus
+                           generates the report Document.
+      Priority areas       one PriorityAreaSummary per working group.
+      Support requested    the SupportRequest nodes linked by requests_support.
+
+    The generated file is the Document on CampusPlan.has_presidents_report.
+
+    queries/committees/create.py is the only sanctioned creation path, because
+    the has_presidents_summary edge from the CampusPlan is required.
+    """
+    unique_id = UniqueIdProperty()
+    report_identifier = StringProperty(unique_index=True)  # e.g. "2025-2026-sfsu-psr"
+
+    executive_summary = StringProperty()
+    # The "Support Requested from Leadership" section as the campus wrote it.
+    # SupportRequest nodes linked by requests_support are the structured form
+    # of the same requests. The prose is what the report prints.
+    support_requested_narrative = StringProperty()
+    status = StringProperty(choices=presidents_summary_statuses, default="draft")
+    date_submitted = DateProperty()
+
+    # The president's acknowledgment block at the end of the template.
+    acknowledged_date = DateProperty()
+    acknowledgment_comments = StringProperty()
+    acknowledged_by = RelationshipTo("Person", "acknowledged_by", cardinality=ZeroOrOne)
+
+    campus_plan = RelationshipFrom("CampusPlan", "has_presidents_summary", cardinality=ZeroOrOne)
+    prepared_by = RelationshipTo("Person", "prepared_by")
+    follows_template = RelationshipTo("Guideline", "follows_template", cardinality=ZeroOrOne)
+
+    priority_area_summaries = RelationshipTo("PriorityAreaSummary", "has_priority_area_summary")
+    support_requests = RelationshipTo("SupportRequest", "requests_support")
+
+    def serialize(self):
+        return {
+            "unique_id": self.unique_id,
+            "report_identifier": self.report_identifier,
+            "executive_summary": self.executive_summary,
+            "support_requested_narrative": self.support_requested_narrative,
+            "status": self.status,
+            "date_submitted": str(self.date_submitted) if self.date_submitted else None,
+            "acknowledged_date": str(self.acknowledged_date) if self.acknowledged_date else None,
+            "acknowledgment_comments": self.acknowledgment_comments,
+        }
+
+
+class PriorityAreaSummary(StructuredNode):
+    """One priority area section (Web, Instructional Materials or Procurement)
+    of a President's Summary Report.
+
+    The summarizes edge points at the WorkingGroupPlan whose progress the
+    section reports. Working group, campus and year are read through that plan.
+
+    The edges record what the campus chose to put in front of the president.
+    `highlights` selects the Accomplishments and completed Plans printed as
+    milestones met. `has_top_priority` selects up to three SuccessIndicators
+    below Established, with rank and next steps on the relationship. The
+    priority points at the SuccessIndicator, and the report reads the
+    indicator's current status from the campus YSE for the report year.
+    """
+    unique_id = UniqueIdProperty()
+    summary_identifier = StringProperty(unique_index=True)  # e.g. "2025-2026-sfsu-psr-web"
+
+    milestones_narrative = StringProperty()
+    # The "Top priorities below Established" prose the report prints. The
+    # has_top_priority edges record which indicators the prose is about.
+    priorities_narrative = StringProperty()
+    # Web only. The template asks whether the homepage, templates and
+    # high-traffic pages pass automated testing, which tool the campus used,
+    # and what the manual evaluation found. The scan counts are not linked
+    # here. The report reads them from the Metrics on the campus Tracking.
+    testing_statement = StringProperty()
+
+    report = RelationshipFrom("PresidentsSummaryReport", "has_priority_area_summary",
+                              cardinality=ZeroOrOne)
+    working_group_plan = RelationshipTo("WorkingGroupPlan", "summarizes", cardinality=ZeroOrOne)
+
+    highlighted_accomplishments = RelationshipTo("Accomplishment", "highlights")
+    highlighted_plans = RelationshipTo("Plan", "highlights")
+    top_priorities = RelationshipTo("SuccessIndicator", "has_top_priority", model=TopPriorityRel)
+
+    def serialize(self):
+        return {
+            "unique_id": self.unique_id,
+            "summary_identifier": self.summary_identifier,
+            "milestones_narrative": self.milestones_narrative,
+            "priorities_narrative": self.priorities_narrative,
+            "testing_statement": self.testing_statement,
+        }
+
+
+class SupportRequest(StructuredNode):
+    """A request the campus ATI program addresses to campus leadership. It
+    names what the program needs, why, and by when.
+
+    The distinction from its neighbours is who can close the request.
+
+      Concern         an issue with no defined path to resolution.
+      Recommendation  a change the program can make without leadership.
+      Query           a decision a working group owns.
+      SupportRequest  a need only leadership can meet (funding, staffing,
+                      policy, coordination across divisions).
+
+    A support request stands alone. Someone can raise one in a meeting months
+    before any report exists, and a later President's Summary Report includes
+    the request through requests_support. Several years' reports can include
+    the same node, which makes a request repeated across years queryable.
+
+    `arose_from` records provenance when a Concern or a Recommendation led to
+    the request. The edge does not change the status of either source node.
+
+    Support requests are records. They resolve through `status`, `response`
+    and `date_resolved`, and there is no delete path.
+
+    queries/committees/create.py is the only sanctioned creation path, because
+    the for_campus edge is required.
+    """
+    unique_id = UniqueIdProperty()
+
+    request = StringProperty(required=True)   # what the program needs, one sentence
+    rationale = StringProperty()              # why the need matters
+    needed_by = DateProperty()
+    need_type = StringProperty(choices=support_need_types)
+    status = StringProperty(choices=support_request_statuses, default="open")
+    response = StringProperty()               # what leadership answered
+    date_raised = DateProperty()
+    date_resolved = DateProperty()
+
+    for_campus = RelationshipTo("Campus", "for_campus", cardinality=ZeroOrOne)
+    raised_by = RelationshipTo("Person", "raised_by")
+
+    arose_from_concerns = RelationshipTo("Concern", "arose_from")
+    arose_from_recommendations = RelationshipTo("Recommendation", "arose_from")
+
+    # The indicators the request would unblock. Empty for a request that spans
+    # the whole program, such as a coordinator position.
+    supported_success_indicators = RelationshipTo("SuccessIndicator", "supports_success_indicator")
+
+    # The reports that included this request. Reverse of
+    # PresidentsSummaryReport.support_requests.
+    included_in_reports = RelationshipFrom("PresidentsSummaryReport", "requests_support")
+
+    def serialize(self):
+        return {
+            "unique_id": self.unique_id,
+            "request": self.request,
+            "rationale": self.rationale,
+            "needed_by": str(self.needed_by) if self.needed_by else None,
+            "need_type": self.need_type,
+            "status": self.status,
+            "response": self.response,
+            "date_raised": str(self.date_raised) if self.date_raised else None,
+            "date_resolved": str(self.date_resolved) if self.date_resolved else None,
         }
 
 

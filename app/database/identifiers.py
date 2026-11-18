@@ -74,6 +74,32 @@ def make_working_group_plan_identifier(academic_year: str, campus_abbrev: str, w
     return IDENTIFIER_SEPARATOR.join([academic_year, campus_abbrev, working_group_abbrev])
 
 
+PRESIDENTS_SUMMARY_SUFFIX = "psr"
+
+
+def make_presidents_summary_identifier(academic_year: str, campus_abbrev: str) -> str:
+    """
+    Build a PresidentsSummaryReport.report_identifier. One report exists per
+    CampusPlan, so the identifier is the plan identifier plus a fixed suffix.
+
+    Format:  '<year>-<campus_abbrev>-psr'
+    Example: '2025-2026-sfsu-psr'
+    """
+    return IDENTIFIER_SEPARATOR.join([academic_year, campus_abbrev, PRESIDENTS_SUMMARY_SUFFIX])
+
+
+def make_priority_area_summary_identifier(academic_year: str, campus_abbrev: str, working_group_abbrev: str) -> str:
+    """
+    Build a PriorityAreaSummary.summary_identifier. One summary exists per report
+    per indicator-carrying working group (web / pro / ins).
+
+    Format:  '<year>-<campus_abbrev>-psr-<working_group_abbrev>'
+    Example: '2025-2026-sfsu-psr-web'
+    """
+    return IDENTIFIER_SEPARATOR.join(
+        [academic_year, campus_abbrev, PRESIDENTS_SUMMARY_SUFFIX, working_group_abbrev])
+
+
 def make_asset_identifier(title_slug: str, locus: str) -> str:
     """
     Build an Asset.asset_identifier.
