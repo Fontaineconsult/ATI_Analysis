@@ -118,39 +118,78 @@ export const DataProvider = ({ children }) => {
         }
     }, [selectedYear, currentCampus]);
 
-    const loadData = async () => {
-        try {
-            setLoading(true);
-            // WG fetches are derived from the SSOT (one per dashboard group, in list order);
-            // the three non-WG fetches follow. All in one Promise.all to preserve concurrency.
-            const results = await Promise.all([
-                ...WORKING_GROUP_LIST.map((w) => fetchPrimaryData(w.slug, selectedYear, currentCampus)),
-                fetchCurrentYearIndicator(selectedYear),
-                fetchTrends(year_difference(selectedYear), selectedYear, currentCampus),
-                fetchAllImplementations()
-            ]);
-            const wgResults = results.slice(0, WORKING_GROUP_LIST.length);
-            const [indicatorsData, yoyTrends, implementationsData] = results.slice(WORKING_GROUP_LIST.length);
-            const wgData = Object.fromEntries(WORKING_GROUP_LIST.map((w, i) => [w.dataKey, wgResults[i].data]));
+    // Run every fetch at once and keep the ones that succeed. Promise.all failed the
+    // whole load when any one request failed, which left the dashboard empty. Each
+    // request is { key, label, run, pick, empty }: pick turns a response into the state
+    // value, and empty is the value the key starts with.
+    //
+    // onFailure says what a failed key gets. 'reset' sets it to empty, for a full load
+    // after a campus or year change, so the page never shows one campus's data next to
+    // another's. 'keep' leaves the key out of the update, for a refresh of the same
+    // campus and year, so the last good value stays on screen.
+    const settleRequests = async (requests, onFailure) => {
+        const outcomes = await Promise.allSettled(requests.map((r) => r.run()));
+        const update = {};
+        const failures = [];
+        outcomes.forEach((outcome, i) => {
+            const { key, label, pick, empty } = requests[i];
+            if (outcome.status === 'fulfilled') {
+                update[key] = pick(outcome.value);
+            } else {
+                failures.push({ label, message: outcome.reason?.message || String(outcome.reason) });
+                if (onFailure === 'reset') update[key] = empty;
+            }
+        });
+        return { update, failures };
+    };
 
-            setData({
-                ...wgData,
-                indicators: indicatorsData.data,
-                yoyTrends: yoyTrends.data,
-                implementations: implementationsData.status?.data || implementationsData.data || {}
-            });
+    const reportFailures = (title, failures) => {
+        if (failures.length === 0) return;
+        const description = failures.map((f) => `${f.label}: ${f.message}`).join('\n');
+        setError(description);
+        toast({
+            title,
+            description: `${failures.length} of the dashboard requests failed. ${description}`,
+            status: "error",
+            duration: 6000,
+            isClosable: true,
+        });
+    };
+
+    const pickImplementations = (res) => res.status?.data || res.data || {};
+
+    const workingGroupRequests = () => WORKING_GROUP_LIST.map((w) => ({
+        key: w.dataKey,
+        label: w.name,
+        run: () => fetchPrimaryData(w.slug, selectedYear, currentCampus),
+        pick: (res) => res.data,
+        empty: null,
+    }));
+
+    const implementationsRequest = () => ({
+        key: 'implementations',
+        label: 'Implementations',
+        run: () => fetchAllImplementations(),
+        pick: pickImplementations,
+        empty: {},
+    });
+
+    const loadData = async () => {
+        setLoading(true);
+        try {
+            const { update, failures } = await settleRequests([
+                ...workingGroupRequests(),
+                { key: 'indicators', label: 'Indicators', run: () => fetchCurrentYearIndicator(selectedYear), pick: (res) => res.data, empty: null },
+                { key: 'yoyTrends', label: 'Trends', run: () => fetchTrends(year_difference(selectedYear), selectedYear, currentCampus), pick: (res) => res.data, empty: undefined },
+                implementationsRequest(),
+            ], 'reset');
+
+            setData((prevData) => ({ ...prevData, ...update }));
+            if (failures.length === 0) setError(null);
+            reportFailures("Some dashboard data did not load.", failures);
 
             // Increment version to trigger re-renders
             setDataVersion(v => v + 1);
-        } catch (err) {
-            setError(err.message);
-            toast({
-                title: "Error loading data.",
-                description: err.message,
-                status: "error",
-                duration: 3000,
-                isClosable: true,
-            });
         } finally {
             setLoading(false);
         }
@@ -225,33 +264,19 @@ export const DataProvider = ({ children }) => {
     const refreshImplementations = async () => {
         try {
             setUpdating(true);
-            const results = await Promise.all([
-                ...WORKING_GROUP_LIST.map((w) => fetchPrimaryData(w.slug, selectedYear, currentCampus)),
-                fetchAllImplementations()
-            ]);
-            const wgResults = results.slice(0, WORKING_GROUP_LIST.length);
-            const implementationsData = results[WORKING_GROUP_LIST.length];
-            const wgData = Object.fromEntries(WORKING_GROUP_LIST.map((w, i) => [w.dataKey, wgResults[i].data]));
+            const { update, failures } = await settleRequests([
+                ...workingGroupRequests(),
+                implementationsRequest(),
+            ], 'keep');
 
-            setData((prevData) => ({
-                ...prevData,
-                ...wgData,
-                implementations: implementationsData.status?.data || implementationsData.data || {}
-            }));
+            setData((prevData) => ({ ...prevData, ...update }));
 
-            // A mutation just happened — drop cached reports so the next View refetches.
+            // A mutation just happened, so drop cached reports and the next View refetches.
             clearReportCache();
 
             // Increment version to trigger re-renders
             setDataVersion(v => v + 1);
-        } catch (err) {
-            toast({
-                title: "Error refreshing implementations.",
-                description: err.message,
-                status: "error",
-                duration: 3000,
-                isClosable: true,
-            });
+            reportFailures("Some implementation data did not refresh.", failures);
         } finally {
             setUpdating(false);
         }

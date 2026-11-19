@@ -17,9 +17,29 @@ export const registerUnauthorizedHandler = (fn) => {
     unauthorizedHandler = fn;
 };
 
+// A GET that fails with no response at all (the server reset the HTTP/2 stream or
+// dropped the connection) is sent once more after a short pause. Only GETs qualify,
+// because a repeated read cannot change data. A request the caller cancelled is never
+// retried, and a request that already had its retry is not retried a second time.
+export const RETRY_DELAY_MS = 400;
+
+export const shouldRetry = (error) => {
+    const config = error?.config;
+    if (!config || config.__atiRetried) return false;
+    if ((config.method || 'get').toLowerCase() !== 'get') return false;
+    if (error.response) return false;
+    if (axios.isCancel?.(error) || error.code === 'ERR_CANCELED') return false;
+    return true;
+};
+
 axios.interceptors.response.use(
     (response) => response,
-    (error) => {
+    async (error) => {
+        if (shouldRetry(error)) {
+            error.config.__atiRetried = true;
+            await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+            return axios.request(error.config);
+        }
         const status = error?.response?.status;
         const url = error?.config?.url || '';
         // /me and /login legitimately return 401 for "anonymous"/"bad creds" —
