@@ -49,7 +49,7 @@ def create_app(config_object=None):
     configure_logging()
     from flask import Flask
     from flask_cors import CORS
-    from neomodel import get_config, db
+    from neomodel import get_config
     from app.endpoints.data_api import data_api_endpoints
     from app.endpoints.react_endpoints import react_pages
     from app.auth import auth_endpoints
@@ -76,8 +76,11 @@ def create_app(config_object=None):
     app.config['AUTH_ADMINS'] = parse_admins(app.config['AUTH_ADMINS'])
     app.config['AUTH_ALLOWED_USERS'] = parse_admins(app.config['AUTH_ALLOWED_USERS'])
 
-    # neomodel connection config, driven by app.config (set once per worker; the
-    # @before_request guard below opens the actual connection).
+    # neomodel connection config, driven by app.config and set once per worker.
+    # neomodel opens one driver from database_url on the first query and reuses it
+    # for the life of the worker. There is deliberately no per-request connect hook:
+    # the old one tested hasattr(db, 'connection'), an attribute neomodel 6 does not
+    # have, so it built a new driver on every request and never closed the old one.
     get_config().database_name = app.config['NEO4J_DATABASE']
     get_config().database_url = app.config['DATABASE_URL']
 
@@ -88,11 +91,6 @@ def create_app(config_object=None):
 
     # Logging (10 MB rotating file + stdout/stderr funnel) is configured at the top of
     # create_app() via app.logging_config.configure_logging().
-
-    @app.before_request
-    def initialize():
-        if not hasattr(db, 'connection'):
-            db.set_connection(app.config['DATABASE_URL'])
 
     # Route protection: every data-api request passes through the auth guard
     # (a no-op while AUTH_ENFORCED is off). Attached here rather than in

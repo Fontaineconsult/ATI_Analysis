@@ -3762,8 +3762,8 @@ def set_connection():
 
     Sources DB config from the single gateway (web.config in production, .env in
     dev), so a host script reads the same place the web app does. The Flask app
-    does NOT use this — create_app() sets the connection from app.config and the
-    per-request guard calls neomodel's db.set_connection().
+    does not use this. create_app() sets the same two config values from app.config,
+    and neomodel opens the driver on the first query.
     """
     from neomodel import get_config
     from app.config_gateway import config
