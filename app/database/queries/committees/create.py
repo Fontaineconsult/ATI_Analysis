@@ -1,14 +1,26 @@
 #
 # COMMITTEE CREATE QUERIES
 #
+import re
+from datetime import date
+
+from neomodel import db
+
 from app.database.graph_schema import *
 from app.database.identifiers import (
     make_campus_plan_identifier,
     make_presidents_summary_identifier,
     make_priority_area_summary_identifier,
+    make_report_suggestion_identifier,
     make_working_group_plan_identifier,
 )
-from app.data_config import working_group_names, working_group_abbrevs, presidents_summary_areas
+from app.data_config import (
+    working_group_names,
+    working_group_abbrevs,
+    presidents_summary_areas,
+    presidents_summary_sections,
+    report_suggestion_source_labels,
+)
 from app.endpoints.data_api.errors.custom_exceptions import (
     CrudError,
     NotFoundError,
@@ -205,3 +217,94 @@ def get_or_create_priority_area_summary(plan_identifier: str, working_group_abbr
         return summary
     except Exception as e:
         raise CrudError(f"Failed to create PriorityAreaSummary {summary_identifier!r}: {e}")
+
+
+# A suggestion slug is lowercase kebab-case, so the identifier it is part of
+# stays readable and SEGMENT_SEPARATOR ('--') cannot appear inside it.
+_SUGGESTION_SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+# The source labels as a Cypher label disjunction (':Plan|Accomplishment|...').
+# Built from the data_config allowlist, never from caller input.
+_SUGGESTION_SOURCE_PATTERN = ":" + "|".join(report_suggestion_source_labels)
+
+
+def create_report_suggestion(
+    plan_identifier: str,
+    section: str,
+    slug: str,
+    idea: str,
+    source_unique_ids: list,
+    basis: str = None,
+) -> ReportSuggestion:
+    """
+    Create one ReportSuggestion on a campus plan's President's Summary Report,
+    or improve the suggestion that already has the same identifier. The report
+    is created on first use.
+
+    Connects the required edges:
+      - PresidentsSummaryReport -[:has_suggestion]-> ReportSuggestion
+      - ReportSuggestion -[:drawn_from]-> each source node (one at minimum)
+
+    The identifier is '<report_identifier>--<section>--<slug>'. A second call
+    with the same section and slug updates idea, basis and date_generated, and
+    replaces the drawn_from set with the sources given. It never creates a
+    second node, which is how a re-run of the skill avoids duplicates.
+
+    `source_unique_ids` are unique_ids of nodes whose label is in
+    data_config.report_suggestion_source_labels. `basis` is optional.
+
+    Raises ValidationError on a section outside presidents_summary_sections, a
+    slug that is not kebab-case, a blank idea, or an empty source list. Raises
+    NotFoundError if the CampusPlan is missing or a source id matches no node
+    with an allowed label. Raises CrudError on a write failure.
+    """
+    if section not in presidents_summary_sections:
+        raise ValidationError(f"section must be one of {presidents_summary_sections}; got {section!r}")
+    if not isinstance(slug, str) or not _SUGGESTION_SLUG.match(slug):
+        raise ValidationError(f"slug must be lowercase kebab-case; got {slug!r}")
+    if not isinstance(idea, str) or not idea.strip():
+        raise ValidationError("idea must be a non-empty string")
+    source_ids = list(dict.fromkeys(source_unique_ids or []))
+    if not source_ids:
+        raise ValidationError("A suggestion needs at least one source node")
+
+    # Every source must exist before anything is written.
+    rows, _ = db.cypher_query(
+        f"MATCH (n{_SUGGESTION_SOURCE_PATTERN}) WHERE n.unique_id IN $ids RETURN n.unique_id",
+        {"ids": source_ids},
+    )
+    missing = sorted(set(source_ids) - {row[0] for row in rows})
+    if missing:
+        raise NotFoundError(
+            f"No node with a label in {report_suggestion_source_labels} has unique_id {missing}"
+        )
+
+    report = get_or_create_presidents_summary(plan_identifier)
+    suggestion_identifier = make_report_suggestion_identifier(report.report_identifier, section, slug)
+    try:
+        suggestion = ReportSuggestion.nodes.get_or_none(suggestion_identifier=suggestion_identifier)
+        if suggestion is None:
+            suggestion = ReportSuggestion(suggestion_identifier=suggestion_identifier, section=section)
+        suggestion.idea = idea.strip()
+        suggestion.basis = basis.strip() if isinstance(basis, str) and basis.strip() else None
+        suggestion.date_generated = date.today()
+        suggestion.save()
+        if not report.suggestions.is_connected(suggestion):
+            report.suggestions.connect(suggestion)
+
+        # Replace the source set. A source dropped from the list loses its edge.
+        db.cypher_query(
+            f"""
+            MATCH (s:ReportSuggestion {{suggestion_identifier: $sid}})
+            OPTIONAL MATCH (s)-[stale:drawn_from]->(old)
+            WHERE NOT old.unique_id IN $ids
+            DELETE stale
+            WITH DISTINCT s
+            MATCH (n{_SUGGESTION_SOURCE_PATTERN}) WHERE n.unique_id IN $ids
+            MERGE (s)-[:drawn_from]->(n)
+            """,
+            {"sid": suggestion_identifier, "ids": source_ids},
+        )
+        return suggestion
+    except Exception as e:
+        raise CrudError(f"Failed to create ReportSuggestion {suggestion_identifier!r}: {e}")

@@ -16,6 +16,7 @@ from app.data_config import (trajectory_choices, asset_classes, asset_scopes, ta
                              descriptor_kinds, query_categories, query_statuses, evidence_control_choices,
                              recommendation_statuses, concern_statuses, followup_statuses,
                              presidents_summary_statuses, support_need_types, support_request_statuses,
+                             presidents_summary_sections,
                              evidence_requirement_levels, evidence_requirement_elements,
                              plan_statuses, ati_involvement_levels)
 
@@ -1336,6 +1337,8 @@ class PresidentsSummaryReport(StructuredNode):
 
     priority_area_summaries = RelationshipTo("PriorityAreaSummary", "has_priority_area_summary")
     support_requests = RelationshipTo("SupportRequest", "requests_support")
+    # Ideas the /report-suggestions skill generated for this report's text boxes.
+    suggestions = RelationshipTo("ReportSuggestion", "has_suggestion")
 
     def serialize(self):
         return {
@@ -1463,6 +1466,66 @@ class SupportRequest(StructuredNode):
             "response": self.response,
             "date_raised": str(self.date_raised) if self.date_raised else None,
             "date_resolved": str(self.date_resolved) if self.date_resolved else None,
+        }
+
+
+class ReportSuggestion(StructuredNode):
+    """One idea for one text box of a President's Summary Report. The
+    /report-suggestions skill reads the graph for a campus and year and writes
+    these, so a person drafting the report starts from what the record holds
+    and not from a blank box.
+
+    A suggestion is an idea to pursue, not prose. People write every sentence
+    of the report. `idea` names one thing worth saying in one short sentence,
+    and the app never copies an idea into a text box.
+
+    `section` names the text box, with a key from
+    data_config.presidents_summary_sections ('executive_summary',
+    'web.milestones'). The modal lists each suggestion under that box.
+
+    Every suggestion points at one or more nodes already in the graph through
+    drawn_from, so a reader can open what the idea came from. A source can be
+    structured work, such as a finished Plan, or a MeetingMinutes node when the
+    idea came from something said in a meeting that no structured node holds.
+    The allowed labels are data_config.report_suggestion_source_labels. The
+    targets are heterogeneous, so the edges are written and read in Cypher
+    (queries/committees) and are not declared here, the same way
+    Principle.derives_from is handled.
+
+    `basis` is optional. It adds what the source alone does not say, such as
+    the passage of the minutes the idea came from. A suggestion that points at
+    a finished Plan needs no basis.
+
+    Suggestions have no status. A re-run of the skill MERGEs on
+    suggestion_identifier, improves an idea that already exists, adds a new
+    one, and deletes one whose source no longer supports it. The modal has a
+    toggle that hides every idea for a reader who wants only the text boxes.
+
+    create_report_suggestion in queries/committees/create.py is the sanctioned
+    creation path, because the has_suggestion edge from the report and one
+    drawn_from edge are required. The skill writes the Cypher twin of that
+    function.
+    """
+    unique_id = UniqueIdProperty()
+    # '<report_identifier>--<section>--<slug>', built by
+    # identifiers.make_report_suggestion_identifier.
+    suggestion_identifier = StringProperty(unique_index=True)
+
+    section = StringProperty(choices={key: key for key in presidents_summary_sections})
+    idea = StringProperty(required=True)      # one short sentence naming what to pursue
+    basis = StringProperty()                  # optional detail the source does not carry
+    date_generated = DateProperty()           # when the skill last wrote or improved the idea
+
+    report = RelationshipFrom("PresidentsSummaryReport", "has_suggestion", cardinality=ZeroOrOne)
+
+    def serialize(self):
+        return {
+            "unique_id": self.unique_id,
+            "suggestion_identifier": self.suggestion_identifier,
+            "section": self.section,
+            "idea": self.idea,
+            "basis": self.basis,
+            "date_generated": str(self.date_generated) if self.date_generated else None,
         }
 
 

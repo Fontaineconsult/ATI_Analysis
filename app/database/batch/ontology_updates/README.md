@@ -18,6 +18,8 @@ content vs. the WCAG-EM text.
 | `06_governance_doc_types.cypher` | `node_type:Law`, `Case`, `Directive`, `ExternalPolicy`, `Memo` |
 | `07_principles_grounding.cypher` | grounds + activates two inert principles (`derives_from` / `shapes` edges) |
 | `08_taap_form_fields.cypher` | `node_type:TAAP` form mapping (guarded append), `field:TAAP.*` for every form-derived field, `field_value:*` for the checkbox and grade vocabularies, `rel_type:*` for the new TAAP edges; outcome values get the form wording appended |
+| `09_presidents_summary_report.cypher` | `node_type:PresidentsSummaryReport`, `PriorityAreaSummary`, `SupportRequest`; `field:*` for all three; `field_value:need_type.*`; `rel_type:*` for their edges; guarded appends to `node_type:CampusPlan` and `rel_type:prepared_by` |
+| `10_report_suggestion.cypher` | `node_type:ReportSuggestion`, `field:ReportSuggestion.*`, `rel_type:has_suggestion`, `rel_type:drawn_from` |
 
 ## Conventions
 

@@ -7,6 +7,8 @@ from app.data_config import (
     working_group_names,
     presidents_summary_areas,
     presidents_summary_area_fields,
+    presidents_summary_sections,
+    report_suggestion_source_labels,
 )
 from app.database.graph_schema import *
 from app.database.identifiers import make_campus_plan_identifier, previous_academic_year
@@ -136,7 +138,59 @@ def serialize_presidents_summary(plan):
         "executive_summary": report.executive_summary,
         "support_requested": report.support_requested_narrative,
         "areas": areas,
+        "suggestions": _fetch_report_suggestions(report.report_identifier),
     }
+
+
+# Every suggestion on a report with the nodes each one is drawn from. A source's
+# display name is the first naming property its label has. `label` is the
+# source's label from the allowlist, so a multi-label node reports the label
+# that made it a valid source. MeetingMinutes and dated sources also return
+# their date, which the modal prints beside the name.
+_REPORT_SUGGESTIONS_QUERY = """
+    MATCH (:PresidentsSummaryReport {report_identifier: $report_identifier})
+          -[:has_suggestion]->(s:ReportSuggestion)
+    OPTIONAL MATCH (s)-[:drawn_from]->(src)
+    WITH s, src,
+         head([l IN labels(src) WHERE l IN $source_labels]) AS src_label
+    ORDER BY src_label, src.unique_id
+    WITH s, [x IN collect(
+             CASE WHEN src IS NULL THEN null ELSE {
+                 label: src_label,
+                 unique_id: src.unique_id,
+                 name: coalesce(src.name, src.title, src.composite_key, src.year_identifier,
+                                src.concern, src.recommendation, src.question, src.description),
+                 date: toString(coalesce(src.meeting_date, src.completed_date, src.measured_on))
+             } END) WHERE x IS NOT NULL] AS sources
+    RETURN s, sources
+"""
+
+
+def _fetch_report_suggestions(report_identifier: str) -> list:
+    """
+    The report's suggestions as a flat list, ordered by text box (in
+    presidents_summary_sections order) and then by identifier.
+
+      [{"unique_id", "suggestion_identifier", "section", "idea", "basis",
+        "date_generated", "sources": [{"label", "unique_id", "name", "date"}]}]
+    """
+    results, _ = db.cypher_query(
+        _REPORT_SUGGESTIONS_QUERY,
+        {"report_identifier": report_identifier, "source_labels": report_suggestion_source_labels},
+    )
+    suggestions = []
+    for node, sources in results:
+        data = ReportSuggestion.inflate(node).serialize()
+        data["sources"] = sources
+        suggestions.append(data)
+
+    def order(s):
+        section = s["section"]
+        rank = (presidents_summary_sections.index(section)
+                if section in presidents_summary_sections else len(presidents_summary_sections))
+        return (rank, s["suggestion_identifier"] or "")
+
+    return sorted(suggestions, key=order)
 
 
 # Cypher for the per-WGP plan surfacing query. Walks

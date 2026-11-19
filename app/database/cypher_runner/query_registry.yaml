@@ -1124,3 +1124,246 @@
            t.outcome AS outcome, t.taap_status AS status, toString(t.review_due) AS review_due,
            round(score, 2) AS score
     ORDER BY score DESC, t.title
+
+# ---------------------------------------------------------------------------
+# PRESIDENT'S SUMMARY REPORT  (CampusPlan -[:has_presidents_summary]->
+#   PresidentsSummaryReport -[:has_suggestion]-> ReportSuggestion
+#   -[:drawn_from]-> Plan | Accomplishment | YearSuccessEvidence | ... | MeetingMinutes)
+# ---------------------------------------------------------------------------
+# The reads the /report-suggestions skill runs for one campus and year. Each
+# returns the unique_id of every node it lists, because a suggestion points at
+# its sources by unique_id. The three report areas are Web, Instructional
+# Materials and Procurement.
+- name: report_suggestions_for_report
+  category: presidents_report
+  description: >-
+    Every suggestion already on one campus's President's Summary Report for one
+    year, with the text box it belongs to and the nodes it is drawn from. Run
+    this FIRST on any /report-suggestions pass. A candidate that matches an
+    existing suggestion (same box and the same sources, or the same idea in
+    other words) improves that suggestion under its existing identifier and
+    does not become a second node. Also returns the saved text of the report,
+    so an idea the prose already covers is not suggested again. Returns no rows
+    when the report has no suggestions, and report_exists tells an empty report
+    apart from a missing one.
+  mode: read
+  params: [campus_abbreviation, academic_year]   # e.g. "sfsu", "2025-2026"
+  cypher: |
+    MATCH (cp:CampusPlan {plan_identifier: $academic_year + '-' + $campus_abbreviation})
+    OPTIONAL MATCH (cp)-[:has_presidents_summary]->(r:PresidentsSummaryReport)
+    OPTIONAL MATCH (r)-[:has_suggestion]->(s:ReportSuggestion)
+    OPTIONAL MATCH (s)-[:drawn_from]->(src)
+    WITH cp, r, s, collect(CASE WHEN src IS NULL THEN null ELSE
+           {label: labels(src)[0], unique_id: src.unique_id,
+            name: coalesce(src.name, src.title, src.composite_key, src.year_identifier,
+                           src.concern, src.recommendation, src.question, src.description)} END) AS sources
+    RETURN cp.plan_identifier AS plan_identifier,
+           r IS NOT NULL AS report_exists,
+           r.report_identifier AS report_identifier,
+           s.suggestion_identifier AS suggestion_identifier,
+           s.section AS section, s.idea AS idea, s.basis AS basis,
+           toString(s.date_generated) AS date_generated, sources
+    ORDER BY section, suggestion_identifier
+
+- name: report_text_for_report
+  category: presidents_report
+  description: >-
+    The saved prose of one campus's President's Summary Report: the executive
+    summary, the support requested text, and each area's milestones, priorities
+    and testing text. One row per text box that has text. Read it before
+    suggesting, so an idea the writers already covered is not suggested again.
+  mode: read
+  params: [campus_abbreviation, academic_year]
+  cypher: |
+    MATCH (:CampusPlan {plan_identifier: $academic_year + '-' + $campus_abbreviation})
+          -[:has_presidents_summary]->(r:PresidentsSummaryReport)
+    OPTIONAL MATCH (r)-[:has_priority_area_summary]->(a:PriorityAreaSummary)
+    WITH r, collect(a) AS areas
+    UNWIND [{section: 'executive_summary', text: r.executive_summary},
+            {section: 'support_requested', text: r.support_requested_narrative}]
+           + reduce(acc = [], a IN areas | acc + [
+               {section: split(a.summary_identifier, '-psr-')[1] + '.milestones', text: a.milestones_narrative},
+               {section: split(a.summary_identifier, '-psr-')[1] + '.priorities', text: a.priorities_narrative},
+               {section: split(a.summary_identifier, '-psr-')[1] + '.testing', text: a.testing_statement}]) AS box
+    WITH box WHERE box.text IS NOT NULL
+    RETURN box.section AS section, box.text AS text
+    ORDER BY section
+
+- name: report_inputs_indicators
+  category: presidents_report
+  description: >-
+    One row per success indicator in the three report areas for one campus and
+    year: status level this year and last year, the change between them
+    (positive = rose), whether a working group plan prioritizes the indicator,
+    how many campus-plan Plans further it, and how many open Concerns and
+    Recommendations it has. The source for milestone ideas (an indicator that
+    rose), priority ideas (prioritized and below Established, or regressed),
+    and support ideas (prioritized with no plan). yse_unique_id is the node a
+    suggestion about the indicator points at. status_value runs 0 (Not Started)
+    to 5 (Optimizing), and Established is 3.
+  mode: read
+  params: [campus_abbreviation, academic_year, previous_year]   # e.g. "sfsu", "2025-2026", "2024-2025"
+  cypher: |
+    MATCH (wg:ATIWorkingGroup)-[:responsible_for]->(:Goal)-[:supported_by]->(si:SuccessIndicator)
+    WHERE wg.name IN ['Web', 'Instructional Materials', 'Procurement']
+      AND coalesce(si.removed, false) = false
+    MATCH (yse:YearSuccessEvidence)-[:tracks]->(si)
+    WHERE (yse)-[:evidence_at_campus]->(:Campus {abbreviation: $campus_abbreviation})
+      AND (yse)-[:evidence_in_year]->(:AcademicYear {name: $academic_year})
+    OPTIONAL MATCH (yse)-[:status_is]->(sl:StatusLevel)
+    OPTIONAL MATCH (prev:YearSuccessEvidence)-[:tracks]->(si)
+    WHERE (prev)-[:evidence_at_campus]->(:Campus {abbreviation: $campus_abbreviation})
+      AND (prev)-[:evidence_in_year]->(:AcademicYear {name: $previous_year})
+    OPTIONAL MATCH (prev)-[:status_is]->(psl:StatusLevel)
+    WITH wg, si, yse, sl, psl,
+         EXISTS { MATCH (wgp:WorkingGroupPlan)-[:prioritizes_success_indicator]->(si)
+                  WHERE wgp.plan_identifier STARTS WITH $academic_year + '-' + $campus_abbreviation + '-' } AS prioritized,
+         COUNT { MATCH (p:Plan)-[:furthers_yse]->(yse) WHERE p.is_campus_plan = true } AS plan_count,
+         COUNT { MATCH (yse)-[:has_concern]->(c:Concern) WHERE c.status = 'open' } AS open_concerns,
+         COUNT { MATCH (yse)-[:has_recommendation]->(rec:Recommendation) WHERE rec.status = 'open' } AS open_recommendations
+    RETURN wg.name AS working_group, si.composite_key AS indicator,
+           si.success_indicator AS indicator_text, yse.unique_id AS yse_unique_id,
+           sl.status_level AS status, psl.status_level AS previous_status,
+           toInteger(sl.status_value) - toInteger(psl.status_value) AS change,
+           prioritized, plan_count, open_concerns, open_recommendations
+    ORDER BY working_group, indicator
+
+- name: report_inputs_plans
+  category: presidents_report
+  description: >-
+    The campus-plan Plans behind one campus's report year, one row per plan and
+    working group, with status, completion date and notes, and the indicators
+    each plan furthers. A completed plan is the plainest milestone the report
+    can cite, and a plan in progress is work under way. Abandoned and on-hold
+    plans are returned too, because a stalled plan can be the reason for a
+    support request. A plan reaches a campus through the evidence it furthers,
+    so one plan can appear under two working groups.
+  mode: read
+  params: [campus_abbreviation, academic_year]
+  cypher: |
+    MATCH (p:Plan)-[:furthers_yse]->(yse:YearSuccessEvidence)
+    WHERE p.is_campus_plan = true
+      AND (yse)-[:evidence_at_campus]->(:Campus {abbreviation: $campus_abbreviation})
+      AND (yse)-[:evidence_in_year]->(:AcademicYear {name: $academic_year})
+    MATCH (yse)-[:tracks]->(si:SuccessIndicator)<-[:supported_by]-(:Goal)<-[:responsible_for]-(wg:ATIWorkingGroup)
+    OPTIONAL MATCH (p)-[:in_academic_year]->(py:AcademicYear)
+    OPTIONAL MATCH (p)-[:completed_in_year]->(cy:AcademicYear)
+    WITH wg, p, py, cy, collect(DISTINCT si.composite_key) AS indicators
+    RETURN wg.name AS working_group, p.unique_id AS plan_unique_id, p.name AS name,
+           p.description AS description,
+           CASE WHEN coalesce(p.abandoned, false) THEN 'Abandoned' ELSE p.plan_status END AS status,
+           py.name AS plan_year, cy.name AS completed_year,
+           toString(p.completed_date) AS completed_date,
+           p.completion_notes AS completion_notes, p.abandoned_notes AS abandoned_notes,
+           indicators
+    ORDER BY working_group, status, name
+
+- name: report_inputs_accomplishments
+  category: presidents_report
+  description: >-
+    Accomplishments that advance one campus's evidence for one year, with the
+    plan each was achieved through and the indicators it advances. An
+    Accomplishment is created when a Plan is marked Completed, so most rows
+    restate a completed plan. A row with no plan is an accomplishment someone
+    recorded by hand, and report_inputs_plans does not show those.
+  mode: read
+  params: [campus_abbreviation, academic_year]
+  cypher: |
+    MATCH (a:Accomplishment)-[:advances_yse]->(yse:YearSuccessEvidence)
+    WHERE (yse)-[:evidence_at_campus]->(:Campus {abbreviation: $campus_abbreviation})
+      AND (yse)-[:evidence_in_year]->(:AcademicYear {name: $academic_year})
+    MATCH (yse)-[:tracks]->(si:SuccessIndicator)<-[:supported_by]-(:Goal)<-[:responsible_for]-(wg:ATIWorkingGroup)
+    OPTIONAL MATCH (a)-[:achieved_through]->(p:Plan)
+    WITH wg, a, p, collect(DISTINCT si.composite_key) AS indicators
+    RETURN wg.name AS working_group, a.unique_id AS accomplishment_unique_id,
+           a.name AS name, a.description AS description,
+           p.unique_id AS plan_unique_id, p.name AS plan_name, indicators
+    ORDER BY working_group, name
+
+- name: report_inputs_open_issues
+  category: presidents_report
+  description: >-
+    Open Concerns and open Recommendations on one campus's evidence for one
+    year, in the three report areas. The source for support requested ideas (an
+    issue only leadership can settle) and for priority ideas (a stated change
+    nobody has made). A Concern has no defined path to resolution yet. A
+    Recommendation states the change. Read `detail` before suggesting, because
+    most issues are for the program to fix and do not belong in a request to
+    the president.
+  mode: read
+  params: [campus_abbreviation, academic_year]
+  cypher: |
+    MATCH (yse:YearSuccessEvidence)-[:tracks]->(si:SuccessIndicator)<-[:supported_by]-(:Goal)<-[:responsible_for]-(wg:ATIWorkingGroup)
+    WHERE wg.name IN ['Web', 'Instructional Materials', 'Procurement']
+      AND (yse)-[:evidence_at_campus]->(:Campus {abbreviation: $campus_abbreviation})
+      AND (yse)-[:evidence_in_year]->(:AcademicYear {name: $academic_year})
+    CALL (yse) {
+        MATCH (yse)-[:has_concern]->(c:Concern) WHERE c.status = 'open'
+        RETURN 'Concern' AS kind, c.unique_id AS unique_id, c.concern AS text,
+               c.detail AS detail, toString(c.date_raised) AS dated
+        UNION ALL
+        MATCH (yse)-[:has_recommendation]->(r:Recommendation) WHERE r.status = 'open'
+        RETURN 'Recommendation' AS kind, r.unique_id AS unique_id, r.recommendation AS text,
+               r.detail AS detail, toString(r.date_created) AS dated
+    }
+    RETURN wg.name AS working_group, si.composite_key AS indicator, kind, unique_id, text, detail, dated
+    ORDER BY working_group, indicator, kind, dated
+
+- name: report_inputs_metrics
+  category: presidents_report
+  description: >-
+    Metrics on the Trackings that evidence one campus's indicators for one
+    year, with the indicators each Tracking evidences. The source for the Web
+    section's automated and manual testing ideas: the scan tool is the Tracking
+    and the counts are its Metrics. A tracked count hangs on the Tracking, not
+    on the YSE.
+  mode: read
+  params: [campus_abbreviation, academic_year]
+  cypher: |
+    MATCH (t:Tracking)-[:is_evidence_for]->(yse:YearSuccessEvidence)
+    WHERE (yse)-[:evidence_at_campus]->(:Campus {abbreviation: $campus_abbreviation})
+      AND (yse)-[:evidence_in_year]->(:AcademicYear {name: $academic_year})
+    MATCH (yse)-[:tracks]->(si:SuccessIndicator)
+    WITH t, collect(DISTINCT si.composite_key) AS indicators
+    OPTIONAL MATCH (t)-[:has_metric]->(m:Metric)
+    RETURN t.unique_id AS tracking_unique_id, t.title AS tracking, indicators,
+           m.unique_id AS metric_unique_id, m.name AS metric, m.metric_type AS metric_type,
+           m.single_value AS value, toString(m.measured_on) AS measured_on,
+           m.description AS description
+    ORDER BY tracking, measured_on DESC
+
+- name: report_inputs_minutes
+  category: presidents_report
+  description: >-
+    Meeting minutes recorded under one campus's working group plans for one
+    year, newest first, with how long each body is and how many Notes hang off
+    it. A listing only. Read each body in full with report_inputs_minutes_body
+    before deriving an idea from it, because a meeting holds things no
+    structured node records, such as a need someone voiced or a milestone
+    nobody wrote up as a Plan. Minutes are a valid source for a suggestion.
+  mode: read
+  params: [campus_abbreviation, academic_year]
+  cypher: |
+    MATCH (m:MeetingMinutes)-[:minutes_under_plan]->(wgp:WorkingGroupPlan)-[:for_working_group]->(wg:ATIWorkingGroup)
+    WHERE wgp.plan_identifier STARTS WITH $academic_year + '-' + $campus_abbreviation + '-'
+    RETURN m.unique_id AS minutes_unique_id, m.title AS title,
+           toString(m.meeting_date) AS meeting_date, wg.name AS working_group,
+           size(coalesce(m.content, '')) AS body_chars,
+           COUNT { (m)-[:has_note]->(:Note) } AS notes
+    ORDER BY meeting_date DESC, title
+
+- name: report_inputs_minutes_body
+  category: presidents_report
+  description: >-
+    The full body of one MeetingMinutes node and the Notes attached to it. Run
+    once per meeting listed by report_inputs_minutes. Read the whole body. Do
+    not rely on what an earlier ingest turned into nodes.
+  mode: read
+  params: [meeting_minutes_id]
+  cypher: |
+    MATCH (m:MeetingMinutes {unique_id: $meeting_minutes_id})
+    OPTIONAL MATCH (m)-[:has_note]->(n:Note)
+    WITH m, collect(CASE WHEN n IS NULL THEN null ELSE
+           {unique_id: n.unique_id, name: n.name, content: n.content} END) AS notes
+    RETURN m.unique_id AS minutes_unique_id, m.title AS title,
+           toString(m.meeting_date) AS meeting_date, m.content AS content, notes

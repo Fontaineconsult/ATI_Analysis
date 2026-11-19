@@ -96,6 +96,54 @@ export function draftsFromSummary(summary) {
     return drafts;
 }
 
+// --- Suggestions ---------------------------------------------------------------
+// Ideas the /report-suggestions skill wrote for the report (ReportSuggestion
+// nodes). Each one names the text box it belongs to in `section`, with the same
+// key the drafts use, so a box finds its ideas by its own draft key.
+
+/** The report's suggestions grouped by text box: { 'web.milestones': [...] }. */
+export function suggestionsBySection(summary) {
+    const grouped = {};
+    for (const suggestion of summary?.suggestions || []) {
+        (grouped[suggestion.section] = grouped[suggestion.section] || []).push(suggestion);
+    }
+    return grouped;
+}
+
+// Display names for a suggestion's source labels (data_config.report_suggestion_source_labels).
+export const SOURCE_LABELS = {
+    Plan: 'Plan',
+    Accomplishment: 'Accomplishment',
+    YearSuccessEvidence: 'Indicator evidence',
+    SuccessIndicator: 'Indicator',
+    Concern: 'Concern',
+    Recommendation: 'Recommendation',
+    Query: 'Query',
+    Metric: 'Metric',
+    Tracking: 'Tracking',
+    MeetingMinutes: 'Minutes',
+    Note: 'Note',
+};
+
+// Whether the modal shows ideas is a per-browser view setting, not report data.
+const SHOW_IDEAS_KEY = 'ati.presidentsReport.showIdeas';
+
+export function readShowIdeas() {
+    try {
+        return window.localStorage.getItem(SHOW_IDEAS_KEY) !== 'false';
+    } catch (err) {
+        return true;
+    }
+}
+
+export function writeShowIdeas(show) {
+    try {
+        window.localStorage.setItem(SHOW_IDEAS_KEY, show ? 'true' : 'false');
+    } catch (err) {
+        // Storage can be blocked. The toggle still works for this page view.
+    }
+}
+
 /** The draft keys whose text differs from the last saved text. */
 export function dirtyDraftKeys(drafts, saved) {
     return ALL_DRAFT_KEYS.filter((key) => (drafts[key] || '') !== (saved[key] || ''));

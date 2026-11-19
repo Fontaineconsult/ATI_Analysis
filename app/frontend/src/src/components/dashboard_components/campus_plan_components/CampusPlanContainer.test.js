@@ -325,6 +325,65 @@ describe('CampusPlanContainer (v2 single-page shell)', () => {
         await waitFor(() => expect(within(dialog).getByRole('status')).toHaveTextContent('All text saved'));
     }, 20000);
 
+    it('lists ideas under the text box they belong to and hides them all with one toggle', async () => {
+        const summary = {
+            report_identifier: '2025-2026-sfsu-psr',
+            status: 'draft',
+            executive_summary: null,
+            support_requested: null,
+            areas: {
+                web: { milestones: null, testing: null, priorities: null },
+                ins: { milestones: null, testing: null, priorities: null },
+                pro: { milestones: null, testing: null, priorities: null },
+            },
+            suggestions: [
+                {
+                    unique_id: 'sg1', section: 'web.milestones', idea: 'The template remediation.', basis: null,
+                    sources: [{ label: 'Plan', unique_id: 'pl9', name: 'Remediate campus templates', date: '2026-03-04' }],
+                },
+                {
+                    unique_id: 'sg2', section: 'support_requested', idea: 'A second remediation position.',
+                    basis: 'Raised when the group discussed the backlog.',
+                    sources: [{ label: 'MeetingMinutes', unique_id: 'mm1', name: 'Web working group', date: '2026-10-07' }],
+                },
+            ],
+        };
+        fetchCampusPlan.mockResolvedValueOnce({
+            status: 'success',
+            data: { ...PLAN_FIXTURE, presidents_summary: summary },
+        });
+        window.localStorage.clear();
+        renderPage();
+
+        await userEvent.click(await screen.findByRole('button', { name: /open report/i }));
+        const dialog = await screen.findByRole('dialog');
+
+        // The Web milestones idea sits in the Web section and links to its plan.
+        const web = within(dialog).getByRole('region', { name: 'Web' });
+        const webIdeas = within(web).getByRole('list', { name: 'Ideas for Milestones met' });
+        expect(within(webIdeas).getByText('The template remediation.')).toBeInTheDocument();
+        expect(within(webIdeas).getByRole('link', { name: 'Remediate campus templates' }))
+            .toHaveAttribute('href', '/sfsu/dashboard/plans/pl9');
+
+        // The minutes idea shows its basis and names the meeting, with no link.
+        const support = within(dialog).getByRole('list', { name: 'Ideas for Support Requested from Leadership' });
+        expect(within(support).getByText('A second remediation position.')).toBeInTheDocument();
+        expect(within(support).getByText('Raised when the group discussed the backlog.')).toBeInTheDocument();
+        expect(within(support).getByText(/Web working group \(2026-10-07\)/)).toBeInTheDocument();
+        expect(within(support).queryByRole('link')).not.toBeInTheDocument();
+
+        // A box with no ideas shows no ideas list.
+        expect(within(dialog).queryByRole('list', { name: 'Ideas for Executive Summary' })).not.toBeInTheDocument();
+
+        // One toggle hides every idea, and the choice is remembered.
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Hide ideas (2)' }));
+        expect(within(dialog).queryByText('The template remediation.')).not.toBeInTheDocument();
+        expect(within(dialog).queryByText('A second remediation position.')).not.toBeInTheDocument();
+        expect(window.localStorage.getItem('ati.presidentsReport.showIdeas')).toBe('false');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Show ideas (2)' }));
+        expect(within(dialog).getByText('The template remediation.')).toBeInTheDocument();
+    }, 20000);
+
     it('shows the Create Campus Plan button when the GET returns 404', async () => {
         const err = new Error('Request failed with status code 404');
         err.response = { status: 404 };

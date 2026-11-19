@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useId, useRef, useState } from 'react';
+import React, { createContext, useContext, useId, useMemo, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import {
     Accordion,
@@ -56,6 +56,10 @@ import {
     dirtyDraftKeys,
     draftsFromSummary,
     fieldsPayload,
+    readShowIdeas,
+    SOURCE_LABELS,
+    suggestionsBySection,
+    writeShowIdeas,
 } from './presidentsReportConfig';
 import { savePresidentsSummary } from '../../../services/api/post';
 
@@ -110,7 +114,51 @@ function ReportSection({ title, accentColor = 'teal.500', children }) {
 }
 
 // `hideLabel` keeps the label for assistive technology when the section heading already shows the same words.
-function ReportTextField({ field, value, onChange, onBlur, inputRef, hideLabel = false, rows }) {
+// The report's ideas grouped by text box, plus whether the reader has them shown.
+const IdeasContext = createContext({ bySection: {}, show: true });
+
+/**
+ * The ideas the /report-suggestions skill wrote for one text box. An idea is
+ * something to pursue while writing, never text to paste, so each row shows the
+ * idea, what it rests on, and a way to open the source.
+ */
+function IdeasList({ sectionKey, label }) {
+    const { bySection, show } = useContext(IdeasContext);
+    const ideas = bySection[sectionKey] || [];
+    if (!show || ideas.length === 0) return null;
+    return (
+        <Box mt={2} borderWidth="1px" borderColor="purple.200" bg="purple.50" borderRadius="md" px={3} py={2}>
+            <HStack spacing={2} mb={1.5}>
+                <GroupLabel>Ideas</GroupLabel>
+                <CountBadge count={ideas.length} />
+            </HStack>
+            <VStack as="ul" role="list" aria-label={`Ideas for ${label}`} listStyleType="none" m={0} p={0} align="stretch" spacing={2}>
+                {ideas.map((idea) => (
+                    <Box as="li" key={idea.unique_id}>
+                        <Text fontSize="sm" color="gray.800" fontWeight="medium" lineHeight="1.4">{idea.idea}</Text>
+                        {idea.basis && (
+                            <Text fontSize="xs" color="gray.700" lineHeight="1.45" mt={0.5}>{idea.basis}</Text>
+                        )}
+                        <Flex as="ul" role="list" aria-label="Sources" listStyleType="none" m={0} p={0} mt={0.5}
+                              columnGap={3} rowGap={0.5} flexWrap="wrap">
+                            {(idea.sources || []).map((source) => (
+                                <Text as="li" key={source.unique_id} fontSize="xs" color="gray.700">
+                                    <Text as="span" fontWeight="bold">{SOURCE_LABELS[source.label] || source.label} </Text>
+                                    {source.label === 'Plan'
+                                        ? <PlanLink plan={source}>{source.name}</PlanLink>
+                                        : source.name}
+                                    {source.date ? ` (${source.date})` : ''}
+                                </Text>
+                            ))}
+                        </Flex>
+                    </Box>
+                ))}
+            </VStack>
+        </Box>
+    );
+}
+
+function ReportTextField({ field, value, onChange, onBlur, inputRef, hideLabel = false, rows, sectionKey }) {
     return (
         <FormControl>
             <FormLabel fontSize="sm" color="gray.700" fontWeight="semibold" mb={1} srOnly={hideLabel}>{field.label}</FormLabel>
@@ -124,6 +172,7 @@ function ReportTextField({ field, value, onChange, onBlur, inputRef, hideLabel =
                 onBlur={onBlur}
             />
             <FormHelperText fontSize="xs" color="gray.700" mt={1}>{field.help}</FormHelperText>
+            {sectionKey && <IdeasList sectionKey={sectionKey} label={field.label} />}
         </FormControl>
     );
 }
@@ -463,6 +512,7 @@ function AreaSection({ plan, area, drafts, setDraft, onBlur }) {
                                     value={drafts[areaDraftKey(area, field)] || ''}
                                     onChange={(value) => setDraft(areaDraftKey(area, field), value)}
                                     onBlur={onBlur}
+                                    sectionKey={areaDraftKey(area, field)}
                                 />
                             </GridItem>
                             {nodes && <GridItem>{nodes}</GridItem>}
@@ -531,6 +581,18 @@ function PresidentsReportModal({ isOpen, onClose, plan, onSaved }) {
     };
 
     const dirtyCount = dirtyDraftKeys(drafts, saved).length;
+
+    // Ideas come from the plan payload. Showing them is a per-browser view
+    // setting, so a reader who wants only the text boxes can hide them all.
+    const [showIdeas, setShowIdeas] = useState(readShowIdeas);
+    const ideaCount = (plan?.presidents_summary?.suggestions || []).length;
+    const ideas = useMemo(
+        () => ({ bySection: suggestionsBySection(plan?.presidents_summary), show: showIdeas }),
+        [plan, showIdeas],
+    );
+    const toggleIdeas = () => {
+        setShowIdeas((prev) => { writeShowIdeas(!prev); return !prev; });
+    };
     const handleClose = () => { save(); onClose(); };
 
     if (!plan) return null;
@@ -546,9 +608,20 @@ function PresidentsReportModal({ isOpen, onClose, plan, onSaved }) {
                     <Text as="span" fontSize="sm" fontWeight="normal" color="gray.700" ml={2}>
                         {plan.campus?.name} · {plan.academic_year}
                     </Text>
+                    {ideaCount > 0 ? (
+                        <Button size="xs" variant="outline" colorScheme="purple" bg="white" ml={4}
+                                aria-pressed={showIdeas} onClick={toggleIdeas}>
+                            {showIdeas ? `Hide ideas (${ideaCount})` : `Show ideas (${ideaCount})`}
+                        </Button>
+                    ) : (
+                        <Text as="span" fontSize="xs" fontWeight="normal" color="gray.700" ml={4}>
+                            No ideas generated yet
+                        </Text>
+                    )}
                 </ModalHeader>
                 <ModalCloseButton />
                 <ModalBody bg="gray.50" py={4}>
+                    <IdeasContext.Provider value={ideas}>
                     <CampusContext.Provider value={plan.campus?.abbreviation || null}>
                     <VStack align="stretch" spacing={4}>
                         <ReportSection title="Report header">
@@ -580,6 +653,7 @@ function PresidentsReportModal({ isOpen, onClose, plan, onSaved }) {
                                 value={drafts.executive_summary || ''}
                                 onChange={(value) => setDraft('executive_summary', value)}
                                 onBlur={save}
+                                sectionKey="executive_summary"
                                 inputRef={firstFieldRef}
                                 hideLabel
                             />
@@ -601,6 +675,7 @@ function PresidentsReportModal({ isOpen, onClose, plan, onSaved }) {
                                         value={drafts.support_requested || ''}
                                         onChange={(value) => setDraft('support_requested', value)}
                                         onBlur={save}
+                                        sectionKey="support_requested"
                                         hideLabel
                                     />
                                 </GridItem>
@@ -617,6 +692,7 @@ function PresidentsReportModal({ isOpen, onClose, plan, onSaved }) {
                         </ReportSection>
                     </VStack>
                     </CampusContext.Provider>
+                    </IdeasContext.Provider>
                 </ModalBody>
                 <ModalFooter gap={3}>
                     <Text role="status" aria-live="polite" fontSize="sm" flex="1" fontWeight="medium"

@@ -493,6 +493,28 @@ presidents_summary_area_fields = {
 }
 presidents_summary_web_only_fields = ["testing"]
 
+# Every text box of the report, as one flat key list. Report-level boxes use
+# their API field name. Area boxes use '<area>.<field>', e.g. 'web.milestones'.
+# A ReportSuggestion names the box it belongs to with one of these keys, and
+# the frontend's draft keys (presidentsReportConfig.ALL_DRAFT_KEYS) match them.
+presidents_summary_sections = ["executive_summary", "support_requested"] + [
+    f"{area}.{field}"
+    for area in presidents_summary_areas
+    for field in presidents_summary_area_fields
+    if area == "web" or field not in presidents_summary_web_only_fields
+]
+
+# Labels a ReportSuggestion may point at through drawn_from. An idea can rest
+# on structured work (a Plan, an Accomplishment, an indicator's evidence) or on
+# something said in a meeting that no structured node holds (MeetingMinutes,
+# Note). The list is the allowlist create_report_suggestion checks, and the
+# order is the order the modal lists an idea's sources in.
+report_suggestion_source_labels = [
+    "Plan", "Accomplishment", "YearSuccessEvidence", "SuccessIndicator",
+    "Concern", "Recommendation", "Query", "Metric", "Tracking",
+    "MeetingMinutes", "Note",
+]
+
 
 # ---------------------------------------------------------------------------
 # SupportRequest (graph_schema.SupportRequest). A request the campus ATI

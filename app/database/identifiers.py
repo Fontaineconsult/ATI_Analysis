@@ -100,6 +100,27 @@ def make_priority_area_summary_identifier(academic_year: str, campus_abbrev: str
         [academic_year, campus_abbrev, PRESIDENTS_SUMMARY_SUFFIX, working_group_abbrev])
 
 
+def make_report_suggestion_identifier(report_identifier: str, section: str, slug: str) -> str:
+    """
+    Build a ReportSuggestion.suggestion_identifier from its three identity coordinates.
+
+      - report_identifier : the PresidentsSummaryReport the suggestion belongs to.
+      - section           : the text box the suggestion is for, a key from
+                            data_config.presidents_summary_sections ('web.milestones').
+      - slug              : a short kebab-case name for the idea ('verbit-contract').
+                            The /report-suggestions skill names the slug after the
+                            thing the idea is about, so a re-run that reaches the
+                            same idea MERGEs onto the same node.
+
+    Coordinates are joined with SEGMENT_SEPARATOR because report_identifier
+    already contains IDENTIFIER_SEPARATOR hyphens.
+
+    Format:  '<report_identifier>--<section>--<slug>'
+    Example: '2025-2026-sfsu-psr--web.milestones--verbit-contract'
+    """
+    return SEGMENT_SEPARATOR.join([report_identifier, section, slug])
+
+
 def make_asset_identifier(title_slug: str, locus: str) -> str:
     """
     Build an Asset.asset_identifier.

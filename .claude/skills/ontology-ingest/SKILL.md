@@ -186,9 +186,34 @@ Transcripts garble names — ASR wrote "Zach Autry" for **Zach Oshri**; first-na
    collision, not a match: `run_file`'s person-identity gate blocks the file, and the
    report asks which person is meant.
 3. First name + campus + role context (WGP `has_group_lead`, `works_at_campus`, dept).
-4. Unresolved AND load-bearing (owns work being modeled) → create, flag **"name as
+4. **Fuzzy sweep before calling anyone unresolved.** Search `Person.name` on each
+   name fragment separately (first name, surname, the first three or four letters of
+   the surname) AND `Person.title` on the role the source gives ("technologist",
+   "director"), scoped to the campus. Then read the hits' `employs` department and
+   `member_of_community` edges against the source's description. "Ray Chaudhuri" and
+   "Dallas Maria Stockton", both described as DPRC accessible technologists, are
+   **Ray Choudhury** and **Dalice Mariah Stogden**. An exact-spelling search found
+   neither, a title search on "technologist" finds both, and that miss was reported
+   as "not in the graph".
+5. Unresolved AND load-bearing (owns work being modeled) → create, flag **"name as
    heard — verify"** in the file header AND the report.
-5. Unresolved and peripheral → Note prose only, no node.
+6. Unresolved and peripheral → Note prose only, no node.
+
+**"Not in the graph" is a claim you have to have searched for.** A source that asks
+whether a person is real, or flags a name as possibly made up, is asking an identity
+question. Answer it with step 4's sweep and show the query in the gate. Never answer
+it by grepping text fields for the exact string the source misspelled.
+
+**State only the roles the graph records.** Who leads a unit, who directs an office
+and who reports to whom come from `Person.title`, `employs` edges, `has_group_lead`
+and `holds_role`. Read them before you write any such sentence, and never infer them
+from a title that names a different thing. "Accessibility Lead" does not mean DPRC
+director. The DPRC director is the Person whose title says so (Christina Darleen
+Passmore). When the graph does not say who holds a role, say that, or ask.
+
+**Pronouns.** `Person` has no pronoun field, so the graph never tells you. Use
+they/them in the manifest, report and node text unless the user or the source states
+a person's pronouns. A first name is not evidence.
 
 **Involvement.** Set `ati_involvement` `ON CREATE` only, never on an existing person.
 A person who appears in a source without doing ATI work (a signer, a vendor contact, a
@@ -277,6 +302,22 @@ Calibration (2026-10-14 SFBRN procurement): the first manifest carried a Gradesc
 TAAP Query and a Note covering three requisitions (Grubhub, The Economist, The Atlantic).
 The user struck both. Only the process-level items survived: the review outcome
 framework, the WCAG baseline, the impact-matrix gaps and the TAAP review practices.
+
+### No Note for state the graph already holds
+
+Before proposing a Note, check whether a flag, property or edge already records the
+fact. If one does, the Note duplicates the record and adds nothing. A Webpage with
+`no_longer_exists = true`, an implementation with `retired = true`, a rename already
+made, an `accountable_community` edge someone set live in the meeting: each of these
+is the record. A Note is for what the structure cannot hold, such as a reason, a
+count, or a condition nobody has modelled. When the meeting adds only "the page is
+dead, there is no replacement yet", the flag already says the page is dead and the
+missing replacement is not a fact about anything that exists. Write no Note.
+(Calibration, 2026-11-16 SFSU final evidence review: a Note on LMS Promotional
+Materials restated the dead-page flag set in the meeting. The user struck it.)
+
+Check every live edit a meeting reports by reading it back during recon. List the
+edits under "Already fixed live" in the gate, and write nothing for them.
 
 ### Where a Note attaches — the implementation, not just the indicator
 
