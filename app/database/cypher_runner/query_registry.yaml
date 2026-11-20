@@ -783,6 +783,29 @@
               {composite_key: si.composite_key, indicator: si.success_indicator,
                note: s.note}] AS stakes
 
+- name: cop_stake_implementations
+  category: individuals
+  description: Implementation-rectify CoP mode walk-out. Every implementation evidencing an indicator the community has a stake in, for one academic year, across campuses - with its current accountable community, owners, and the owners' own communities (signal 1). A stake is not ownership, so this is the candidate list for the five buckets, never an assignment list. Retired implementations are returned and flagged. Params community_name (exact, resolve with list_communities) and academic_year e.g. 2025-2026.
+  mode: read
+  params: [community_name, academic_year]
+  cypher: |
+    MATCH (c:CommunityOfPractice {name: $community_name})-[:has_stake_in]->(si:SuccessIndicator)
+    MATCH (i)-[:is_evidence_for]->(y:YearSuccessEvidence)-[:tracks]->(si)
+    MATCH (y)-[:evidence_in_year]->(:AcademicYear {name: $academic_year})
+    MATCH (y)-[:evidence_at_campus]->(cam:Campus)
+    OPTIONAL MATCH (i)-[:accountable_community]->(ac:CommunityOfPractice)
+    OPTIONAL MATCH (i)-[:owned_by]->(o:Person)
+    OPTIONAL MATCH (o)-[:member_of_community]->(oc:CommunityOfPractice)
+    RETURN head(labels(i)) AS type, i.title AS title, i.unique_id AS unique_id,
+           coalesce(i.retired, false) AS retired,
+           i.description AS description,
+           collect(DISTINCT si.composite_key) AS stakes,
+           collect(DISTINCT cam.abbreviation) AS campuses,
+           collect(DISTINCT ac.name) AS accountable,
+           collect(DISTINCT o.name) AS owners,
+           collect(DISTINCT oc.name) AS owner_communities
+    ORDER BY retired, title
+
 - name: status_level_rubric
   category: evidence
   description: The full six-level CMM maturity rubric - per level, the procedures / resources / documentation / documentation-evidence bars. The grading standard for the maturity-status-reviewer skill.
@@ -838,6 +861,31 @@
            [(e)-[:admin_review_note]->(arn:Note) |
               {content: arn.content, date_created: toString(arn.date_created),
                author: head([(arn)-[:created_by]->(p:Person) | p.name])}] AS admin_review_notes
+
+- name: peer_evidence_for_indicator
+  category: evidence
+  description: Implementation-rectify YSE mode, search 1 (cross-campus peer). Every implementation that other campuses wire to the same success indicator in one academic year, with the link's strength, control and rationale, the retired flag, and the implementation's active documentation (depreciated and no_longer_exists items excluded). The strongest candidate signal, because it is the same indicator read by other people. Params composite_key e.g. 1.2-ins, academic_year e.g. 2025-2026, campus_abbreviation (the campus under review, excluded from the result).
+  mode: read
+  params: [composite_key, academic_year, campus_abbreviation]
+  cypher: |
+    MATCH (si:SuccessIndicator {composite_key: $composite_key})<-[:tracks]-(y:YearSuccessEvidence)
+    MATCH (y)-[:evidence_in_year]->(:AcademicYear {name: $academic_year})
+    MATCH (y)-[:evidence_at_campus]->(c:Campus)
+    WHERE c.abbreviation <> $campus_abbreviation
+    MATCH (impl)-[r:is_evidence_for]->(y)
+    RETURN c.abbreviation AS campus,
+           y.year_identifier AS year_identifier,
+           head(labels(impl)) AS type,
+           impl.title AS title,
+           impl.unique_id AS unique_id,
+           coalesce(impl.retired, false) AS retired,
+           r.strength AS strength,
+           r.control AS control,
+           r.rationale AS rationale,
+           impl.description AS description,
+           [(impl)-[:is_documented_by]->(d:Document) WHERE d.depreciated IS NULL OR d.depreciated = false | d.name] AS documents,
+           [(impl)-[:is_documented_by]->(w:Webpage) WHERE (w.depreciated IS NULL OR w.depreciated = false) AND (w.no_longer_exists IS NULL OR w.no_longer_exists = false) | coalesce(w.name, w.url)] AS webpages
+    ORDER BY retired, campus, strength DESC, title
 
 - name: yse_bar_coverage
   category: evidence

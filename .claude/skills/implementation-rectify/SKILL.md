@@ -46,6 +46,38 @@ endpoints, and tests write endpoints with pytest's `flask_client` on sentinel da
 That checks how the app behaves and changes no graph data, so it is not graph work.
 Setup for the CLI is in `app/database/cypher_runner/cli/README.md`.
 
+## Registry queries first, ad-hoc reads last
+
+Every read in this skill goes through a registry query when one exists. Each mode
+below names the registry query for each of its steps, and those are the reads the
+run uses. An ad-hoc `neo4j-cli query` is allowed only when no registry query can
+answer the step. Before writing one, name in the session the step it serves and the
+registry queries checked and found insufficient.
+
+The rule exists because hand-written reads fail without any error. On 2026-11-19 an
+SFSU Goal 1 pass wrote its own reads and guessed three property names
+(`si.indicator`, `s.name`, `n.note`), each of which returned null. It also never
+selected `depreciated`, and so rated Academic Senate policy S08-249 as Full evidence,
+although the policy had been depreciated since 2012. `yse_maturity_evidence` would have
+excluded the policy, because the registry queries filter depreciated,
+`no_longer_exists` and retired items.
+
+When an ad-hoc read is unavoidable:
+
+1. Pull the node type's properties first (`describe_node_type`, or `keys(n)` on one
+   node). Never guess a property name.
+2. Select `depreciated`, `no_longer_exists` and `retired` on every documentation item
+   and implementation the read returns. Treat any item carrying one of these flags as
+   absent.
+3. If the next run will ask the same question, add the read to
+   `query_registry.yaml`, run `run_query --validate`, and use the new entry from that
+   point on. Mention the addition in the report.
+
+**A rating rests on live documentation only.** A depreciated page is not evidence for
+any year, whatever `included_in_years` on its edge says. A depreciated item that is
+included for the year under review is a curation contradiction. Report it as a
+finding, and do not read it as support.
+
 ## Before anything: load the principles
 
 Run this once at the start of the session, before recon or any other query, and keep
@@ -78,25 +110,16 @@ stake alone overwrites true accountability with a guess.
 
 ## Walk out
 
-```cypher
-MATCH (c:CommunityOfPractice {unique_id: $cop})-[:has_stake_in]->(si:SuccessIndicator)
-MATCH (i)-[:is_evidence_for]->(y:YearSuccessEvidence)-[:tracks]->(si)
-MATCH (y)-[:evidence_in_year]->(:AcademicYear {name: $year})
-MATCH (y)-[:evidence_at_campus]->(cam:Campus)
-OPTIONAL MATCH (i)-[:accountable_community]->(ac:CommunityOfPractice)
-OPTIONAL MATCH (i)-[:owned_by]->(o:Person)-[:member_of_community]->(oc:CommunityOfPractice)
-RETURN labels(i)[0] AS type, i.title, i.unique_id, coalesce(i.retired,false) AS retired,
-       collect(DISTINCT si.composite_key) AS stakes,
-       collect(DISTINCT cam.abbreviation) AS campuses,
-       collect(DISTINCT ac.name) AS accountable,
-       collect(DISTINCT o.name) AS owners,
-       collect(DISTINCT oc.name) AS owner_communities
-ORDER BY retired, i.title
-```
+| Step | Registry query |
+|---|---|
+| Resolve the community name | `list_communities` |
+| Description, members, stakes | `community_detail --param community_name=<name>` |
+| Implementations under the stakes | `cop_stake_implementations --param community_name=<name> --param academic_year=<year>` |
+| Owner and community coverage for one campus's set | `corpus_accountability_coverage` |
+| Sources behind an ownerless node (signal 4) | `source_text_candidates_for_implementation` |
 
-Communities are campus-agnostic, so the walk fans across campuses. Pull the
-community's `description` and member roster too — the description is the practice
-area the rubric tests against.
+Communities are campus-agnostic, so the walk fans across campuses. The community's
+`description` from `community_detail` is the practice area the rubric tests against.
 
 ## Five buckets
 
@@ -129,6 +152,25 @@ evidence this indicator and are not wired to it. Read the SI text first and
 decompose it: 7.3-ins is *"create, distribute, and update EXAMPLES of accessible
 instructional materials"* — the object is examples, so templates, samples,
 exemplars and checklists are on-subject and a remediation pipeline is not.
+
+## Reads, in order
+
+| Step | Registry query |
+|---|---|
+| Resolve a goal or working group to its YSEs | `campus_bar_coverage --param campus_abbreviation=<c> --param academic_year=<y> --param working_group_code=<wg>` |
+| Indicator text, bars, status, current links, live documentation, notes, plans | `yse_maturity_evidence --param year_identifier=<yse>` |
+| Bar claims, requirement by requirement | `yse_bar_coverage --param year_identifier=<yse>` |
+| Search 1, cross-campus peer | `peer_evidence_for_indicator --param composite_key=<key> --param academic_year=<y> --param campus_abbreviation=<c>` |
+| Search 2, sibling indicator | `implementations_for_campus --param campus_abbreviation=<c>`, filtered to the goal's composite keys |
+| Search 3, subject match | `search_implementations --param search_text=<noun>`, once per decomposed noun |
+| Search 4, orphans | `implementations_without_evidence` |
+| A candidate's sources | `source_text_candidates_for_implementation --param implementation_title=<title>` |
+| Existing notes, before proposing one | `notes_for_yse`, `notes_for_implementation` |
+
+Run `yse_maturity_evidence` first, on every YSE in scope, before any search. Its
+`implementations[].documents` and `webpages` hold only live items, and these are the
+only sources a rating may cite. When a goal holds several YSEs, review them one at a
+time.
 
 ## Four candidate searches
 
@@ -376,6 +418,11 @@ Corpus mode's four are already there, all taking `implementation_label` (a label
 | `corpus_shared_documentation` | 2 — signal 1, documentation cited by more than one implementation |
 | `corpus_host_urls_in_graph` | 3 — what a host already has in the graph, before proposing a create |
 | `corpus_accountability_coverage` | feedback — community, owner, owner's communities, description length |
+
+CoP mode and YSE mode have their own registry queries, `cop_stake_implementations` and
+`peer_evidence_for_indicator`, listed in each mode's reads table. Every step in every mode
+maps to a registry query, so a run that writes an ad-hoc read has to say which step none
+of them answers (see "Registry queries first, ad-hoc reads last").
 
 An ad-hoc read runs through `neo4j-cli query`, never through Python that opens a driver.
 Add a query rather than running an ad-hoc read whenever the same question will be asked of
