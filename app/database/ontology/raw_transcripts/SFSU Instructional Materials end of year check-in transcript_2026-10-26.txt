@@ -1,0 +1,296 @@
+[00:00:02]
+Speaker 1:	Cool.
+
+[00:00:03]
+Speaker 2:	How's it going?
+
+[00:00:05]
+Speaker 3:	Good. How are you guys?
+
+[00:00:08]
+Speaker 2:	Enjoying Indian summer? I guess that's what this is. Nice to. Nice to have some good weather.
+
+[00:00:16]
+Speaker 4:	Oh, man. It was 45 degrees for my walk this morning.
+
+[00:00:20]
+Speaker 2:	45. Oh, yeah. Yeah. It's crazy. Uh, that never really gets cold here. Never gets.
+
+[00:00:31]
+Speaker 4:	Hot. Yeah, I noticed that you. Yeah. You all stay kind of in the middle there. Like we have wild, like, 40 degree swings daily.
+
+[00:00:38]
+Speaker 2:	Yeah, yeah, yeah. Ooh! Exciting. Uh. All right, I guess it's just us three. I know, I'm sure Andrew's is busy with other things. Um, so this is, um, a quick check in on the open projects. Open, um, evidence tracking that I've been doing over the year. Uh, really? We're just going to talk. I'll record everything, and then I'll code it in the system, and then hopefully that'll be it for this year. But I may want to check in, you know, maybe early December just to, to wrap things up. Um, so we have a couple open items here. I'm just going to run through and then just talk. That's fine. Uh, whatever comes to mind. And then I'll probably have a little follow up afterwards with some to do items I especially need to get access to. Um, the, you do it accessibility reports just to have those numbers, whatever numbers you can get, that's probably the top priority right now. But anyway, first things first is Verbit, uh, for SF state. Uh, I know, um, BRC here has their own account, but is there, is there talk about expanding that? Do you have access now? Uh, at, at for, uh, to use Verbit fully?
+
+[00:01:46]
+Speaker 5:	So yeah, we're, uh, we're, we're actually in the process of expanding the, the contract. Okay. There's, uh, as, as usual with these types of things, it's sitting in procurement right now. Right. Um, but the, the, the idea is that it's going to be the account that DPR currently has, but we're going to do like a split admin thing once, once the new contract is set up. So I currently I currently have access to DPR instance.
+
+[00:02:14]
+Speaker 2:	You do. Okay. And that's being applied to, uh, Canvas studio.
+
+[00:02:19]
+Speaker 5:	Yes.
+
+[00:02:20]
+Speaker 2:	Okay. Great. And is it going to be applied in any other any other fashion? Is there like a service that you're going to use to make other videos accessible?
+
+[00:02:27]
+Speaker 5:	Uh, right now I've been handling all of the one off requests for, uh, non canvas studio video things inside of canvas. Okay. I imagine once we have the sort of the site wide full license, um, that that'll get pulled in for, for any other miscellaneous public videos that we have to do as well.
+
+[00:02:48]
+Speaker 2:	Okay. Okay, great. Um, and is it just, are you, are you planning on doing audio descriptions or just captions for this?
+
+[00:02:55]
+Speaker 5:	Just captions. And primarily I've been using this to answer the whole YouTube smart player question that we've been mulling over.
+
+[00:03:07]
+Speaker 2:	Okay. Okay, great. Um, and there's a, there's a route for faculty to request captions that are not in canvas studio. There's a form to do that.
+
+[00:03:17]
+Speaker 5:	So, um, that hasn't been formalized. Uh, what's been happening is Dfk has been kicking over faculty who have needs that they can't accommodate directly. Uh, right now that's only been like two people. So.
+
+[00:03:37]
+Speaker 2:	I mean, usually Dfk has their own captioning process.
+
+[00:03:41]
+Speaker 5:	So yeah. And I, I see in the, the, uh, the logs that they've been doing captions as well for, for courses for, for remediation.
+
+[00:03:50]
+Speaker 2:	So okay. Check. Um, okay. We have, um, I know you spun up an 80 page for the work you guys are doing. Has that been updated? Do you have more information about the program? Uh, especially for design. Plus, I know you're going to roll out a bunch of, um, training materials, uh, guidances that are online. Where are we on that?
+
+[00:04:12]
+Speaker 5:	So, uh, there's the design plus, uh, right now in the accessibility conversation is, uh, a future project. Okay. Right now we're working with a small group of faculty members to, to onboard them into design plus in general. And then as part of the design plus onboarding training, they get trained on the accessibility tools inside of design plus. So, uh, our, our plan right now is with a small group of faculty just sort of see what the, what materials we need to create. And then once, once these pilot faculty have gone through in the fall, we're going to make more generalized onboarding materials for for faculty who want to sort of self-service into, into design plus. So that that is, that is an ongoing project, but that doesn't have any documentation yet because it's all been like face to face workshops.
+
+[00:05:08]
+Speaker 2:	Okay. Uh, do you feel that quarter, one quarter two next year or so?
+
+[00:05:12]
+Speaker 5:	So that that is going to be for, for spring? So, uh, leading up to the start of the spring semester, we're going to have more of those materials available.
+
+[00:05:22]
+Speaker 2:	Okay, great. And has there been any work on a deeper C to a T link for course notifications beyond, um, ad hoc or emailing each other? Uh, if Dfk has a priority course to make accessible. Has that been, is that, has that been ironed out anymore?
+
+[00:05:39]
+Speaker 5:	Not, not really that that hasn't been formalized. It's all been just like an email.
+
+[00:05:44]
+Speaker 2:	Okay, there we go. Okay. Um, so as far as the core canvas remediation work. Do you have any remediation documentation internally that you can share with me? Um, especially the, the work that Kevin primarily does in terms of standards.
+
+[00:06:01]
+Speaker 5:	So I have, I have this, which I'm throwing in chat right now. Um, it's, it's essentially the, the work in progress. Uh, we're working on, we're working through the fall 2026 courses, uh, and we're about, uh, 2021 finished with the courses in fall semester. It's kind of a moving target because, um, as, as you know, faculty members just add continuously to their courses. So, um, similar to last spring, what we're doing is we're doing the canvas content remediation stuff first as a first pass. And we have developed a, a tool to scan through the PDFs and do PDF remediation as well. But we haven't started that in earnest yet. Outside of a handful of test courses that we've done.
+
+[00:07:00]
+Speaker 2:	Okay. You see, as this tool, is this separate from you do it.
+
+[00:07:04]
+Speaker 5:	Yes. So this, this essentially goes and grabs the files that you do. It flags as having problems and then runs them through the Adobe PDF accessibility tools available via the API. Uh, run runs through that as a first pass and then any files that pass through that are correct. Okay. There's, there's an option. Well, essentially one of our students developed a tool that automates this a little bit. So it grabs all the files. It throws them to the the acrobat API that does its work. It returns the files. There's a manual check for us to verify that it's done what it says it's supposed to have done. And then at that point, we can push a button to replace the file inside of inside of canvas. If you do it.
+
+[00:07:55]
+Speaker 2:	Is it possible to share? Do you have like a repository or can you share the actual implementation for that?
+
+[00:08:00]
+Speaker 5:	There, there, there will be um, right. Right now it's still in development, which is why we haven't rolled this out to like, uh, we're, we're just trying to see if we could find anywhere where this like completely breaks things before we, we sort of make it more readily available.
+
+[00:08:15]
+Speaker 2:	Okay. Okay, great. Yeah. I'll follow up on that. That's that sounds really interesting. Uh, and is this you're using the Adobe API? Is there a contract? Are you paying for this? How does that work?
+
+[00:08:25]
+Speaker 5:	So, uh, it turns out that we, we actually have API access in our contract right now. It's just something that was turned off. So we, we had to do a whole dance with its to get that enabled for us.
+
+[00:08:37]
+Speaker 2:	Okay. Have you been in contact with Zach over at CSU East Bay for the work they're doing on. Um, they're kind of like, you know, the name of the tool. But this tool out of Chicago that they're promoting.
+
+[00:08:48]
+Speaker 5:	Yeah. After after the meeting that we had with him, I haven't done any follow up. I have looked into the tool and we had an internal discussion about what it would take to, to set that up internally. Um, and it was determined to be a little bit more difficult to do an internal host of that tool than, than it would be to, to recommend that, uh, this get set up at the BRM level.
+
+[00:09:13]
+Speaker 2:	Right. Okay. That's good. That's a good note. Okay. Um, and you have, um, who is the primary person? It's Kevin, right? Who is in his position description is the one who's running the day to day remediation for canvas.
+
+[00:09:28]
+Speaker 5:	That is correct.
+
+[00:09:29]
+Speaker 2:	All right. And how many students are there to help?
+
+[00:09:32]
+Speaker 5:	Uh, we have six students that are doing this work, but predominantly it's it's like three students or doing the bulk of it.
+
+[00:09:41]
+Speaker 2:	Do you have like an office? Is it set up or is this all remote?
+
+[00:09:45]
+Speaker 5:	Uh, no. This this is all happening in our in our main helpdesk area. It's it's basically what students are working on. If there's no customers in the office.
+
+[00:09:55]
+Speaker 2:	Okay, that's good to know. Okay. Um, and then let's see, um, a couple other follow ups, uh, the syllabus tool is that still actively supported? Are you, are you promoting that?
+
+[00:10:08]
+Speaker 5:	Uh, it's actively supported. It is not actively promoted. So the tool works and if stuff breaks, we'll fix it. But it's, it's not something that we're pushing.
+
+[00:10:18]
+Speaker 2:	Okay. Um. Uh, let's see. Um, how about, uh, qlt occult? Is that still something that's supported and is it do you can you, are you planning on integrating information for those trainings with, you know, the work you're doing in canvas?
+
+[00:10:36]
+Speaker 5:	I think Andrew can speak more to that than I.
+
+[00:10:39]
+Speaker 6:	Yeah. I would say we're not really pushing. Uh, Qlt or QM, uh, specifically. Um, it's sort of embedded into our training as we do it, it, um, it kind of falls between us and Seattle, but, uh, it's part of an online course services project that, uh, the chancellor's office funds. But several years ago, we pulled out of the, um, we pulled out of the, uh, peer review part of that. There's sort of this formal peer review. So we don't really push that anymore and we don't see good linkages. Um, the, the best linkage is really between UDL 3.0, which is training that Seattle's beginning to take on as part of their Jedi equity training. Uh, that conversation I think we had with Anusha. So to me, that's a much stronger link in terms of pedagogical methodology than, um QMQLT. At this point. Right now. Okay.
+
+[00:11:44]
+Speaker 2:	Make a note. Um, you were working on an 80 documentation catalog. I know we briefly talked on, uh, brought that up a few minutes ago, but is that still in the works and has that been expanded?
+
+[00:11:57]
+Speaker 5:	So, uh, documentation on accessibility stuff specifically is a portal for accessibility training. Yeah. It's a, it's an ongoing project. It's, there's nothing public yet.
+
+[00:12:09]
+Speaker 2:	Nothing. Okay.
+
+[00:12:12]
+Speaker 7:	All right.
+
+[00:12:13]
+Speaker 2:	What else we.
+
+[00:12:14]
+Speaker 7:	Got? Um.
+
+[00:12:18]
+Speaker 2:	And so, okay, so I, I'm the one thing I really am trying to get at and hopefully we can get within a few months is, is hard, hard process documentation, written documentation about how the internal process functions, what your standards are, what your training students. Um, ultimately that's what we really want to get to. Get us up to the established level as proof that we're doing the work. That and then metrics for change improvement within canvas. Probably from you do it itself. Uh, can you provide me actual metrics at this point, or is that something that's still hard to get?
+
+[00:12:57]
+Speaker 5:	So what, what would you like to see as a metric?
+
+[00:13:00]
+Speaker 2:	I would like a.
+
+[00:13:00]
+Speaker 7:	Snapshot.
+
+[00:13:02]
+Speaker 2:	Of fall courses, just a full snapshot, and then take another really like if we could do like semester snapshots at the end of the year, just to start tracking overall change and see, see where we're going. That's like, that's, that's the feedback, that sort of feedback loop that we need to make sure we're, we're following through at least that I need to, to, to do evidence.
+
+[00:13:22]
+Speaker 5:	What the graph in the screenshot I provided be sufficient or do you want more than that?
+
+[00:13:31]
+Speaker 7:	Um.
+
+[00:13:32]
+Speaker 2:	Starting point, I'm like, uh, FA26 2000. So we have that's the 2463 courses. That's those are the fall all fall courses that have enrollment in them. Are there active.
+
+[00:13:44]
+Speaker 5:	Yes.
+
+[00:13:45]
+Speaker 2:	Okay. Are there any points what are what are 80 points.
+
+[00:13:49]
+Speaker 5:	So there's a whole. And I can get you the actual formula, but it's, it's essentially, uh, number of courses or excuse me, number of students enrolled in a course. Uh, and the score out of you do it generates this 80 points. Um, the higher the number, the worse it is. So you ideally want to get this down to zero.
+
+[00:14:13]
+Speaker 2:	Okay. Uh, yeah. Excuse me for taking my time to understand. Is there a delta on here?
+
+[00:14:21]
+Speaker 5:	Yeah. So that that column on the right okay. Is is by yeah. By. Okay.
+
+[00:14:27]
+Speaker 2:	Okay. So that shows a pretty good pretty strong downward trend. That's good. Okay, great. Yeah, I'll use that. Um, hopefully, you know, I would if we could standardize this across the three campuses. That's where I would like to see. So we all have the same number, the same expectation.
+
+[00:14:40]
+Speaker 5:	Yeah. Actually, now that I'm looking at the screenshot, now that I'm looking at the screenshot, the, uh, the formula for the points is actually underneath the, the pie chart.
+
+[00:14:48]
+Speaker 7:	Okay. All right.
+
+[00:14:49]
+Speaker 2:	Yeah, I'll take a minute to absorb what's going on there. But that's fine. I'll put that in and make sure that gets gets recorded. Um, okay. Is there anything else that I'm missing that you want to bring up that you think should be in notes or accomplishments that you want, um, recorded for the report?
+
+[00:15:10]
+Speaker 5:	I don't particularly think so.
+
+[00:15:12]
+Speaker 7:	Okay, great.
+
+[00:15:14]
+Speaker 6:	I was just going back to the design plus conversation. I really view that as kind of an emergent, um, development as opposed to, you know, any kind of core practice it, it's going to be a long term project to kind of build, um, to integrate faculty into developing their courses and then to begin using them. We're about ready to push out to find 1 to 2 departments that we would work with to essentially share a template across department courses. So that's the next stage. But our work is often done in terms of onboarding and training faculty at least a semester before the actual new site or the new canvas site ever really appears. So it's kind of an ongoing project. I do think, um, the system is looking at adopting design plus more broadly and it may become part of the standardized license tool package. So our team has been presenting at system wide forums to help kind of socialize it. Um, but again, it's kind of like, uh, we look at it as like a three year project to kind of build capacity for. So I just want to give you that context here as we talk about it. So in terms of kind of special work, I would sort of say this is sort of a long term investment in accessibility.
+
+[00:16:38]
+Speaker 7:	Okay. Well, we'll.
+
+[00:16:40]
+Speaker 2:	Check in.
+
+[00:16:41]
+Speaker 7:	Every.
+
+[00:16:41]
+Speaker 2:	Every semester and see how we're going. Uh, okay. A few one offs. Um, well, there's, uh, there's been concern. I have concern with procurement about how LTI tools are added to canvas. Um, how, uh, do those go through procurement? Christian because I, I have a note here that says you, you handle all the LTI requests, but how do those actually get, uh, accessibility reviewed before they're, uh, enabled within canvas?
+
+[00:17:07]
+Speaker 5:	So starting last year, uh, we've, uh, put all of the requests for LTI tools through, uh, uh, by I.t process essentially. So from, from spawning, from that process, uh, things get checked for security and accessibility. Okay. So not, not Nothing gets installed unless it has a successful by IT process.
+
+[00:17:35]
+Speaker 6:	Yeah. They do not go through procurement. Um, because these are, uh, as you know, with publisher tools, they go directly to faculty. Faculty make the request to the bookstore. It completely bypasses the procurement process. So, um, so we did, we did move this, um, into buy it. It previously was not there. Um, and so that's just another sort of management lever we're going to lose when they phase out. Buy it. So um, yeah, that's where, that's where that landed. And it took us years to get there by the way. I was promised I would be hung, drawn and quartered if I did something to get in the way of faculty and their textbook adoption thing. Um, but, uh, you know, the I mean, it continues.
+
+[00:18:28]
+Speaker 2:	Okay, so I know, Amanda, this is a concern that we've we've raised and I know so CSU East Bay actually has a pretty sophisticated review process in place that we might be able to draw from. I've seen their data and we could probably, you know, borrow from, from their workflow to help review all the active, at least if we know what all the the installed plugins are for canvas, the LTI plugins, we can probably review them independently for a separate a separate task, but it's something that we should have data on because those are all very high impact.
+
+[00:18:58]
+Speaker 4:	We do review those at Sonoma State and CSU East Bay using the P2P product. They are submitted as a $0 erec, and then that requires that accessibility and security review them. So the other parts of that puzzle, they just pass it through because it's a $0 thing. So anything that is $0 still gets the same exact treatment because we still need to review it.
+
+[00:19:20]
+Speaker 2:	Yeah. Okay. Good to know. Um, San Francisco, once we move over to two months. They they stop using it. It'll be something we just need to have on our radar to make sure we're tracking those correctly.
+
+[00:19:31]
+Speaker 6:	Well, hopefully that won't be me who gets hung, drawn and quartered. Switch to that process.
+
+[00:19:39]
+Speaker 2:	Uh, joy.
+
+[00:19:40]
+Speaker 4:	Yes. No mistake. They they got on board, so they just were given the option if.
+
+[00:19:44]
+Speaker 6:	Sonoma State is not comparable to San Francisco State.
+
+[00:19:48]
+Speaker 4:	Sure. Gotcha.
+
+[00:19:51]
+Speaker 6:	Yeah. I guess that's Gen. Uh, we should be referring them to.
+
+[00:19:55]
+Speaker 4:	Mhm. Exactly.
+
+[00:19:57]
+Speaker 6:	Sorry.
+
+[00:19:58]
+Speaker 4:	Wasn't our decision.
+
+[00:20:01]
+Speaker 2:	Alright. Um, that's looking pretty good. So what I, I if there's any follow up questions I have, I'm going to put those in an email. And then what I'm hoping to get is for the final review I'm going to send some links out. Uh, if you can make a note for these, these final indicators that have been sort of prepared with the information I have. If not, that's fine. Everything will get, you know, submitted to the Chancellor's office anyway. And then I'll send out the the I'm going to prepare a sort of comprehensive report for us, the SFB, and we'll send those out. Just so you have a record that this work is done and you have something for the future to look at.
+
+[00:20:36]
+Speaker 6:	Yeah. If you can send that sooner, I know on some of these items, like building up the, uh, support documentation, um, there are things we can do to kind of move the needle to kind of be able to enhance our self reporting. Um, and, um, and it's a good impetus for us to kind of maybe pick a couple places to try to surge some work on. So it'd be good to see where we're landing on a couple of these. And, uh, and so yeah, I'll, I'll take a look when you send that over. Okay. Is it similar to last year?
+
+[00:21:14]
+Speaker 8:	Well, the.
+
+[00:21:15]
+Speaker 6:	Application you.
+
+[00:21:16]
+Speaker 8:	Built. Well, it's a lot.
+
+[00:21:17]
+Speaker 2:	More than last year, so it should it's all pretty much worked out now. So I want you. I mean, getting your input on the process because this is one, an e t requirement is that there's an administrative review. So however, I can make this as easy as possible for you is really my goal. But if you can, it's just a form. It's just a little text input. You can see all the evidence I have. Uh, if you have questions or concerns, you just write it in there and that'll get recorded and then I'll incorporate that also, okay, suck that into the flow for next year. And then we can, we can tackle it, um, with a new plan because ultimately we want to have a plan constructed at the beginning of the year so we can measure our progress toward the end of the year. So this is all data that will be collected in your input as part of that process. But I'll send you some links, uh, only accessible on campus network at this point. Um, but as long as you're on, on campus, you should be fine. Uh, and then if you have any questions, of course, just ping me.
+
+[00:22:08]
+Speaker 6:	Thank you.
+
+[00:22:09]
+Speaker 2:	Yeah. Thank you much. All right. Appreciate your time. And then, uh, you'll hear from me shortly.
+
+[00:22:18]
+Speaker 4:	Thanks, all.
