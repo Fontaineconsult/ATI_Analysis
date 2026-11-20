@@ -1,0 +1,9 @@
+parse 1/7 (pages 1-8): claude-haiku-5-5, end_turn, input 25 + cache write 123923 + cache read 0, output 5498, about $0.028. Request id req_011CgRX4kpFo6VKMfUw74jeP.
+parse 6/7 (pages 41-48): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 123923, output 2207, about $0.002. Request id req_011CgRX6cMpgbBzZbzZbusxW.
+parse 7/7 (pages 49-54): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 123923, output 2973, about $0.003. Request id req_011CgRX6cDtLscrsSiso3GKw.
+parse 2/7 (pages 9-16): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 123923, output 4951, about $0.004. Request id req_011CgRX6bkMxjQCY5hh3chdU.
+parse 3/7 (pages 17-24): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 123923, output 6026, about $0.004. Request id req_011CgRX6c6Cr1UmAupA8Yore.
+parse 4/7 (pages 25-32): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 123923, output 11281, about $0.007. Request id req_011CgRX6dLbocY8a4fYHqdyY.
+parse 5/7 (pages 33-40): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 123923, output 16097, about $0.009. Request id req_011CgRX6cfvNr1PDA3QsQGqq.
+label: claude-sonnet-5-5, end_turn, input 12126 + cache write 0 + cache read 4301, output 8506, about $0.110. Request id req_011CgRXANBQNrtTtG1P9bdbs.
+wrote edvisor-ai-v3.api.extraction.json: 179 rows, about $0.167

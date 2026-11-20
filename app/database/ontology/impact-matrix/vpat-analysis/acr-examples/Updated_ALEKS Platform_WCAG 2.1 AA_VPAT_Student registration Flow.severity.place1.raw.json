@@ -1,0 +1,47 @@
+{
+  "id": "msg_011CgRbqU2vRbcWmhucHphUk",
+  "container": null,
+  "content": [
+    {
+      "text": "{\"barriers\":[{\"id\":\"L1.1\",\"feature\":\"Button selected state and dynamic page changes\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Remark names no page, workflow or buttons affected.\",\"ratings\":[]},{\"id\":\"L2.1\",\"feature\":\"Pages other than registration flow and account home\",\"placement\":\"essential\",\"function_id\":\"F2\",\"placement_reason\":\"Remaining pages carry learning and assessment activities.\",\"ratings\":[{\"group\":\"limited_vision\",\"severity\":\"S?\",\"reason\":\"Whether content stays usable with two-dimensional scrolling at 320 CSS pixels on activity pages.\"}]},{\"id\":\"L3.1\",\"feature\":\"Headings defined on all pages\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Statement of support; no gap or location is described.\",\"ratings\":[]},{\"id\":\"L3.2\",\"feature\":\"Field labels associated with fields\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Statement of support; no gap or location is described.\",\"ratings\":[]},{\"id\":\"L3.3\",\"feature\":\"Headings encoded with HTML heading tags\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Statement of support; no gap or location is described.\",\"ratings\":[]},{\"id\":\"L3.4\",\"feature\":\"Data table markup with headers and captions\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Statement of support; no gap or location is described.\",\"ratings\":[]},{\"id\":\"L3.5\",\"feature\":\"Registration radio button \\\"No, I have never used ALEKS before\\\"\",\"placement\":\"essential\",\"function_id\":\"F1\",\"placement_reason\":\"Registration step where the option is read twice.\",\"ratings\":[{\"group\":\"without_vision\",\"severity\":\"S2\",\"reason\":\"Screen reader reads the registration radio option twice; person can still register.\"}]},{\"id\":\"L4.1\",\"feature\":\"Headings for bypassing repetitive buttons\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Remark does not name the pages lacking headings.\",\"ratings\":[]},{\"id\":\"L5.1\",\"feature\":\"Labels or instructions on input fields\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Exceptions are not named or located.\",\"ratings\":[]},{\"id\":\"L5.2\",\"feature\":\"Input element labels\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Unlabeled inputs are not named or located.\",\"ratings\":[]},{\"id\":\"L6.1\",\"feature\":\"Missing or duplicate page element IDs\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Pages with the ID defects are not named.\",\"ratings\":[]},{\"id\":\"L7.1\",\"feature\":\"Focus indicator on interactive elements\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Elements lacking a focus indicator are not named.\",\"ratings\":[]}],\"notes\":[\"L2.1 exempts registration and account home, so only F2 pages are rated.\",\"Rows rated Supports with no named gap or location were not rated.\"]}",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2492,
+    "inference_geo": "global",
+    "input_tokens": 2092,
+    "iterations": [
+      {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2492,
+        "input_tokens": 2092,
+        "model": null,
+        "output_tokens": 1032,
+        "type": "message"
+      }
+    ],
+    "output_tokens": 1032,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

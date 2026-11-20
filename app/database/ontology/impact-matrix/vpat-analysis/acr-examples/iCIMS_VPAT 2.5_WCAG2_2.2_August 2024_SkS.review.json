@@ -1,0 +1,545 @@
+{
+  "matrixVersion": "3",
+  "today": "2026-10",
+  "kind": "web",
+  "source": {
+    "file": "iCIMS_VPAT 2.5_WCAG2_2.2_August 2024_SkS.pdf",
+    "mode": "two-pass",
+    "calls": [
+      {
+        "step": "parse 1/2 (pages 1-8)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX4kn2B2nptXkfbD9Tt",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 28797,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 8619,
+        "cost_usd": 0.0101,
+        "pages": [
+          1,
+          8
+        ],
+        "rows": 27
+      },
+      {
+        "step": "parse 2/2 (pages 9-13)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX6zNu2kVeLFU49hkcf",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 28797,
+        "output_tokens": 8391,
+        "cost_usd": 0.0045,
+        "pages": [
+          9,
+          13
+        ],
+        "rows": 29
+      },
+      {
+        "step": "label",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRX8xCERyLHsHehpqE7z",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 6817,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 4301,
+        "output_tokens": 5228,
+        "cost_usd": 0.0668
+      }
+    ],
+    "cost_usd": 0.0814,
+    "dropped": {
+      "pointer": [],
+      "en_301_549": 0
+    },
+    "text_layer": {
+      "pages": 13,
+      "pages_with_text": 13,
+      "pages_with_criteria": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "criteria": [
+        "1.1.1",
+        "1.2.1",
+        "1.2.2",
+        "1.2.3",
+        "1.2.4",
+        "1.2.5",
+        "1.3.1",
+        "1.3.2",
+        "1.3.3",
+        "1.3.4",
+        "1.3.5",
+        "1.4.1",
+        "1.4.10",
+        "1.4.11",
+        "1.4.12",
+        "1.4.13",
+        "1.4.2",
+        "1.4.3",
+        "1.4.4",
+        "1.4.5",
+        "2.1.1",
+        "2.1.2",
+        "2.1.4",
+        "2.2.1",
+        "2.2.2",
+        "2.3.1",
+        "2.4.1",
+        "2.4.11",
+        "2.4.2",
+        "2.4.3",
+        "2.4.4",
+        "2.4.5",
+        "2.4.6",
+        "2.4.7",
+        "2.5.1",
+        "2.5.2",
+        "2.5.3",
+        "2.5.4",
+        "2.5.7",
+        "2.5.8",
+        "3.1.1",
+        "3.1.2",
+        "3.2.1",
+        "3.2.2",
+        "3.2.3",
+        "3.2.4",
+        "3.2.6",
+        "3.3.1",
+        "3.3.2",
+        "3.3.3",
+        "3.3.4",
+        "3.3.7",
+        "3.3.8",
+        "4.1.1",
+        "4.1.2",
+        "4.1.3"
+      ]
+    }
+  },
+  "status": "graded",
+  "expectations": {
+    "met": true,
+    "blocking": [],
+    "items": [
+      {
+        "id": "tables_found",
+        "effect": "blocks",
+        "text": "The extraction holds a WCAG Level A and AA conformance table",
+        "result": "met",
+        "why": "The extraction holds 56 WCAG Level A and AA rows.",
+        "evidence": []
+      },
+      {
+        "id": "transcription_complete",
+        "effect": "blocks",
+        "text": "Every required criterion in the document's text is in the extraction",
+        "result": "met",
+        "why": "Every required criterion the document's text names is in the extraction.",
+        "evidence": []
+      },
+      {
+        "id": "calls_completed",
+        "effect": "blocks",
+        "text": "Every extraction call finished and every row was labelled",
+        "result": "met",
+        "why": "All 3 calls finished.",
+        "evidence": []
+      },
+      {
+        "id": "ratings_readable",
+        "effect": "blocks",
+        "text": "Every WCAG Level A and AA row carries a rating the rubric can read",
+        "result": "met",
+        "why": "Every WCAG Level A and AA row is rated in a template term.",
+        "evidence": []
+      },
+      {
+        "id": "standard_named",
+        "effect": "flags",
+        "text": "The report names the WCAG version it was evaluated against",
+        "result": "met",
+        "why": "The report names WCAG 2.2.",
+        "evidence": []
+      },
+      {
+        "id": "edition_known",
+        "effect": "flags",
+        "text": "The report is on a recognised VPAT edition",
+        "result": "met",
+        "why": "The report is on the WCAG edition.",
+        "evidence": []
+      },
+      {
+        "id": "wcag_complete",
+        "effect": "flags",
+        "text": "The report rates every Level A and AA criterion of the WCAG version it names",
+        "result": "met",
+        "why": "The report rates all 55 Level A and AA criteria of WCAG 2.2.",
+        "evidence": []
+      },
+      {
+        "id": "section_508_complete",
+        "effect": "flags",
+        "text": "A report that names Section 508 rates every provision of Chapters 3, 5 and 6",
+        "result": "met",
+        "why": "The report does not name Section 508.",
+        "evidence": []
+      },
+      {
+        "id": "criteria_known",
+        "effect": "flags",
+        "text": "Every row is a WCAG criterion or a Section 508 provision",
+        "result": "met",
+        "why": "Every row is a known WCAG criterion or Section 508 provision.",
+        "evidence": []
+      },
+      {
+        "id": "rows_unique",
+        "effect": "flags",
+        "text": "No criterion is rated twice with different ratings",
+        "result": "met",
+        "why": "No criterion carries two different ratings.",
+        "evidence": []
+      },
+      {
+        "id": "ratings_standard",
+        "effect": "flags",
+        "text": "Every rating is one of the template's five terms",
+        "result": "met",
+        "why": "Every rating is one of the five template terms.",
+        "evidence": []
+      },
+      {
+        "id": "remarks_present",
+        "effect": "flags",
+        "text": "The conformance tables carry remarks",
+        "result": "met",
+        "why": "50 of 50 rated rows carry a remark.",
+        "evidence": []
+      },
+      {
+        "id": "text_layer",
+        "effect": "flags",
+        "text": "The document has a text layer to check the extraction against",
+        "result": "met",
+        "why": "13 of 13 pages carry text.",
+        "evidence": []
+      }
+    ],
+    "assumedWcag": "2.2"
+  },
+  "product": {
+    "name": "SkillSurvey Pre-Hire (Reference & Source) – Candidate and Reference workflows; SkillSurvey Post-Hire – Employee and Supervisor workflows",
+    "version": null
+  },
+  "record": {
+    "issued": "2023-12",
+    "author": "outside",
+    "authorName": "Deque Systems Inc., A combination of automated and manual testing techniques was employed for the accessibility assessment. Manual assessmen",
+    "remarks": "restated",
+    "defects": [
+      "no_date_or_version",
+      "single_browser_at",
+      "bare_supports",
+      "hedge_words"
+    ],
+    "spotCheck": "none",
+    "accepted": false
+  },
+  "evidence": "E1",
+  "level": {
+    "level": "E1-",
+    "trusted": false,
+    "age": "out",
+    "author": "raised",
+    "remarks": "lowered",
+    "months": 34,
+    "spotCheck": "none",
+    "stale": true,
+    "clean": false,
+    "defects": [
+      "stale",
+      "no_date_or_version",
+      "single_browser_at",
+      "bare_supports",
+      "hedge_words"
+    ],
+    "defective": true,
+    "accepted": false,
+    "acceptedNote": null,
+    "authorName": "Deque Systems Inc., A combination of automated and manual testing techniques was employed for the accessibility assessment. Manual assessmen",
+    "spotCheckNote": null
+  },
+  "checks": {
+    "wrong_edition": {
+      "result": "pass",
+      "why": "The report covers WCAG 2.0, WCAG 2.1 and WCAG 2.2.",
+      "evidence": []
+    },
+    "no_date_or_version": {
+      "result": "fail",
+      "why": "The report names no product version.",
+      "evidence": []
+    },
+    "stale": {
+      "result": "fail",
+      "why": "The evaluation is 34 months old, past the limit of 24.",
+      "evidence": []
+    },
+    "no_methods": {
+      "result": "pass",
+      "why": "The report describes its evaluation methods.",
+      "evidence": [
+        {
+          "quote": "A combination of automated and manual testing techniques was employed for the accessibility assessment. Manual assessment was performed using Chrome v.126.0 on Windows 11 and included exclusive use of the keyboard. Automated tools used included axe Auditor and the axe DevTools browser extension. Assistive technologies employed included NVDA v. 2024.1",
+          "page": 2
+        }
+      ]
+    },
+    "single_browser_at": {
+      "result": "fail",
+      "why": "The report names one assistive technology (NVDA v. 2024.1) and one browser (Chrome v.126.0).",
+      "evidence": []
+    },
+    "not_evaluated": {
+      "result": "pass",
+      "why": "Every Level A and AA row carries a rating, and every Not Applicable row gives a reason.",
+      "evidence": []
+    },
+    "missing_interface": {
+      "result": "analyst",
+      "why": "The interfaces being bought were not given. The report covers SkillSurvey Pre-Hire (Reference & Source) – Candidate and Reference workflows, SkillSurvey Post-Hire – Employee and Supervisor workflows, 20 test units (pages) listed in the Scope of Evaluation table, Skillsurvey Header, Skillsurvey Footer, Skillsurvey Breadcrumb, Skillsurvey Language Selector, Skillsurvey Candidate Sidenavbar, Skillsurvey Candidate Header and Skillsurvey Candidate Footer.",
+      "evidence": []
+    },
+    "carve_outs": {
+      "result": "pass",
+      "why": "The notes exclude no part of the product.",
+      "evidence": []
+    },
+    "no_remarks": {
+      "result": "pass",
+      "why": "Every admission has a remark.",
+      "evidence": []
+    },
+    "bare_supports": {
+      "result": "fail",
+      "why": "7 Supports rows on complex criteria give no example or method.",
+      "evidence": [
+        {
+          "criterion": "1.1.1",
+          "page": 6,
+          "quote": "Non-text content has text alternatives or a text alternate that serves an equivalent purpose."
+        },
+        {
+          "criterion": "1.4.1",
+          "page": 6,
+          "quote": "Color is not used as the only method to convey information, indicate an action, prompt a response, or distinguish visual elements."
+        },
+        {
+          "criterion": "2.1.1",
+          "page": 7,
+          "quote": "Functionality is available using only the keyboard (unless that functionality cannot be accomplished in any known way using a keyboard), If shortcut keys and accesskeys are present, they do not conflict with existing browser and screen reader shortcuts, and functionality based on custom gestures is available when a screen reader is turned on."
+        },
+        {
+          "criterion": "2.2.2",
+          "page": 7,
+          "quote": "Moving, blinking, scrolling, or auto-updating information can be paused, stopped, hidden, or otherwise controlled by the user."
+        },
+        {
+          "criterion": "2.4.1",
+          "page": 7,
+          "quote": "A method is provided to skip navigation and other page elements that are repeated across web pages."
+        },
+        {
+          "criterion": "2.4.3",
+          "page": 7,
+          "quote": "The navigation order of interactive elements (such as links, buttons, or form elements) is logical and preserves meaning and operability."
+        },
+        {
+          "criterion": "4.1.2",
+          "page": 9,
+          "quote": "The name, role, state, and value of each user interface components can be programmatically determined."
+        }
+      ]
+    },
+    "contradicts_rating": {
+      "result": "pass",
+      "why": "No remark contradicts its rating.",
+      "evidence": []
+    },
+    "hedge_words": {
+      "result": "fail",
+      "why": "4 remarks hedge with some, most, generally or similar.",
+      "evidence": [
+        {
+          "criterion": "1.3.1",
+          "page": 6,
+          "quote": "Most information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text. The following exception exist: • A block of text is marked up as a heading but is not a heading, so the structure of the content is misrepresented to assistive technologies and people who are blind and/or use a screen reader. This occurs on the following page: Reference - Source Thank You and Opt-In Page."
+        },
+        {
+          "criterion": "3.3.2",
+          "page": 9,
+          "quote": "For most form controls/input fields requiring user input, labels, instructions, and/or error messages are provided to identify the controls/input fields in the form so that users know what input data is expected. The following exception exist: • The label of an element is not persistent (always visible on the page), so the element's purpose may be difficult to discover. This occurs on the following page: Reference - Source Thank You and Opt-In Page. • The label for a form field is missing, so the field's purpose is not clear. This occurs on the following page(s): Candidate - Add Reference; Skillsurvey Language Selector."
+        },
+        {
+          "criterion": "1.3.5",
+          "page": 10,
+          "quote": "The purpose of most input fields that collect an individual's personal data are programmatically defined based on the WCAG list of Input Purposes for User Interface Components. The following exception exist: • The programmatic purpose provided for an input element (like a text input field) is not accurate, so information automatically suggested by the browser or assistive technology to fill in the input will be incorrect. This occurs on the following page: Candidate - Verify My Information; Reference - Create Profile Page."
+        },
+        {
+          "criterion": "1.4.13",
+          "page": 11,
+          "quote": "In most cases when additional content is triggered by pointer hover or keyboard focus, that additional content can be dismissed and hovered over, and the content persists until the user dismisses it. The following exception exist: • Content that appears on mouse hover or keyboard focus (such as tooltips, drop-down menus, or popups) is not dismissible, so it obscures all or part of the original content on the page. This occurs on the following page: Candidate Feedback Report."
+        }
+      ]
+    }
+  },
+  "qualifications": {
+    "age": {
+      "value": "out",
+      "months": 34,
+      "why": "Evaluated 2023-12."
+    },
+    "author": {
+      "value": "outside",
+      "why": "A named outside firm wrote it: Deque Systems Inc..",
+      "evidence": [
+        {
+          "quote": "This report was created by Deque Systems Inc. following the completion of an accessibility evaluation conducted from December 2023 to July 2024, including the validation of issues.",
+          "page": 2
+        }
+      ]
+    },
+    "remarks": {
+      "value": "lowered",
+      "why": "4 of 4 admissions are blank, restated, generic, hedged or repeated, and 7 Supports rows on complex criteria show no work.",
+      "counts": {
+        "admissions": 4,
+        "weak": 4,
+        "bareComplex": 7,
+        "repeated": 0
+      }
+    }
+  },
+  "leads": [
+    {
+      "criterion": "1.3.1",
+      "name": "Info and Relationships",
+      "level": "A",
+      "table": "Table 1: Success Criteria, Level A",
+      "conformance": "Partially Supports",
+      "page": 6,
+      "remarks": "Most information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text. The following exception exist: • A block of text is marked up as a heading but is not a heading, so the structure of the content is misrepresented to assistive technologies and people who are blind and/or use a screen reader. This occurs on the following page: Reference - Source Thank You and Opt-In Page.",
+      "remarkType": "bug_report",
+      "features": [
+        "Reference - Source Thank You and Opt-In Page"
+      ],
+      "suggestedGroups": [
+        "without_vision"
+      ],
+      "placeable": true
+    },
+    {
+      "criterion": "3.3.2",
+      "name": "Labels or Instructions",
+      "level": "A",
+      "table": "Table 1: Success Criteria, Level A",
+      "conformance": "Partially Supports",
+      "page": 9,
+      "remarks": "For most form controls/input fields requiring user input, labels, instructions, and/or error messages are provided to identify the controls/input fields in the form so that users know what input data is expected. The following exception exist: • The label of an element is not persistent (always visible on the page), so the element's purpose may be difficult to discover. This occurs on the following page: Reference - Source Thank You and Opt-In Page. • The label for a form field is missing, so the field's purpose is not clear. This occurs on the following page(s): Candidate - Add Reference; Skillsurvey Language Selector.",
+      "remarkType": "bug_report",
+      "features": [
+        "Reference - Source Thank You and Opt-In Page",
+        "Candidate - Add Reference",
+        "Skillsurvey Language Selector"
+      ],
+      "suggestedGroups": [
+        "without_vision",
+        "limited_language_cognitive_learning"
+      ],
+      "placeable": true
+    },
+    {
+      "criterion": "1.3.5",
+      "name": "Identify Input Purpose",
+      "level": "AA",
+      "table": "Table 2: Success Criteria, Level AA",
+      "conformance": "Partially Supports",
+      "page": 10,
+      "remarks": "The purpose of most input fields that collect an individual's personal data are programmatically defined based on the WCAG list of Input Purposes for User Interface Components. The following exception exist: • The programmatic purpose provided for an input element (like a text input field) is not accurate, so information automatically suggested by the browser or assistive technology to fill in the input will be incorrect. This occurs on the following page: Candidate - Verify My Information; Reference - Create Profile Page.",
+      "remarkType": "bug_report",
+      "features": [
+        "Candidate - Verify My Information",
+        "Reference - Create Profile Page"
+      ],
+      "suggestedGroups": [
+        "limited_manipulation",
+        "limited_language_cognitive_learning"
+      ],
+      "placeable": true
+    },
+    {
+      "criterion": "1.4.13",
+      "name": "Content on Hover or Focus",
+      "level": "AA",
+      "table": "Table 2: Success Criteria, Level AA",
+      "conformance": "Partially Supports",
+      "page": 11,
+      "remarks": "In most cases when additional content is triggered by pointer hover or keyboard focus, that additional content can be dismissed and hovered over, and the content persists until the user dismisses it. The following exception exist: • Content that appears on mouse hover or keyboard focus (such as tooltips, drop-down menus, or popups) is not dismissible, so it obscures all or part of the original content on the page. This occurs on the following page: Candidate Feedback Report.",
+      "remarkType": "bug_report",
+      "features": [
+        "Candidate Feedback Report"
+      ],
+      "suggestedGroups": [
+        "limited_vision"
+      ],
+      "placeable": true
+    }
+  ],
+  "flags": [],
+  "readingNotes": [
+    "No product version is stated; only product names and workflows are given.",
+    "Report date is August 7, 2024; evaluation ran December 2023 to July 2024, so evaluation_date records the start month (2023-12).",
+    "Methods section names Chrome v.126.0 on Windows 11, keyboard-only use, NVDA v. 2024.1; the NVDA sentence may be cut off after 'NVDA v. 2024.1' (other assistive technologies may follow). No other screen reader is named.",
+    "Table 1 continues on page 9; the first-pass note says rows from 3.3.1 onward are outside the transcription, yet rows 3.3.1 onward appear in the row list, so the transcription is inconsistent. Row ids 1-3, 14, 32, 33 are not sent (rated by rule, Not Applicable/Not Evaluated, or AAA).",
+    "Table 1 Notes line was blank and not transcribed; page 5-6 and 9-12 contents (conformance terms, table headings) not transcribed.",
+    "Remarks for 1.3.1 (id 4), 3.3.2 (id 28), 1.3.5 (id 35) and 1.4.13 (id 42) contain bullet lists flattened into one line; 'The following exception exist' is printed as is.",
+    "Rows 4, 28, 35 and 42 are rated Partially Supports and each remark opens with a hedge ('Most', 'In most cases') before the named exception.",
+    "Table 3 (Level AAA) has no rows; its note reads Not Applicable.",
+    "Level qualifiers (such as 2.1 and 2.2 only) were dropped from the level field by the first pass, so which WCAG version each criterion belongs to is not recorded.",
+    "Report is by Deque Systems, but contact is an iCIMS employee; iCIMS presents the report with its own legal disclaimer.",
+    "Two-pass extraction: claude-haiku-5-5 transcribed 56 rows; claude-sonnet-5-5 labelled 50; 6 Not Applicable, Not Evaluated or Level AAA rows were labelled by rule; 0 rows whose rating cell points to another section or marks a heading were left out; 0 EN 301 549 rows were left out, since the review does not use that standard."
+  ],
+  "config": {
+    "state": "calibrate",
+    "complexCriteria": [
+      "1.1.1",
+      "1.2.2",
+      "1.3.1",
+      "1.4.1",
+      "2.1.1",
+      "2.2.2",
+      "2.4.1",
+      "2.4.3",
+      "4.1.2"
+    ],
+    "repeatAt": 3,
+    "manyNotApplicable": 10,
+    "minTemplate": 2.5
+  }
+}

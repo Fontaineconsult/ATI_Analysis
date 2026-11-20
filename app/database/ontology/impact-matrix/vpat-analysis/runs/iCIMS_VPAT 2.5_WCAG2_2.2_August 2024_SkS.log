@@ -1,0 +1,4 @@
+parse 1/2 (pages 1-8): claude-haiku-5-5, end_turn, input 25 + cache write 28797 + cache read 0, output 8619, about $0.010. Request id req_011CgRX4kn2B2nptXkfbD9Tt.
+parse 2/2 (pages 9-13): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 28797, output 8391, about $0.004. Request id req_011CgRX6zNu2kVeLFU49hkcf.
+label: claude-sonnet-5-5, end_turn, input 6817 + cache write 0 + cache read 4301, output 5228, about $0.067. Request id req_011CgRX8xCERyLHsHehpqE7z.
+wrote acr-examples\iCIMS_VPAT 2.5_WCAG2_2.2_August 2024_SkS.extraction.json: 56 rows, about $0.081

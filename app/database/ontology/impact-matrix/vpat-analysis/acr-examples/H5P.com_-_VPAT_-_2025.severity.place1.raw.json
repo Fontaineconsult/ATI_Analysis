@@ -1,0 +1,47 @@
+{
+  "id": "msg_011CgRbpUdNkHpPWjqje19y7",
+  "container": null,
+  "content": [
+    {
+      "text": "{\"barriers\":[{\"id\":\"L1.1\",\"feature\":\"Drag and Drop fixed-size text boxes\",\"placement\":\"essential\",\"function_id\":\"F2\",\"placement_reason\":\"Drag and Drop is a core learner activity.\",\"ratings\":[{\"group\":\"limited_vision\",\"severity\":\"S?\",\"reason\":\"Whether enlarged text is clipped so the draggable box content cannot be read.\"}]},{\"id\":\"L2.1\",\"feature\":\"Course Presentation fixed-size text boxes\",\"placement\":\"essential\",\"function_id\":\"F2\",\"placement_reason\":\"Learners view Course Presentation content as an activity.\",\"ratings\":[{\"group\":\"limited_vision\",\"severity\":\"S?\",\"reason\":\"Whether text spacing changes hide text in boxes so it cannot be read.\"},{\"group\":\"limited_language_cognitive_learning\",\"severity\":\"S?\",\"reason\":\"Whether text spacing changes hide text in boxes so it cannot be read.\"}]},{\"id\":\"L3.1\",\"feature\":\"Score status message after submission\",\"placement\":\"essential\",\"function_id\":\"F3\",\"placement_reason\":\"Score feedback is part of viewing results.\",\"ratings\":[{\"group\":\"without_vision\",\"severity\":\"S?\",\"reason\":\"Whether the score message is announced by screen readers without role=status.\"}]},{\"id\":\"L4.1\",\"feature\":\"Single Choice Set auto-advance timing and The Chase\",\"placement\":\"essential\",\"function_id\":\"F2\",\"placement_reason\":\"Timed activities are completed by learners.\",\"ratings\":[{\"group\":\"limited_language_cognitive_learning\",\"severity\":\"S2\",\"reason\":\"Auto-advancing feedback shows for seconds, leaving less time to read answers.\"},{\"group\":\"limited_manipulation\",\"severity\":\"S2\",\"reason\":\"Auto-advancing feedback shows for seconds, leaving less time to respond to questions.\"}]}],\"notes\":[\"Whether the timed mode is the default in Single Choice Set is not stated.\",\"The Chase timing is claimed as an essential exception and was not rated separately.\"]}",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2492,
+    "inference_geo": "global",
+    "input_tokens": 1256,
+    "iterations": [
+      {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2492,
+        "input_tokens": 1256,
+        "model": null,
+        "output_tokens": 660,
+        "type": "message"
+      }
+    ],
+    "output_tokens": 660,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

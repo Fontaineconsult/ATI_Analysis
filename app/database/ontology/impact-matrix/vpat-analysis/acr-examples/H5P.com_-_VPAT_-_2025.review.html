@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACR review: H5P.com</title>
+<style>
+:root { --bg:#ffffff; --fg:#1b1b1b; --muted:#555; --line:#c9c9c9; --head:#eef1f6; --ok:#1e6b34; --okbg:#e3f3e7;
+  --bad:#9b1c1c; --badbg:#fbe4e4; --warn:#7a4b00; --warnbg:#fdf0d5; --link:#1a4f9c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16181c; --fg:#e8e8e8; --muted:#b0b0b0; --line:#3d424a; --head:#232830;
+  --ok:#8fd9a2; --okbg:#173322; --bad:#ffaaaa; --badbg:#3d1a1a; --warn:#f5cf85; --warnbg:#3a2c10; --link:#9cc3ff; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:24px 16px 48px; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; } h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+a { color: var(--link); }
+p.lede { color: var(--muted); margin: 0 0 16px; }
+.status { border:2px solid var(--line); border-radius:6px; padding:12px 16px; margin:16px 0; }
+.status.held { border-color: var(--bad); background: var(--badbg); } .status.graded { border-color: var(--ok); background: var(--okbg); }
+.status strong { font-size: 1.05rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0 8px; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; color: var(--muted); }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+thead th { background: var(--head); position: sticky; top: 0; }
+th[scope=row] { font-weight: 600; background: var(--head); width: 16rem; }
+td.num { text-align: right; white-space: nowrap; }
+.badge { display:inline-block; padding:1px 8px; border-radius:10px; font-weight:600; font-size:.85rem; white-space:nowrap; }
+.badge.ok { color:var(--ok); background:var(--okbg); } .badge.bad { color:var(--bad); background:var(--badbg); }
+.badge.warn { color:var(--warn); background:var(--warnbg); } .badge.muted { color:var(--muted); background:var(--head); }
+blockquote { margin: 6px 0 0; padding: 4px 10px; border-left: 3px solid var(--line); color: var(--fg); font-size: .92rem; }
+.cite, .more { color: var(--muted); font-size: .85rem; } .more { margin: 4px 0 0; }
+.filter { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin: 8px 0; }
+.filter label { display:flex; gap:6px; align-items:center; }
+input, select { font: inherit; padding: 4px 6px; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:4px; }
+tr.admission td { background: var(--warnbg); }
+ul, ol { margin: 4px 0; padding-left: 20px; }
+.src { margin: 0 0 8px; } h3 { font-size: 1rem; margin: 16px 0 4px; }
+.tablist { display:flex; flex-wrap:wrap; gap:4px; border-bottom:2px solid var(--line); margin: 16px 0 0; }
+.tablist [role=tab] { font: inherit; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-bottom:none;
+  border-radius:6px 6px 0 0; background:var(--head); color:var(--fg); cursor:pointer; margin-bottom:-2px; }
+.tablist [role=tab][aria-selected=true] { background:var(--bg); border-color:var(--fg); border-bottom:2px solid var(--bg); box-shadow: inset 0 3px 0 var(--link); }
+.tablist [role=tab]:focus-visible, .panel:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+.tablist .count { font-weight:400; color:var(--muted); font-size:.85rem; }
+.panel { padding: 8px 0 0; }
+.panel > h2 { margin-top: 8px; }
+</style>
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('tabs', (ids) => ({
+    ids,
+    active: ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0],
+    select(id) { this.active = id; history.replaceState(null, '', '#' + id); },
+    go(i) { this.select(this.ids[i]); this.$nextTick(() => document.getElementById('tab-' + this.ids[i]).focus()); },
+    move(step) { this.go((this.ids.indexOf(this.active) + step + this.ids.length) % this.ids.length); },
+  }));
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+const $ = (id) => document.getElementById(id);
+function apply() {
+  const t = $('f-table').value, r = $('f-rating').value, ty = $('f-type').value, fl = $('f-flagged').checked, q = $('f-text').value.toLowerCase();
+  let shown = 0;
+  for (const tr of document.querySelectorAll('#rows tbody tr')) {
+    const ok = (!t || tr.dataset.table === t) && (!r || tr.dataset.rating === r) && (!ty || tr.dataset.type === ty)
+      && (!fl || tr.dataset.flagged === '1') && (!q || tr.textContent.toLowerCase().includes(q));
+    tr.hidden = !ok; if (ok) shown++;
+  }
+  $('f-count').textContent = shown + ' rows shown';
+}
+for (const id of ['f-table', 'f-rating', 'f-type', 'f-flagged', 'f-text']) $(id).addEventListener('input', apply);
+apply();
+});</script>
+<script defer src="../vendor/alpinejs-3.14.9.min.js"></script>
+</head>
+<body>
+<main>
+
+<h1>ACR review: H5P.com</h1>
+<p class="lede">H5P.com_-_VPAT_-_2025.pdf</p>
+<div x-data='tabs(["severity","overview","expectations","checks","context","leads","notes","rows"])'>
+<div class="tablist" role="tablist" aria-label="Review sections" @keydown.right.prevent="move(1)" @keydown.left.prevent="move(-1)" @keydown.home.prevent="go(0)" @keydown.end.prevent="go(ids.length - 1)">
+<button type="button" role="tab" id="tab-severity" aria-controls="panel-severity" :aria-selected="String(active === 'severity')" :tabindex="active === 'severity' ? 0 : -1" @click="select('severity')">Severity <span class="count">S2 draft</span></button>
+<button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" :aria-selected="String(active === 'overview')" :tabindex="active === 'overview' ? 0 : -1" @click="select('overview')" tabindex="-1">Overview</button>
+<button type="button" role="tab" id="tab-expectations" aria-controls="panel-expectations" :aria-selected="String(active === 'expectations')" :tabindex="active === 'expectations' ? 0 : -1" @click="select('expectations')" tabindex="-1">Expectations <span class="count">all met</span></button>
+<button type="button" role="tab" id="tab-checks" aria-controls="panel-checks" :aria-selected="String(active === 'checks')" :tabindex="active === 'checks' ? 0 : -1" @click="select('checks')" tabindex="-1">Report checks <span class="count">6 failed</span></button>
+<button type="button" role="tab" id="tab-context" aria-controls="panel-context" :aria-selected="String(active === 'context')" :tabindex="active === 'context' ? 0 : -1" @click="select('context')" tabindex="-1">Product context <span class="count">none</span></button>
+<button type="button" role="tab" id="tab-leads" aria-controls="panel-leads" :aria-selected="String(active === 'leads')" :tabindex="active === 'leads' ? 0 : -1" @click="select('leads')" tabindex="-1">Leads <span class="count">3</span></button>
+<button type="button" role="tab" id="tab-notes" aria-controls="panel-notes" :aria-selected="String(active === 'notes')" :tabindex="active === 'notes' ? 0 : -1" @click="select('notes')" tabindex="-1">Flags and notes <span class="count">10</span></button>
+<button type="button" role="tab" id="tab-rows" aria-controls="panel-rows" :aria-selected="String(active === 'rows')" :tabindex="active === 'rows' ? 0 : -1" @click="select('rows')" tabindex="-1">Extracted rows <span class="count">87</span></button>
+</div>
+<section class="panel" role="tabpanel" id="panel-severity" aria-labelledby="tab-severity" tabindex="0" x-show="active === 'severity'">
+<h2>Severity</h2>
+<div class="status graded"><p><strong>Draft severity S2 major.</strong> Evidence E1-.</p>
+<p>0 S3, 2 S2, 4 unrated. Breadth 0.</p>
+<p>No S2 stack reaches S3.</p><p>S2 barriers cover 2 function and group pairs. At high exposure, 6 or more make the product S3.</p></div>
+
+<div class="scroll"><table><caption>WCAG failures (draft)</caption><thead><tr><th scope="col">#</th><th scope="col">Role</th><th scope="col">Disability group</th><th scope="col">Essential function</th><th scope="col">Severity</th><th scope="col">Criterion</th><th scope="col">Barrier in the ACR</th><th scope="col">Reason</th></tr></thead><tbody>
+<tr><td class="num">1</td><td>students</td><td>limited language cognitive learning</td><td>Complete interactive activities</td><td><span class="badge warn">S2 major</span></td><td>2.2.1 Timing Adjustable <span class="cite">L4.1, Supports row</span></td><td>We try to avoid this type of timing altogether. Some places they are essential (ref the essential exception) like in The Chase, other places there are timers that can be toggled. In single choice set for instance in one mode the user controls when feedback on her answer is displayed and when the next question appears, in another mode the feedback is displayed for a few seconds and then the next question automatically appears. To conform with 2.2.1 the author should use the first mode without timing.</td><td>Auto-advancing feedback shows for seconds, leaving less time to read answers.</td></tr>
+<tr><td class="num">2</td><td>students</td><td>limited manipulation</td><td>Complete interactive activities</td><td><span class="badge warn">S2 major</span></td><td>2.2.1 Timing Adjustable <span class="cite">L4.1, Supports row</span></td><td>We try to avoid this type of timing altogether. Some places they are essential (ref the essential exception) like in The Chase, other places there are timers that can be toggled. In single choice set for instance in one mode the user controls when feedback on her answer is displayed and when the next question appears, in another mode the feedback is displayed for a few seconds and then the next question automatically appears. To conform with 2.2.1 the author should use the first mode without timing.</td><td>Auto-advancing feedback shows for seconds, leaving less time to respond to questions.</td></tr></tbody></table></div>
+<h3>Unrated (S?)</h3><div class="scroll"><table><caption>Unrated barriers</caption><thead><tr><th scope="col">#</th><th scope="col">Role</th><th scope="col">Disability group</th><th scope="col">Essential function</th><th scope="col">Severity</th><th scope="col">Criterion</th><th scope="col">Barrier in the ACR</th><th scope="col">To confirm</th></tr></thead><tbody>
+<tr><td class="num">1</td><td>students</td><td>limited vision</td><td>Complete interactive activities</td><td><span class="badge muted">S? unknown</span></td><td>1.4.4 Resize text <span class="cite">L1.1</span></td><td>All our supported user agents supports zoom and all H5P content may be zoomed. Most H5P features will also work with text size changes, but there are some places where authors define the size of the text areas. Drag and drop for instance allow the author to create draggable boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow 200 %.</td><td>Whether enlarged text is clipped so the draggable box content cannot be read.</td></tr>
+<tr><td class="num">2</td><td>students</td><td>limited vision</td><td>Complete interactive activities</td><td><span class="badge muted">S? unknown</span></td><td>1.4.12 Text Spacing <span class="cite">L2.1</span></td><td>Most H5P features will work with text spacing changes, but there are some places where authors define the size of the text areas. Course Presentation for instance allows the author to create boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow much. It is possible to avoid these issues by either not using such content types or making sure boxes are big enough for the text to grow inside it.</td><td>Whether text spacing changes hide text in boxes so it cannot be read.</td></tr>
+<tr><td class="num">3</td><td>students</td><td>limited language cognitive learning</td><td>Complete interactive activities</td><td><span class="badge muted">S? unknown</span></td><td>1.4.12 Text Spacing <span class="cite">L2.1</span></td><td>Most H5P features will work with text spacing changes, but there are some places where authors define the size of the text areas. Course Presentation for instance allows the author to create boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow much. It is possible to avoid these issues by either not using such content types or making sure boxes are big enough for the text to grow inside it.</td><td>Whether text spacing changes hide text in boxes so it cannot be read.</td></tr>
+<tr><td class="num">4</td><td>students</td><td>without vision</td><td>View content and receive scores</td><td><span class="badge muted">S? unknown</span></td><td>4.1.3 Status Messages <span class="cite">L3.1</span></td><td>Example: We use aria-live=”polite” for the status messages informing the user about their submitted scores per H5P. We are also now adding role=”status” to this message to fully comply with this criterion.</td><td>Whether the score message is announced by screen readers without role=status.</td></tr></tbody></table></div>
+<h3>Essential functions</h3>
+<div class="scroll"><table><caption>Essential functions</caption><thead><tr><th scope="col">Id</th><th scope="col">Function</th><th scope="col">Role</th><th scope="col">Basis</th><th scope="col">Reason</th></tr></thead><tbody>
+<tr><td>F1</td><td>Author interactive content</td><td>employees</td><td>ACR</td><td>H5P.com exists to let users create interactive content such as Course Presentation.</td></tr>
+<tr><td>F2</td><td>Complete interactive activities</td><td>students</td><td>ACR</td><td>Learners work through Drag and Drop and Single Choice Set activities, the product's purpose.</td></tr>
+<tr><td>F3</td><td>View content and receive scores</td><td>students</td><td>ACR</td><td>Scores and feedback on activities are core results of interactive content.</td></tr>
+<tr><td>F4</td><td>Publish and share content</td><td>employees</td><td>ACR</td><td>Content reaches learners only after instructors publish and embed it.</td></tr></tbody></table></div>
+<h3>Off the essential functions</h3>
+<p>0 of 4 barriers. 0 not essential, 0 unplaceable, 0 restated.</p>
+
+<h3>Drafting notes</h3><ul><li>Functions are drawn from the ACR alone; no vendor research was available.</li><li>Step two was not requested, so no barriers are placed or rated yet.</li><li>Whether the timed mode is the default in Single Choice Set is not stated.</li><li>The Chase timing is claimed as an essential exception and was not rated separately.</li></ul>
+<p class="cite">Drafted 2026-10-26, claude-sonnet-5-5, 2 calls, $0.014, ACR only.</p>
+</section>
+<section class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0" x-show="active === 'overview'">
+<h2>Overview</h2>
+<div class="status graded" role="status"><strong>Evidence E1-.</strong> Report defect not accepted. 6 report defects. 3 leads.</div>
+<table><caption>Report facts</caption><tbody><tr><th scope="row">Product</th><td>H5P.com</td></tr><tr><th scope="row">Edition and template</th><td>WCAG edition, VPAT 2.5</td></tr><tr><th scope="row">Standards reported</th><td>WCAG 2.0, WCAG 2.1, WCAG 2.2</td></tr><tr><th scope="row">Report date / evaluation date</th><td>2025-04 / none</td></tr><tr><th scope="row">Author</th><td>H5P Group (unknown)</td></tr><tr><th scope="row">Assistive technology / browsers</th><td>none named / none named</td></tr><tr><th scope="row">Interfaces covered</th><td>H5P.com content created using the default content types</td></tr><tr><th scope="row">Rows extracted</th><td>87; 0 pointer rows and 0 EN 301 549 rows left out</td></tr><tr><th scope="row">Extraction</th><td>two-pass, 3 calls, about $0.082</td></tr><tr><th scope="row">Rubric run</th><td>Matrix version 3, 2026-10, kind of technology: web</td></tr></tbody></table>
+</section>
+<section class="panel" role="tabpanel" id="panel-expectations" aria-labelledby="tab-expectations" tabindex="0" x-show="active === 'expectations'">
+<h2>Expectations</h2>
+<div class="scroll"><table><caption>Expectations</caption>
+<thead><tr><th scope="col">Expectation</th><th scope="col">Effect</th><th scope="col">Result</th><th scope="col">Basis</th></tr></thead><tbody>
+<tr><td>The extraction holds a WCAG Level A and AA conformance table</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>The extraction holds 56 WCAG Level A and AA rows.</td></tr>
+<tr><td>Every required criterion in the document's text is in the extraction</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>Every required criterion the document's text names is in the extraction.</td></tr>
+<tr><td>Every extraction call finished and every row was labelled</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>All 3 calls finished.</td></tr>
+<tr><td>Every WCAG Level A and AA row carries a rating the rubric can read</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>Every WCAG Level A and AA row is rated in a template term.</td></tr>
+<tr><td>The report names the WCAG version it was evaluated against</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report names WCAG 2.2.</td></tr>
+<tr><td>The report is on a recognised VPAT edition</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report is on the WCAG edition.</td></tr>
+<tr><td>The report rates every Level A and AA criterion of the WCAG version it names</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report rates all 55 Level A and AA criteria of WCAG 2.2.</td></tr>
+<tr><td>A report that names Section 508 rates every provision of Chapters 3, 5 and 6</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report does not name Section 508.</td></tr>
+<tr><td>Every row is a WCAG criterion or a Section 508 provision</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>Every row is a known WCAG criterion or Section 508 provision.</td></tr>
+<tr><td>No criterion is rated twice with different ratings</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>No criterion carries two different ratings.</td></tr>
+<tr><td>Every rating is one of the template's five terms</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>Every rating is one of the five template terms.</td></tr>
+<tr><td>The conformance tables carry remarks</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>49 of 49 rated rows carry a remark.</td></tr>
+<tr><td>The document has a text layer to check the extraction against</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>10 of 10 pages carry text.</td></tr>
+</tbody></table></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-checks" aria-labelledby="tab-checks" tabindex="0" x-show="active === 'checks'">
+<h2>Report checks</h2>
+<div class="scroll"><table><caption>Report checks</caption>
+<thead><tr><th scope="col">Scope</th><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Basis</th></tr></thead><tbody>
+<tr><td>Document</td><td>Reports WCAG 2.0 only (508 edition) for a web or mobile product</td><td><span class="badge ok">Passes</span></td><td>The report covers WCAG 2.0, WCAG 2.1 and WCAG 2.2.</td></tr>
+<tr><td>Document</td><td>No month and year, no product version, or a different version</td><td><span class="badge bad">Fails</span></td><td>The report names no product version.</td></tr>
+<tr><td>Document</td><td>Older than 24 months or the last major release</td><td><span class="badge warn">Analyst decides</span></td><td>The evaluation is 18 months old. The month of the last major release was not given, so the analyst checks it.</td></tr>
+<tr><td>Document</td><td>No evaluation methods named</td><td><span class="badge ok">Passes</span></td><td>The report describes its evaluation methods.<blockquote>Internal and external testing for WCAG 2.2 AA <span class="cite">page 1</span></blockquote></td></tr>
+<tr><td>Document</td><td>Tested on one browser and one screen reader only</td><td><span class="badge bad">Fails</span></td><td>The report names no assistive technology and no browser.</td></tr>
+<tr><td>Document</td><td>&quot;Not Evaluated&quot; outside the AAA table, or &quot;Not Applicable&quot; without a reason</td><td><span class="badge ok">Passes</span></td><td>Every Level A and AA row carries a rating, and every Not Applicable row gives a reason.</td></tr>
+<tr><td>Document</td><td>Does not cover every interface or platform being bought</td><td><span class="badge warn">Analyst decides</span></td><td>The interfaces being bought were not given. The report covers H5P.com content created using the default content types.</td></tr>
+<tr><td>Document</td><td>Scope carve-outs in the notes that exclude part of the product</td><td><span class="badge bad">Fails</span></td><td>The notes exclude part of the product in 1 place.<blockquote>Applies to content created on H5P.com using the default content types <span class="cite">page 1</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>&quot;Partially Supports&quot; or &quot;Does Not Support&quot; without remarks</td><td><span class="badge ok">Passes</span></td><td>Every admission has a remark.</td></tr>
+<tr><td>Remarks</td><td>&quot;Supports&quot; on complex criteria without remarks that show the work</td><td><span class="badge bad">Fails</span></td><td>1 Supports row on complex criteria gives no example or method.<blockquote>We avoid this type of moving, autoupdating etc. information. <span class="cite">page 5, 2.2.2</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>A remark describes a failure under a &quot;Supports&quot; rating</td><td><span class="badge bad">Fails</span></td><td>1 remark describes a result its rating does not match.<blockquote>We try to avoid this type of timing altogether. Some places they are essential (ref the essential exception) like in The Chase, other places there are timers that can be toggled. In single choice set for instance in one mode the user controls when feedback on her answer is displayed and when the next question appears, in another mode the feedback is displayed for a few seconds and then the next question automatically appears. To conform with 2.2.1 the author should use the first mode without timing. <span class="cite">page 4, 2.2.1</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>Remarks hedge with &quot;some&quot;, &quot;most&quot; or &quot;generally&quot;</td><td><span class="badge bad">Fails</span></td><td>8 remarks hedge with some, most, generally or similar.<blockquote>Example: We use check buttons in most question types and they all have a recognizable icon, but we also have a visible “check” label on the button. <span class="cite">page 3, 1.3.3</span></blockquote><blockquote>We try to avoid this type of timing altogether. Some places they are essential (ref the essential exception) like in The Chase, other places there are timers that can be toggled. In single choice set for instance in one mode the user controls when feedback on her answer is displayed and when the next question appears, in another mode the feedback is displayed for a few seconds and then the next question automatically appears. To conform with 2.2.1 the author should use the first mode without timing. <span class="cite">page 4, 2.2.1</span></blockquote><blockquote>Example: In Interactive Book content is divided up into pages and there is a menu in the beginning of the resource allowing the user to jump directly to a page and also navigate within different sections of the page. Most sections also starts with headings (H tags) <span class="cite">page 5, 2.4.1</span></blockquote><blockquote>H5P content is responsive. For example on some devices Interactive Video will display poster content as posters in landscape mode. In Portrait mode poster content may be too small and will automatically be turned into button content that will use the full screen. <span class="cite">page 6, 1.3.4</span></blockquote><blockquote>All our supported user agents supports zoom and all H5P content may be zoomed. Most H5P features will also work with text size changes, but there are some places where authors define the size of the text areas. Drag and drop for instance allow the author to create draggable boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow 200 %. <span class="cite">page 6, 1.4.4</span></blockquote><blockquote>Most H5P features will work with text spacing changes, but there are some places where authors define the size of the text areas. Course Presentation for instance allows the author to create boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow much. It is possible to avoid these issues by either not using such content types or making sure boxes are big enough for the text to grow inside it. <span class="cite">page 7, 1.4.12</span></blockquote><p class="more">2 more in the review record</p></td></tr></tbody></table></div>
+<h3>Qualifications</h3><table><caption>Qualifications for face value</caption>
+<thead><tr><th scope="col">Qualification</th><th scope="col">Value</th><th scope="col">Basis</th></tr></thead><tbody>
+<tr><td>Age</td><td>lowered</td><td>Evaluated 2025-04.</td></tr>
+<tr><td>Author</td><td>vendor</td><td>The report names no author.</td></tr>
+<tr><td>Remarks</td><td>lowered</td><td>2 of 3 admissions are blank, restated, generic, hedged or repeated, and 1 Supports row on complex criteria show no work.</td></tr></tbody></table>
+</section>
+<section class="panel" role="tabpanel" id="panel-context" aria-labelledby="tab-context" tabindex="0" x-show="active === 'context'">
+<h2>Product context</h2>
+<p>No product research.</p>
+</section>
+<section class="panel" role="tabpanel" id="panel-leads" aria-labelledby="tab-leads" tabindex="0" x-show="active === 'leads'">
+<h2>Leads</h2>
+<div class="scroll"><table><caption>Admitted failures</caption>
+<thead><tr><th scope="col">Criterion</th><th scope="col">Rating</th><th scope="col">Remark</th><th scope="col">Remark type</th><th scope="col">Features named</th><th scope="col">Groups suggested</th><th scope="col">Placeable</th></tr></thead><tbody>
+<tr><td>1.4.4 Resize text <span class="cite">AA, page 6</span></td><td>Partially Supports</td><td>All our supported user agents supports zoom and all H5P content may be zoomed. Most H5P features will also work with text size changes, but there are some places where authors define the size of the text areas. Drag and drop for instance allow the author to create draggable boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow 200 %.</td><td>bug_report</td><td>Drag and Drop; draggable boxes</td><td>with low vision</td><td>Yes</td></tr>
+<tr><td>1.4.12 Text Spacing <span class="cite">AA, page 7</span></td><td>Partially Supports</td><td>Most H5P features will work with text spacing changes, but there are some places where authors define the size of the text areas. Course Presentation for instance allows the author to create boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow much. It is possible to avoid these issues by either not using such content types or making sure boxes are big enough for the text to grow inside it.</td><td>bug_report</td><td>Course Presentation; text boxes</td><td>with low vision; with language, cognitive or learning disabilities</td><td>Yes</td></tr>
+<tr><td>4.1.3 Status Messages <span class="cite">AA, page 9</span></td><td>Partially Supports</td><td>Example: We use aria-live=”polite” for the status messages informing the user about their submitted scores per H5P. We are also now adding role=”status” to this message to fully comply with this criterion.</td><td>bug_report</td><td>score status messages</td><td>who are blind</td><td>Yes</td></tr>
+</tbody></table></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" tabindex="0" x-show="active === 'notes'">
+<h2>Flags and notes</h2>
+<h3>Process flags</h3><ul><li>The report names no browser. The SFBRN heading checks look for named browsers and operating systems.</li></ul><h3>Reading notes</h3><ul><li>No evaluator, outside firm or author named; only 'Internal and external testing' appears, and the report is issued by H5P Group.</li><li>No assistive technologies or browsers are named in the methods; no evaluation date given separately.</li><li>Product version not stated; only 'H5P.com' is named.</li><li>Row ids 22, 26, 27, 30, 32, 35 and 54 were not sent (Not Applicable, Not Evaluated, or AAA rules); Table 3 AAA rows are outside this transcription.</li><li>Row 4.1.3 Status Messages starts on page 9 and is outside the transcribed front matter; pages 3-8 and 9-10 are not transcribed, so Notes and Legal Disclaimer content is only partly seen.</li><li>The 4.1.1 Parsing criterion cell contains text 'WCAG 2.0 and 2.1 – Always answer Supports' and 'WCAG 2.2 (obsolete and removed) - Does not apply', which are not part of the criterion name.</li><li>Page 10 legal disclaimer says H5P Group does not warrant or accept liability for errors in the information; this is a vendor disclaimer, recorded here only.</li><li>Several Supports remarks use 'Example:' with partial coverage; row 12 states the author must choose the untimed mode to conform, which I marked as contradicting the Supports rating.</li><li>Two-pass extraction: claude-haiku-5-5 transcribed 87 rows; claude-sonnet-5-5 labelled 49; 38 Not Applicable, Not Evaluated or Level AAA rows were labelled by rule; 0 rows whose rating cell points to another section or marks a heading were left out; 0 EN 301 549 rows were left out, since the review does not use that standard.</li></ul>
+</section>
+<section class="panel" role="tabpanel" id="panel-rows" aria-labelledby="tab-rows" tabindex="0" x-show="active === 'rows'">
+<h2>Extracted rows</h2>
+<div class="filter" role="group" aria-label="Filter the rows">
+<label>Table <select id="f-table"><option value="">All</option><option>Table 1: Success Criteria, Level A</option><option>Table 2: Success Criteria, Level AA</option><option>Table 3: Success Criteria, Level AAA</option></select></label>
+<label>Rating <select id="f-rating"><option value="">All</option><option>Supports</option><option>Not Applicable</option><option>Partially Supports</option><option>Not Evaluated</option></select></label>
+<label>Remark type <select id="f-type"><option value="">All</option><option>bug_report</option><option>generic</option><option>restated</option><option>blank</option></select></label>
+<label><input type="checkbox" id="f-flagged"> Flagged only</label>
+<label>Search <input type="search" id="f-text" placeholder="criterion or remark"></label>
+<span id="f-count" class="cite" aria-live="polite"></span>
+</div>
+<div class="scroll"><table id="rows"><caption>Extracted rows</caption>
+<thead><tr><th scope="col">Page</th><th scope="col">Table</th><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">Rating</th><th scope="col">Remark</th><th scope="col">Remark type</th><th scope="col">Flags</th></tr></thead><tbody>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">3</td><td>Table 1: Success Criteria, Level A</td><td>1.1.1 Non-text Content</td><td>A</td>
+<td>Supports</td>
+<td>Example: All images that aren’t strictly background images have an input field where authors may provide alternative texts. These alt texts are then added as &quot;alt&quot; property on the img tag. Authors may instead mark them as decorative, if the image is irrelevant to screen reader users (like a background image)</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">3</td><td>Table 1: Success Criteria, Level A</td><td>1.2.1 Audio-only and Video-only (Prerecorded)</td><td>A</td>
+<td>Supports</td>
+<td>Example: H5P allows the author to add transcripts. The video or audio may for instance be added to a column with the transcript below it.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">3</td><td>Table 1: Success Criteria, Level A</td><td>1.2.2 Captions (Prerecorded)</td><td>A</td>
+<td>Supports</td>
+<td>Example: H5P supports captions in the Web Video Text Track (.vtt) format.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">3</td><td>Table 1: Success Criteria, Level A</td><td>1.2.3 Audio Description or Media Alternative (Prerecorded)</td><td>A</td>
+<td>Supports</td>
+<td>Example: H5P allows the author to for instance add screenplays as images and texts. The screenplay may be added below a video or as a link below the video using a column or interactive book content type.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">3</td><td>Table 1: Success Criteria, Level A</td><td>1.3.1 Info and Relationships</td><td>A</td>
+<td>Supports</td>
+<td>H5P uses a lot of aria attributes and other techniques to describe relationships between elements. For instance, in course presentation, the navigation bar follows the tabs pattern, and i.a. connects tabpanels and tabs with aria-labelledby and aria-controls.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">3</td><td>Table 1: Success Criteria, Level A</td><td>1.3.2 Meaningful Sequence</td><td>A</td>
+<td>Supports</td>
+<td>Example: In the header of the interactive book all navigation options are first in the DOM followed by the page number and page name. In the view the order is different. This is done intentionally to provide the user with the navigation options first if they use for instance a screen reader. In the view we wanted the menu button on the left as the menu is on the left and the next and previous page buttons to the right and the page title in the middle.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="1">
+<td class="num">3</td><td>Table 1: Success Criteria, Level A</td><td>1.3.3 Sensory Characteristics</td><td>A</td>
+<td>Supports</td>
+<td>Example: We use check buttons in most question types and they all have a recognizable icon, but we also have a visible “check” label on the button.</td><td>bug_report</td><td>hedged</td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">3</td><td>Table 1: Success Criteria, Level A</td><td>1.4.1 Use of Color</td><td>A</td>
+<td>Supports</td>
+<td>There are lots of examples of this. One is within Interactive Video. The focus effect for the buttons that appear in the video changes the colors of the button but also the shape by adding a new circle around the button.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">4</td><td>Table 1: Success Criteria, Level A</td><td>1.4.2 Audio Control</td><td>A</td>
+<td>Supports</td>
+<td>Example: The content type “The Chase” has built in background music and sound effects. There is a volume control button for this audio.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">4</td><td>Table 1: Success Criteria, Level A</td><td>2.1.1 Keyboard</td><td>A</td>
+<td>Supports</td>
+<td>Example: Drag the words support dragging and dropping alternatives into drop zones using the mouse. Alternatives may also be focused using up and down arrow keys, selected using the space key, drop zones gets focus automatically and are focused using the up and down arrow keys and a second space button push will move the chosen alternative to the chosen drop zone.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">4</td><td>Table 1: Success Criteria, Level A</td><td>2.1.2 No Keyboard Trap</td><td>A</td>
+<td>Supports</td>
+<td>All content types are tested for keyboard traps. There is a special focus on making sure modal windows are easy to close using keyboard only. In interactive video for instance when a modal window is open the close button for the modal window is one of the few things you may focus on (it also allow you to shift focus to the next thing on the page of course, but all Interactive video navigation buttons are disabled until the modal is closed)</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">4</td><td>Table 1: Success Criteria, Level A</td><td>2.1.4 Character Key Shortcuts</td><td>A</td>
+<td>Supports</td>
+<td>Example: In Course Presentation arrow right may be used to go to the next slide, but it only works when focus is on the entire Course Presentation including the navigation. It ill for instance not work if focus is on something inside the course presentation.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="1">
+<td class="num">4</td><td>Table 1: Success Criteria, Level A</td><td>2.2.1 Timing Adjustable</td><td>A</td>
+<td>Supports</td>
+<td>We try to avoid this type of timing altogether. Some places they are essential (ref the essential exception) like in The Chase, other places there are timers that can be toggled. In single choice set for instance in one mode the user controls when feedback on her answer is displayed and when the next question appears, in another mode the feedback is displayed for a few seconds and then the next question automatically appears. To conform with 2.2.1 the author should use the first mode without timing.</td><td>bug_report</td><td>hedged, contradicts rating</td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>2.2.2 Pause, Stop, Hide</td><td>A</td>
+<td>Supports</td>
+<td>We avoid this type of moving, autoupdating etc. information.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>2.3.1 Three Flashes or Below Threshold</td><td>A</td>
+<td>Supports</td>
+<td>We avoid this type of flashing in all content types.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="1">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>2.4.1 Bypass Blocks</td><td>A</td>
+<td>Supports</td>
+<td>Example: In Interactive Book content is divided up into pages and there is a menu in the beginning of the resource allowing the user to jump directly to a page and also navigate within different sections of the page. Most sections also starts with headings (H tags)</td><td>bug_report</td><td>hedged</td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>2.4.2 Page Titled</td><td>A</td>
+<td>Supports</td>
+<td>Example: When H5Ps are embedded the embedded page will have a title provided by the author of the content.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>2.4.3 Focus Order</td><td>A</td>
+<td>Supports</td>
+<td>Focus order receives a lot of attention. Example: In Interactive Book the chapter menu is placed after the button that toggles it in the focus order.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>2.4.4 Link Purpose (In Context)</td><td>A</td>
+<td>Supports</td>
+<td>Example: In Course Presentation the progress bar has clickable elements implemented as &lt;a&gt; tags. They have long hidden texts for screen readers as well as shorter textual versions implemented as tool tips.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>2.5.1 Pointer Gestures</td><td>A</td>
+<td>Supports</td>
+<td>Example: Seeking in Interactive Video may be done by dragging the progress bar handle, but also by clicking directly on the place in the progress bar you want to jump to.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>2.5.2 Pointer Cancellation</td><td>A</td>
+<td>Supports</td>
+<td>Example: The play pause button in Interactive Video does not trigger if you press the mouse down on it. You have to press down and release (a click event)</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>2.5.3 Label in Name</td><td>A</td>
+<td>Supports</td>
+<td>Example: In Multiple Choice the button for checking your answers has the visual label “Check” and the accessible name is “Check the answers. The responses will be marked as correct, incorrect, or unanswered.”</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>2.5.4 Motion Actuation</td><td>A</td>
+<td>Not Applicable<br><span class="cite">printed: Not applicable</span></td>
+<td>There are no motion actuation on H5P.com.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>3.1.1 Language of Page</td><td>A</td>
+<td>Supports</td>
+<td>Example: We use the language (lang) attribute on the HTML element to specify the language on H5Ps embedded from H5P.com.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>3.2.1 On Focus</td><td>A</td>
+<td>Supports</td>
+<td>Example: In Interactive Book the chapter menu does not open when the button for toggling it receives focus, it opens when that button is clicked (using for instance the space key)</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>3.2.2 On Input</td><td>A</td>
+<td>Supports</td>
+<td>Example: Multiple Choice does not evaluate the user’s answers until the “Check” button is clicked.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>3.2.6 Consistent Help</td><td>A</td>
+<td>Not Applicable<br><span class="cite">printed: Not applicable</span></td>
+<td>We do not offer help or contact info to students. This is typically provided by our customers above or below the H5P content.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>3.3.1 Error Identification</td><td>A</td>
+<td>Not Applicable<br><span class="cite">printed: Not applicable</span></td>
+<td>It is not possible for learners to have input errors</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>3.3.2 Labels or Instructions</td><td>A</td>
+<td>Supports</td>
+<td>Example: In Documentation tool authors may input the labels for each form element the student is to complete.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>3.3.7 Redundant Entry</td><td>A</td>
+<td>Supports</td>
+<td>There are no redundant entries.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>4.1.1 Parsing</td><td>A</td>
+<td>Not Applicable<br><span class="cite">printed: Not applicable</span></td>
+<td>For WCAG 2.2 this criteria is obsolete and removed.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>4.1.2 Name, Role, Value</td><td>A</td>
+<td>Supports</td>
+<td>Example: The play button in Interactive Video has the role “button” and aria label “Play” when it is paused and “Pause” when the video is playing.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 2: Success Criteria, Level AA</td><td>1.2.4 Captions (Live)</td><td>AA</td>
+<td>Not Applicable<br><span class="cite">printed: Not applicable</span></td>
+<td>We do not support live (real time) captions</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 2: Success Criteria, Level AA</td><td>1.2.5 Audio Description (Prerecorded)</td><td>AA</td>
+<td>Supports</td>
+<td>We support Video Text Tracks (.vtt)</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="1">
+<td class="num">6</td><td>Table 2: Success Criteria, Level AA</td><td>1.3.4 Orientation</td><td>AA</td>
+<td>Supports</td>
+<td>H5P content is responsive. For example on some devices Interactive Video will display poster content as posters in landscape mode. In Portrait mode poster content may be too small and will automatically be turned into button content that will use the full screen.</td><td>bug_report</td><td>hedged</td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 2: Success Criteria, Level AA</td><td>1.3.5 Identify Input Purpose</td><td>AA</td>
+<td>Not Applicable<br><span class="cite">printed: Not applicable</span></td>
+<td>There are no input fields collecting data about the user.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.3 Contrast (Minimum)</td><td>AA</td>
+<td>Supports</td>
+<td>All contrasts are checked.</td><td>generic</td><td></td></tr>
+<tr class="admission" data-table="Table 2: Success Criteria, Level AA" data-rating="Partially Supports" data-type="bug_report" data-flagged="1">
+<td class="num">6</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.4 Resize text</td><td>AA</td>
+<td>Partially Supports<br><span class="cite">printed: Partially supports</span></td>
+<td>All our supported user agents supports zoom and all H5P content may be zoomed. Most H5P features will also work with text size changes, but there are some places where authors define the size of the text areas. Drag and drop for instance allow the author to create draggable boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow 200 %.</td><td>bug_report</td><td>hedged</td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">7</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.5 Images of Text</td><td>AA</td>
+<td>Supports</td>
+<td>H5P does not use images of text.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">7</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.10 Reflow</td><td>AA</td>
+<td>Supports</td>
+<td>All H5P content is responsive and adjusts to the available height and width.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">7</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.11 Non-text Contrast</td><td>AA</td>
+<td>Supports</td>
+<td>All contrasts are checked in all parts of H5P.</td><td>generic</td><td></td></tr>
+<tr class="admission" data-table="Table 2: Success Criteria, Level AA" data-rating="Partially Supports" data-type="bug_report" data-flagged="1">
+<td class="num">7</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.12 Text Spacing</td><td>AA</td>
+<td>Partially Supports<br><span class="cite">printed: Partially supports</span></td>
+<td>Most H5P features will work with text spacing changes, but there are some places where authors define the size of the text areas. Course Presentation for instance allows the author to create boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow much. It is possible to avoid these issues by either not using such content types or making sure boxes are big enough for the text to grow inside it.</td><td>bug_report</td><td>hedged</td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">7</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.13 Content on Hover or Focus</td><td>AA</td>
+<td>Supports</td>
+<td>Example: In Course Presentation the fullscreen button has a custom tooltip that is hoverable, persistent and does not obscure other content.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="1">
+<td class="num">7</td><td>Table 2: Success Criteria, Level AA</td><td>2.4.5 Multiple Ways</td><td>AA</td>
+<td>Supports</td>
+<td>This is less relevant for H5P as H5P mostly provides content items for web sites, but in Course Presentation for instance there is the progress bar, previous and next buttons, an optional menu and also you can create custom links to navigate between the slides.</td><td>bug_report</td><td>hedged</td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">7</td><td>Table 2: Success Criteria, Level AA</td><td>2.4.6 Headings and Labels</td><td>AA</td>
+<td>Supports</td>
+<td>Example: In Interactive Book the button that takes you to the summary page where you can also submit your answers is labeled &quot;Summary &amp; submit&quot;</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">7</td><td>Table 2: Success Criteria, Level AA</td><td>2.4.7 Focus Visible</td><td>AA</td>
+<td>Supports</td>
+<td>Example: In Interactive Video the buttons that appear on the video gets an extra circle around them when they receive focus. The circle has a color with significant contrast compared to the rest of the button and the extra circle normally is not there ensuring that it is both a change of shape and color when the button receives focus.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">7</td><td>Table 2: Success Criteria, Level AA</td><td>2.4.11 Focus Not Obscured (Minimum)</td><td>AA</td>
+<td>Supports</td>
+<td>We ensure that authors are not able to place anything on top of the content types’ controls.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>2.5.7 Dragging Movements</td><td>AA</td>
+<td>Supports</td>
+<td>Example: You may click instead of dragging in both Drag and Drop and Drag the Words.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>2.5.8 Target Size (Minimum)</td><td>AA</td>
+<td>Supports</td>
+<td>We ensure all targets are at least 24 by 24 CSS pixels</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="1">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>3.1.2 Language of Parts</td><td>AA</td>
+<td>Supports</td>
+<td>You set the main language for H5P content and in addition the H5P rich text editor supports mixed languages allowing you to define the language for sections of text. Mixed language support is off by default per author and the author may enable it in their user settings. When enabled the language selector appears in their rich text editor. The reason it is disabled by default is that most authors does not need mixed language support and we don’t want to clutter the rich text editor for everyone. (Similarly math support and support for programming languages are also off by default and may be toggled on for those teaching mathematics or programming)</td><td>bug_report</td><td>hedged</td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>3.2.3 Consistent Navigation</td><td>AA</td>
+<td>Supports</td>
+<td>Example: Toggling the left menu, navigating backwards, navigating forwards and toggling fullscreen is presented in this same order on the top of every page of the interactive book.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>3.2.4 Consistent Identification</td><td>AA</td>
+<td>Supports</td>
+<td>Example: The button that checks the user’s answers is labeled “Check” in all H5P content types.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>3.3.3 Error Suggestion</td><td>AA</td>
+<td>Supports</td>
+<td>Example: If a field is required in Documentation Tool in order to export the documentation created the export page will list the pages that has required fields that are empty and it will say &quot;The following pages contain required fields that need to be filled in order to review or submit this document&quot;. The fields will be indicated on the pages as well and the message with the error suggestion is also customizable should the author want to provide feedback more specific to the content they have created.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>3.3.4 Error Prevention (Legal, Financial, Data)</td><td>AA</td>
+<td>Supports</td>
+<td>Example: In Documentation tool we validate that required fields are filled in before we allow the student to submit their answer.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>3.3.8 Accessible Authentication (Minimum)</td><td>AA</td>
+<td>Not Applicable<br><span class="cite">printed: Not applicable</span></td>
+<td>We only support LTI authentication for students.</td><td>generic</td><td></td></tr>
+<tr class="admission" data-table="Table 2: Success Criteria, Level AA" data-rating="Partially Supports" data-type="bug_report" data-flagged="0">
+<td class="num">9</td><td>Table 2: Success Criteria, Level AA</td><td>4.1.3 Status Messages</td><td>AA</td>
+<td>Partially Supports<br><span class="cite">printed: Partially supports</span></td>
+<td>Example: We use aria-live=”polite” for the status messages informing the user about their submitted scores per H5P. We are also now adding role=”status” to this message to fully comply with this criterion.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.6 Sign Language (Prerecorded)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.7 Extended Audio Description (Prerecorded)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.8 Media Alternative (Prerecorded)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.9 Audio-only (Live)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>1.3.6 Identify Purpose</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.6 Contrast (Enhanced)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.7 Low or No Background Audio</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.8 Visual Presentation</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.9 Images of Text (No Exception)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.1.3 Keyboard (No Exception)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.3 No Timing</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.4 Interruptions</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.5 Re-authenticating</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.6 Timeouts</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.3.2 Three Flashes</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.3.3 Animation from Interactions</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.8 Location</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.9 Link Purpose (Link Only)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.10 Section Headings</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.12 Focus Not Obscured (Enhanced)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.13 Focus Appearance</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.5.5 Target Size</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">9</td><td>Table 3: Success Criteria, Level AAA</td><td>2.5.6 Concurrent Input Mechanisms</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">10</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.3 Unusual Words</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">10</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.4 Abbreviations</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">10</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.5 Reading Level</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">10</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.6 Pronunciation</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">10</td><td>Table 3: Success Criteria, Level AAA</td><td>3.2.5 Change on Request</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">10</td><td>Table 3: Success Criteria, Level AAA</td><td>3.3.5 Help</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">10</td><td>Table 3: Success Criteria, Level AAA</td><td>3.3.6 Error Prevention (All)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="blank" data-flagged="0">
+<td class="num">10</td><td>Table 3: Success Criteria, Level AAA</td><td>3.3.9 Accessible Authentication (Enhanced)</td><td>AAA</td>
+<td>Not Evaluated<br><span class="cite">printed: Not evaluated</span></td>
+<td></td><td>blank</td><td></td></tr>
+</tbody></table></div>
+</section>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,4 @@
+parse 1/2 (pages 1-8): claude-haiku-5-5, end_turn, input 25 + cache write 29840 + cache read 0, output 8183, about $0.010. Request id req_011CgRX4kmY9pVhAhJGMJ6qo.
+parse 2/2 (pages 9-14): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 29840, output 7064, about $0.004. Request id req_011CgRX6oVHwM9cAp3eYqmBh.
+label: claude-sonnet-5-5, end_turn, input 5312 + cache write 0 + cache read 4301, output 3962, about $0.051. Request id req_011CgRX8VHUM3qLPfcrYr1ph.
+wrote acr-examples\Updated_ALEKS Platform_WCAG 2.1 AA_VPAT_Student registration Flow.extraction.json: 78 rows, about $0.065

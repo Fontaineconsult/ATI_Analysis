@@ -1,0 +1,568 @@
+{
+  "matrixVersion": "3",
+  "today": "2026-10",
+  "kind": "web",
+  "source": {
+    "file": "Updated_ALEKS Platform_WCAG 2.1 AA_VPAT_Student registration Flow.pdf",
+    "mode": "two-pass",
+    "calls": [
+      {
+        "step": "parse 1/2 (pages 1-8)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX4kmY9pVhAhJGMJ6qo",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 29840,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 8183,
+        "cost_usd": 0.0101,
+        "pages": [
+          1,
+          8
+        ],
+        "rows": 38
+      },
+      {
+        "step": "parse 2/2 (pages 9-14)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX6oVHwM9cAp3eYqmBh",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 29840,
+        "output_tokens": 7064,
+        "cost_usd": 0.0038,
+        "pages": [
+          9,
+          14
+        ],
+        "rows": 40
+      },
+      {
+        "step": "label",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRX8VHUM3qLPfcrYr1ph",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 5312,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 4301,
+        "output_tokens": 3962,
+        "cost_usd": 0.0511
+      }
+    ],
+    "cost_usd": 0.065,
+    "dropped": {
+      "pointer": [],
+      "en_301_549": 0
+    },
+    "text_layer": {
+      "pages": 14,
+      "pages_with_text": 14,
+      "pages_with_criteria": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "criteria": [
+        "1.1.1",
+        "1.2.1",
+        "1.2.2",
+        "1.2.3",
+        "1.2.4",
+        "1.2.5",
+        "1.2.6",
+        "1.2.7",
+        "1.2.8",
+        "1.2.9",
+        "1.3.1",
+        "1.3.2",
+        "1.3.3",
+        "1.3.4",
+        "1.3.5",
+        "1.3.6",
+        "1.4.1",
+        "1.4.10",
+        "1.4.11",
+        "1.4.12",
+        "1.4.13",
+        "1.4.2",
+        "1.4.3",
+        "1.4.4",
+        "1.4.5",
+        "1.4.6",
+        "1.4.7",
+        "1.4.8",
+        "1.4.9",
+        "2.1.1",
+        "2.1.2",
+        "2.1.3",
+        "2.1.4",
+        "2.2.1",
+        "2.2.2",
+        "2.2.3",
+        "2.2.4",
+        "2.2.5",
+        "2.2.6",
+        "2.3.1",
+        "2.3.2",
+        "2.3.3",
+        "2.4.1",
+        "2.4.10",
+        "2.4.2",
+        "2.4.3",
+        "2.4.4",
+        "2.4.5",
+        "2.4.6",
+        "2.4.7",
+        "2.4.8",
+        "2.4.9",
+        "2.5.1",
+        "2.5.2",
+        "2.5.3",
+        "2.5.4",
+        "2.5.5",
+        "2.5.6",
+        "3.1.1",
+        "3.1.2",
+        "3.1.3",
+        "3.1.4",
+        "3.1.5",
+        "3.1.6",
+        "3.2.1",
+        "3.2.2",
+        "3.2.3",
+        "3.2.4",
+        "3.2.5",
+        "3.3.1",
+        "3.3.2",
+        "3.3.3",
+        "3.3.4",
+        "3.3.5",
+        "3.3.6",
+        "4.1.1",
+        "4.1.2",
+        "4.1.3"
+      ]
+    }
+  },
+  "status": "graded",
+  "expectations": {
+    "met": true,
+    "blocking": [],
+    "items": [
+      {
+        "id": "tables_found",
+        "effect": "blocks",
+        "text": "The extraction holds a WCAG Level A and AA conformance table",
+        "result": "met",
+        "why": "The extraction holds 50 WCAG Level A and AA rows.",
+        "evidence": []
+      },
+      {
+        "id": "transcription_complete",
+        "effect": "blocks",
+        "text": "Every required criterion in the document's text is in the extraction",
+        "result": "met",
+        "why": "Every required criterion the document's text names is in the extraction.",
+        "evidence": []
+      },
+      {
+        "id": "calls_completed",
+        "effect": "blocks",
+        "text": "Every extraction call finished and every row was labelled",
+        "result": "met",
+        "why": "All 3 calls finished.",
+        "evidence": []
+      },
+      {
+        "id": "ratings_readable",
+        "effect": "blocks",
+        "text": "Every WCAG Level A and AA row carries a rating the rubric can read",
+        "result": "met",
+        "why": "Every WCAG Level A and AA row is rated in a template term; 35 rows rate several parts, and the worst part stands.",
+        "evidence": []
+      },
+      {
+        "id": "standard_named",
+        "effect": "flags",
+        "text": "The report names the WCAG version it was evaluated against",
+        "result": "met",
+        "why": "The report names WCAG 2.1.",
+        "evidence": []
+      },
+      {
+        "id": "edition_known",
+        "effect": "flags",
+        "text": "The report is on a recognised VPAT edition",
+        "result": "met",
+        "why": "The report is on the WCAG edition.",
+        "evidence": []
+      },
+      {
+        "id": "wcag_complete",
+        "effect": "flags",
+        "text": "The report rates every Level A and AA criterion of the WCAG version it names",
+        "result": "met",
+        "why": "The report rates all 50 Level A and AA criteria of WCAG 2.1.",
+        "evidence": []
+      },
+      {
+        "id": "section_508_complete",
+        "effect": "flags",
+        "text": "A report that names Section 508 rates every provision of Chapters 3, 5 and 6",
+        "result": "met",
+        "why": "The report does not name Section 508.",
+        "evidence": []
+      },
+      {
+        "id": "criteria_known",
+        "effect": "flags",
+        "text": "Every row is a WCAG criterion or a Section 508 provision",
+        "result": "met",
+        "why": "Every row is a known WCAG criterion or Section 508 provision.",
+        "evidence": []
+      },
+      {
+        "id": "rows_unique",
+        "effect": "flags",
+        "text": "No criterion is rated twice with different ratings",
+        "result": "met",
+        "why": "No criterion carries two different ratings.",
+        "evidence": []
+      },
+      {
+        "id": "ratings_standard",
+        "effect": "flags",
+        "text": "Every rating is one of the template's five terms",
+        "result": "met",
+        "why": "Every rating is one of the five template terms.",
+        "evidence": []
+      },
+      {
+        "id": "remarks_present",
+        "effect": "flags",
+        "text": "The conformance tables carry remarks",
+        "result": "met",
+        "why": "35 of 35 rated rows carry a remark.",
+        "evidence": []
+      },
+      {
+        "id": "text_layer",
+        "effect": "flags",
+        "text": "The document has a text layer to check the extraction against",
+        "result": "met",
+        "why": "14 of 14 pages carry text.",
+        "evidence": []
+      }
+    ],
+    "assumedWcag": "2.1"
+  },
+  "product": {
+    "name": "ALEKS Student Module Platform",
+    "version": "February 2024"
+  },
+  "record": {
+    "issued": "2024-03",
+    "author": "vendor",
+    "remarks": "restated",
+    "defects": [
+      "carve_outs",
+      "bare_supports",
+      "contradicts_rating",
+      "hedge_words"
+    ],
+    "spotCheck": "none",
+    "accepted": false
+  },
+  "evidence": "E1",
+  "level": {
+    "level": "E1-",
+    "trusted": false,
+    "age": "out",
+    "author": "lowered",
+    "remarks": "lowered",
+    "months": 31,
+    "spotCheck": "none",
+    "stale": true,
+    "clean": false,
+    "defects": [
+      "stale",
+      "carve_outs",
+      "bare_supports",
+      "contradicts_rating",
+      "hedge_words"
+    ],
+    "defective": true,
+    "accepted": false,
+    "acceptedNote": null,
+    "authorName": null,
+    "spotCheckNote": null
+  },
+  "checks": {
+    "wrong_edition": {
+      "result": "pass",
+      "why": "The report covers WCAG 2.0 and WCAG 2.1.",
+      "evidence": []
+    },
+    "no_date_or_version": {
+      "result": "pass",
+      "why": "The report is dated 2024-03 for version February 2024.",
+      "evidence": []
+    },
+    "stale": {
+      "result": "fail",
+      "why": "The evaluation is 31 months old, past the limit of 24.",
+      "evidence": []
+    },
+    "no_methods": {
+      "result": "pass",
+      "why": "The report describes its evaluation methods.",
+      "evidence": [
+        {
+          "quote": "Evaluation Methods Used: WCAG 2.1 Level AA",
+          "page": 3
+        }
+      ]
+    },
+    "single_browser_at": {
+      "result": "pass",
+      "why": "The report names JAWS 2019, JAWS 2020, Color Contrast Analyzer and ARC Toolkit and Firefox 110 and Firefox 86 (64 bit).",
+      "evidence": []
+    },
+    "not_evaluated": {
+      "result": "pass",
+      "why": "Every Level A and AA row carries a rating, and every Not Applicable row gives a reason.",
+      "evidence": []
+    },
+    "missing_interface": {
+      "result": "analyst",
+      "why": "The interfaces being bought were not given. The report covers ALEKS Student Module Platform (web), Student Registration Workflow, Student Account Home, Placement Assessment, Assignments, Gradebook, Sign up and Login and Logout Screens.",
+      "evidence": []
+    },
+    "carve_outs": {
+      "result": "fail",
+      "why": "The notes exclude part of the product in 3 places.",
+      "evidence": [
+        {
+          "quote": "There is a separate VPAT document for eBook content audit.",
+          "page": 1
+        },
+        {
+          "quote": "Components excluded from this assessment are course product content, Quick Tables, the ALEKS platform instructor experience, Calendar, Message Center, instructor added resources, Terms of Use, and Privacy.",
+          "page": 14
+        },
+        {
+          "quote": "The results reflect the platform when the student level accessibility setting is enabled",
+          "page": 14
+        }
+      ]
+    },
+    "no_remarks": {
+      "result": "pass",
+      "why": "Every admission has a remark.",
+      "evidence": []
+    },
+    "bare_supports": {
+      "result": "fail",
+      "why": "5 Supports rows on complex criteria give no example or method.",
+      "evidence": [
+        {
+          "criterion": "1.1.1",
+          "page": 5,
+          "quote": "• All non-text content that is presented to the user has a text alternative that serves the equivalent purpose."
+        },
+        {
+          "criterion": "1.4.1",
+          "page": 6,
+          "quote": "• Color alone should not be used to convey the information."
+        },
+        {
+          "criterion": "2.1.1",
+          "page": 6,
+          "quote": "• All functionality is operable through keyboard interactions without requiring specific timings of keystrokes."
+        },
+        {
+          "criterion": "2.4.1",
+          "page": 6,
+          "quote": "• Headings are defined on most of the tested pages to help users bypass repetitive buttons and access the main content."
+        },
+        {
+          "criterion": "2.4.3",
+          "page": 6,
+          "quote": "• Logical movement through the focusable components using only the keyboard, in an order that follows a meaningful sequence."
+        }
+      ]
+    },
+    "contradicts_rating": {
+      "result": "fail",
+      "why": "5 remarks describe a result its rating does not match.",
+      "evidence": [
+        {
+          "criterion": "1.3.1",
+          "page": 5,
+          "quote": "Content, structure, and relationships are defined as follows: • Headings are defined on all pages. • User interface component labels are associated with the fields they are labeling. • Headings are encoded with HTML heading tags. • Table markup is used for marking up data tables, including row and column headers and table captions/summaries where appropriate. • Data tables specify SUMMARY or CAPTION. Note: For Student Registration Workflow, the screen reader is reading the radio button \"No, I have never used ALEKS before\" options twice. This is the JAWS version behavior."
+        },
+        {
+          "criterion": "2.4.1",
+          "page": 6,
+          "quote": "• Headings are defined on most of the tested pages to help users bypass repetitive buttons and access the main content."
+        },
+        {
+          "criterion": "3.3.2",
+          "page": 7,
+          "quote": "• Labels or instructions are provided when content requires user input with few exceptions. • Most input elements are labeled with plain text labels or aria-labels."
+        },
+        {
+          "criterion": "4.1.1",
+          "page": 7,
+          "quote": "• Elements in HTML content have complete start and end tags and are properly nested. However, in some exceptions page element Id is missing or is not unique."
+        },
+        {
+          "criterion": "2.4.7",
+          "page": 9,
+          "quote": "• Visible Focus indicator is displayed in most of the interactive elements"
+        }
+      ]
+    },
+    "hedge_words": {
+      "result": "fail",
+      "why": "5 remarks hedge with some, most, generally or similar.",
+      "evidence": [
+        {
+          "criterion": "2.4.1",
+          "page": 6,
+          "quote": "• Headings are defined on most of the tested pages to help users bypass repetitive buttons and access the main content."
+        },
+        {
+          "criterion": "3.3.2",
+          "page": 7,
+          "quote": "• Labels or instructions are provided when content requires user input with few exceptions. • Most input elements are labeled with plain text labels or aria-labels."
+        },
+        {
+          "criterion": "4.1.1",
+          "page": 7,
+          "quote": "• Elements in HTML content have complete start and end tags and are properly nested. However, in some exceptions page element Id is missing or is not unique."
+        },
+        {
+          "criterion": "4.1.2",
+          "page": 8,
+          "quote": "Most of the UI elements in the Platform are coded in a way that has Name and Role values provided. Below are the exceptions: • The screen reader does not notify about the selected state of the buttons and dynamic changes on the page"
+        },
+        {
+          "criterion": "2.4.7",
+          "page": 9,
+          "quote": "• Visible Focus indicator is displayed in most of the interactive elements"
+        }
+      ]
+    }
+  },
+  "qualifications": {
+    "age": {
+      "value": "out",
+      "months": 31,
+      "why": "Evaluated 2024-03."
+    },
+    "author": {
+      "value": "vendor",
+      "why": "The report names no author.",
+      "evidence": [
+        {
+          "quote": "Prepared by: Magic Software Inc. One Penn Plaza, 240 W 34th St 36th Floor, New York, NY 10119",
+          "page": 1
+        }
+      ]
+    },
+    "remarks": {
+      "value": "lowered",
+      "why": "1 of 2 admissions is blank, restated, generic, hedged or repeated, and 5 Supports rows on complex criteria show no work.",
+      "counts": {
+        "admissions": 2,
+        "weak": 1,
+        "bareComplex": 5,
+        "repeated": 0
+      }
+    }
+  },
+  "leads": [
+    {
+      "criterion": "4.1.2",
+      "name": "Name, Role, Value",
+      "level": "A",
+      "table": "Table 1: Success Criteria, Level A",
+      "conformance": "Partially Supports",
+      "page": 8,
+      "remarks": "Most of the UI elements in the Platform are coded in a way that has Name and Role values provided. Below are the exceptions: • The screen reader does not notify about the selected state of the buttons and dynamic changes on the page",
+      "remarkType": "bug_report",
+      "features": [
+        "buttons",
+        "dynamic page changes"
+      ],
+      "suggestedGroups": [
+        "without_vision"
+      ],
+      "placeable": true
+    },
+    {
+      "criterion": "1.4.10",
+      "name": "Reflow",
+      "level": "AA",
+      "table": "Table 2: Success Criteria, Level AA",
+      "conformance": "Partially Supports",
+      "page": 9,
+      "remarks": "• Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for: Vertical scrolling content at a width equivalent to 320 CSS pixels; Horizontal scrolling content at a height equivalent to 256 CSS pixels. For all the webpages (except the pages under student registration flow and student account home) the horizontal scroll bar appears for scrolling the page in the left and right direction. Page content is not reflowing when the page width is set to 320 CSS px.",
+      "remarkType": "bug_report",
+      "features": [
+        "all webpages except student registration flow and student account home"
+      ],
+      "suggestedGroups": [
+        "limited_vision"
+      ],
+      "placeable": true
+    }
+  ],
+  "flags": [
+    "The report uses VPAT 2.4. The SFBRN process rejects templates older than VPAT 2.5.",
+    "The report uses conformance terms outside the template's five: \"Web: Partially Supports\" and \"Web: Supports\".",
+    "The report rates 15 Level A and AA criteria Not Applicable. Check each against features the product has."
+  ],
+  "readingNotes": [
+    "Product version is given only as 'February 2024' in the name field; no version number is printed.",
+    "Template is stated as VPAT Version 2.4 (WCAG Edition).",
+    "No evaluator is named; 'Prepared by' names Magic Software Inc., but the report does not call it an outside evaluator, so relationship is unknown. Contact email is at mheducation.com and the disclaimer is from McGraw Hill.",
+    "No separate evaluation date is given.",
+    "Two scope lists with different browser versions (Firefox 110 on page 1 for the Student Registration Workflow; Firefox 86 on page 2 for the product); both recorded.",
+    "Tools named (Color Contrast Analyzer, ARC Toolkit) are testing tools, not assistive technologies, but are listed since the report names them with the screen readers.",
+    "Row 1.4.10 (id 38) and Table 2 rows beyond what was sent, plus AAA rows, were not provided or were handled by rule; first pass notes say 1.4.10 begins on page 9.",
+    "Page 10 note says only WCAG 2.1 AA was audited, so AAA is not reported.",
+    "Rating text 'Web: Supports' is printed with a 'Web:' prefix.",
+    "Disclaimer on page 14 excludes instructor experience, Calendar, Message Center and course content, and disclaims interoperability with third-party LMSs.",
+    "Row ids 1-3, 8, 11-14, 20-21, 23, 31-33, 48 and others were not sent and are not labelled.",
+    "Two-pass extraction: claude-haiku-5-5 transcribed 78 rows; claude-sonnet-5-5 labelled 35; 43 Not Applicable, Not Evaluated or Level AAA rows were labelled by rule; 0 rows whose rating cell points to another section or marks a heading were left out; 0 EN 301 549 rows were left out, since the review does not use that standard."
+  ],
+  "config": {
+    "state": "calibrate",
+    "complexCriteria": [
+      "1.1.1",
+      "1.2.2",
+      "1.3.1",
+      "1.4.1",
+      "2.1.1",
+      "2.2.2",
+      "2.4.1",
+      "2.4.3",
+      "4.1.2"
+    ],
+    "repeatAt": 3,
+    "manyNotApplicable": 10,
+    "minTemplate": 2.5
+  }
+}

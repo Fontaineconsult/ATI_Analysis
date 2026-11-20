@@ -1,0 +1,47 @@
+{
+  "id": "msg_011CgRbrqMcRU4gwjAH86ipc",
+  "container": null,
+  "content": [
+    {
+      "text": "{\"barriers\":[{\"id\":\"L1.1\",\"feature\":\"HighCharts graphs in analysis tools\",\"placement\":\"essential\",\"function_id\":\"F5\",\"placement_reason\":\"Graphs are the visualization step of F5.\",\"ratings\":[{\"group\":\"without_vision\",\"severity\":\"S?\",\"reason\":\"Whether the graph data is available in a table or text form.\"},{\"group\":\"limited_vision\",\"severity\":\"S?\",\"reason\":\"Whether screen magnifier users can read graph content without assistive technology support.\"}]},{\"id\":\"L1.2\",\"feature\":\"Third-party vendor PDF documents\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Remark does not say which PDFs or where they appear.\",\"ratings\":[]},{\"id\":\"L2.1\",\"feature\":\"Components that change context on focus\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Remark names no component or page where focus changes context.\",\"ratings\":[]},{\"id\":\"L3.1\",\"feature\":\"Changes of context on user input\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Remark names no control or page with automatic changes.\",\"ratings\":[]},{\"id\":\"L4.1\",\"feature\":\"Keyboard focus indicator on focusable elements\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Remark does not name the elements lacking a focus indicator.\",\"ratings\":[]}],\"notes\":[\"No vendor research was available, so all five functions come from the ACR alone.\",\"L1.2, L2.1, L3.1 and L4.1 name no feature, so none could be placed on a function.\"]}",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2492,
+    "inference_geo": "global",
+    "input_tokens": 1120,
+    "iterations": [
+      {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2492,
+        "input_tokens": 1120,
+        "model": null,
+        "output_tokens": 527,
+        "type": "message"
+      }
+    ],
+    "output_tokens": 527,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

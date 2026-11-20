@@ -1,0 +1,47 @@
+{
+  "id": "msg_011CgRbsKVY6BvZY27CdWW2U",
+  "container": null,
+  "content": [
+    {
+      "text": "{\"essential_functions\":[{\"id\":\"F1\",\"function\":\"Add references and verify candidate information\",\"role\":\"applicants\",\"basis\":\"acr\",\"why_essential\":\"Candidates must name references for the pre-hire reference check to proceed.\"},{\"id\":\"F2\",\"function\":\"Complete reference survey and create profile\",\"role\":\"public\",\"basis\":\"acr\",\"why_essential\":\"References supply the feedback the pre-hire product exists to collect.\"},{\"id\":\"F3\",\"function\":\"Opt in as a source and receive confirmation\",\"role\":\"public\",\"basis\":\"acr\",\"why_essential\":\"Source opt-in is a named step of the reference workflow.\"},{\"id\":\"F4\",\"function\":\"Complete post-hire employee survey\",\"role\":\"employees\",\"basis\":\"acr\",\"why_essential\":\"The Post-Hire product exists to gather feedback from employees.\"},{\"id\":\"F5\",\"function\":\"Complete post-hire supervisor survey\",\"role\":\"employees\",\"basis\":\"acr\",\"why_essential\":\"The Post-Hire product exists to gather feedback from supervisors.\"}],\"notes\":[\"No product research was available, so all functions come from ACR feature names only.\",\"The Candidate Feedback Report is not placed on any function until its use is confirmed.\"]}",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2292,
+    "inference_geo": "global",
+    "input_tokens": 391,
+    "iterations": [
+      {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2292,
+        "input_tokens": 391,
+        "model": null,
+        "output_tokens": 387,
+        "type": "message"
+      }
+    ],
+    "output_tokens": 387,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

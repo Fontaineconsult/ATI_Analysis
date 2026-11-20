@@ -1,0 +1,114 @@
+{
+  "essential_functions": [
+    {
+      "id": "F1",
+      "function": "Generate, configure and assign course content and assessments",
+      "role": "employees",
+      "basis": "research",
+      "why_essential": "Without it there is no course content for students to use."
+    },
+    {
+      "id": "F2",
+      "function": "Take quizzes and assignments and receive graded feedback",
+      "role": "students",
+      "basis": "research",
+      "why_essential": "Assessment and grading are a core purpose of the platform."
+    },
+    {
+      "id": "F3",
+      "function": "Create, assign and review graded assessments and student results",
+      "role": "employees",
+      "basis": "research",
+      "why_essential": "Instructors set, assign and grade student work; removing it loses grading purpose."
+    },
+    {
+      "id": "F4",
+      "function": "Read assigned course readings",
+      "role": "students",
+      "basis": "research",
+      "why_essential": "Readings are the main learning content; removal changes student use."
+    },
+    {
+      "id": "F5",
+      "function": "Post and reply in graded discussions",
+      "role": "students",
+      "basis": "research",
+      "why_essential": "Graded discussions are an assessment type; removal changes the product's use."
+    }
+  ],
+  "barriers": [
+    {
+      "id": "L1.1",
+      "lead": 0,
+      "criterion": "502.3.13",
+      "criterionName": "Modification of Focus Cursor",
+      "rating": "Supports",
+      "text": "The product does not interfere with the system focus cursor or restrict its movement in ways that would prevent assistive technology from tracking focus, outside of the modal containment issues documented under 502.3.12.",
+      "admittedIn": "supports_row",
+      "preamble": "",
+      "feature": "Focus cursor behavior, modal containment issues under 502.3.12",
+      "placement": "restates",
+      "function_id": "",
+      "placement_reason": "Points back to modal containment barrier under 502.3.12.",
+      "ratings": []
+    },
+    {
+      "id": "L2.1",
+      "lead": 1,
+      "criterion": "503.4.2",
+      "criterionName": "Audio Description Controls",
+      "rating": "Supports",
+      "text": "A volume and playback control is available within the media player. No separate audio description track control was identified in the evaluated scope. No audio description defect was recorded.",
+      "admittedIn": "supports_row",
+      "preamble": "",
+      "feature": "Audio description track control in media player",
+      "placement": "unplaceable",
+      "function_id": "",
+      "placement_reason": "Remark names no barrier or step where a gap sits.",
+      "ratings": []
+    }
+  ],
+  "findings": [],
+  "unrated": [],
+  "notes": [
+    "Report covers one vendor sample course in the Courses module only.",
+    "Oral assessments and AI chat are not confirmed as in evaluated scope, so they are not listed.",
+    "The two leads come from Supports rows, so their remarks may be leftovers from earlier drafts.",
+    "L1.1 refers to 502.3.12 modal containment issues, whose barrier id was not supplied.",
+    "L2.1 records no defect, only that no audio description control was identified."
+  ],
+  "problems": [],
+  "_source": {
+    "review": "edvisor-ai-v3.api.review.json",
+    "context": "edvisor-ai-v3.api.context.json",
+    "drafted": "2026-10-26",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.0358,
+    "calls": [
+      {
+        "step": "functions",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRbj2hkhB1wJDBozexf8",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 2239,
+        "cache_creation_input_tokens": 2292,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 418,
+        "cost_usd": 0.0178
+      },
+      {
+        "step": "place 1/1",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRbjHSXr12snGJBCWm2i",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 2859,
+        "cache_creation_input_tokens": 2492,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 230,
+        "cost_usd": 0.018
+      }
+    ]
+  }
+}

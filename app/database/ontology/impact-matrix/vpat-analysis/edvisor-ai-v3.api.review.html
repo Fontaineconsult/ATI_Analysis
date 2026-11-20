@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACR review: Edvisor.ai - Courses Platform (Instructor and Student)</title>
+<style>
+:root { --bg:#ffffff; --fg:#1b1b1b; --muted:#555; --line:#c9c9c9; --head:#eef1f6; --ok:#1e6b34; --okbg:#e3f3e7;
+  --bad:#9b1c1c; --badbg:#fbe4e4; --warn:#7a4b00; --warnbg:#fdf0d5; --link:#1a4f9c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16181c; --fg:#e8e8e8; --muted:#b0b0b0; --line:#3d424a; --head:#232830;
+  --ok:#8fd9a2; --okbg:#173322; --bad:#ffaaaa; --badbg:#3d1a1a; --warn:#f5cf85; --warnbg:#3a2c10; --link:#9cc3ff; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:24px 16px 48px; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; } h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+a { color: var(--link); }
+p.lede { color: var(--muted); margin: 0 0 16px; }
+.status { border:2px solid var(--line); border-radius:6px; padding:12px 16px; margin:16px 0; }
+.status.held { border-color: var(--bad); background: var(--badbg); } .status.graded { border-color: var(--ok); background: var(--okbg); }
+.status strong { font-size: 1.05rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0 8px; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; color: var(--muted); }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+thead th { background: var(--head); position: sticky; top: 0; }
+th[scope=row] { font-weight: 600; background: var(--head); width: 16rem; }
+td.num { text-align: right; white-space: nowrap; }
+.badge { display:inline-block; padding:1px 8px; border-radius:10px; font-weight:600; font-size:.85rem; white-space:nowrap; }
+.badge.ok { color:var(--ok); background:var(--okbg); } .badge.bad { color:var(--bad); background:var(--badbg); }
+.badge.warn { color:var(--warn); background:var(--warnbg); } .badge.muted { color:var(--muted); background:var(--head); }
+blockquote { margin: 6px 0 0; padding: 4px 10px; border-left: 3px solid var(--line); color: var(--fg); font-size: .92rem; }
+.cite, .more { color: var(--muted); font-size: .85rem; } .more { margin: 4px 0 0; }
+.filter { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin: 8px 0; }
+.filter label { display:flex; gap:6px; align-items:center; }
+input, select { font: inherit; padding: 4px 6px; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:4px; }
+tr.admission td { background: var(--warnbg); }
+ul, ol { margin: 4px 0; padding-left: 20px; }
+.src { margin: 0 0 8px; } h3 { font-size: 1rem; margin: 16px 0 4px; }
+.tablist { display:flex; flex-wrap:wrap; gap:4px; border-bottom:2px solid var(--line); margin: 16px 0 0; }
+.tablist [role=tab] { font: inherit; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-bottom:none;
+  border-radius:6px 6px 0 0; background:var(--head); color:var(--fg); cursor:pointer; margin-bottom:-2px; }
+.tablist [role=tab][aria-selected=true] { background:var(--bg); border-color:var(--fg); border-bottom:2px solid var(--bg); box-shadow: inset 0 3px 0 var(--link); }
+.tablist [role=tab]:focus-visible, .panel:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+.tablist .count { font-weight:400; color:var(--muted); font-size:.85rem; }
+.panel { padding: 8px 0 0; }
+.panel > h2 { margin-top: 8px; }
+</style>
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('tabs', (ids) => ({
+    ids,
+    active: ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0],
+    select(id) { this.active = id; history.replaceState(null, '', '#' + id); },
+    go(i) { this.select(this.ids[i]); this.$nextTick(() => document.getElementById('tab-' + this.ids[i]).focus()); },
+    move(step) { this.go((this.ids.indexOf(this.active) + step + this.ids.length) % this.ids.length); },
+  }));
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+const $ = (id) => document.getElementById(id);
+function apply() {
+  const t = $('f-table').value, r = $('f-rating').value, ty = $('f-type').value, fl = $('f-flagged').checked, q = $('f-text').value.toLowerCase();
+  let shown = 0;
+  for (const tr of document.querySelectorAll('#rows tbody tr')) {
+    const ok = (!t || tr.dataset.table === t) && (!r || tr.dataset.rating === r) && (!ty || tr.dataset.type === ty)
+      && (!fl || tr.dataset.flagged === '1') && (!q || tr.textContent.toLowerCase().includes(q));
+    tr.hidden = !ok; if (ok) shown++;
+  }
+  $('f-count').textContent = shown + ' rows shown';
+}
+for (const id of ['f-table', 'f-rating', 'f-type', 'f-flagged', 'f-text']) $(id).addEventListener('input', apply);
+apply();
+});</script>
+<script defer src="vendor/alpinejs-3.14.9.min.js"></script>
+</head>
+<body>
+<main>
+
+<h1>ACR review: Edvisor.ai - Courses Platform (Instructor and Student)</h1>
+<p class="lede">Edvisor AI VPAT V3 - Updated 09_28_2026_Audited_1710 (1).pdf</p>
+<div x-data='tabs(["severity","overview","expectations","checks","context","leads","notes","rows"])'>
+<div class="tablist" role="tablist" aria-label="Review sections" @keydown.right.prevent="move(1)" @keydown.left.prevent="move(-1)" @keydown.home.prevent="go(0)" @keydown.end.prevent="go(ids.length - 1)">
+<button type="button" role="tab" id="tab-severity" aria-controls="panel-severity" :aria-selected="String(active === 'severity')" :tabindex="active === 'severity' ? 0 : -1" @click="select('severity')">Severity <span class="count">S0 draft</span></button>
+<button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" :aria-selected="String(active === 'overview')" :tabindex="active === 'overview' ? 0 : -1" @click="select('overview')" tabindex="-1">Overview</button>
+<button type="button" role="tab" id="tab-expectations" aria-controls="panel-expectations" :aria-selected="String(active === 'expectations')" :tabindex="active === 'expectations' ? 0 : -1" @click="select('expectations')" tabindex="-1">Expectations <span class="count">1 not met</span></button>
+<button type="button" role="tab" id="tab-checks" aria-controls="panel-checks" :aria-selected="String(active === 'checks')" :tabindex="active === 'checks' ? 0 : -1" @click="select('checks')" tabindex="-1">Report checks <span class="count">4 failed</span></button>
+<button type="button" role="tab" id="tab-context" aria-controls="panel-context" :aria-selected="String(active === 'context')" :tabindex="active === 'context' ? 0 : -1" @click="select('context')" tabindex="-1">Product context</button>
+<button type="button" role="tab" id="tab-leads" aria-controls="panel-leads" :aria-selected="String(active === 'leads')" :tabindex="active === 'leads' ? 0 : -1" @click="select('leads')" tabindex="-1">Leads <span class="count">0</span></button>
+<button type="button" role="tab" id="tab-notes" aria-controls="panel-notes" :aria-selected="String(active === 'notes')" :tabindex="active === 'notes' ? 0 : -1" @click="select('notes')" tabindex="-1">Flags and notes <span class="count">14</span></button>
+<button type="button" role="tab" id="tab-rows" aria-controls="panel-rows" :aria-selected="String(active === 'rows')" :tabindex="active === 'rows' ? 0 : -1" @click="select('rows')" tabindex="-1">Extracted rows <span class="count">179</span></button>
+</div>
+<section class="panel" role="tabpanel" id="panel-severity" aria-labelledby="tab-severity" tabindex="0" x-show="active === 'severity'">
+<h2>Severity</h2>
+<div class="status graded"><p><strong>Draft severity S0 as reported.</strong> Evidence E1-.</p>
+<p>0 S3, 0 S2, 0 unrated. Breadth 0.</p>
+<p>No S2 stack reaches S3.</p><p>S2 barriers cover 0 function and group pairs. At high exposure, 6 or more make the product S3.</p></div>
+
+<p>No S2 or S3 rows.</p>
+
+<h3>Essential functions</h3>
+<div class="scroll"><table><caption>Essential functions</caption><thead><tr><th scope="col">Id</th><th scope="col">Function</th><th scope="col">Role</th><th scope="col">Basis</th><th scope="col">Reason</th></tr></thead><tbody>
+<tr><td>F1</td><td>Generate, configure and assign course content and assessments</td><td>employees</td><td>Research</td><td>Without it there is no course content for students to use.</td></tr>
+<tr><td>F2</td><td>Take quizzes and assignments and receive graded feedback</td><td>students</td><td>Research</td><td>Assessment and grading are a core purpose of the platform.</td></tr>
+<tr><td>F3</td><td>Create, assign and review graded assessments and student results</td><td>employees</td><td>Research</td><td>Instructors set, assign and grade student work; removing it loses grading purpose.</td></tr>
+<tr><td>F4</td><td>Read assigned course readings</td><td>students</td><td>Research</td><td>Readings are the main learning content; removal changes student use.</td></tr>
+<tr><td>F5</td><td>Post and reply in graded discussions</td><td>students</td><td>Research</td><td>Graded discussions are an assessment type; removal changes the product's use.</td></tr></tbody></table></div>
+<h3>Off the essential functions</h3>
+<p>2 of 2 barriers. 0 not essential, 1 unplaceable, 1 restated.</p>
+<div class="scroll"><table><caption>Barriers off the essential functions</caption><thead><tr><th scope="col">Barrier</th><th scope="col">Placement</th><th scope="col">Criterion</th><th scope="col">Barrier in the ACR</th><th scope="col">Reason</th></tr></thead><tbody>
+<tr><td>L1.1</td><td>Restates another</td><td>502.3.13 Modification of Focus Cursor</td><td>The product does not interfere with the system focus cursor or restrict its movement in ways that would prevent assistive technology from tracking focus, outside of the modal containment issues documented under 502.3.12.</td><td>Points back to modal containment barrier under 502.3.12.</td></tr>
+<tr><td>L2.1</td><td>Unplaceable</td><td>503.4.2 Audio Description Controls</td><td>A volume and playback control is available within the media player. No separate audio description track control was identified in the evaluated scope. No audio description defect was recorded.</td><td>Remark names no barrier or step where a gap sits.</td></tr></tbody></table></div>
+<h3>Drafting notes</h3><ul><li>Report covers one vendor sample course in the Courses module only.</li><li>Oral assessments and AI chat are not confirmed as in evaluated scope, so they are not listed.</li><li>The two leads come from Supports rows, so their remarks may be leftovers from earlier drafts.</li><li>L1.1 refers to 502.3.12 modal containment issues, whose barrier id was not supplied.</li><li>L2.1 records no defect, only that no audio description control was identified.</li></ul>
+<p class="cite">Drafted 2026-10-26, claude-sonnet-5-5, 2 calls, $0.036, with research.</p>
+</section>
+<section class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0" x-show="active === 'overview'">
+<h2>Overview</h2>
+<div class="status graded" role="status"><strong>Evidence E1-.</strong> Report defect not accepted. 4 report defects. 0 leads.</div>
+<table><caption>Report facts</caption><tbody><tr><th scope="row">Product</th><td>Edvisor.ai - Courses Platform (Instructor and Student)</td></tr><tr><th scope="row">Edition and template</th><td>INT edition, VPAT 2.5Rev</td></tr><tr><th scope="row">Standards reported</th><td>WCAG 2.0, WCAG 2.1, WCAG 2.2, Revised Section 508</td></tr><tr><th scope="row">Report date / evaluation date</th><td>2026-10 / none</td></tr><tr><th scope="row">Author</th><td>Sana Kapasi, WCAG Designs (third_party)</td></tr><tr><th scope="row">Assistive technology / browsers</th><td>keyboard-only navigation, NVDA, JAWS / none named</td></tr><tr><th scope="row">Interfaces covered</th><td>Edvisor.ai Courses Module (Instructor and Student roles); web-based teaching and learning platform</td></tr><tr><th scope="row">Rows extracted</th><td>179; 4 pointer rows and 0 EN 301 549 rows left out</td></tr><tr><th scope="row">Extraction</th><td>two-pass, 8 calls, about $0.167</td></tr><tr><th scope="row">Rubric run</th><td>Matrix version 3, 2026-10, kind of technology: web</td></tr></tbody></table>
+</section>
+<section class="panel" role="tabpanel" id="panel-expectations" aria-labelledby="tab-expectations" tabindex="0" x-show="active === 'expectations'">
+<h2>Expectations</h2>
+<div class="scroll"><table><caption>Expectations</caption>
+<thead><tr><th scope="col">Expectation</th><th scope="col">Effect</th><th scope="col">Result</th><th scope="col">Basis</th></tr></thead><tbody>
+<tr><td>The extraction holds a WCAG Level A and AA conformance table</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>The extraction holds 56 WCAG Level A and AA rows.</td></tr>
+<tr><td>Every required criterion in the document's text is in the extraction</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>Every required criterion the document's text names is in the extraction.</td></tr>
+<tr><td>Every extraction call finished and every row was labelled</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>All 8 calls finished.</td></tr>
+<tr><td>Every WCAG Level A and AA row carries a rating the rubric can read</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>Every WCAG Level A and AA row is rated in a template term.</td></tr>
+<tr><td>The report names the WCAG version it was evaluated against</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report names WCAG 2.2.</td></tr>
+<tr><td>The report is on a recognised VPAT edition</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report is on the INT edition.</td></tr>
+<tr><td>The report rates every Level A and AA criterion of the WCAG version it names</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report rates all 55 Level A and AA criteria of WCAG 2.2.</td></tr>
+<tr><td>A report that names Section 508 rates every provision of Chapters 3, 5 and 6</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report rates every provision of Section 508 Chapters 3, 5 and 6.</td></tr>
+<tr><td>Every row is a WCAG criterion or a Section 508 provision</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>Every row is a known WCAG criterion or Section 508 provision.</td></tr>
+<tr><td>No criterion is rated twice with different ratings</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>No criterion carries two different ratings.</td></tr>
+<tr><td>Every rating is one of the template's five terms</td><td>Flag</td><td><span class="badge bad">Not met</span></td><td>1 row is rated outside the five terms, such as &quot;Support&quot;. The rubric reads them as neither a support nor an admission.<blockquote>Support <span class="cite">page 40, 602.2</span></blockquote></td></tr>
+<tr><td>The conformance tables carry remarks</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>86 of 86 rated rows carry a remark.</td></tr>
+<tr><td>The document has a text layer to check the extraction against</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>54 of 54 pages carry text.</td></tr>
+</tbody></table></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-checks" aria-labelledby="tab-checks" tabindex="0" x-show="active === 'checks'">
+<h2>Report checks</h2>
+<div class="scroll"><table><caption>Report checks</caption>
+<thead><tr><th scope="col">Scope</th><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Basis</th></tr></thead><tbody>
+<tr><td>Document</td><td>Reports WCAG 2.0 only (508 edition) for a web or mobile product</td><td><span class="badge ok">Passes</span></td><td>The report covers WCAG 2.0, WCAG 2.1, WCAG 2.2 and Revised Section 508.</td></tr>
+<tr><td>Document</td><td>No month and year, no product version, or a different version</td><td><span class="badge bad">Fails</span></td><td>The report names no product version.</td></tr>
+<tr><td>Document</td><td>Older than 24 months or the last major release</td><td><span class="badge warn">Analyst decides</span></td><td>The evaluation is less than a month old. The month of the last major release was not given, so the analyst checks it.</td></tr>
+<tr><td>Document</td><td>No evaluation methods named</td><td><span class="badge ok">Passes</span></td><td>The report describes its evaluation methods.<blockquote>Accessibility evaluation was conducted through manual inspection and assistive technology testing, including keyboard-only navigation and screen reader testing with NVDA/JAWS. Color contrast was verified using contrast analysis tools, and reflow behavior was assessed at 200 percent and 400 percent magnification on a 1280 by 1024 display. <span class="cite">page 3</span></blockquote></td></tr>
+<tr><td>Document</td><td>Tested on one browser and one screen reader only</td><td><span class="badge ok">Passes</span></td><td>The report names NVDA and JAWS and no browser.</td></tr>
+<tr><td>Document</td><td>&quot;Not Evaluated&quot; outside the AAA table, or &quot;Not Applicable&quot; without a reason</td><td><span class="badge ok">Passes</span></td><td>Every Level A and AA row carries a rating, and every Not Applicable row gives a reason.</td></tr>
+<tr><td>Document</td><td>Does not cover every interface or platform being bought</td><td><span class="badge warn">Analyst decides</span></td><td>The interfaces being bought were not given. The report covers Edvisor.ai Courses Module (Instructor and Student roles) and web-based teaching and learning platform.</td></tr>
+<tr><td>Document</td><td>Scope carve-outs in the notes that exclude part of the product</td><td><span class="badge bad">Fails</span></td><td>The notes exclude part of the product in 2 places.<blockquote>Conformance determinations are specific to the Courses module evaluated under the Instructor and Student roles, using the course and account credentials provided for this engagement, and do not extend to features, modules or workflows outside the defined scope. <span class="cite">page 53</span></blockquote><blockquote>Testing was conducted against &quot;Intro to WCAG 2.2: The Accessibility Audit Course&quot; (course code 3I7E4H), provided by the vendor as a representative sample of instructor-created course content. <span class="cite">page 4</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>&quot;Partially Supports&quot; or &quot;Does Not Support&quot; without remarks</td><td><span class="badge ok">Passes</span></td><td>Every admission has a remark.</td></tr>
+<tr><td>Remarks</td><td>&quot;Supports&quot; on complex criteria without remarks that show the work</td><td><span class="badge bad">Fails</span></td><td>3 Supports rows on complex criteria give no example or method.<blockquote>Issues involving heading hierarchy, table relationships, navigation semantics, and programmatic label associations were remediated and verified during final revalidation. Information, structure, and relationships are programmatically determinable within the evaluated scope. <span class="cite">page 7, 1.3.1</span></blockquote><blockquote>No issues were identified for this criterion during the audit within the evaluated scope. <span class="cite">page 11, 2.2.2</span></blockquote><blockquote>No issues were identified for this criterion during the audit within the evaluated scope. <span class="cite">page 12, 2.4.1</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>A remark describes a failure under a &quot;Supports&quot; rating</td><td><span class="badge bad">Fails</span></td><td>2 remarks describe a result its rating does not match.<blockquote>The product does not interfere with the system focus cursor or restrict its movement in ways that would prevent assistive technology from tracking focus, outside of the modal containment issues documented under 502.3.12. <span class="cite">page 38, 502.3.13</span></blockquote><blockquote>A volume and playback control is available within the media player. No separate audio description track control was identified in the evaluated scope. No audio description defect was recorded. <span class="cite">page 39, 503.4.2</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>Remarks hedge with &quot;some&quot;, &quot;most&quot; or &quot;generally&quot;</td><td><span class="badge ok">Passes</span></td><td>No remark hedges.</td></tr></tbody></table></div>
+<h3>Qualifications</h3><table><caption>Qualifications for face value</caption>
+<thead><tr><th scope="col">Qualification</th><th scope="col">Value</th><th scope="col">Basis</th></tr></thead><tbody>
+<tr><td>Age</td><td>raised</td><td>Evaluated 2026-10.</td></tr>
+<tr><td>Author</td><td>outside</td><td>A named outside firm wrote it: WCAG Designs.<blockquote>This Accessibility Conformance Report documents an independent accessibility evaluation of the Edvisor.ai Courses Module conducted by WCAG Designs (Sana Kapasi). <span class="cite">page 3</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>lowered</td><td>3 Supports rows on complex criteria show no work, and 15 rated rows repeat the same remark, such as &quot;No issues were identified for this criterion during the audit within the evaluated scope&quot;.</td></tr></tbody></table>
+</section>
+<section class="panel" role="tabpanel" id="panel-context" aria-labelledby="tab-context" tabindex="0" x-show="active === 'context'">
+<h2>Product context</h2>
+<p class="lede">Vendor pages on edvisor.ai, 2026-10-26. 2 searches, 0 pages fetched, $0.127. Of 22 quotes, 0 checked, 22 unchecked, 0 not on the page, 0 with a URL outside the search results.</p>
+<table><caption>Purpose</caption><tbody>
+<tr><th scope="row">Product</th><td>Edvisor.ai - Courses Platform (Instructor and Student), Edvisor.ai</td></tr>
+<tr><th scope="row">Purpose</th><td>Edvisor is a web-based course platform with AI assistance. Instructors upload a syllabus and generate readings, quizzes, assignments and discussions from it, then assign them to students. Students complete the work and get AI feedback and grading. The site also lists an AI chat companion for students and oral assessments.<div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>Edvisor turns your syllabus into AI-assisted readings, quizzes and assignments, plus Oral Assessments that let students explain their thinking aloud.</blockquote></div><div class="src"><a href="https://edvisor.ai/instructors">For Instructors</a> <span class="badge warn">Quote unchecked</span><blockquote>Put grading and marks administration on auto-pilot</blockquote></div></td></tr>
+</tbody></table>
+<div class="scroll"><table><caption>Users</caption><thead><tr><th scope="col">Role</th><th scope="col">Who</th><th scope="col">Sources</th></tr></thead><tbody>
+<tr><td>employees</td><td>Instructors and professors who build courses, create and assign content, and review grading and performance data.</td><td><div class="src"><a href="https://edvisor.ai/instructors">For Instructors</a> <span class="badge warn">Quote unchecked</span><blockquote>Empower instructors and students with cutting-edge technology.</blockquote></div><div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>Assign content to your students and give them a 24/7 A.I Assistant</blockquote></div></td></tr>
+<tr><td>students</td><td>Learners enrolled in an instructor's course. They read the course content, take quizzes and assignments, join discussions, use the AI chat and get feedback.</td><td><div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>Students have a smart assistant that acts as guide and gives personalized help, keeping them on track and boosting their understanding whenever they need it.</blockquote></div></td></tr></tbody></table></div>
+<div class="scroll"><table><caption>Candidate essential functions</caption><thead><tr><th scope="col">Function</th><th scope="col">Role</th><th scope="col">Workflow</th><th scope="col">Why it is essential</th><th scope="col">Sources</th></tr></thead><tbody>
+<tr><td>Generate, configure and assign course content and assessments (readings, quizzes, assignments, discussions), from sign-in to assignment</td><td>employees</td><td>Course and content creation</td><td>The product exists to let educators build and manage courses and materials. Without this function there would be no course content for students to use.</td><td><div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>Create Learning Content</blockquote></div><div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>Generate readings, quizzes, flashcards, discussions, and more</blockquote></div></td></tr>
+<tr><td>Take quizzes and assignments and receive graded feedback, from sign-in to viewing results</td><td>students</td><td>Quiz creation, assignment and grading</td><td>Assessment and grading are a core purpose of the platform. Removing student submission and feedback would change what the product is used for.</td><td><div class="src"><a href="https://edvisor.ai/instructors">For Instructors</a> <span class="badge warn">Quote unchecked</span><blockquote>Edvisor auto-grades quizzes, cases, and short answers with instant, rubric-based feedback, eliminating delays and grading biases.</blockquote></div><div class="src"><a href="https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/">Make a Quiz With Your Course-Specific AI</a> <span class="badge warn">Quote unchecked</span><blockquote>This rubric is applied during the AI grading and shown to students upon submission for clear, consistent expectations.</blockquote></div></td></tr>
+<tr><td>Create, assign and review graded assessments and student results, from sign-in to grading review</td><td>employees</td><td>Quiz creation, assignment and grading</td><td>Instructors use the platform to set, assign and grade student work. Without this function the assessment and grading purpose is lost.</td><td><div class="src"><a href="https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/">Make a Quiz With Your Course-Specific AI</a> <span class="badge warn">Quote unchecked</span><blockquote>click Create Quiz to begin creating your assessment</blockquote></div></td></tr>
+<tr><td>Read assigned course readings, from sign-in to completing the reading</td><td>students</td><td>Reading course materials</td><td>Readings are the platform's main learning content. Removing them would change how students use the course.</td><td><div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>They can highlight text and get instant support, helping them understand complex topics better and in real-time.</blockquote></div></td></tr>
+<tr><td>Post and reply in graded discussions, from sign-in to submission</td><td>students</td><td>Graded discussions</td><td>The report's product description names discussions as one of the things the platform provides, and the vendor site lists graded discussions as an assessment type. Removing it would change the product's use. This is a candidate for the requester to confirm.</td><td><div class="src"><a href="https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/">Make a Quiz With Your Course-Specific AI</a> <span class="badge warn">Quote unchecked</span><blockquote>Create graded threads that mark work automatically based on how thoughtful the replies are.</blockquote></div></td></tr></tbody></table></div>
+<div class="scroll"><table><caption>Workflows</caption><thead><tr><th scope="col">Workflow</th><th scope="col">Roles</th><th scope="col">Purpose and steps</th><th scope="col">Sources</th></tr></thead><tbody>
+<tr><td>Course and content creation</td><td>employees</td><td>An instructor turns a syllabus into a course with aligned learning content and assigns it to students.<ol><li>Upload your syllabus</li><li>Modules aligned with the learning objectives are created automatically</li><li>Include your students in the course</li><li>Generate readings, quizzes, flashcards, discussions and other content</li><li>Assign the content to students</li></ol></td><td><div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>Automatically create modules aligned with your learning objectives</blockquote></div><div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>Generate readings, quizzes, flashcards, discussions, and more</blockquote></div></td></tr>
+<tr><td>Quiz creation, assignment and grading</td><td>employees, students</td><td>An instructor builds a graded quiz and assigns it. Students take it and receive AI-graded results, and the instructor sees performance data.<ol><li>Instructor opens the Quizzes section and clicks Create Quiz</li><li>Instructor chooses Generate with AI or Create custom questions</li><li>Instructor sets question types, quantity, difficulty, points and quiz options</li><li>Instructor assigns the quiz and can set custom due dates or extensions for individual students</li><li>Students submit the quiz</li><li>AI grades the quiz, applying any rubric, and students see feedback</li><li>Instructor reviews each learner's performance data</li></ol></td><td><div class="src"><a href="https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/">Make a Quiz With Your Course-Specific AI</a> <span class="badge warn">Quote unchecked</span><blockquote>click Create Quiz to begin creating your assessment</blockquote></div><div class="src"><a href="https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/">Make a Quiz With Your Course-Specific AI</a> <span class="badge warn">Quote unchecked</span><blockquote>You can easily grant extensions or set custom due dates for individual students, all in just a few clicks.</blockquote></div><div class="src"><a href="https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/">Make a Quiz With Your Course-Specific AI</a> <span class="badge warn">Quote unchecked</span><blockquote>After students submit a quiz</blockquote></div></td></tr>
+<tr><td>Reading course materials</td><td>students</td><td>Students study the readings the instructor generated or assigned, using highlighting and AI support.<ol><li>Student opens an assigned reading</li><li>Student reads or plays the audio and video in the reading</li><li>Student highlights text and asks for instant support</li></ol></td><td><div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>They can highlight text and get instant support, helping them understand complex topics better and in real-time.</blockquote></div><div class="src"><a href="https://edvisor.ai/instructors">For Instructors</a> <span class="badge warn">Quote unchecked</span><blockquote>Transforms your syllabus into interactive textbooks, case studies, podcasts, and videos to match modern learning styles.</blockquote></div></td></tr>
+<tr><td>Graded discussions</td><td>employees, students</td><td>An instructor sets a discussion question and students post and reply. The posts are graded automatically.<ol><li>Instructor creates a graded discussion thread with a question</li><li>Students post and reply</li><li>Students receive AI feedback as they write</li><li>Replies are graded automatically</li></ol></td><td><div class="src"><a href="https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/">Make a Quiz With Your Course-Specific AI</a> <span class="badge warn">Quote unchecked</span><blockquote>Create graded threads that mark work automatically based on how thoughtful the replies are.</blockquote></div><div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>Students receive instant feedback from AI while they write, helping them understand their mistakes.</blockquote></div></td></tr>
+<tr><td>Oral assessments</td><td>students, employees</td><td>Students explain their thinking aloud by recording a reply to a follow-up question.<ol><li>Student submits a written answer</li><li>The system asks a follow-up question about that answer</li><li>Student records a spoken reply</li></ol></td><td><div class="src"><a href="https://edvisor.ai/">Edvisor</a> <span class="badge warn">Quote unchecked</span><blockquote>Oral Defense asks each student a follow-up question about the answer they wrote, and they record a reply.</blockquote></div></td></tr></tbody></table></div>
+<div class="scroll"><table><caption>Features named in admissions</caption><thead><tr><th scope="col">Feature in the ACR</th><th scope="col">Found</th><th scope="col">What it is</th><th scope="col">Workflow</th><th scope="col">Used by</th><th scope="col">Sources</th></tr></thead><tbody>
+</tbody></table></div>
+<h3>Scope notes</h3><ul><li>The report covers only the Courses module for the Instructor and Student roles. It excludes features, modules and workflows outside that scope.</li><li>The vendor site also describes things the report does not name: an AI Chat companion for students, Oral Assessments (Oral Defense, Oral Quizzes, Oral Exams), quiz lockdown, AI-content detection, flashcards and study-guide tools, interactives, podcasts and videos, and an AI tools section. It is unclear whether these are in the evaluated scope.</li><li>Testing used one vendor-supplied sample course. The report describes it as representative of other courses.</li><li>The report names no administrator role, and I found no administrator interface on the pages I read. The vendor site mentions LMS integration only in passing, so I recorded no integration workflow.</li><li>The web pages describe the current product. The report is dated 10/07/2026 and I did not check that the pages match that version.</li></ul>
+</section>
+<section class="panel" role="tabpanel" id="panel-leads" aria-labelledby="tab-leads" tabindex="0" x-show="active === 'leads'">
+<h2>Leads</h2>
+<p>No admitted failures.</p>
+</section>
+<section class="panel" role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" tabindex="0" x-show="active === 'notes'">
+<h2>Flags and notes</h2>
+<h3>Process flags</h3><ul><li>The report uses conformance terms outside the template's five: &quot;Support&quot;.</li><li>The report rates every applicable Level A and AA criterion Supports. A clean report is the case the spot check exists for.</li><li>The report names no browser. The SFBRN heading checks look for named browsers and operating systems.</li></ul><h3>Reading notes</h3><ul><li>Product version not stated; only a product name and report date (10/07/2026) given, read as 2026-10 (day/month order ambiguous).</li><li>Report states 'Evaluation was performed against... EN 301 549' but the standards table marks EN 301 549 as No; EN 301 549 not recorded in standards_reported. Table lists WCAG 2.0 and 2.1 as included as well.</li><li>Browsers are not named in the methods text.</li><li>Evaluation date is given as October 7, 2026, same as the report date, so left null.</li><li>Testing was done on a single vendor-provided sample course, described as representative.</li><li>Report states 'Remediation and revalidation results are reflected in the conformance determinations'; initial audit found 161 defects.</li><li>Row 175 rating printed as 'Support', outside the five template terms; row 1.1.1 remark ends with a stray quotation mark.</li><li>Row ids 1, 32, 33, 56-86, 96-149, 168, 171, 172, 174, 176 were not sent for labeling (rule-labelled or omitted); Chapter 4 rows not sent. Rows 170 and 164 describe gaps/issues under Supports ratings.</li><li>Front matter omits the Terms definitions and pages 41-52 EN 301 549 tables not transcribed.</li><li>No design-intent claims quoted; disclaimer states conformance is a 'continuous commitment'.</li><li>Two-pass extraction: claude-haiku-5-5 transcribed 179 rows; claude-sonnet-5-5 labelled 86; 93 Not Applicable, Not Evaluated or Level AAA rows were labelled by rule; 4 rows whose rating cell points to another section or marks a heading were left out; 0 EN 301 549 rows were left out, since the review does not use that standard.</li></ul>
+</section>
+<section class="panel" role="tabpanel" id="panel-rows" aria-labelledby="tab-rows" tabindex="0" x-show="active === 'rows'">
+<h2>Extracted rows</h2>
+<div class="filter" role="group" aria-label="Filter the rows">
+<label>Table <select id="f-table"><option value="">All</option><option>Table 1: Success Criteria, Level A</option><option>Table 2: Success Criteria, Level AA</option><option>Table 3: Success Criteria, Level AAA</option><option>Chapter 3: Functional Performance Criteria (FPC)</option><option>Chapter 4: Hardware</option><option>Chapter 5: Software</option><option>Chapter 6: Support Documentation and Services</option></select></label>
+<label>Rating <select id="f-rating"><option value="">All</option><option>Supports</option><option>Not Applicable</option><option>other</option></select></label>
+<label>Remark type <select id="f-type"><option value="">All</option><option>bug_report</option><option>generic</option><option>restated</option><option>feature_named</option></select></label>
+<label><input type="checkbox" id="f-flagged"> Flagged only</label>
+<label>Search <input type="search" id="f-text" placeholder="criterion or remark"></label>
+<span id="f-count" class="cite" aria-live="polite"></span>
+</div>
+<div class="scroll"><table id="rows"><caption>Extracted rows</caption>
+<thead><tr><th scope="col">Page</th><th scope="col">Table</th><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">Rating</th><th scope="col">Remark</th><th scope="col">Remark type</th><th scope="col">Flags</th></tr></thead><tbody>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>1.1.1 Non-text Content</td><td>A</td>
+<td>Supports</td>
+<td>Issues found on the Material and Gradebook pages during the initial audit were remediated and verified on re-audit. The platform's own non-text content provides text alternatives, and the Readings Image Description field lets authors supply alt text for inserted images.&quot;</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>1.2.1 Audio-only and Video-only (Prerecorded)</td><td>A</td>
+<td>Not Applicable</td>
+<td>The evaluated scope does not include audio-only or video-only prerecorded content. Product video includes both audio and visual tracks.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>1.2.2 Captions (Prerecorded)</td><td>A</td>
+<td>Supports</td>
+<td>The platform does not host or upload video. Instructors embed third-party YouTube videos in the official YouTube player, which renders captions when the source video provides them. Caption availability for a given video is controlled by the video owner and YouTube, not by the platform.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>1.2.3 Audio Description or Media Alternative (Prerecorded)</td><td>A</td>
+<td>Supports</td>
+<td>The platform does not host or upload video. Instructors embed third-party YouTube videos in the official YouTube player, which provides audio description or a media alternative when the source supplies it. This content is not authored or controlled by the platform.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>1.3.1 Info and Relationships</td><td>A</td>
+<td>Supports</td>
+<td>Issues involving heading hierarchy, table relationships, navigation semantics, and programmatic label associations were remediated and verified during final revalidation. Information, structure, and relationships are programmatically determinable within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">8</td><td>Table 1: Success Criteria, Level A</td><td>1.3.2 Meaningful Sequence</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">8</td><td>Table 1: Success Criteria, Level A</td><td>1.3.3 Sensory Characteristics</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">9</td><td>Table 1: Success Criteria, Level A</td><td>1.4.1 Use of Color</td><td>A</td>
+<td>Supports</td>
+<td>The issue found on the Dashboard during the initial audit was remediated and verified on re-audit. Information within the evaluated scope is not conveyed by color alone.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">9</td><td>Table 1: Success Criteria, Level A</td><td>1.4.2 Audio Control</td><td>A</td>
+<td>Supports</td>
+<td>No automatically playing audio was identified within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">10</td><td>Table 1: Success Criteria, Level A</td><td>2.1.1 Keyboard</td><td>A</td>
+<td>Supports</td>
+<td>Previously identified keyboard-access issues were remediated and verified during final revalidation. Interactive functionality within the evaluated scope, including Reading Assistant actions, quiz controls, and other actionable components, can be operated using a keyboard without requiring a pointing device.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">10</td><td>Table 1: Success Criteria, Level A</td><td>2.1.2 No Keyboard Trap</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 1: Success Criteria, Level A</td><td>2.1.4 Character Key Shortcuts</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 1: Success Criteria, Level A</td><td>2.2.1 Timing Adjustable</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 1: Success Criteria, Level A</td><td>2.2.2 Pause, Stop, Hide</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 1: Success Criteria, Level A</td><td>2.3.1 Three Flashes or Below Threshold</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 1: Success Criteria, Level A</td><td>2.4.1 Bypass Blocks</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">13</td><td>Table 1: Success Criteria, Level A</td><td>2.4.2 Page Titled</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">13</td><td>Table 1: Success Criteria, Level A</td><td>2.4.3 Focus Order</td><td>A</td>
+<td>Supports</td>
+<td>Previously identified focus-order and focus-management issues were remediated and verified. Focus follows a logical sequence, remains appropriately contained in modal dialogs, and is managed predictably after dynamic actions within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">14</td><td>Table 1: Success Criteria, Level A</td><td>2.4.4 Link Purpose (In Context)</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">14</td><td>Table 1: Success Criteria, Level A</td><td>2.5.1 Pointer Gestures</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">14</td><td>Table 1: Success Criteria, Level A</td><td>2.5.2 Pointer Cancellation</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">15</td><td>Table 1: Success Criteria, Level A</td><td>2.5.3 Label in Name</td><td>A</td>
+<td>Supports</td>
+<td>Issues found on the Dashboard and Quizzes pages during the initial audit were remediated and verified on re-audit. The accessible name of controls contains the visible label text within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">15</td><td>Table 1: Success Criteria, Level A</td><td>2.5.4 Motion Actuation</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">16</td><td>Table 1: Success Criteria, Level A</td><td>3.1.1 Language of Page</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">16</td><td>Table 1: Success Criteria, Level A</td><td>3.2.1 On Focus</td><td>A</td>
+<td>Supports</td>
+<td>The issue found on the Quizzes page during the initial audit was remediated and verified on re-audit. Components do not initiate an unexpected change of context when they receive focus within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">16</td><td>Table 1: Success Criteria, Level A</td><td>3.2.2 On Input</td><td>A</td>
+<td>Supports</td>
+<td>No issues were identified for this criterion during the audit within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">17</td><td>Table 1: Success Criteria, Level A</td><td>3.2.6 Consistent Help</td><td>A</td>
+<td>Supports</td>
+<td>A help mechanism is present, including the help control on the Quizzes page, and the primary navigation, including Chat appears in a consistent location across the evaluated pages. No inconsistency in the placement of help was identified. Help is offered consistently within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">17</td><td>Table 1: Success Criteria, Level A</td><td>3.3.1 Error Identification</td><td>A</td>
+<td>Supports</td>
+<td>The issue found on the Quizzes page during the initial audit was remediated and verified on re-audit. Input errors are identified and described to the user within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">18</td><td>Table 1: Success Criteria, Level A</td><td>3.3.2 Labels or Instructions</td><td>A</td>
+<td>Supports</td>
+<td>Previously identified labeling and instruction issues were remediated and verified. Inputs, including quiz date and time controls, provide programmatically associated labels and sufficient instructions within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">18</td><td>Table 1: Success Criteria, Level A</td><td>3.3.7 Redundant Entry</td><td>A</td>
+<td>Supports</td>
+<td>Information previously entered by the user is not required to be re-entered in the same process unless an applicable exception is met within the evaluated scope.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">18</td><td>Table 1: Success Criteria, Level A</td><td>4.1.1 Parsing</td><td>A</td>
+<td>Supports</td>
+<td>For WCAG 2.0 and 2.1 this criterion is always answered Supports per the published errata.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">19</td><td>Table 1: Success Criteria, Level A</td><td>4.1.2 Name, Role, Value</td><td>A</td>
+<td>Supports</td>
+<td>Previously identified accessible name, role, state, and value issues were remediated and verified. Dialogs, controls, tables, tooltips, and interactive regions expose appropriate programmatic information to assistive technologies within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">19</td><td>Table 2: Success Criteria, Level AA</td><td>1.2.4 Captions (Live)</td><td>AA</td>
+<td>Not Applicable</td>
+<td>The evaluated scope does not include live synchronized audio or video content.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">20</td><td>Table 2: Success Criteria, Level AA</td><td>1.2.5 Audio Description (Prerecorded)</td><td>AA</td>
+<td>Not Applicable</td>
+<td>The evaluated scope does not include audio or video content.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">20</td><td>Table 2: Success Criteria, Level AA</td><td>1.3.4 Orientation</td><td>AA</td>
+<td>Supports</td>
+<td>The interface was reviewed at standard and increased zoom and during reflow testing. No content was found locked to a single display orientation within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">21</td><td>Table 2: Success Criteria, Level AA</td><td>1.3.5 Identify Input Purpose</td><td>AA</td>
+<td>Supports</td>
+<td>Form fields across the evaluated pages were reviewed during the audit. No failure to identify the purpose of input fields was found within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">21</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.3 Contrast (Minimum)</td><td>AA</td>
+<td>Supports</td>
+<td>Previously identified text contrast issues were remediated and verified. Text and images of text within the evaluated scope meet the applicable WCAG minimum contrast requirements.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">21</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.4 Resize text</td><td>AA</td>
+<td>Supports</td>
+<td>Resize and zoom behavior was tested during the audit. Issues found on the Dashboard and Students pages were remediated and verified on re-audit. Text can be resized to 200 percent within the evaluated scope without loss of content or function.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">22</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.5 Images of Text</td><td>AA</td>
+<td>Supports</td>
+<td>Images across the evaluated pages were reviewed, including during the alternative text checks recorded under 1.1.1. No images of text used to convey information were found within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">22</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.10 Reflow</td><td>AA</td>
+<td>Supports</td>
+<td>Previously identified reflow issues were remediated and verified. Content and functionality reflow at 400 percent zoom on a 1280 by 1024 display without loss of information or functionality and without requiring two-dimensional scrolling, except where permitted by WCAG.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">23</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.11 Non-text Contrast</td><td>AA</td>
+<td>Supports</td>
+<td>Non-text contrast was tested during the audit. Issues found on the Dashboard, Material, Students, Quizzes and Assignments pages were remediated and verified on re-audit. User interface components and graphical objects within the evaluated scope meet the non-text contrast threshold.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">23</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.12 Text Spacing</td><td>AA</td>
+<td>Supports</td>
+<td>Text rendering was reviewed during resize and reflow testing. No loss of content or function resulting from text spacing was found within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">23</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.13 Content on Hover or Focus</td><td>AA</td>
+<td>Supports</td>
+<td>Content that appears on hover or keyboard focus within the evaluated scope meets the applicable dismissible, hoverable, and persistent requirements. The previously identified Discussion Settings tooltip issue was remediated and verified during final revalidation.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">24</td><td>Table 2: Success Criteria, Level AA</td><td>2.4.5 Multiple Ways</td><td>AA</td>
+<td>Supports</td>
+<td>Navigation and content discovery across the evaluated pages were reviewed during the audit. No failure to provide more than one way to locate content was identified within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">24</td><td>Table 2: Success Criteria, Level AA</td><td>2.4.6 Headings and Labels</td><td>AA</td>
+<td>Supports</td>
+<td>Headings and labels were tested during the audit. Issues found on the Readings and Student Discussion pages were remediated and verified on re-audit. Headings and labels within the evaluated scope describe topic or purpose.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">25</td><td>Table 2: Success Criteria, Level AA</td><td>2.4.7 Focus Visible</td><td>AA</td>
+<td>Supports</td>
+<td>Keyboard focus visibility was tested during the audit. The issue found on the Gradebook page was remediated and verified on re-audit. A visible keyboard focus indicator is present within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">25</td><td>Table 2: Success Criteria, Level AA</td><td>2.4.11 Focus Not Obscured (Minimum)</td><td>AA</td>
+<td>Supports</td>
+<td>Focused user interface components are not entirely hidden by author-created content within the evaluated scope. This was verified during final validation against WCAG 2.2.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">25</td><td>Table 2: Success Criteria, Level AA</td><td>2.5.7 Dragging Movements</td><td>AA</td>
+<td>Supports</td>
+<td>Drag-based interactions within the evaluated scope provide an alternative that does not require a dragging movement, and the remediation was verified during final revalidation.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">25</td><td>Table 2: Success Criteria, Level AA</td><td>2.5.8 Target Size (Minimum)</td><td>AA</td>
+<td>Supports</td>
+<td>Interactive targets within the evaluated scope meet the WCAG 2.2 minimum target-size requirement or an applicable exception.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">25</td><td>Table 2: Success Criteria, Level AA</td><td>3.1.2 Language of Parts</td><td>AA</td>
+<td>Supports</td>
+<td>Page content was reviewed with NVDA during the audit. No passage in a language different from the page language was found without programmatic identification within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">26</td><td>Table 2: Success Criteria, Level AA</td><td>3.2.3 Consistent Navigation</td><td>AA</td>
+<td>Supports</td>
+<td>The primary navigation was reviewed across all evaluated pages during the audit and appeared in a consistent location and order within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">26</td><td>Table 2: Success Criteria, Level AA</td><td>3.2.4 Consistent Identification</td><td>AA</td>
+<td>Supports</td>
+<td>Repeated components such as navigation items and controls were reviewed across the evaluated pages during the audit and were identified consistently within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">27</td><td>Table 2: Success Criteria, Level AA</td><td>3.3.3 Error Suggestion</td><td>AA</td>
+<td>Supports</td>
+<td>Form validation and error handling were reviewed during the audit, including on the Quizzes page where an error identification issue was found and remediated. No failure to provide error suggestions was identified within the evaluated scope.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">27</td><td>Table 2: Success Criteria, Level AA</td><td>3.3.4 Error Prevention (Legal, Financial, Data)</td><td>AA</td>
+<td>Supports</td>
+<td>Data entry and submission flows across the evaluated pages were reviewed during the audit. No failure of this criterion was identified within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">28</td><td>Table 2: Success Criteria, Level AA</td><td>3.3.8 Accessible Authentication (Minimum)</td><td>AA</td>
+<td>Supports</td>
+<td>The sign-in flow supports browser and password-manager autofill, allows users to paste their credentials, and provides an accessible password-recovery method. No additional cognitive function test is required during authentication.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">28</td><td>Table 2: Success Criteria, Level AA</td><td>4.1.3 Status Messages</td><td>AA</td>
+<td>Supports</td>
+<td>Previously identified status-message issues were remediated and verified. Dynamic status information is programmatically exposed to assistive technologies without requiring a change of focus, and announcements provide relevant context within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">28</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.6 Sign Language (Prerecorded)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.7 Extended Audio Description (Prerecorded)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.8 Media Alternative (Prerecorded)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.9 Audio-only (Live)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>1.3.6 Identify Purpose</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.6 Contrast (Enhanced)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.7 Low or No Background Audio</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.8 Visual Presentation</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.9 Images of Text (No Exception)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>2.1.3 Keyboard (No Exception)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.3 No Timing</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">29</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.4 Interruptions</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.5 Re-authenticating</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.6 Timeouts</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.3.2 Three Flashes</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.3.3 Animation from Interactions</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.8 Location</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.9 Link Purpose (Link Only)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.10 Section Headings</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.12 Focus Not Obscured (Enhanced)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.13 Focus Appearance</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.5.5 Target Size</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">30</td><td>Table 3: Success Criteria, Level AAA</td><td>2.5.6 Concurrent Input Mechanisms</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">31</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.3 Unusual Words</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">31</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.4 Abbreviations</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">31</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.5 Reading Level</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">31</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.6 Pronunciation</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">31</td><td>Table 3: Success Criteria, Level AAA</td><td>3.2.5 Change on Request</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">31</td><td>Table 3: Success Criteria, Level AAA</td><td>3.3.5 Help</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">31</td><td>Table 3: Success Criteria, Level AAA</td><td>3.3.6 Error Prevention (All)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">31</td><td>Table 3: Success Criteria, Level AAA</td><td>3.3.9 Accessible Authentication (Enhanced)</td><td>AAA</td>
+<td>Not Applicable</td>
+<td>WCAG 2.2 Level AAA success criteria were not evaluated as they were outside the scope of this accessibility assessment.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 3: Functional Performance Criteria (FPC)" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">32</td><td>Chapter 3: Functional Performance Criteria (FPC)</td><td>302.1 Without Vision</td><td>none</td>
+<td>Supports</td>
+<td>Screen reader and keyboard testing confirmed that the evaluated product workflows can be operated without vision. Previously identified accessible-name, role, state, focus-management, and keyboard issues were remediated and verified during final revalidation.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 3: Functional Performance Criteria (FPC)" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">32</td><td>Chapter 3: Functional Performance Criteria (FPC)</td><td>302.2 With Limited Vision</td><td>none</td>
+<td>Supports</td>
+<td>Text resize, reflow, and contrast were revalidated after remediation. The evaluated interface supports 200 percent text resizing and 400 percent zoom/reflow without loss of content or functionality, and applicable text contrast requirements are met.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Chapter 3: Functional Performance Criteria (FPC)" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">32</td><td>Chapter 3: Functional Performance Criteria (FPC)</td><td>302.3 Without Perception of Color</td><td>none</td>
+<td>Supports</td>
+<td>Information within the evaluated scope is not conveyed by color alone. The color-only link issue found on the Dashboard during the initial audit was remediated and confirmed on re-audit.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Chapter 3: Functional Performance Criteria (FPC)" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">32</td><td>Chapter 3: Functional Performance Criteria (FPC)</td><td>302.4 Without Hearing</td><td>none</td>
+<td>Supports</td>
+<td>No content within the evaluated scope relies on audio as the sole means of conveying information. A captions control is present on the media player and was verified on the Readings page.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Chapter 3: Functional Performance Criteria (FPC)" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">32</td><td>Chapter 3: Functional Performance Criteria (FPC)</td><td>302.5 With Limited Hearing</td><td>none</td>
+<td>Supports</td>
+<td>No audio-dependent content was identified within the evaluated scope that would present barriers for users with limited hearing. Caption support is present for prerecorded video.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 3: Functional Performance Criteria (FPC)" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">32</td><td>Chapter 3: Functional Performance Criteria (FPC)</td><td>302.6 Without Speech</td><td>none</td>
+<td>Supports</td>
+<td>No speech-based input is required to operate the product within the evaluated scope. All interactions are available through keyboard and pointer.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 3: Functional Performance Criteria (FPC)" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">32</td><td>Chapter 3: Functional Performance Criteria (FPC)</td><td>302.7 With Limited Manipulation</td><td>none</td>
+<td>Supports</td>
+<td>Interactive controls and functionality within the evaluated scope can be operated without fine motor control through keyboard-accessible and non-drag alternatives. Previously identified drag, time-control, and keyboard issues were remediated and verified.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 3: Functional Performance Criteria (FPC)" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">32</td><td>Chapter 3: Functional Performance Criteria (FPC)</td><td>302.8 With Limited Reach and Strength</td><td>none</td>
+<td>Supports</td>
+<td>The evaluated functionality can be operated without requiring reach, strength, or complex pointer gestures. Keyboard and non-drag alternatives are available for the interactions identified during the audit.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 3: Functional Performance Criteria (FPC)" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">32</td><td>Chapter 3: Functional Performance Criteria (FPC)</td><td>302.9 With Limited Language, Cognitive, and Learning Abilities</td><td>none</td>
+<td>Supports</td>
+<td>Headings, labels, instructions, error feedback, and status messages were revalidated after remediation and provide consistent programmatic and visual support within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">33</td><td>Chapter 4: Hardware</td><td>402.2.1 Information Displayed On-Screen</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">33</td><td>Chapter 4: Hardware</td><td>402.2.2 Transactional Outputs</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">33</td><td>Chapter 4: Hardware</td><td>402.2.3 Speech Delivery Type and Coordination</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">33</td><td>Chapter 4: Hardware</td><td>402.2.4 User Control</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">33</td><td>Chapter 4: Hardware</td><td>402.2.5 Braille Instructions</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">33</td><td>Chapter 4: Hardware</td><td>402.3.1 Private Listening</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">33</td><td>Chapter 4: Hardware</td><td>402.3.2 Non-private Listening</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">33</td><td>Chapter 4: Hardware</td><td>402.4 Characters on Display Screens</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>402.5 Characters on Variable Message Signs</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>403.1 General</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>404.1 General</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>405.1 General</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>406.1 General</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.2 Contrast</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.3.1 Tactilely Discernible</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.3.2 Alphabetic Keys</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.3.3 Numeric Keys</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.4 Key Repeat</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.5 Timed Response</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.6 Operation</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.7 Tickets, Fare Cards, and Keycards</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.8.1 Vertical Reference Plane</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.8.1.1 Vertical Plane for Side Reach</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">34</td><td>Chapter 4: Hardware</td><td>407.8.1.2 Vertical Plane for Forward Reach</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>407.8.2 Side Reach</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>407.8.2.1 Unobstructed Side Reach</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>407.8.2.2 Obstructed Side Reach</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>407.8.3 Forward Reach</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>407.8.3.1 Unobstructed Forward Reach</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>407.8.3.2 Obstructed Forward Reach</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>407.8.3.2.1 Operable Part Height for ICT with Obstructed Forward Reach</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>407.8.3.2.2 Knee and Toe Space under ICT with Obstructed Forward Reach</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>408.2 Visibility</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>408.3 Flashing</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>409.1 General</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>410.1 General</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>411.1 General</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>412.2.1 Volume Gain for Wireline Telephones</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>412.2.2 Volume Gain for Non-Wireline ICT</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">35</td><td>Chapter 4: Hardware</td><td>412.3.1 Wireless Handsets</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>412.3.2 Wireline Handsets</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>412.4 Digital Encoding of Speech</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>412.6 Caller ID</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>412.7 Video Communication</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>412.8.1 TTY Connectability</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>412.8.2 Voice and Hearing Carry Over</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>412.8.3 Signal Compatibility</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>412.8.4 Voice Mail and Other Messaging Systems</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>413.1.1 Decoding and Display of Closed Captions</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>413.1.2 Pass-Through of Closed Caption Data</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>414.1.1 Digital Television Tuners</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>414.1.2 Other ICT</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>415.1.1 Caption Controls</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 4: Hardware" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">36</td><td>Chapter 4: Hardware</td><td>415.1.2 Audio Description Controls</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a web-based software product. This hardware criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">37</td><td>Chapter 5: Software</td><td>502.2.1 User Control of Accessibility Features</td><td>none</td>
+<td>Supports</td>
+<td>Edvisor.ai is a web application and does not override or disable platform or browser accessibility settings. Users retain full control of assistive technology features in their operating system and browser.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">37</td><td>Chapter 5: Software</td><td>502.2.2 No Disruption of Accessibility Features</td><td>none</td>
+<td>Supports</td>
+<td>Previously identified ARIA and interaction issues that interfered with assistive technology behavior were remediated and verified. The evaluated software does not disrupt platform accessibility features used by assistive technologies.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">37</td><td>Chapter 5: Software</td><td>502.3.1 Object Information</td><td>none</td>
+<td>Supports</td>
+<td>User interface objects expose appropriate name, role, state, and related object information to assistive technologies within the evaluated scope. Previously identified failures were remediated and verified.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">37</td><td>Chapter 5: Software</td><td>502.3.2 Modification of Object Information</td><td>none</td>
+<td>Supports</td>
+<td>Changes to object states and properties are programmatically exposed to assistive technologies within the evaluated scope. Previously identified issues were remediated and verified.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">37</td><td>Chapter 5: Software</td><td>502.3.3 Row, Column, and Headers</td><td>none</td>
+<td>Supports</td>
+<td>Table row, column, and header relationships are programmatically exposed within the evaluated scope. Previously identified table-semantics issues were remediated and verified.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">37</td><td>Chapter 5: Software</td><td>502.3.4 Values</td><td>none</td>
+<td>Supports</td>
+<td>Current values of user interface controls are programmatically available to assistive technologies within the evaluated scope. Previously identified value-exposure issues were remediated and verified.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">37</td><td>Chapter 5: Software</td><td>502.3.5 Modification of Values</td><td>none</td>
+<td>Supports</td>
+<td>Users can modify control values through accessible input methods, including keyboard operation, within the evaluated scope. Previously identified time-control issues were remediated and verified.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">37</td><td>Chapter 5: Software</td><td>502.3.6 Label Relationships</td><td>none</td>
+<td>Supports</td>
+<td>Programmatic relationships between labels, instructions, and their associated controls are correctly exposed within the evaluated scope. Previously identified association issues were remediated and verified.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">38</td><td>Chapter 5: Software</td><td>502.3.7 Hierarchical Relationships</td><td>none</td>
+<td>Supports</td>
+<td>Heading, list, table, and other hierarchical relationships are programmatically represented within the evaluated scope. Previously identified hierarchy issues were remediated and verified.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">38</td><td>Chapter 5: Software</td><td>502.3.8 Text</td><td>none</td>
+<td>Supports</td>
+<td>Text content is exposed to accessibility APIs throughout the evaluated scope. No instances of text rendered solely as images without accessible alternatives were found after remediation of the Material and Gradebook image findings.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">38</td><td>Chapter 5: Software</td><td>502.3.9 Modification of Text</td><td>none</td>
+<td>Supports</td>
+<td>Text entry fields throughout the evaluated scope accept input and expose changes to assistive technology through standard browser and platform accessibility services.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="feature_named" data-flagged="0">
+<td class="num">38</td><td>Chapter 5: Software</td><td>502.3.10 List of Actions</td><td>none</td>
+<td>Supports</td>
+<td>Available actions are accurately exposed for interactive objects within the evaluated scope. Previously identified drag-and-reorder action issues were remediated and verified.</td><td>feature_named</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">38</td><td>Chapter 5: Software</td><td>502.3.11 Actions on Objects</td><td>none</td>
+<td>Supports</td>
+<td>Available actions on objects can be executed through accessible input methods within the evaluated scope. Previously identified keyboard-action issues were remediated and verified.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="feature_named" data-flagged="0">
+<td class="num">38</td><td>Chapter 5: Software</td><td>502.3.12 Focus Cursor</td><td>none</td>
+<td>Supports</td>
+<td>Keyboard and assistive-technology focus is programmatically tracked and managed within the evaluated scope. Previously identified modal containment and focus-order issues were remediated and verified.</td><td>feature_named</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="feature_named" data-flagged="1">
+<td class="num">38</td><td>Chapter 5: Software</td><td>502.3.13 Modification of Focus Cursor</td><td>none</td>
+<td>Supports</td>
+<td>The product does not interfere with the system focus cursor or restrict its movement in ways that would prevent assistive technology from tracking focus, outside of the modal containment issues documented under 502.3.12.</td><td>feature_named</td><td>contradicts rating</td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">38</td><td>Chapter 5: Software</td><td>502.3.14 Event Notification</td><td>none</td>
+<td>Supports</td>
+<td>Relevant dynamic events and status changes are exposed to assistive technologies within the evaluated scope. Previously identified announcement issues were remediated and verified.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">38</td><td>Chapter 5: Software</td><td>502.4 Platform Accessibility Features</td><td>none</td>
+<td>Supports</td>
+<td>Edvisor.ai is a web application delivered in the browser and does not implement or modify platform-level accessibility features. Standard browser and operating system accessibility services remain available.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">39</td><td>Chapter 5: Software</td><td>503.2 User Preferences</td><td>none</td>
+<td>Supports</td>
+<td>The product does not override user-level display or accessibility preferences set at the operating system or browser level, including font size, contrast and zoom settings, within the evaluated scope.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">39</td><td>Chapter 5: Software</td><td>503.3 Alternative User Interfaces</td><td>none</td>
+<td>Not Applicable</td>
+<td>The product does not provide an alternative user interface. This criterion is not applicable.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">39</td><td>Chapter 5: Software</td><td>503.4.1 Caption Controls</td><td>none</td>
+<td>Supports</td>
+<td>A captions control is present on the media player and was verified on the Readings page. The accessible name of the captions control was remediated and confirmed on re-audit.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="bug_report" data-flagged="1">
+<td class="num">39</td><td>Chapter 5: Software</td><td>503.4.2 Audio Description Controls</td><td>none</td>
+<td>Supports</td>
+<td>A volume and playback control is available within the media player. No separate audio description track control was identified in the evaluated scope. No audio description defect was recorded.</td><td>bug_report</td><td>contradicts rating</td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">39</td><td>Chapter 5: Software</td><td>504.2.1 Preservation of Information Provided for Accessibility in Format Conversion</td><td>none</td>
+<td>Not Applicable</td>
+<td>The platform does not perform document conversion. Uploaded files are stored and served as-is. The Canvas Common Cartridge export generates a static template page for each activity containing a fixed paragraph and a link to the live Edvisor.ai page. Authored content, images, alternative text, and accessibility metadata from the course are not included in the export.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">39</td><td>Chapter 5: Software</td><td>504.2.2 PDF Export</td><td>none</td>
+<td>Not Applicable</td>
+<td>PDF export is not a feature within the evaluated scope of the Courses module. This criterion is not applicable.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">39</td><td>Chapter 5: Software</td><td>504.3 Prompts</td><td>none</td>
+<td>Supports</td>
+<td>Authoring and editing interactions evaluated in the Courses Module provide accessible keyboard operation, labels, instructions, and feedback. Previously identified accessibility issues affecting prompts and controls were remediated and verified.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 5: Software" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">40</td><td>Chapter 5: Software</td><td>504.4 Templates</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai does not provide templates. This criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 6: Support Documentation and Services" data-rating="other" data-type="bug_report" data-flagged="0">
+<td class="num">40</td><td>Chapter 6: Support Documentation and Services</td><td>602.2 Accessibility and Compatibility Features</td><td>none</td>
+<td>other<br><span class="cite">printed: Support</span></td>
+<td>Edvisor.ai publishes accessibility documentation that describes the product's accessibility and assistive-technology compatibility features, including keyboard navigation, screen-reader compatibility, zoom and reflow, captions and transcripts, alternative-text requirements, and accessibility support channels. The documentation explains how users can access these features and provides accessibility@edvisor.ai for additional assistance.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Chapter 6: Support Documentation and Services" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">40</td><td>Chapter 6: Support Documentation and Services</td><td>602.4 Alternate Formats for Non-Electronic Support Documentation</td><td>none</td>
+<td>Not Applicable</td>
+<td>Edvisor.ai is a digital-only platform. No printed or non-electronic documentation exists. This criterion does not apply.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 6: Support Documentation and Services" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">40</td><td>Chapter 6: Support Documentation and Services</td><td>603.2 Information on Accessibility and Compatibility Features</td><td>none</td>
+<td>Supports</td>
+<td>Accessibility-related support requests are received through the support inbox and escalated directly to engineering. Engineering provides information about the product's accessibility and assistive-technology compatibility features. Accessibility inquiries may be submitted to accessibility@edvisor.ai.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Chapter 6: Support Documentation and Services" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">40</td><td>Chapter 6: Support Documentation and Services</td><td>603.3 Accommodation of Communication Needs</td><td>none</td>
+<td>Supports</td>
+<td>Support is available through email and HelpScout live chat. Both are text-based channels that do not require voice communication.</td><td>bug_report</td><td></td></tr>
+</tbody></table></div>
+</section>
+</div>
+</main>
+</body>
+</html>

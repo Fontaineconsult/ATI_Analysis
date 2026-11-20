@@ -1,0 +1,198 @@
+{
+  "essential_functions": [
+    {
+      "id": "F1",
+      "function": "Search and select datasets in WRDS",
+      "role": "employees",
+      "basis": "acr",
+      "why_essential": "Locating datasets is the core purpose of a research data service."
+    },
+    {
+      "id": "F2",
+      "function": "Query and download research data",
+      "role": "employees",
+      "basis": "acr",
+      "why_essential": "Retrieving data is the product's central purpose."
+    },
+    {
+      "id": "F3",
+      "function": "Query and download research data",
+      "role": "students",
+      "basis": "acr",
+      "why_essential": "Students use the service to retrieve data for coursework and research."
+    },
+    {
+      "id": "F4",
+      "function": "Read dataset documentation and manuals",
+      "role": "students",
+      "basis": "acr",
+      "why_essential": "Documentation is needed to understand and use datasets correctly."
+    },
+    {
+      "id": "F5",
+      "function": "View data visualizations in analysis tools",
+      "role": "employees",
+      "basis": "acr",
+      "why_essential": "The report names graphs as a way the product presents data."
+    }
+  ],
+  "barriers": [
+    {
+      "id": "L1.1",
+      "lead": 0,
+      "criterion": "1.1.1",
+      "criterionName": "Non-text Content",
+      "rating": "Partially Supports",
+      "text": "When graphs are rendered through HighCharts, there is limited support for assistive technology",
+      "admittedIn": "lead",
+      "preamble": "The site provides sufficient text alternatives for most instances of non-text content. Exceptions include:",
+      "feature": "HighCharts graphs in analysis tools",
+      "placement": "essential",
+      "function_id": "F5",
+      "placement_reason": "Graphs are the visualization step of F5.",
+      "ratings": [
+        {
+          "group": "without_vision",
+          "severity": "S?",
+          "reason": "Whether the graph data is available in a table or text form."
+        },
+        {
+          "group": "limited_vision",
+          "severity": "S?",
+          "reason": "Whether screen magnifier users can read graph content without assistive technology support."
+        }
+      ]
+    },
+    {
+      "id": "L1.2",
+      "lead": 0,
+      "criterion": "1.1.1",
+      "criterionName": "Non-text Content",
+      "rating": "Partially Supports",
+      "text": "PDF documents supplied by third-party vendors may not be accessible",
+      "admittedIn": "lead",
+      "preamble": "The site provides sufficient text alternatives for most instances of non-text content. Exceptions include:",
+      "feature": "Third-party vendor PDF documents",
+      "placement": "unplaceable",
+      "function_id": "",
+      "placement_reason": "Remark does not say which PDFs or where they appear.",
+      "ratings": []
+    },
+    {
+      "id": "L2.1",
+      "lead": 1,
+      "criterion": "3.2.1",
+      "criterionName": "On Focus",
+      "rating": "Supports",
+      "text": "Most of the site’s components do not initiate a change of context when focused.",
+      "admittedIn": "supports_row",
+      "preamble": "",
+      "feature": "Components that change context on focus",
+      "placement": "unplaceable",
+      "function_id": "",
+      "placement_reason": "Remark names no component or page where focus changes context.",
+      "ratings": []
+    },
+    {
+      "id": "L3.1",
+      "lead": 2,
+      "criterion": "3.2.2",
+      "criterionName": "On Input",
+      "rating": "Supports",
+      "text": "Most changes of context do not occur automatically on user input.",
+      "admittedIn": "supports_row",
+      "preamble": "",
+      "feature": "Changes of context on user input",
+      "placement": "unplaceable",
+      "function_id": "",
+      "placement_reason": "Remark names no control or page with automatic changes.",
+      "ratings": []
+    },
+    {
+      "id": "L4.1",
+      "lead": 3,
+      "criterion": "2.4.7",
+      "criterionName": "Focus Visible",
+      "rating": "Supports",
+      "text": "Most focusable elements in site have a visible keyboard focus indicator.",
+      "admittedIn": "supports_row",
+      "preamble": "",
+      "feature": "Keyboard focus indicator on focusable elements",
+      "placement": "unplaceable",
+      "function_id": "",
+      "placement_reason": "Remark does not name the elements lacking a focus indicator.",
+      "ratings": []
+    }
+  ],
+  "findings": [],
+  "unrated": [
+    {
+      "role": "employees",
+      "group": "without_vision",
+      "essentialFunction": "View data visualizations in analysis tools",
+      "severity": "S?",
+      "barrierId": "L1.1",
+      "criterion": "1.1.1",
+      "criterionName": "Non-text Content",
+      "barrier": "When graphs are rendered through HighCharts, there is limited support for assistive technology",
+      "feature": "HighCharts graphs in analysis tools",
+      "reason": "Whether the graph data is available in a table or text form.",
+      "admittedIn": "lead",
+      "proposed": true
+    },
+    {
+      "role": "employees",
+      "group": "limited_vision",
+      "essentialFunction": "View data visualizations in analysis tools",
+      "severity": "S?",
+      "barrierId": "L1.1",
+      "criterion": "1.1.1",
+      "criterionName": "Non-text Content",
+      "barrier": "When graphs are rendered through HighCharts, there is limited support for assistive technology",
+      "feature": "HighCharts graphs in analysis tools",
+      "reason": "Whether screen magnifier users can read graph content without assistive technology support.",
+      "admittedIn": "lead",
+      "proposed": true
+    }
+  ],
+  "notes": [
+    "No product research was available, so the functions come from the ACR alone.",
+    "The ACR leads name only graphs and PDFs, so the list rests on thin evidence.",
+    "No vendor research was available, so all five functions come from the ACR alone.",
+    "L1.2, L2.1, L3.1 and L4.1 name no feature, so none could be placed on a function."
+  ],
+  "problems": [],
+  "_source": {
+    "review": "WRDS-VPAT_Jan2026.review.json",
+    "context": null,
+    "drafted": "2026-10-26",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.0125,
+    "calls": [
+      {
+        "step": "functions",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRbrXusgJ1JM4bSz3eGx",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 235,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2292,
+        "output_tokens": 359,
+        "cost_usd": 0.0045
+      },
+      {
+        "step": "place 1/1",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRbrq21rTYpfbkHicCPD",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 1120,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2492,
+        "output_tokens": 527,
+        "cost_usd": 0.008
+      }
+    ]
+  }
+}

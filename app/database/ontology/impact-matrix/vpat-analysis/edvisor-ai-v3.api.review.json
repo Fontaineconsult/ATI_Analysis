@@ -1,0 +1,748 @@
+{
+  "matrixVersion": "3",
+  "today": "2026-10",
+  "kind": "web",
+  "source": {
+    "file": "Edvisor AI VPAT V3 - Updated 09_28_2026_Audited_1710 (1).pdf",
+    "mode": "two-pass",
+    "calls": [
+      {
+        "step": "parse 1/7 (pages 1-8)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX4kpFo6VKMfUw74jeP",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 123923,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 5498,
+        "cost_usd": 0.0275,
+        "pages": [
+          1,
+          8
+        ],
+        "rows": 7
+      },
+      {
+        "step": "parse 2/7 (pages 9-16)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX6bkMxjQCY5hh3chdU",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 123923,
+        "output_tokens": 4951,
+        "cost_usd": 0.0037,
+        "pages": [
+          9,
+          16
+        ],
+        "rows": 19
+      },
+      {
+        "step": "parse 3/7 (pages 17-24)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX6c6Cr1UmAupA8Yore",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 123923,
+        "output_tokens": 6026,
+        "cost_usd": 0.0043,
+        "pages": [
+          17,
+          24
+        ],
+        "rows": 19
+      },
+      {
+        "step": "parse 4/7 (pages 25-32)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX6dLbocY8a4fYHqdyY",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 123923,
+        "output_tokens": 11281,
+        "cost_usd": 0.0069,
+        "pages": [
+          25,
+          32
+        ],
+        "rows": 51
+      },
+      {
+        "step": "parse 5/7 (pages 33-40)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX6cfvNr1PDA3QsQGqq",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 123923,
+        "output_tokens": 16097,
+        "cost_usd": 0.0093,
+        "pages": [
+          33,
+          40
+        ],
+        "rows": 89
+      },
+      {
+        "step": "parse 6/7 (pages 41-48)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX6cMpgbBzZbzZbusxW",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 123923,
+        "output_tokens": 2207,
+        "cost_usd": 0.0023,
+        "pages": [
+          41,
+          48
+        ],
+        "rows": 0
+      },
+      {
+        "step": "parse 7/7 (pages 49-54)",
+        "model": "claude-haiku-5-5",
+        "request_id": "req_011CgRX6cDtLscrsSiso3GKw",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 25,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 123923,
+        "output_tokens": 2973,
+        "cost_usd": 0.0027,
+        "pages": [
+          49,
+          54
+        ],
+        "rows": 0
+      },
+      {
+        "step": "label",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRXANBQNrtTtG1P9bdbs",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 12126,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 4301,
+        "output_tokens": 8506,
+        "cost_usd": 0.1102
+      }
+    ],
+    "cost_usd": 0.1669,
+    "dropped": {
+      "pointer": [
+        {
+          "table": "Chapter 4: Hardware",
+          "criterion": "412.5",
+          "rating": "Reserved for future",
+          "page": 36
+        },
+        {
+          "table": "Chapter 5: Software",
+          "criterion": "501.1",
+          "rating": "See WCAG 2.x section",
+          "page": 36
+        },
+        {
+          "table": "Chapter 5: Software",
+          "criterion": "504.2",
+          "rating": "See WCAG 2.x section",
+          "page": 39
+        },
+        {
+          "table": "Chapter 6: Support Documentation and Services",
+          "criterion": "602.3",
+          "rating": "See WCAG 2.x section",
+          "page": 40
+        }
+      ],
+      "en_301_549": 0
+    },
+    "text_layer": {
+      "pages": 54,
+      "pages_with_text": 54,
+      "pages_with_criteria": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42
+      ],
+      "criteria": [
+        "1.1.1",
+        "1.2.1",
+        "1.2.2",
+        "1.2.3",
+        "1.2.4",
+        "1.2.5",
+        "1.2.6",
+        "1.2.7",
+        "1.2.8",
+        "1.2.9",
+        "1.3.1",
+        "1.3.2",
+        "1.3.3",
+        "1.3.4",
+        "1.3.5",
+        "1.3.6",
+        "1.4.1",
+        "1.4.10",
+        "1.4.11",
+        "1.4.12",
+        "1.4.13",
+        "1.4.2",
+        "1.4.3",
+        "1.4.4",
+        "1.4.5",
+        "1.4.6",
+        "1.4.7",
+        "1.4.8",
+        "1.4.9",
+        "2.1.1",
+        "2.1.2",
+        "2.1.3",
+        "2.1.4",
+        "2.2.1",
+        "2.2.2",
+        "2.2.3",
+        "2.2.4",
+        "2.2.5",
+        "2.2.6",
+        "2.3.1",
+        "2.3.2",
+        "2.3.3",
+        "2.4.1",
+        "2.4.10",
+        "2.4.11",
+        "2.4.12",
+        "2.4.13",
+        "2.4.2",
+        "2.4.3",
+        "2.4.4",
+        "2.4.5",
+        "2.4.6",
+        "2.4.7",
+        "2.4.8",
+        "2.4.9",
+        "2.5.1",
+        "2.5.2",
+        "2.5.3",
+        "2.5.4",
+        "2.5.5",
+        "2.5.6",
+        "2.5.7",
+        "2.5.8",
+        "3.1.1",
+        "3.1.2",
+        "3.1.3",
+        "3.1.4",
+        "3.1.5",
+        "3.1.6",
+        "3.2.1",
+        "3.2.2",
+        "3.2.3",
+        "3.2.4",
+        "3.2.5",
+        "3.2.6",
+        "3.3.1",
+        "3.3.2",
+        "3.3.3",
+        "3.3.4",
+        "3.3.5",
+        "3.3.6",
+        "3.3.7",
+        "3.3.8",
+        "3.3.9",
+        "302.1",
+        "302.2",
+        "302.3",
+        "302.4",
+        "302.5",
+        "302.6",
+        "302.7",
+        "302.8",
+        "302.9",
+        "4.1.1",
+        "4.1.2",
+        "4.1.3",
+        "4.2.1",
+        "4.2.10",
+        "4.2.11",
+        "4.2.2",
+        "4.2.3",
+        "4.2.4",
+        "4.2.5",
+        "4.2.6",
+        "4.2.7",
+        "4.2.8",
+        "4.2.9",
+        "402.1",
+        "402.2",
+        "402.2.1",
+        "402.2.2",
+        "402.2.3",
+        "402.2.4",
+        "402.2.5",
+        "402.3",
+        "402.3.1",
+        "402.3.2",
+        "402.4",
+        "402.5",
+        "403.1",
+        "404.1",
+        "405.1",
+        "406.1",
+        "407.2",
+        "407.3",
+        "407.3.1",
+        "407.3.2",
+        "407.3.3",
+        "407.4",
+        "407.5",
+        "407.6",
+        "407.7",
+        "407.8",
+        "407.8.1",
+        "407.8.1.1",
+        "407.8.1.2",
+        "407.8.2",
+        "407.8.2.1",
+        "407.8.2.2",
+        "407.8.3",
+        "407.8.3.1",
+        "407.8.3.2",
+        "407.8.3.2.1",
+        "407.8.3.2.2",
+        "408.2",
+        "408.3",
+        "409.1",
+        "410.1",
+        "411.1",
+        "412.2",
+        "412.2.1",
+        "412.2.2",
+        "412.3",
+        "412.3.1",
+        "412.3.2",
+        "412.4",
+        "412.5",
+        "412.6",
+        "412.7",
+        "412.8",
+        "412.8.1",
+        "412.8.2",
+        "412.8.3",
+        "412.8.4",
+        "413.1.1",
+        "413.1.2",
+        "414.1.1",
+        "414.1.2",
+        "415.1.1",
+        "415.1.2",
+        "501.1",
+        "502.2.1",
+        "502.2.2",
+        "502.3",
+        "502.3.1",
+        "502.3.10",
+        "502.3.11",
+        "502.3.12",
+        "502.3.13",
+        "502.3.14",
+        "502.3.2",
+        "502.3.3",
+        "502.3.4",
+        "502.3.5",
+        "502.3.6",
+        "502.3.7",
+        "502.3.8",
+        "502.3.9",
+        "502.4",
+        "503.2",
+        "503.3",
+        "503.4",
+        "503.4.1",
+        "503.4.2",
+        "504.2",
+        "504.2.1",
+        "504.2.2",
+        "504.3",
+        "504.4",
+        "602.2",
+        "602.3",
+        "602.4",
+        "603.2",
+        "603.3"
+      ]
+    }
+  },
+  "status": "graded",
+  "expectations": {
+    "met": true,
+    "blocking": [],
+    "items": [
+      {
+        "id": "tables_found",
+        "effect": "blocks",
+        "text": "The extraction holds a WCAG Level A and AA conformance table",
+        "result": "met",
+        "why": "The extraction holds 56 WCAG Level A and AA rows.",
+        "evidence": []
+      },
+      {
+        "id": "transcription_complete",
+        "effect": "blocks",
+        "text": "Every required criterion in the document's text is in the extraction",
+        "result": "met",
+        "why": "Every required criterion the document's text names is in the extraction.",
+        "evidence": []
+      },
+      {
+        "id": "calls_completed",
+        "effect": "blocks",
+        "text": "Every extraction call finished and every row was labelled",
+        "result": "met",
+        "why": "All 8 calls finished.",
+        "evidence": []
+      },
+      {
+        "id": "ratings_readable",
+        "effect": "blocks",
+        "text": "Every WCAG Level A and AA row carries a rating the rubric can read",
+        "result": "met",
+        "why": "Every WCAG Level A and AA row is rated in a template term.",
+        "evidence": []
+      },
+      {
+        "id": "standard_named",
+        "effect": "flags",
+        "text": "The report names the WCAG version it was evaluated against",
+        "result": "met",
+        "why": "The report names WCAG 2.2.",
+        "evidence": []
+      },
+      {
+        "id": "edition_known",
+        "effect": "flags",
+        "text": "The report is on a recognised VPAT edition",
+        "result": "met",
+        "why": "The report is on the INT edition.",
+        "evidence": []
+      },
+      {
+        "id": "wcag_complete",
+        "effect": "flags",
+        "text": "The report rates every Level A and AA criterion of the WCAG version it names",
+        "result": "met",
+        "why": "The report rates all 55 Level A and AA criteria of WCAG 2.2.",
+        "evidence": []
+      },
+      {
+        "id": "section_508_complete",
+        "effect": "flags",
+        "text": "A report that names Section 508 rates every provision of Chapters 3, 5 and 6",
+        "result": "met",
+        "why": "The report rates every provision of Section 508 Chapters 3, 5 and 6.",
+        "evidence": []
+      },
+      {
+        "id": "criteria_known",
+        "effect": "flags",
+        "text": "Every row is a WCAG criterion or a Section 508 provision",
+        "result": "met",
+        "why": "Every row is a known WCAG criterion or Section 508 provision.",
+        "evidence": []
+      },
+      {
+        "id": "rows_unique",
+        "effect": "flags",
+        "text": "No criterion is rated twice with different ratings",
+        "result": "met",
+        "why": "No criterion carries two different ratings.",
+        "evidence": []
+      },
+      {
+        "id": "ratings_standard",
+        "effect": "flags",
+        "text": "Every rating is one of the template's five terms",
+        "result": "unmet",
+        "why": "1 row is rated outside the five terms, such as \"Support\". The rubric reads them as neither a support nor an admission.",
+        "evidence": [
+          {
+            "criterion": "602.2",
+            "page": 40,
+            "quote": "Support"
+          }
+        ]
+      },
+      {
+        "id": "remarks_present",
+        "effect": "flags",
+        "text": "The conformance tables carry remarks",
+        "result": "met",
+        "why": "86 of 86 rated rows carry a remark.",
+        "evidence": []
+      },
+      {
+        "id": "text_layer",
+        "effect": "flags",
+        "text": "The document has a text layer to check the extraction against",
+        "result": "met",
+        "why": "54 of 54 pages carry text.",
+        "evidence": []
+      }
+    ],
+    "assumedWcag": "2.2"
+  },
+  "product": {
+    "name": "Edvisor.ai - Courses Platform (Instructor and Student)",
+    "version": null
+  },
+  "record": {
+    "issued": "2026-10",
+    "author": "outside",
+    "authorName": "WCAG Designs, Accessibility evaluation was conducted through manual inspection and assistive technology testing, including keyboard-on",
+    "remarks": "restated",
+    "defects": [
+      "no_date_or_version",
+      "carve_outs",
+      "bare_supports",
+      "contradicts_rating"
+    ],
+    "spotCheck": "none",
+    "accepted": false
+  },
+  "evidence": "E1",
+  "level": {
+    "level": "E1-",
+    "trusted": false,
+    "age": "raised",
+    "author": "raised",
+    "remarks": "lowered",
+    "months": 0,
+    "spotCheck": "none",
+    "stale": false,
+    "clean": false,
+    "defects": [
+      "no_date_or_version",
+      "carve_outs",
+      "bare_supports",
+      "contradicts_rating"
+    ],
+    "defective": true,
+    "accepted": false,
+    "acceptedNote": null,
+    "authorName": "WCAG Designs, Accessibility evaluation was conducted through manual inspection and assistive technology testing, including keyboard-on",
+    "spotCheckNote": null
+  },
+  "checks": {
+    "wrong_edition": {
+      "result": "pass",
+      "why": "The report covers WCAG 2.0, WCAG 2.1, WCAG 2.2 and Revised Section 508.",
+      "evidence": []
+    },
+    "no_date_or_version": {
+      "result": "fail",
+      "why": "The report names no product version.",
+      "evidence": []
+    },
+    "stale": {
+      "result": "analyst",
+      "why": "The evaluation is less than a month old. The month of the last major release was not given, so the analyst checks it.",
+      "evidence": []
+    },
+    "no_methods": {
+      "result": "pass",
+      "why": "The report describes its evaluation methods.",
+      "evidence": [
+        {
+          "quote": "Accessibility evaluation was conducted through manual inspection and assistive technology testing, including keyboard-only navigation and screen reader testing with NVDA/JAWS. Color contrast was verified using contrast analysis tools, and reflow behavior was assessed at 200 percent and 400 percent magnification on a 1280 by 1024 display.",
+          "page": 3
+        }
+      ]
+    },
+    "single_browser_at": {
+      "result": "pass",
+      "why": "The report names NVDA and JAWS and no browser.",
+      "evidence": []
+    },
+    "not_evaluated": {
+      "result": "pass",
+      "why": "Every Level A and AA row carries a rating, and every Not Applicable row gives a reason.",
+      "evidence": []
+    },
+    "missing_interface": {
+      "result": "analyst",
+      "why": "The interfaces being bought were not given. The report covers Edvisor.ai Courses Module (Instructor and Student roles) and web-based teaching and learning platform.",
+      "evidence": []
+    },
+    "carve_outs": {
+      "result": "fail",
+      "why": "The notes exclude part of the product in 2 places.",
+      "evidence": [
+        {
+          "quote": "Conformance determinations are specific to the Courses module evaluated under the Instructor and Student roles, using the course and account credentials provided for this engagement, and do not extend to features, modules or workflows outside the defined scope.",
+          "page": 53
+        },
+        {
+          "quote": "Testing was conducted against \"Intro to WCAG 2.2: The Accessibility Audit Course\" (course code 3I7E4H), provided by the vendor as a representative sample of instructor-created course content.",
+          "page": 4
+        }
+      ]
+    },
+    "no_remarks": {
+      "result": "pass",
+      "why": "Every admission has a remark.",
+      "evidence": []
+    },
+    "bare_supports": {
+      "result": "fail",
+      "why": "3 Supports rows on complex criteria give no example or method.",
+      "evidence": [
+        {
+          "criterion": "1.3.1",
+          "page": 7,
+          "quote": "Issues involving heading hierarchy, table relationships, navigation semantics, and programmatic label associations were remediated and verified during final revalidation. Information, structure, and relationships are programmatically determinable within the evaluated scope."
+        },
+        {
+          "criterion": "2.2.2",
+          "page": 11,
+          "quote": "No issues were identified for this criterion during the audit within the evaluated scope."
+        },
+        {
+          "criterion": "2.4.1",
+          "page": 12,
+          "quote": "No issues were identified for this criterion during the audit within the evaluated scope."
+        }
+      ]
+    },
+    "contradicts_rating": {
+      "result": "fail",
+      "why": "2 remarks describe a result its rating does not match.",
+      "evidence": [
+        {
+          "criterion": "502.3.13",
+          "page": 38,
+          "quote": "The product does not interfere with the system focus cursor or restrict its movement in ways that would prevent assistive technology from tracking focus, outside of the modal containment issues documented under 502.3.12."
+        },
+        {
+          "criterion": "503.4.2",
+          "page": 39,
+          "quote": "A volume and playback control is available within the media player. No separate audio description track control was identified in the evaluated scope. No audio description defect was recorded."
+        }
+      ]
+    },
+    "hedge_words": {
+      "result": "pass",
+      "why": "No remark hedges.",
+      "evidence": []
+    }
+  },
+  "qualifications": {
+    "age": {
+      "value": "raised",
+      "months": 0,
+      "why": "Evaluated 2026-10."
+    },
+    "author": {
+      "value": "outside",
+      "why": "A named outside firm wrote it: WCAG Designs.",
+      "evidence": [
+        {
+          "quote": "This Accessibility Conformance Report documents an independent accessibility evaluation of the Edvisor.ai Courses Module conducted by WCAG Designs (Sana Kapasi).",
+          "page": 3
+        }
+      ]
+    },
+    "remarks": {
+      "value": "lowered",
+      "why": "3 Supports rows on complex criteria show no work, and 15 rated rows repeat the same remark, such as \"No issues were identified for this criterion during the audit within the evaluated scope\".",
+      "counts": {
+        "admissions": 0,
+        "weak": 0,
+        "bareComplex": 3,
+        "repeated": 15
+      }
+    }
+  },
+  "leads": [],
+  "flags": [
+    "The report uses conformance terms outside the template's five: \"Support\".",
+    "The report rates every applicable Level A and AA criterion Supports. A clean report is the case the spot check exists for.",
+    "The report names no browser. The SFBRN heading checks look for named browsers and operating systems."
+  ],
+  "readingNotes": [
+    "Product version not stated; only a product name and report date (10/07/2026) given, read as 2026-10 (day/month order ambiguous).",
+    "Report states 'Evaluation was performed against... EN 301 549' but the standards table marks EN 301 549 as No; EN 301 549 not recorded in standards_reported. Table lists WCAG 2.0 and 2.1 as included as well.",
+    "Browsers are not named in the methods text.",
+    "Evaluation date is given as October 7, 2026, same as the report date, so left null.",
+    "Testing was done on a single vendor-provided sample course, described as representative.",
+    "Report states 'Remediation and revalidation results are reflected in the conformance determinations'; initial audit found 161 defects.",
+    "Row 175 rating printed as 'Support', outside the five template terms; row 1.1.1 remark ends with a stray quotation mark.",
+    "Row ids 1, 32, 33, 56-86, 96-149, 168, 171, 172, 174, 176 were not sent for labeling (rule-labelled or omitted); Chapter 4 rows not sent. Rows 170 and 164 describe gaps/issues under Supports ratings.",
+    "Front matter omits the Terms definitions and pages 41-52 EN 301 549 tables not transcribed.",
+    "No design-intent claims quoted; disclaimer states conformance is a 'continuous commitment'.",
+    "Two-pass extraction: claude-haiku-5-5 transcribed 179 rows; claude-sonnet-5-5 labelled 86; 93 Not Applicable, Not Evaluated or Level AAA rows were labelled by rule; 4 rows whose rating cell points to another section or marks a heading were left out; 0 EN 301 549 rows were left out, since the review does not use that standard."
+  ],
+  "config": {
+    "state": "calibrate",
+    "complexCriteria": [
+      "1.1.1",
+      "1.2.2",
+      "1.3.1",
+      "1.4.1",
+      "2.1.1",
+      "2.2.2",
+      "2.4.1",
+      "2.4.3",
+      "4.1.2"
+    ],
+    "repeatAt": 3,
+    "manyNotApplicable": 10,
+    "minTemplate": 2.5
+  }
+}

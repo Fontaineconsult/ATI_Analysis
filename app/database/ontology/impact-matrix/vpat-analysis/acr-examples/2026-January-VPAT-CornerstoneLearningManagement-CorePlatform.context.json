@@ -1,0 +1,693 @@
+{
+  "product": {
+    "name": "Cornerstone Learning Management and Core Platform (Core App)",
+    "vendor": "Cornerstone OnDemand, Inc.",
+    "purpose": "Cornerstone Learning is a learning management system. Learners use it to browse, search, request and complete training and to prioritise training they must complete. Administrators use it to build and manage the catalogue, schedule instructor-led events, and run the training process. The Core App holds the shared pieces: users, groups, the Welcome page and security roles. The optional Extended Enterprise e-commerce module lets organisations sell training to external clients.",
+    "sources": [
+      {
+        "url": "https://help.csod.com/help/csod_0/Content/Learner_Home/Learner_Home_Configuration/Learner_Home_Configuration_-_Overview.htm",
+        "title": "Learner Home Configuration - Overview",
+        "quote": "allowing you to browse for and request relevant training, search and filter for specific training, and helps ensure compliance by helping you prioritize and take action on training you must complete.",
+        "url_returned": true,
+        "quote_found": null
+      },
+      {
+        "url": "https://help.csod.com/help/csod_0/Content/Catalog/Learning_Admin_Console/Learning_Admin_Console_-_Overview.htm?TocPath=Learning%7CCourse+Catalog%7CLearning+Admin+Console%7C_____0",
+        "title": "Learning Admin Console - Overview",
+        "quote": "Learning administrators have access to the Learning Admin Console, which consolidates several training management actions into one central location",
+        "url_returned": true,
+        "quote_found": null
+      },
+      {
+        "url": "https://help.csod.com/help/csod_0/Content/Extended_Enterprise/E-Commerce_-_Extended_Enterprise_Overview.htm?TocPath=Learning%7CExtended+Enterprise%7CE-Commerce%7C_____0",
+        "title": "E-Commerce Overview",
+        "quote": "The Extended Enterprise or E-Commerce solution helps organizations increase top-line revenue from more productive channels",
+        "url_returned": true,
+        "quote_found": null
+      }
+    ]
+  },
+  "users": [
+    {
+      "role": "employees",
+      "who": "Learners (the organisation's workforce) who browse, request, take and track training. Also learning administrators, ILT administrators and instructors/facilitators, who manage the catalogue, events, sessions, rosters, e-commerce and core settings. Administrators are the main audience of the Learning Page List and CSX Exe pages. Every campus employee who takes training is a learner.",
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Learner_Home/Learner_Home_Configuration/Learner_Home_Configuration_-_Overview.htm",
+          "title": "Learner Home Configuration - Overview",
+          "quote": "Administrators can also customize various Learner Home features.",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/ILT/Session_Roster/Session_Roster_Overview.htm",
+          "title": "Session Roster Overview",
+          "quote": "The session roster allows instructors and administrators to see a list of all users who are scheduled to attend a session",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "role": "other",
+      "who": "External clients and customers of an organisation who browse and buy training or subscriptions through the Extended Enterprise e-commerce module. This is an optional module that administrators configure.",
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Extended_Enterprise/Manage_Subscriptions/Manage_Subscriptions.htm",
+          "title": "Manage Subscriptions",
+          "quote": "Subscriptions are packages of training that are typically provided to an organization's external clients.",
+          "url_returned": true,
+          "quote_found": true
+        }
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Learner finds, requests and completes training",
+      "purpose": "Learners find training and launch it, then follow progress on their transcript.",
+      "roles": [
+        "employees"
+      ],
+      "steps": [
+        "Sign in and open the Welcome page or Learner Home",
+        "Browse for Training or use Learning Search, and open a training item",
+        "Request or register for the training, or open a playlist and launch its items",
+        "Complete the training",
+        "Review status on the transcript"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Learner_Home/Learner_Home_Configuration/Learner_Home_Configuration_-_Overview.htm",
+          "title": "Learner Home Configuration - Overview",
+          "quote": "allowing you to browse for and request relevant training, search and filter for specific training",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://help.csod.com/help/csod_1/Content/User/Learning/Learning_Playlists/Playlists_-_End_User_View.htm",
+          "title": "Playlists - End User View",
+          "quote": "After opening a playlist, the training items within the playlist can be launched.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name": "Find instructor-led sessions on the Events Calendar",
+      "purpose": "Learners see upcoming instructor-led events and open the details of the ones they want.",
+      "roles": [
+        "employees"
+      ],
+      "steps": [
+        "Sign in and go to Learning > Events Calendar",
+        "Choose Day, Week, Month or Agenda, and All Events or My Events",
+        "Click an event name to open the LO Details page",
+        "Register or request from the details page"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/User/Learning/Search_Request_Training/Events_Calendar.htm",
+          "title": "Events Calendar",
+          "quote": "The Events Calendar allows users to view upcoming instructor-led training (ILT) events in a calendar format.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name": "Administer catalogue and instructor-led events and sessions",
+      "purpose": "Administrators create and maintain training items, and schedule events and sessions. Instructors and administrators manage rosters and attendance, which updates learner transcripts.",
+      "roles": [
+        "employees"
+      ],
+      "steps": [
+        "Sign in and open Admin > Tools > Learning",
+        "Search and edit training items in the Course Catalog, or create events",
+        "Create sessions for an event (copying an existing event is possible)",
+        "Open the session roster to manage waitlists, attendance and completion"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Catalog/Course_Catalog/Course_Catalog_-_Search_-_New.htm",
+          "title": "Course Catalog Search - Cornerstone OnDemand",
+          "quote": "The Course Catalog enables administrators to search for training items, edit training items",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/ILT/Session_Roster/Session_Roster_Overview.htm",
+          "title": "Session Roster Overview",
+          "quote": "marking the ILT session complete to update student transcripts",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Quick_Start_Guides/Quick_Start_Guide_-_ILT.htm",
+          "title": "QUICK START GUIDE - ILT",
+          "quote": "Copy and edit an existing event to quickly create new events with similar properties",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name": "Record gathered learning with Express Class",
+      "purpose": "A facilitator or administrator records attendees after training has happened so they get transcript credit.",
+      "roles": [
+        "employees"
+      ],
+      "steps": [
+        "Sign in as a user with Express Class - Manage permission",
+        "General Information step",
+        "Attendees step: search for and select users",
+        "Summary step to finish, giving transcript credit"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/User/Learning/Express_Class/Create_Express_Class_-_Attendees.htm",
+          "title": "Create Express Class - Attendees",
+          "quote": "The process for creating an Express Class is comprised of three steps:",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/User/Learning/Express_Class/Express_Class_-_Overview.htm?TocPath=Learning%7CExpress+Class%7C_____0",
+          "title": "Express Class Gathered Learning Capture Tool - Overview",
+          "quote": "allows facilitators and administrators to quickly and easily document gathered learning after the learning takes place and give credit to the learners",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name": "E-commerce administration (Extended Enterprise)",
+      "purpose": "Administrators set up client accounts, subscriptions, coupons and payment settings so that external clients can buy training.",
+      "roles": [
+        "employees",
+        "other"
+      ],
+      "steps": [
+        "Go to Admin > Tools > Learning > E-Commerce",
+        "Create client accounts",
+        "Create subscriptions for client accounts",
+        "Manage coupons and billing/payment preferences"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Extended_Enterprise/Manage_Subscriptions/Create_Subscription_-_Overview.htm?TocPath=Learning%7CExtended+Enterprise%7CE-Commerce%7CManage+Subscriptions%7C_____1",
+          "title": "Create Subscription - Overview",
+          "quote": "The subscription creation process allows administrators to create subscriptions for client accounts.",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Catalog/Coupon_Administration/Coupon_Manager.htm",
+          "title": "Coupon Administration",
+          "quote": "The Coupon Administration page allows administrators to create and manage coupon codes.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name": "Configure Welcome pages and users (Core)",
+      "purpose": "Administrators manage portal users and set what each population sees on its Welcome page.",
+      "roles": [
+        "employees"
+      ],
+      "steps": [
+        "Go to Admin > Tools > Core Functions",
+        "Open Users to view and manage users",
+        "Open Core Preferences > Welcome Page and set preferences by division or by OU/group",
+        "Users see the result when they sign in"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Preferences/System_Preferences/Welcome_Page_Preferences/Welcome_Page_Preferences_Custom_Page_Builder.htm",
+          "title": "Welcome Page Preferences - Custom Page Builder",
+          "quote": "To set Welcome Page Preferences, go to Admin > Tools > Core Functions > Core Preferences > Welcome Page.",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Admin_Tools/Core_Functions_Page.htm?TocPath=General+Features+%28Core%29%7CMiscellaneous%7CAdmin+Tools%7C_____3",
+          "title": "Core Functions",
+          "quote": "Click this link to open the Users page, from which to view and manage the users in the portal.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    }
+  ],
+  "candidate_essential_functions": [
+    {
+      "function": "Find, request, launch and complete training, and track it on the transcript, starting from the Welcome page or Learner Home",
+      "role": "employees",
+      "workflow": "Learner finds, requests and completes training",
+      "why_essential": "This is the product's main purpose as a learning system. Without it, learners could not find or take training or see their status.",
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Learner_Home/Learner_Home_Configuration/Learner_Home_Configuration_-_Overview.htm",
+          "title": "Learner Home Configuration - Overview",
+          "quote": "allowing you to browse for and request relevant training, search and filter for specific training",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "function": "Create and maintain the training catalogue (Course Catalog search and edit)",
+      "role": "employees",
+      "workflow": "Administer catalogue and instructor-led events and sessions",
+      "why_essential": "Learners can only find training that administrators have created and made available in the catalogue.",
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Catalog/Course_Catalog/Course_Catalog_-_Search_-_New.htm",
+          "title": "Course Catalog Search - Cornerstone OnDemand",
+          "quote": "The Course Catalog enables administrators to search for training items, edit training items",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "function": "Schedule instructor-led events and sessions and manage session rosters and attendance",
+      "role": "employees",
+      "workflow": "Administer catalogue and instructor-led events and sessions",
+      "why_essential": "Instructor-led training depends on sessions and rosters. Rosters are where attendance and completion are recorded and learner transcripts updated.",
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/ILT/Session_Roster/Session_Roster_Overview.htm",
+          "title": "Session Roster Overview",
+          "quote": "marking the ILT session complete to update student transcripts",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "name_in_acr": "Groups",
+      "found": false,
+      "what_it_is": "No help page describing the Core App Groups page was fetched. The only evidence is indirect: a security roles page lists using groups to assign security roles, and Welcome pages can be customised by group. Groups appears to be a Core admin function for populations of users. This is inferred, so confirm it before use.",
+      "workflow": "Configure Welcome pages and users (Core)",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/System_Configuration/Security_Roles/Security_Roles_Overview.htm",
+          "title": "Security Roles Administration",
+          "quote": "Use Groups to Assign Security Roles",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Playlists",
+      "found": true,
+      "what_it_is": "Learner pages for consuming and following playlists of suggested training. Learners open a playlist and launch its training items, in a timeline or list layout.",
+      "workflow": "Learner finds, requests and completes training",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_1/Content/User/Learning/Learning_Playlists/Playlists_-_End_User_View.htm",
+          "title": "Playlists - End User View",
+          "quote": "Learners can access playlists via Learner Home, Learning Search, and the [User's] Playlists page.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Calendar",
+      "found": true,
+      "what_it_is": "The report's learner-side Calendar most likely corresponds to the Events Calendar, which shows upcoming instructor-led events in Day, Week, Month or Agenda views. The report does not say which calendar it means.",
+      "workflow": "Find instructor-led sessions on the Events Calendar",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/User/Learning/Search_Request_Training/Events_Calendar.htm",
+          "title": "Events Calendar",
+          "quote": "The Events Calendar allows users to view upcoming instructor-led training (ILT) events in a calendar format.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Welcome",
+      "found": true,
+      "what_it_is": "The Welcome page is the page users see on login. Administrators configure its widgets (for example Your Transcript and Your Action Items) by division or OU/group. Users of the Core App Web interface see it first.",
+      "workflow": "Configure Welcome pages and users (Core)",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/User/Home/Welcome_Page_Overview.htm?TocPath=General+Features+%28Core%29%7CLogin+and+Welcome+Page%7C_____4",
+          "title": "Welcome Page Overview",
+          "quote": "The Your Transcript widget includes the top sorted items from the Active tab of a user's transcript.",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Preferences/System_Preferences/Welcome_Page_Preferences/Welcome_Page_Preferences_Custom_Page_Builder.htm",
+          "title": "Welcome Page Preferences - Custom Page Builder",
+          "quote": "The Welcome Page Preferences are configured by division.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "View customisable fields",
+      "found": false,
+      "what_it_is": "No page was found describing this admin page. Custom fields are configured under Custom Field Administration in Core Functions, and the ILT guide says fields such as \"dress code\" can be added to events there. Whether this page is that list is not confirmed.",
+      "workflow": "",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Quick_Starts/Quick_Start_Guide_-_ILT.htm",
+          "title": "QUICK START GUIDE - ILT",
+          "quote": "Custom Fields such as “dress code” can easily be added to Events by going to Admin > Tools > Core Functions > Custom Field Administration.",
+          "url_returned": false,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "CSX EXE",
+      "found": false,
+      "what_it_is": "No page defines \"CSX Exe\" by that name. The 19 pages the report lists under it match the Extended Enterprise E-Commerce admin area (client accounts, subscriptions, coupons, payment and tax preferences). This is inferred from page names, not confirmed. It is an administrator area in an optional module.",
+      "workflow": "E-commerce administration (Extended Enterprise)",
+      "used_by": [
+        "employees",
+        "other"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Extended_Enterprise/Manage_Client_Accounts/Manage_Client_Accounts.htm",
+          "title": "Manage Client Accounts",
+          "quote": "From the Manage Client Accounts page, you can manage existing e-commerce client accounts and create new client accounts.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Copy Event",
+      "found": true,
+      "what_it_is": "The ILT administrator action of copying an existing instructor-led event to create a new event with similar properties. It is not a learner function.",
+      "workflow": "Administer catalogue and instructor-led events and sessions",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Quick_Start_Guides/Quick_Start_Guide_-_ILT.htm",
+          "title": "QUICK START GUIDE - ILT",
+          "quote": "Copy and edit an existing event to quickly create new events with similar properties",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Transcripts",
+      "found": true,
+      "what_it_is": "A learner's record of training: active items, status and due dates. It is shown in the Your Transcript widget on the Welcome page and linked to session details and rosters. Instructors and administrators update it when they mark ILT sessions complete.",
+      "workflow": "Learner finds, requests and completes training",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/User/Home/Welcome_Page_Overview.htm?TocPath=General+Features+%28Core%29%7CLogin+and+Welcome+Page%7C_____4",
+          "title": "Welcome Page Overview",
+          "quote": "The Your Transcript widget includes the top sorted items from the Active tab of a user's transcript.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Course Catalog - Search",
+      "found": true,
+      "what_it_is": "The administrator search page of the Course Catalog, with filters by LO type. Results lead to editing a training item, its Course Console or its Training Details page. It needs the Course Catalog permission and is not a learner page.",
+      "workflow": "Administer catalogue and instructor-led events and sessions",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Catalog/Course_Catalog/Course_Catalog_-_Search_-_New.htm",
+          "title": "Course Catalog Search - Cornerstone OnDemand",
+          "quote": "The Course Catalog enables administrators to search for training items, edit training items",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Express Class",
+      "found": true,
+      "what_it_is": "A tool for facilitators and administrators to record gathered learning after it takes place and give learners transcript credit, from a mobile or desktop device. It is a three-step flow: General Information, Attendees, Summary. It is limited to users with the Express Class - Manage permission.",
+      "workflow": "Record gathered learning with Express Class",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/User/Learning/Express_Class/Express_Class_-_Overview.htm?TocPath=Learning%7CExpress+Class%7C_____0",
+          "title": "Express Class Gathered Learning Capture Tool - Overview",
+          "quote": "allows facilitators and administrators to quickly and easily document gathered learning after the learning takes place and give credit to the learners",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Curricula Admin",
+      "found": false,
+      "what_it_is": "No page describing the Curricula Admin pages was found in the searches. Per the report's page list, it is an administrator list page for curricula.",
+      "workflow": "",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Catalog/Course_Catalog/Course_Catalog_-_Search_-_New.htm",
+          "title": "Course Catalog Search - Cornerstone OnDemand",
+          "quote": "The drop-down to the right of the What would you like to search for? field enables the administrator to filter the search results by LO type (e.g., Online course, Curriculum, Events).",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Users",
+      "found": true,
+      "what_it_is": "The Core administrator Users page, opened from Core Functions, where portal users are viewed and managed. It is not a learner page.",
+      "workflow": "Configure Welcome pages and users (Core)",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Admin_Tools/Core_Functions_Page.htm?TocPath=General+Features+%28Core%29%7CMiscellaneous%7CAdmin+Tools%7C_____3",
+          "title": "Core Functions",
+          "quote": "Click this link to open the Users page, from which to view and manage the users in the portal.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "View Events Calendar",
+      "found": true,
+      "what_it_is": "The learner Events Calendar page (Learning > Events Calendar). Learners view upcoming instructor-led events, filter them, and switch between All Events and My Events.",
+      "workflow": "Find instructor-led sessions on the Events Calendar",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/User/Learning/Search_Request_Training/Events_Calendar.htm",
+          "title": "Events Calendar",
+          "quote": "Click the event name to view the LO Details page.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Browse For Training (Second Entry)",
+      "found": true,
+      "what_it_is": "Browse for Training lists the subjects a learner can browse, as defined by the learner's division. The documentation does not explain what the report's \"Second Entry\" is, probably a second route into the same page. That is not confirmed.",
+      "workflow": "Learner finds, requests and completes training",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Custom_Page_Builder/Custom_Page_Builder_Available_Widgets.htm",
+          "title": "Custom Page Builder - Available Widgets",
+          "quote": "Lists the available subjects the user can browse as defined by the user's division.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name_in_acr": "Homepage",
+      "found": true,
+      "what_it_is": "Most likely the Learner Home, the learner hub for browsing and requesting training, search, and prioritising required training. The report does not say whether it means Learner Home or the Welcome page.",
+      "workflow": "Learner finds, requests and completes training",
+      "used_by": [
+        "employees"
+      ],
+      "sources": [
+        {
+          "url": "https://help.csod.com/help/csod_0/Content/Learner_Home/Learner_Home_Configuration/Learner_Home_Configuration_-_Overview.htm",
+          "title": "Learner Home Configuration - Overview",
+          "quote": "The Learner Home serves as a learning hub which facilitates a seamless learning experience",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    }
+  ],
+  "scope_notes": [
+    "The report covers three groups of pages. The learner list is 15 pages, of which only a few are learner flows. The CSX Exe list and the 153-item Learning Page List are mostly administrator pages. Core App Web is Users, Welcome and Groups.",
+    "The Extended Enterprise e-commerce pages (CSX Exe) belong to an optional module, and external clients would be the end customers. Coupons, for example, need Global Customer Support to enable them.",
+    "The report's evaluation methods list desktop Chrome on Windows only. The Cornerstone iOS Galaxy app and the mobile app are not in the report. Express Class is also usable on mobile.",
+    "The report does not list other Cornerstone modules such as Performance, Recruiting or HR, nor the newer Learning Experience (LXP) interface or Learner Home integrations like Salesforce.",
+    "Several features in the report's list of admissions come from administrator pages (Copy Event, Course Catalog - Search, Curricula Admin, Users, Groups, View customisable fields). The learner pages are Playlists, Calendar, Transcripts, Homepage, Browse For Training and Welcome."
+  ],
+  "reading_notes": [
+    "The search budget was used up and the fetch budget was spent. One fetch (Core Functions) was refused as not allowed, and the Training Details and Manage Subscriptions fetches were not completed. Most quotes come from search result text, not full pages.",
+    "Not found: a page defining Groups, CSX Exe, View customisable fields or Curricula Admin. \"CSX Exe\" is not found as a name in the help centre. No vendor pages were found for the report's \"Second Entry\" of Browse for Training.",
+    "The \"Calendar\" and \"Homepage\" mappings are inferred from page names in the report. The Quick Start ILT quote about \"dress code\" came from search result text under another URL path than the one I saw, so check the URL; the verbatim ILT quote is on https://help.csod.com/help/csod_0/Content/Quick_Start_Guides/Quick_Start_Guide_-_ILT.htm.",
+    "I did not research the 43 less-named features beyond the pages above. A few appear incidentally (Course Console, Express Class, Learning Admin Console, Coupon Administration, Manage Inventory not found). Help pages show future-dated 'Last Published' stamps, so their currency is uncertain. I recorded no accessibility claims."
+  ],
+  "_source": {
+    "extraction": "2026-January-VPAT-CornerstoneLearningManagement-CorePlatform.extraction.json",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "retrieved": "2026-10-26",
+    "domains": [
+      "csod.com"
+    ],
+    "features_asked": [
+      "Groups",
+      "Playlists",
+      "Calendar",
+      "Welcome",
+      "View customisable fields",
+      "CSX EXE",
+      "Copy Event",
+      "Transcripts",
+      "Course Catalog - Search",
+      "Express Class",
+      "Curricula Admin",
+      "Users",
+      "View Events Calendar",
+      "Browse For Training (Second Entry)",
+      "Homepage"
+    ],
+    "features_named": 58,
+    "pages_returned": [
+      "https://cdhs-stateco.csod.com/client/cdhs-stateco/default.aspx",
+      "https://help.csod.com/help/Csod_0/Content/Catalog/xAPI_Package_Support/xAPI_Package_Support_-_Overview.htm?TocPath=Learning%7CContent%7C%7CxAPI%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/Admin_Tools/Core_Functions_Page.htm?TocPath=General+Features+%28Core%29%7CMiscellaneous%7CAdmin+Tools%7C_____3",
+      "https://help.csod.com/help/csod_0/Content/Catalog/Coupon_Administration/Coupon_Manager.htm",
+      "https://help.csod.com/help/csod_0/Content/Catalog/Coupon_Administration/Coupons_Overview.htm",
+      "https://help.csod.com/help/csod_0/Content/Catalog/Coupon_Administration/Coupons_Overview.htm?TocPath=Learning%7CExtended+Enterprise%7CE-Commerce%7CCoupons%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/Catalog/Course_Catalog/Course_Catalog_-_Search_-_New.htm",
+      "https://help.csod.com/help/csod_0/Content/Catalog/Course_Catalog/Course_Console/Course_Console_-_Details.htm?TocPath=Learning%7CCourse+Console%7C_____1",
+      "https://help.csod.com/help/csod_0/Content/Catalog/Learning_Admin_Console/Learning_Admin_Console_-_Overview.htm?TocPath=Learning%7CCourse+Catalog%7CLearning+Admin+Console%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/Cornerstone_CSX_App/iOS_Learn_App/iOS_Learn_App_-_Playlists.htm",
+      "https://help.csod.com/help/csod_0/Content/Cornerstone_Machine_Learning_Platform/Machine_Learning_-_Overview.htm?TocPath=Learning%7CLearner+Home+and+Search%7CLearner+Home+Administration%7CMachine+Learning+Platform%7C_____1",
+      "https://help.csod.com/help/csod_0/Content/Custom_Page_Builder/Custom_Page_Builder.htm",
+      "https://help.csod.com/help/csod_0/Content/Custom_Page_Builder/Custom_Page_Builder_Available_Widgets.htm",
+      "https://help.csod.com/help/csod_0/Content/Custom_Page_Builder/Widget_Settings/Featured_Training_Widget.htm",
+      "https://help.csod.com/help/csod_0/Content/Extended_Enterprise/E-Commerce_-_Extended_Enterprise_Overview.htm?TocPath=Learning%7CExtended+Enterprise%7CE-Commerce%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/Extended_Enterprise/Manage_Client_Accounts/Create_Client_Account.htm",
+      "https://help.csod.com/help/csod_0/Content/Extended_Enterprise/Manage_Client_Accounts/Manage_Client_Accounts.htm",
+      "https://help.csod.com/help/csod_0/Content/Extended_Enterprise/Manage_Subscriptions/Create_Subscription_-_Overview.htm?TocPath=Learning%7CExtended+Enterprise%7CE-Commerce%7CManage+Subscriptions%7C_____1",
+      "https://help.csod.com/help/csod_0/Content/Extended_Enterprise/Manage_Subscriptions/Manage_Subscriptions.htm",
+      "https://help.csod.com/help/csod_0/Content/ILT/ILT_Events/Manage_Events_and_Sessions_-_ILT_Overview.htm",
+      "https://help.csod.com/help/csod_0/Content/ILT/ILT_Sessions/ILT_Session_Overview.htm",
+      "https://help.csod.com/help/csod_0/Content/ILT/Session_Roster/Session_Roster_Overview.htm",
+      "https://help.csod.com/help/csod_0/Content/ILT/View_Your_Sessions/View_Your_ILT_Sessions.htm",
+      "https://help.csod.com/help/csod_0/Content/Integrations/Learning/Coursera_Integration/Coursera_Integration_-_Overview.htm?TocPath=Learning%7CCoursera+for+Business+Integration%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/Integrations/Learning/Express_Class_API.htm",
+      "https://help.csod.com/help/csod_0/Content/Integrations/Learning/Learning_APIs/Learning_Transcript_API.htm",
+      "https://help.csod.com/help/csod_0/Content/Integrations/Learning/Learning_APIs/Transcript_and_Task_API.htm",
+      "https://help.csod.com/help/csod_0/Content/Learner_Home/CFS/CFS_Learner_Home_Int.htm?TocPath=%7CIntegrations+for+Learning%7CCornerstone+for+Salesforce+Integration%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/Learner_Home/Learner_Home_Configuration/Learner_Home_Configuration_-_Overview.htm",
+      "https://help.csod.com/help/csod_0/Content/Learning_Admin/Miscellaneous_E-Commerce.htm?TocPath=Learning%7CExtended+Enterprise%7CE-Commerce%7CMiscellaneous+E-Commerce%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/Manager/Performance/Performance_Overview_for_Managers.htm",
+      "https://help.csod.com/help/csod_0/Content/Preferences/Billing_Preferences/User_Payment_by_Division_Preferences.htm?tocpath=Learning%7CExtended+Enterprise%7CE-Commerce%7CShopping+Cart+and+Billing+Preferences%7CPayment+Methods%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/Preferences/Learning_Preferences/Express_Class_Preferences.htm?TocPath=General+Features+%28Core%29%7CPreferences%7CLearning+Preferences%7CGeneral+Learning+Preferences%7C_____19",
+      "https://help.csod.com/help/csod_0/Content/Preferences/System_Preferences/Login_Message/Login_Message_Preferences_Overview.htm?TocPath=General+Features+%28Core%29%7CLogin+and+Welcome+Page%7CLogin+Message%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/Preferences/System_Preferences/Welcome_Page_Preferences/Welcome_Page_Availability_Not_By_Division.htm",
+      "https://help.csod.com/help/csod_0/Content/Preferences/System_Preferences/Welcome_Page_Preferences/Welcome_Page_Preferences_Custom_Page_Builder.htm",
+      "https://help.csod.com/help/csod_0/Content/Printable_Guides.htm",
+      "https://help.csod.com/help/csod_0/Content/Quick_Start_Guides/Quick_Start_Guide_-_ILT.htm",
+      "https://help.csod.com/help/csod_0/Content/Resources/Documents/Edge_Guides/Cornerstone_LMS_Integration_with_eeds___Continuing_Medical_Education_Transcripts_-_February_2022.pdf",
+      "https://help.csod.com/help/csod_0/Content/Resources/Documents/Edge_Guides/Cornerstone_for_Salesforce_Learner_Home_Integration_-_February_2022.pdf",
+      "https://help.csod.com/help/csod_0/Content/System_Configuration/Security_Roles/Permissions_-_Cornerstone_HR.htm?TocPath=Cornerstone+HR%7C_____10",
+      "https://help.csod.com/help/csod_0/Content/System_Configuration/Security_Roles/Security_Permissions.htm",
+      "https://help.csod.com/help/csod_0/Content/System_Configuration/Security_Roles/Security_Roles_Overview.htm",
+      "https://help.csod.com/help/csod_0/Content/User/Edge/Overview_Topics_-_Edge/APIs_Overview.htm?TocPath=Edge%2FInfrastructure%2FTools%7CAPIs%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/User/Home/Welcome_Page_Overview.htm?TocPath=General+Features+%28Core%29%7CLogin+and+Welcome+Page%7C_____4",
+      "https://help.csod.com/help/csod_0/Content/User/Learning/Express_Class/Create_Express_Class_-_Attendees.htm",
+      "https://help.csod.com/help/csod_0/Content/User/Learning/Express_Class/Express_Class_-_Overview.htm?TocPath=Learning%7CExpress+Class%7C_____0",
+      "https://help.csod.com/help/csod_0/Content/User/Learning/Express_Class/Express_Class_FAQ.htm?tocpath=Learning%7CExpress+Class%7C_____5",
+      "https://help.csod.com/help/csod_0/Content/User/Learning/Learning_Playlists/External_Content/External_Content_-_Overview.htm",
+      "https://help.csod.com/help/csod_0/Content/User/Learning/Manage_Your_Transcript/Course_Troubleshooting_Guide.htm",
+      "https://help.csod.com/help/csod_0/Content/User/Learning/Manage_Your_Transcript/Training_Details/Training_Details_-_View.htm",
+      "https://help.csod.com/help/csod_0/Content/User/Learning/Search_Request_Training/Events_Calendar.htm",
+      "https://help.csod.com/help/csod_0/Content/Web_Services/Web_Service_Technical_Specifications.htm",
+      "https://help.csod.com/help/csod_0/Content/Web_Services/Web_Service_Technical_Specifications.htm?TocPath=Edge%2FInfrastructure%2FTools%7CAPIs%7C_____2",
+      "https://help.csod.com/help/csod_1/Content/Printable_Guides.htm",
+      "https://help.csod.com/help/csod_1/Content/User/Learning/Learning_Playlists/Playlists_-_End_User_View.htm",
+      "https://help.csod.com/helpcenter/",
+      "https://help.csod.com/lxp/Content/LXP_WEB.htm"
+    ],
+    "pages_fetched": [
+      "https://help.csod.com/help/csod_0/Content/Extended_Enterprise/Manage_Subscriptions/Manage_Subscriptions.htm",
+      "https://help.csod.com/help/csod_0/Content/ILT/ILT_Events/Manage_Events_and_Sessions_-_ILT_Overview.htm"
+    ],
+    "verification": {
+      "sources": 37,
+      "url_not_returned": 1,
+      "quote_not_found": 0,
+      "quote_unchecked": 36
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "request_id": "req_011CgRYRjd2pBVygJMo5HNuZ",
+        "stop_reason": "end_turn",
+        "input_tokens": 4494,
+        "output_tokens": 12253,
+        "searches": 6,
+        "cost_usd": 0.4031
+      }
+    ],
+    "searches": 6,
+    "cost_usd": 0.4031
+  }
+}

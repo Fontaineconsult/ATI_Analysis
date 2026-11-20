@@ -1,0 +1,47 @@
+{
+  "id": "msg_011CgRbjihZYxhKSFL4AJPD7",
+  "container": null,
+  "content": [
+    {
+      "text": "{\"essential_functions\":[{\"id\":\"F1\",\"function\":\"Find, request, launch and complete training, and track it on the transcript\",\"role\":\"employees\",\"basis\":\"research\",\"why_essential\":\"Main purpose of a learning system: learners find, take and track training.\"},{\"id\":\"F2\",\"function\":\"Create and maintain the training catalogue\",\"role\":\"employees\",\"basis\":\"research\",\"why_essential\":\"Learners can only find training administrators have created in the catalogue.\"},{\"id\":\"F3\",\"function\":\"Schedule instructor-led events and sessions and manage rosters and attendance\",\"role\":\"employees\",\"basis\":\"research\",\"why_essential\":\"Instructor-led training depends on sessions, rosters, attendance and transcript updates.\"},{\"id\":\"F4\",\"function\":\"Find instructor-led events on the Events Calendar and register\",\"role\":\"employees\",\"basis\":\"research\",\"why_essential\":\"Learners need the calendar to find and register for instructor-led sessions.\"},{\"id\":\"F5\",\"function\":\"Record gathered learning with Express Class\",\"role\":\"employees\",\"basis\":\"research\",\"why_essential\":\"Facilitators use it to give attendees transcript credit after training.\"}],\"notes\":[\"Groups, Users, Welcome page setup and Extended Enterprise e-commerce are not listed as essential functions; research calls e-commerce an optional module.\",\"Research infers Groups, CSX EXE and the Homepage and Calendar meanings; none is confirmed.\",\"The 302.x rows list no features and may restate WCAG barriers.\"]}",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2292,
+    "inference_geo": "global",
+    "input_tokens": 6641,
+    "iterations": [
+      {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2292,
+        "input_tokens": 6641,
+        "model": null,
+        "output_tokens": 480,
+        "type": "message"
+      }
+    ],
+    "output_tokens": 480,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

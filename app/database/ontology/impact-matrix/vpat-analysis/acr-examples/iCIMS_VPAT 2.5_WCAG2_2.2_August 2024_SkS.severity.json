@@ -1,0 +1,297 @@
+{
+  "essential_functions": [
+    {
+      "id": "F1",
+      "function": "Add references and verify candidate information",
+      "role": "applicants",
+      "basis": "acr",
+      "why_essential": "Candidates must name references for the pre-hire reference check to proceed."
+    },
+    {
+      "id": "F2",
+      "function": "Complete reference survey and create profile",
+      "role": "public",
+      "basis": "acr",
+      "why_essential": "References supply the feedback the pre-hire product exists to collect."
+    },
+    {
+      "id": "F3",
+      "function": "Opt in as a source and receive confirmation",
+      "role": "public",
+      "basis": "acr",
+      "why_essential": "Source opt-in is a named step of the reference workflow."
+    },
+    {
+      "id": "F4",
+      "function": "Complete post-hire employee survey",
+      "role": "employees",
+      "basis": "acr",
+      "why_essential": "The Post-Hire product exists to gather feedback from employees."
+    },
+    {
+      "id": "F5",
+      "function": "Complete post-hire supervisor survey",
+      "role": "employees",
+      "basis": "acr",
+      "why_essential": "The Post-Hire product exists to gather feedback from supervisors."
+    }
+  ],
+  "barriers": [
+    {
+      "id": "L1.1",
+      "lead": 0,
+      "criterion": "1.3.1",
+      "criterionName": "Info and Relationships",
+      "rating": "Partially Supports",
+      "text": "A block of text is marked up as a heading but is not a heading, so the structure of the content is misrepresented to assistive technologies and people who are blind and/or use a screen reader. This occurs on the following page: Reference - Source Thank You and Opt-In Page",
+      "admittedIn": "lead",
+      "preamble": "Most information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text. The following exception exist:",
+      "feature": "Reference - Source Thank You and Opt-In Page",
+      "placement": "essential",
+      "function_id": "F3",
+      "placement_reason": "Opt-in page is a step of source opt-in.",
+      "ratings": [
+        {
+          "group": "without_vision",
+          "severity": "S2",
+          "reason": "Screen reader announces a non-heading text block as a heading; opt-in remains completable."
+        }
+      ]
+    },
+    {
+      "id": "L2.1",
+      "lead": 1,
+      "criterion": "3.3.2",
+      "criterionName": "Labels or Instructions",
+      "rating": "Partially Supports",
+      "text": "The label of an element is not persistent (always visible on the page), so the element's purpose may be difficult to discover. This occurs on the following page: Reference - Source Thank You and Opt-In Page",
+      "admittedIn": "lead",
+      "preamble": "For most form controls/input fields requiring user input, labels, instructions, and/or error messages are provided to identify the controls/input fields in the form so that users know what input data is expected. The following exception exist:",
+      "feature": "Reference - Source Thank You and Opt-In Page",
+      "placement": "essential",
+      "function_id": "F3",
+      "placement_reason": "Opt-in page is a step of source opt-in.",
+      "ratings": [
+        {
+          "group": "without_vision",
+          "severity": "S?",
+          "reason": "Whether the non-persistent label is still announced by screen reader on the opt-in field."
+        },
+        {
+          "group": "limited_language_cognitive_learning",
+          "severity": "S?",
+          "reason": "Whether the field's purpose is discoverable once its label disappears."
+        }
+      ]
+    },
+    {
+      "id": "L2.2",
+      "lead": 1,
+      "criterion": "3.3.2",
+      "criterionName": "Labels or Instructions",
+      "rating": "Partially Supports",
+      "text": "The label for a form field is missing, so the field's purpose is not clear. This occurs on the following page(s): Candidate - Add Reference; Skillsurvey Language Selector",
+      "admittedIn": "lead",
+      "preamble": "For most form controls/input fields requiring user input, labels, instructions, and/or error messages are provided to identify the controls/input fields in the form so that users know what input data is expected. The following exception exist:",
+      "feature": "Candidate - Add Reference; Skillsurvey Language Selector",
+      "placement": "essential",
+      "function_id": "F1",
+      "placement_reason": "Add Reference form is the core candidate step.",
+      "ratings": [
+        {
+          "group": "without_vision",
+          "severity": "S3",
+          "reason": "Unlabeled field on Add Reference form; screen reader user cannot tell what to enter."
+        },
+        {
+          "group": "limited_language_cognitive_learning",
+          "severity": "S2",
+          "reason": "Field purpose unclear without a label; user must infer what to enter."
+        }
+      ]
+    },
+    {
+      "id": "L3.1",
+      "lead": 2,
+      "criterion": "1.3.5",
+      "criterionName": "Identify Input Purpose",
+      "rating": "Partially Supports",
+      "text": "The programmatic purpose provided for an input element (like a text input field) is not accurate, so information automatically suggested by the browser or assistive technology to fill in the input will be incorrect. This occurs on the following page: Candidate - Verify My Information; Reference - Create Profile Page",
+      "admittedIn": "lead",
+      "preamble": "The purpose of most input fields that collect an individual's personal data are programmatically defined based on the WCAG list of Input Purposes for User Interface Components. The following exception exist:",
+      "feature": "Candidate - Verify My Information; Reference - Create Profile Page",
+      "placement": "essential",
+      "function_id": "F1",
+      "placement_reason": "Verify My Information is a candidate step; Create Profile also affected.",
+      "ratings": [
+        {
+          "group": "limited_manipulation",
+          "severity": "S2",
+          "reason": "Browser autofill supplies wrong data; user must type or correct fields manually."
+        },
+        {
+          "group": "limited_language_cognitive_learning",
+          "severity": "S2",
+          "reason": "Autofill suggestions are incorrect; user must enter and check information unaided."
+        }
+      ]
+    },
+    {
+      "id": "L4.1",
+      "lead": 3,
+      "criterion": "1.4.13",
+      "criterionName": "Content on Hover or Focus",
+      "rating": "Partially Supports",
+      "text": "Content that appears on mouse hover or keyboard focus (such as tooltips, drop-down menus, or popups) is not dismissible, so it obscures all or part of the original content on the page. This occurs on the following page: Candidate Feedback Report",
+      "admittedIn": "lead",
+      "preamble": "In most cases when additional content is triggered by pointer hover or keyboard focus, that additional content can be dismissed and hovered over, and the content persists until the user dismisses it. The following exception exist:",
+      "feature": "Candidate Feedback Report",
+      "placement": "not_essential",
+      "function_id": "",
+      "placement_reason": "Feedback report is viewing output, outside every essential function.",
+      "ratings": []
+    }
+  ],
+  "findings": [
+    {
+      "role": "public",
+      "group": "without_vision",
+      "essentialFunction": "Opt in as a source and receive confirmation",
+      "severity": "S2",
+      "barrierId": "L1.1",
+      "criterion": "1.3.1",
+      "criterionName": "Info and Relationships",
+      "barrier": "A block of text is marked up as a heading but is not a heading, so the structure of the content is misrepresented to assistive technologies and people who are blind and/or use a screen reader. This occurs on the following page: Reference - Source Thank You and Opt-In Page",
+      "feature": "Reference - Source Thank You and Opt-In Page",
+      "reason": "Screen reader announces a non-heading text block as a heading; opt-in remains completable.",
+      "admittedIn": "lead",
+      "proposed": true
+    },
+    {
+      "role": "applicants",
+      "group": "without_vision",
+      "essentialFunction": "Add references and verify candidate information",
+      "severity": "S3",
+      "barrierId": "L2.2",
+      "criterion": "3.3.2",
+      "criterionName": "Labels or Instructions",
+      "barrier": "The label for a form field is missing, so the field's purpose is not clear. This occurs on the following page(s): Candidate - Add Reference; Skillsurvey Language Selector",
+      "feature": "Candidate - Add Reference; Skillsurvey Language Selector",
+      "reason": "Unlabeled field on Add Reference form; screen reader user cannot tell what to enter.",
+      "admittedIn": "lead",
+      "proposed": true
+    },
+    {
+      "role": "applicants",
+      "group": "limited_language_cognitive_learning",
+      "essentialFunction": "Add references and verify candidate information",
+      "severity": "S2",
+      "barrierId": "L2.2",
+      "criterion": "3.3.2",
+      "criterionName": "Labels or Instructions",
+      "barrier": "The label for a form field is missing, so the field's purpose is not clear. This occurs on the following page(s): Candidate - Add Reference; Skillsurvey Language Selector",
+      "feature": "Candidate - Add Reference; Skillsurvey Language Selector",
+      "reason": "Field purpose unclear without a label; user must infer what to enter.",
+      "admittedIn": "lead",
+      "proposed": true
+    },
+    {
+      "role": "applicants",
+      "group": "limited_manipulation",
+      "essentialFunction": "Add references and verify candidate information",
+      "severity": "S2",
+      "barrierId": "L3.1",
+      "criterion": "1.3.5",
+      "criterionName": "Identify Input Purpose",
+      "barrier": "The programmatic purpose provided for an input element (like a text input field) is not accurate, so information automatically suggested by the browser or assistive technology to fill in the input will be incorrect. This occurs on the following page: Candidate - Verify My Information; Reference - Create Profile Page",
+      "feature": "Candidate - Verify My Information; Reference - Create Profile Page",
+      "reason": "Browser autofill supplies wrong data; user must type or correct fields manually.",
+      "admittedIn": "lead",
+      "proposed": true
+    },
+    {
+      "role": "applicants",
+      "group": "limited_language_cognitive_learning",
+      "essentialFunction": "Add references and verify candidate information",
+      "severity": "S2",
+      "barrierId": "L3.1",
+      "criterion": "1.3.5",
+      "criterionName": "Identify Input Purpose",
+      "barrier": "The programmatic purpose provided for an input element (like a text input field) is not accurate, so information automatically suggested by the browser or assistive technology to fill in the input will be incorrect. This occurs on the following page: Candidate - Verify My Information; Reference - Create Profile Page",
+      "feature": "Candidate - Verify My Information; Reference - Create Profile Page",
+      "reason": "Autofill suggestions are incorrect; user must enter and check information unaided.",
+      "admittedIn": "lead",
+      "proposed": true
+    }
+  ],
+  "unrated": [
+    {
+      "role": "public",
+      "group": "without_vision",
+      "essentialFunction": "Opt in as a source and receive confirmation",
+      "severity": "S?",
+      "barrierId": "L2.1",
+      "criterion": "3.3.2",
+      "criterionName": "Labels or Instructions",
+      "barrier": "The label of an element is not persistent (always visible on the page), so the element's purpose may be difficult to discover. This occurs on the following page: Reference - Source Thank You and Opt-In Page",
+      "feature": "Reference - Source Thank You and Opt-In Page",
+      "reason": "Whether the non-persistent label is still announced by screen reader on the opt-in field.",
+      "admittedIn": "lead",
+      "proposed": true
+    },
+    {
+      "role": "public",
+      "group": "limited_language_cognitive_learning",
+      "essentialFunction": "Opt in as a source and receive confirmation",
+      "severity": "S?",
+      "barrierId": "L2.1",
+      "criterion": "3.3.2",
+      "criterionName": "Labels or Instructions",
+      "barrier": "The label of an element is not persistent (always visible on the page), so the element's purpose may be difficult to discover. This occurs on the following page: Reference - Source Thank You and Opt-In Page",
+      "feature": "Reference - Source Thank You and Opt-In Page",
+      "reason": "Whether the field's purpose is discoverable once its label disappears.",
+      "admittedIn": "lead",
+      "proposed": true
+    }
+  ],
+  "notes": [
+    "No product research was available, so all functions come from ACR feature names only.",
+    "The Candidate Feedback Report is not placed on any function until its use is confirmed.",
+    "L3.1 names pages in two functions (F1 and F2); it is placed on F1 only.",
+    "L2.2 names the Language Selector, whose function is not stated."
+  ],
+  "problems": [],
+  "_source": {
+    "review": "iCIMS_VPAT 2.5_WCAG2_2.2_August 2024_SkS.review.json",
+    "context": null,
+    "drafted": "2026-10-26",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.0175,
+    "calls": [
+      {
+        "step": "functions",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRbsKBB37rHyT8epH4XD",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 391,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2292,
+        "output_tokens": 387,
+        "cost_usd": 0.0051
+      },
+      {
+        "step": "place 1/1",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRbsaLznSLy9KroiF167",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 1783,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2492,
+        "output_tokens": 830,
+        "cost_usd": 0.0124
+      }
+    ]
+  }
+}

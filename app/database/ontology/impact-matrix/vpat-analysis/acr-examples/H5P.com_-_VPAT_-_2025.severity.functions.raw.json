@@ -1,0 +1,47 @@
+{
+  "id": "msg_011CgRbpFycCwPGFUT2Ux928",
+  "container": null,
+  "content": [
+    {
+      "text": "{\"essential_functions\":[{\"id\":\"F1\",\"function\":\"Author interactive content\",\"role\":\"employees\",\"basis\":\"acr\",\"why_essential\":\"H5P.com exists to let users create interactive content such as Course Presentation.\"},{\"id\":\"F2\",\"function\":\"Complete interactive activities\",\"role\":\"students\",\"basis\":\"acr\",\"why_essential\":\"Learners work through Drag and Drop and Single Choice Set activities, the product's purpose.\"},{\"id\":\"F3\",\"function\":\"View content and receive scores\",\"role\":\"students\",\"basis\":\"acr\",\"why_essential\":\"Scores and feedback on activities are core results of interactive content.\"},{\"id\":\"F4\",\"function\":\"Publish and share content\",\"role\":\"employees\",\"basis\":\"acr\",\"why_essential\":\"Content reaches learners only after instructors publish and embed it.\"}],\"notes\":[\"Functions are drawn from the ACR alone; no vendor research was available.\",\"Step two was not requested, so no barriers are placed or rated yet.\"]}",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2292,
+    "inference_geo": "global",
+    "input_tokens": 269,
+    "iterations": [
+      {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2292,
+        "input_tokens": 269,
+        "model": null,
+        "output_tokens": 310,
+        "type": "message"
+      }
+    ],
+    "output_tokens": 310,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

@@ -1,0 +1,11 @@
+parse 1/9 (pages 1-8): claude-haiku-5-5, end_turn, input 25 + cache write 147475 + cache read 1342, output 4599, about $0.032. Request id req_011CgRX4m8rKQFqY7xLdBhUi.
+parse 8/9 (pages 57-64): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 148817, output 2216, about $0.003. Request id req_011CgRX6SgQ8LnEmnDNq2w7F.
+parse 9/9 (pages 65-68): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 148817, output 3027, about $0.003. Request id req_011CgRX6TNpZ1VS95H5MG4ra.
+parse 5/9 (pages 33-40): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 148817, output 8270, about $0.006. Request id req_011CgRX6Ss5DgHTStQgzF5VD.
+parse 3/9 (pages 17-24): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 148817, output 7724, about $0.005. Request id req_011CgRX6SCPEi2C1dDDrExLd.
+parse 4/9 (pages 25-32): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 148817, output 9521, about $0.006. Request id req_011CgRX6Rh88nb2zQ5SPyNaD.
+parse 6/9 (pages 41-48): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 148817, output 10151, about $0.007. Request id req_011CgRX6RxVtU3QMWDXSxffA.
+parse 7/9 (pages 49-56): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 148817, output 11926, about $0.007. Request id req_011CgRX6RoZkj1EcLxAUrDPx.
+parse 2/9 (pages 9-16): claude-haiku-5-5, end_turn, input 25 + cache write 0 + cache read 148817, output 14370, about $0.009. Request id req_011CgRX6RRzmLAd19s4433A3.
+label: claude-sonnet-5-5, end_turn, input 20321 + cache write 0 + cache read 4301, output 7711, about $0.119. Request id req_011CgRXA24vC64tL7KMZJmZh.
+wrote acr-examples\2026-January-VPAT-CornerstoneLearningManagement-CorePlatform.extraction.json: 151 rows, about $0.196

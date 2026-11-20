@@ -1,0 +1,368 @@
+{
+  "product": {
+    "name": "Edvisor.ai - Courses Platform (Instructor and Student)",
+    "vendor": "Edvisor.ai",
+    "purpose": "Edvisor is a web-based course platform with AI assistance. Instructors upload a syllabus and generate readings, quizzes, assignments and discussions from it, then assign them to students. Students complete the work and get AI feedback and grading. The site also lists an AI chat companion for students and oral assessments.",
+    "sources": [
+      {
+        "url": "https://edvisor.ai/",
+        "title": "Edvisor",
+        "quote": "Edvisor turns your syllabus into AI-assisted readings, quizzes and assignments, plus Oral Assessments that let students explain their thinking aloud.",
+        "url_returned": true,
+        "quote_found": null
+      },
+      {
+        "url": "https://edvisor.ai/instructors",
+        "title": "For Instructors",
+        "quote": "Put grading and marks administration on auto-pilot",
+        "url_returned": true,
+        "quote_found": null
+      }
+    ]
+  },
+  "users": [
+    {
+      "role": "employees",
+      "who": "Instructors and professors who build courses, create and assign content, and review grading and performance data.",
+      "sources": [
+        {
+          "url": "https://edvisor.ai/instructors",
+          "title": "For Instructors",
+          "quote": "Empower instructors and students with cutting-edge technology.",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://edvisor.ai/",
+          "title": "Edvisor",
+          "quote": "Assign content to your students and give them a 24/7 A.I Assistant",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "role": "students",
+      "who": "Learners enrolled in an instructor's course. They read the course content, take quizzes and assignments, join discussions, use the AI chat and get feedback.",
+      "sources": [
+        {
+          "url": "https://edvisor.ai/",
+          "title": "Edvisor",
+          "quote": "Students have a smart assistant that acts as guide and gives personalized help, keeping them on track and boosting their understanding whenever they need it.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Course and content creation",
+      "purpose": "An instructor turns a syllabus into a course with aligned learning content and assigns it to students.",
+      "roles": [
+        "employees"
+      ],
+      "steps": [
+        "Upload your syllabus",
+        "Modules aligned with the learning objectives are created automatically",
+        "Include your students in the course",
+        "Generate readings, quizzes, flashcards, discussions and other content",
+        "Assign the content to students"
+      ],
+      "sources": [
+        {
+          "url": "https://edvisor.ai/",
+          "title": "Edvisor",
+          "quote": "Automatically create modules aligned with your learning objectives",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://edvisor.ai/",
+          "title": "Edvisor",
+          "quote": "Generate readings, quizzes, flashcards, discussions, and more",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name": "Quiz creation, assignment and grading",
+      "purpose": "An instructor builds a graded quiz and assigns it. Students take it and receive AI-graded results, and the instructor sees performance data.",
+      "roles": [
+        "employees",
+        "students"
+      ],
+      "steps": [
+        "Instructor opens the Quizzes section and clicks Create Quiz",
+        "Instructor chooses Generate with AI or Create custom questions",
+        "Instructor sets question types, quantity, difficulty, points and quiz options",
+        "Instructor assigns the quiz and can set custom due dates or extensions for individual students",
+        "Students submit the quiz",
+        "AI grades the quiz, applying any rubric, and students see feedback",
+        "Instructor reviews each learner's performance data"
+      ],
+      "sources": [
+        {
+          "url": "https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/",
+          "title": "Make a Quiz With Your Course-Specific AI",
+          "quote": "click Create Quiz to begin creating your assessment",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/",
+          "title": "Make a Quiz With Your Course-Specific AI",
+          "quote": "You can easily grant extensions or set custom due dates for individual students, all in just a few clicks.",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/",
+          "title": "Make a Quiz With Your Course-Specific AI",
+          "quote": "After students submit a quiz",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name": "Reading course materials",
+      "purpose": "Students study the readings the instructor generated or assigned, using highlighting and AI support.",
+      "roles": [
+        "students"
+      ],
+      "steps": [
+        "Student opens an assigned reading",
+        "Student reads or plays the audio and video in the reading",
+        "Student highlights text and asks for instant support"
+      ],
+      "sources": [
+        {
+          "url": "https://edvisor.ai/",
+          "title": "Edvisor",
+          "quote": "They can highlight text and get instant support, helping them understand complex topics better and in real-time.",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://edvisor.ai/instructors",
+          "title": "For Instructors",
+          "quote": "Transforms your syllabus into interactive textbooks, case studies, podcasts, and videos to match modern learning styles.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name": "Graded discussions",
+      "purpose": "An instructor sets a discussion question and students post and reply. The posts are graded automatically.",
+      "roles": [
+        "employees",
+        "students"
+      ],
+      "steps": [
+        "Instructor creates a graded discussion thread with a question",
+        "Students post and reply",
+        "Students receive AI feedback as they write",
+        "Replies are graded automatically"
+      ],
+      "sources": [
+        {
+          "url": "https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/",
+          "title": "Make a Quiz With Your Course-Specific AI",
+          "quote": "Create graded threads that mark work automatically based on how thoughtful the replies are.",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://edvisor.ai/",
+          "title": "Edvisor",
+          "quote": "Students receive instant feedback from AI while they write, helping them understand their mistakes.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "name": "Oral assessments",
+      "purpose": "Students explain their thinking aloud by recording a reply to a follow-up question.",
+      "roles": [
+        "students",
+        "employees"
+      ],
+      "steps": [
+        "Student submits a written answer",
+        "The system asks a follow-up question about that answer",
+        "Student records a spoken reply"
+      ],
+      "sources": [
+        {
+          "url": "https://edvisor.ai/",
+          "title": "Edvisor",
+          "quote": "Oral Defense asks each student a follow-up question about the answer they wrote, and they record a reply.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    }
+  ],
+  "candidate_essential_functions": [
+    {
+      "function": "Generate, configure and assign course content and assessments (readings, quizzes, assignments, discussions), from sign-in to assignment",
+      "role": "employees",
+      "workflow": "Course and content creation",
+      "why_essential": "The product exists to let educators build and manage courses and materials. Without this function there would be no course content for students to use.",
+      "sources": [
+        {
+          "url": "https://edvisor.ai/",
+          "title": "Edvisor",
+          "quote": "Create Learning Content",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://edvisor.ai/",
+          "title": "Edvisor",
+          "quote": "Generate readings, quizzes, flashcards, discussions, and more",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "function": "Take quizzes and assignments and receive graded feedback, from sign-in to viewing results",
+      "role": "students",
+      "workflow": "Quiz creation, assignment and grading",
+      "why_essential": "Assessment and grading are a core purpose of the platform. Removing student submission and feedback would change what the product is used for.",
+      "sources": [
+        {
+          "url": "https://edvisor.ai/instructors",
+          "title": "For Instructors",
+          "quote": "Edvisor auto-grades quizzes, cases, and short answers with instant, rubric-based feedback, eliminating delays and grading biases.",
+          "url_returned": true,
+          "quote_found": null
+        },
+        {
+          "url": "https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/",
+          "title": "Make a Quiz With Your Course-Specific AI",
+          "quote": "This rubric is applied during the AI grading and shown to students upon submission for clear, consistent expectations.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "function": "Create, assign and review graded assessments and student results, from sign-in to grading review",
+      "role": "employees",
+      "workflow": "Quiz creation, assignment and grading",
+      "why_essential": "Instructors use the platform to set, assign and grade student work. Without this function the assessment and grading purpose is lost.",
+      "sources": [
+        {
+          "url": "https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/",
+          "title": "Make a Quiz With Your Course-Specific AI",
+          "quote": "click Create Quiz to begin creating your assessment",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "function": "Read assigned course readings, from sign-in to completing the reading",
+      "role": "students",
+      "workflow": "Reading course materials",
+      "why_essential": "Readings are the platform's main learning content. Removing them would change how students use the course.",
+      "sources": [
+        {
+          "url": "https://edvisor.ai/",
+          "title": "Edvisor",
+          "quote": "They can highlight text and get instant support, helping them understand complex topics better and in real-time.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    },
+    {
+      "function": "Post and reply in graded discussions, from sign-in to submission",
+      "role": "students",
+      "workflow": "Graded discussions",
+      "why_essential": "The report's product description names discussions as one of the things the platform provides, and the vendor site lists graded discussions as an assessment type. Removing it would change the product's use. This is a candidate for the requester to confirm.",
+      "sources": [
+        {
+          "url": "https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/",
+          "title": "Make a Quiz With Your Course-Specific AI",
+          "quote": "Create graded threads that mark work automatically based on how thoughtful the replies are.",
+          "url_returned": true,
+          "quote_found": null
+        }
+      ]
+    }
+  ],
+  "features": [],
+  "scope_notes": [
+    "The report covers only the Courses module for the Instructor and Student roles. It excludes features, modules and workflows outside that scope.",
+    "The vendor site also describes things the report does not name: an AI Chat companion for students, Oral Assessments (Oral Defense, Oral Quizzes, Oral Exams), quiz lockdown, AI-content detection, flashcards and study-guide tools, interactives, podcasts and videos, and an AI tools section. It is unclear whether these are in the evaluated scope.",
+    "Testing used one vendor-supplied sample course. The report describes it as representative of other courses.",
+    "The report names no administrator role, and I found no administrator interface on the pages I read. The vendor site mentions LMS integration only in passing, so I recorded no integration workflow.",
+    "The web pages describe the current product. The report is dated 10/07/2026 and I did not check that the pages match that version."
+  ],
+  "reading_notes": [
+    "I used 2 searches and no page fetches. Search results supplied the page text.",
+    "The report lists no features, so the features array is empty by design.",
+    "I found no help-centre or user-documentation pages. Workflow steps come from marketing pages and vendor blog posts, mainly the quiz-creation blog post, and may differ from the in-product screens.",
+    "I could not confirm the sign-in and enrolment steps, so the workflows start at the first task a user does after signing in. How students join a course is not documented in what I read.",
+    "Of the five workflows, only quiz creation has a source with detailed steps. The others are put together from short descriptions on the vendor's site.",
+    "The 'Edvisor' name may be shared by other products, but all sources here are from edvisor.ai and blog.edvisor.ai.",
+    "I recorded no claims about accessibility. The vendor's home page mentions design principles for readings, and I left that out on purpose."
+  ],
+  "_source": {
+    "extraction": "edvisor-ai-v3.api.extraction.json",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "retrieved": "2026-10-26",
+    "domains": [
+      "edvisor.ai"
+    ],
+    "features_asked": [],
+    "features_named": 0,
+    "pages_returned": [
+      "https://blog.edvisor.ai/ai-assessment-tools/",
+      "https://blog.edvisor.ai/ai-study-guide-maker/",
+      "https://blog.edvisor.ai/building-smarter-classrooms-using-ai-the-right-way/",
+      "https://blog.edvisor.ai/from-scantrons-to-ai-embrace-smarter-grading/",
+      "https://blog.edvisor.ai/make-a-quiz-with-your-course-specific-ai/",
+      "https://blog.edvisor.ai/tophat-alternative/",
+      "https://blog.edvisor.ai/turnitin-alternative/",
+      "https://blog.edvisor.ai/where-to-find-best-ai-worksheet-generator/",
+      "https://edvisor.ai/",
+      "https://edvisor.ai/get-started",
+      "https://edvisor.ai/instructors",
+      "https://edvisor.ai/interactives/foundations-of-digital-literacy",
+      "https://edvisor.ai/interactives/the-efficient-frontier",
+      "https://edvisor.ai/interactives/the-reality-virtuality-continuum",
+      "https://edvisor.ai/interactives/value-effort-framework",
+      "https://edvisor.ai/pricing",
+      "https://edvisor.ai/product"
+    ],
+    "pages_fetched": [],
+    "verification": {
+      "sources": 22,
+      "url_not_returned": 0,
+      "quote_not_found": 0,
+      "quote_unchecked": 22
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "request_id": "req_011CgRaMUEh8RU7vwqCHRKNF",
+        "stop_reason": "end_turn",
+        "input_tokens": 2483,
+        "output_tokens": 5021,
+        "searches": 2,
+        "cost_usd": 0.1271
+      }
+    ],
+    "searches": 2,
+    "cost_usd": 0.1271
+  }
+}

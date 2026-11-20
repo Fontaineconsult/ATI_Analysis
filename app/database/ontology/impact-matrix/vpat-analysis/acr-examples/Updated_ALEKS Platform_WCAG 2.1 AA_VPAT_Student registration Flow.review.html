@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACR review: ALEKS Student Module Platform</title>
+<style>
+:root { --bg:#ffffff; --fg:#1b1b1b; --muted:#555; --line:#c9c9c9; --head:#eef1f6; --ok:#1e6b34; --okbg:#e3f3e7;
+  --bad:#9b1c1c; --badbg:#fbe4e4; --warn:#7a4b00; --warnbg:#fdf0d5; --link:#1a4f9c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16181c; --fg:#e8e8e8; --muted:#b0b0b0; --line:#3d424a; --head:#232830;
+  --ok:#8fd9a2; --okbg:#173322; --bad:#ffaaaa; --badbg:#3d1a1a; --warn:#f5cf85; --warnbg:#3a2c10; --link:#9cc3ff; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:24px 16px 48px; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; } h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+a { color: var(--link); }
+p.lede { color: var(--muted); margin: 0 0 16px; }
+.status { border:2px solid var(--line); border-radius:6px; padding:12px 16px; margin:16px 0; }
+.status.held { border-color: var(--bad); background: var(--badbg); } .status.graded { border-color: var(--ok); background: var(--okbg); }
+.status strong { font-size: 1.05rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0 8px; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; color: var(--muted); }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+thead th { background: var(--head); position: sticky; top: 0; }
+th[scope=row] { font-weight: 600; background: var(--head); width: 16rem; }
+td.num { text-align: right; white-space: nowrap; }
+.badge { display:inline-block; padding:1px 8px; border-radius:10px; font-weight:600; font-size:.85rem; white-space:nowrap; }
+.badge.ok { color:var(--ok); background:var(--okbg); } .badge.bad { color:var(--bad); background:var(--badbg); }
+.badge.warn { color:var(--warn); background:var(--warnbg); } .badge.muted { color:var(--muted); background:var(--head); }
+blockquote { margin: 6px 0 0; padding: 4px 10px; border-left: 3px solid var(--line); color: var(--fg); font-size: .92rem; }
+.cite, .more { color: var(--muted); font-size: .85rem; } .more { margin: 4px 0 0; }
+.filter { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin: 8px 0; }
+.filter label { display:flex; gap:6px; align-items:center; }
+input, select { font: inherit; padding: 4px 6px; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:4px; }
+tr.admission td { background: var(--warnbg); }
+ul, ol { margin: 4px 0; padding-left: 20px; }
+.src { margin: 0 0 8px; } h3 { font-size: 1rem; margin: 16px 0 4px; }
+.tablist { display:flex; flex-wrap:wrap; gap:4px; border-bottom:2px solid var(--line); margin: 16px 0 0; }
+.tablist [role=tab] { font: inherit; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-bottom:none;
+  border-radius:6px 6px 0 0; background:var(--head); color:var(--fg); cursor:pointer; margin-bottom:-2px; }
+.tablist [role=tab][aria-selected=true] { background:var(--bg); border-color:var(--fg); border-bottom:2px solid var(--bg); box-shadow: inset 0 3px 0 var(--link); }
+.tablist [role=tab]:focus-visible, .panel:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+.tablist .count { font-weight:400; color:var(--muted); font-size:.85rem; }
+.panel { padding: 8px 0 0; }
+.panel > h2 { margin-top: 8px; }
+</style>
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('tabs', (ids) => ({
+    ids,
+    active: ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0],
+    select(id) { this.active = id; history.replaceState(null, '', '#' + id); },
+    go(i) { this.select(this.ids[i]); this.$nextTick(() => document.getElementById('tab-' + this.ids[i]).focus()); },
+    move(step) { this.go((this.ids.indexOf(this.active) + step + this.ids.length) % this.ids.length); },
+  }));
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+const $ = (id) => document.getElementById(id);
+function apply() {
+  const t = $('f-table').value, r = $('f-rating').value, ty = $('f-type').value, fl = $('f-flagged').checked, q = $('f-text').value.toLowerCase();
+  let shown = 0;
+  for (const tr of document.querySelectorAll('#rows tbody tr')) {
+    const ok = (!t || tr.dataset.table === t) && (!r || tr.dataset.rating === r) && (!ty || tr.dataset.type === ty)
+      && (!fl || tr.dataset.flagged === '1') && (!q || tr.textContent.toLowerCase().includes(q));
+    tr.hidden = !ok; if (ok) shown++;
+  }
+  $('f-count').textContent = shown + ' rows shown';
+}
+for (const id of ['f-table', 'f-rating', 'f-type', 'f-flagged', 'f-text']) $(id).addEventListener('input', apply);
+apply();
+});</script>
+<script defer src="../vendor/alpinejs-3.14.9.min.js"></script>
+</head>
+<body>
+<main>
+
+<h1>ACR review: ALEKS Student Module Platform</h1>
+<p class="lede">Updated_ALEKS Platform_WCAG 2.1 AA_VPAT_Student registration Flow.pdf</p>
+<div x-data='tabs(["severity","overview","expectations","checks","context","leads","notes","rows"])'>
+<div class="tablist" role="tablist" aria-label="Review sections" @keydown.right.prevent="move(1)" @keydown.left.prevent="move(-1)" @keydown.home.prevent="go(0)" @keydown.end.prevent="go(ids.length - 1)">
+<button type="button" role="tab" id="tab-severity" aria-controls="panel-severity" :aria-selected="String(active === 'severity')" :tabindex="active === 'severity' ? 0 : -1" @click="select('severity')">Severity <span class="count">S2 draft</span></button>
+<button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" :aria-selected="String(active === 'overview')" :tabindex="active === 'overview' ? 0 : -1" @click="select('overview')" tabindex="-1">Overview</button>
+<button type="button" role="tab" id="tab-expectations" aria-controls="panel-expectations" :aria-selected="String(active === 'expectations')" :tabindex="active === 'expectations' ? 0 : -1" @click="select('expectations')" tabindex="-1">Expectations <span class="count">all met</span></button>
+<button type="button" role="tab" id="tab-checks" aria-controls="panel-checks" :aria-selected="String(active === 'checks')" :tabindex="active === 'checks' ? 0 : -1" @click="select('checks')" tabindex="-1">Report checks <span class="count">5 failed</span></button>
+<button type="button" role="tab" id="tab-context" aria-controls="panel-context" :aria-selected="String(active === 'context')" :tabindex="active === 'context' ? 0 : -1" @click="select('context')" tabindex="-1">Product context <span class="count">none</span></button>
+<button type="button" role="tab" id="tab-leads" aria-controls="panel-leads" :aria-selected="String(active === 'leads')" :tabindex="active === 'leads' ? 0 : -1" @click="select('leads')" tabindex="-1">Leads <span class="count">2</span></button>
+<button type="button" role="tab" id="tab-notes" aria-controls="panel-notes" :aria-selected="String(active === 'notes')" :tabindex="active === 'notes' ? 0 : -1" @click="select('notes')" tabindex="-1">Flags and notes <span class="count">15</span></button>
+<button type="button" role="tab" id="tab-rows" aria-controls="panel-rows" :aria-selected="String(active === 'rows')" :tabindex="active === 'rows' ? 0 : -1" @click="select('rows')" tabindex="-1">Extracted rows <span class="count">78</span></button>
+</div>
+<section class="panel" role="tabpanel" id="panel-severity" aria-labelledby="tab-severity" tabindex="0" x-show="active === 'severity'">
+<h2>Severity</h2>
+<div class="status graded"><p><strong>Draft severity S2 major.</strong> Evidence E1-.</p>
+<p>0 S3, 1 S2, 1 unrated. Breadth 0.</p>
+<p>No S2 stack reaches S3.</p><p>S2 barriers cover 1 function and group pair. At high exposure, 6 or more make the product S3.</p></div>
+
+<div class="scroll"><table><caption>WCAG failures (draft)</caption><thead><tr><th scope="col">#</th><th scope="col">Role</th><th scope="col">Disability group</th><th scope="col">Essential function</th><th scope="col">Severity</th><th scope="col">Criterion</th><th scope="col">Barrier in the ACR</th><th scope="col">Reason</th></tr></thead><tbody>
+<tr><td class="num">1</td><td>students</td><td>without vision</td><td>Register for an ALEKS student account</td><td><span class="badge warn">S2 major</span></td><td>1.3.1 Info and Relationships <span class="cite">L3.5, Supports row</span></td><td>Data tables specify SUMMARY or CAPTION. Note: For Student Registration Workflow, the screen reader is reading the radio button &quot;No, I have never used ALEKS before&quot; options twice. This is the JAWS version behavior</td><td>Screen reader reads the registration radio option twice; person can still register.</td></tr></tbody></table></div>
+<h3>Unrated (S?)</h3><div class="scroll"><table><caption>Unrated barriers</caption><thead><tr><th scope="col">#</th><th scope="col">Role</th><th scope="col">Disability group</th><th scope="col">Essential function</th><th scope="col">Severity</th><th scope="col">Criterion</th><th scope="col">Barrier in the ACR</th><th scope="col">To confirm</th></tr></thead><tbody>
+<tr><td class="num">1</td><td>students</td><td>limited vision</td><td>Complete assigned ALEKS learning and assessment activities</td><td><span class="badge muted">S? unknown</span></td><td>1.4.10 Reflow <span class="cite">L2.1</span></td><td>Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for: Vertical scrolling content at a width equivalent to 320 CSS pixels; Horizontal scrolling content at a height equivalent to 256 CSS pixels. For all the webpages (except the pages under student registration flow and student account home) the horizontal scroll bar appears for scrolling the page in the left and right direction. Page content is not reflowing when the page width is set to 320 CSS px</td><td>Whether content stays usable with two-dimensional scrolling at 320 CSS pixels on activity pages.</td></tr></tbody></table></div>
+<h3>Essential functions</h3>
+<div class="scroll"><table><caption>Essential functions</caption><thead><tr><th scope="col">Id</th><th scope="col">Function</th><th scope="col">Role</th><th scope="col">Basis</th><th scope="col">Reason</th></tr></thead><tbody>
+<tr><td>F1</td><td>Register for an ALEKS student account</td><td>students</td><td>ACR</td><td>ACR names the Student Registration Workflow as a core student process.</td></tr>
+<tr><td>F2</td><td>Complete assigned ALEKS learning and assessment activities</td><td>students</td><td>ACR</td><td>The product exists to deliver adaptive math learning and assessment to students.</td></tr>
+<tr><td>F3</td><td>Access the student account home and assigned course content</td><td>students</td><td>ACR</td><td>ACR names student account home as the entry point to coursework.</td></tr></tbody></table></div>
+<h3>Off the essential functions</h3>
+<p>10 of 12 barriers. 0 not essential, 10 unplaceable, 0 restated.</p>
+<div class="scroll"><table><caption>Barriers off the essential functions</caption><thead><tr><th scope="col">Barrier</th><th scope="col">Placement</th><th scope="col">Criterion</th><th scope="col">Barrier in the ACR</th><th scope="col">Reason</th></tr></thead><tbody>
+<tr><td>L1.1</td><td>Unplaceable</td><td>4.1.2 Name, Role, Value</td><td>The screen reader does not notify about the selected state of the buttons and dynamic changes on the page</td><td>Remark names no page, workflow or buttons affected.</td></tr>
+<tr><td>L3.1</td><td>Unplaceable</td><td>1.3.1 Info and Relationships</td><td>Headings are defined on all pages</td><td>Statement of support; no gap or location is described.</td></tr>
+<tr><td>L3.2</td><td>Unplaceable</td><td>1.3.1 Info and Relationships</td><td>User interface component labels are associated with the fields they are labeling</td><td>Statement of support; no gap or location is described.</td></tr>
+<tr><td>L3.3</td><td>Unplaceable</td><td>1.3.1 Info and Relationships</td><td>Headings are encoded with HTML heading tags</td><td>Statement of support; no gap or location is described.</td></tr>
+<tr><td>L3.4</td><td>Unplaceable</td><td>1.3.1 Info and Relationships</td><td>Table markup is used for marking up data tables, including row and column headers and table captions/summaries where appropriate</td><td>Statement of support; no gap or location is described.</td></tr>
+<tr><td>L4.1</td><td>Unplaceable</td><td>2.4.1 Bypass Blocks</td><td>Headings are defined on most of the tested pages to help users bypass repetitive buttons and access the main content</td><td>Remark does not name the pages lacking headings.</td></tr>
+<tr><td>L5.1</td><td>Unplaceable</td><td>3.3.2 Labels or Instructions</td><td>Labels or instructions are provided when content requires user input with few exceptions</td><td>Exceptions are not named or located.</td></tr>
+<tr><td>L5.2</td><td>Unplaceable</td><td>3.3.2 Labels or Instructions</td><td>Most input elements are labeled with plain text labels or aria-labels</td><td>Unlabeled inputs are not named or located.</td></tr>
+<tr><td>L6.1</td><td>Unplaceable</td><td>4.1.1 Parsing</td><td>Elements in HTML content have complete start and end tags and are properly nested. However, in some exceptions page element Id is missing or is not unique</td><td>Pages with the ID defects are not named.</td></tr>
+<tr><td>L7.1</td><td>Unplaceable</td><td>2.4.7 Focus Visible</td><td>Visible Focus indicator is displayed in most of the interactive elements</td><td>Elements lacking a focus indicator are not named.</td></tr></tbody></table></div>
+<h3>Drafting notes</h3><ul><li>No product research was available, so the functions come from the ACR remarks alone.</li><li>The ACR names only the student module, so instructor and administrator functions are not listed.</li><li>L2.1 exempts registration and account home, so only F2 pages are rated.</li><li>Rows rated Supports with no named gap or location were not rated.</li></ul>
+<p class="cite">Drafted 2026-10-26, claude-sonnet-5-5, 2 calls, $0.019, ACR only.</p>
+</section>
+<section class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0" x-show="active === 'overview'">
+<h2>Overview</h2>
+<div class="status graded" role="status"><strong>Evidence E1-.</strong> Report defect not accepted. 4 report defects. 2 leads.</div>
+<table><caption>Report facts</caption><tbody><tr><th scope="row">Product</th><td>ALEKS Student Module Platform (February 2024)</td></tr><tr><th scope="row">Edition and template</th><td>WCAG edition, VPAT 2.4</td></tr><tr><th scope="row">Standards reported</th><td>WCAG 2.0, WCAG 2.1</td></tr><tr><th scope="row">Report date / evaluation date</th><td>2024-03 / none</td></tr><tr><th scope="row">Author</th><td>Magic Software Inc. (unknown)</td></tr><tr><th scope="row">Assistive technology / browsers</th><td>JAWS 2019, JAWS 2020, Color Contrast Analyzer, ARC Toolkit / Firefox 110, Firefox 86 (64 bit)</td></tr><tr><th scope="row">Interfaces covered</th><td>ALEKS Student Module Platform (web); Student Registration Workflow; Student Account Home; Placement Assessment; Assignments; Gradebook; Sign up; Login and Logout Screens</td></tr><tr><th scope="row">Rows extracted</th><td>78; 0 pointer rows and 0 EN 301 549 rows left out</td></tr><tr><th scope="row">Extraction</th><td>two-pass, 3 calls, about $0.065</td></tr><tr><th scope="row">Rubric run</th><td>Matrix version 3, 2026-10, kind of technology: web</td></tr></tbody></table>
+</section>
+<section class="panel" role="tabpanel" id="panel-expectations" aria-labelledby="tab-expectations" tabindex="0" x-show="active === 'expectations'">
+<h2>Expectations</h2>
+<div class="scroll"><table><caption>Expectations</caption>
+<thead><tr><th scope="col">Expectation</th><th scope="col">Effect</th><th scope="col">Result</th><th scope="col">Basis</th></tr></thead><tbody>
+<tr><td>The extraction holds a WCAG Level A and AA conformance table</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>The extraction holds 50 WCAG Level A and AA rows.</td></tr>
+<tr><td>Every required criterion in the document's text is in the extraction</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>Every required criterion the document's text names is in the extraction.</td></tr>
+<tr><td>Every extraction call finished and every row was labelled</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>All 3 calls finished.</td></tr>
+<tr><td>Every WCAG Level A and AA row carries a rating the rubric can read</td><td>Blocks rating</td><td><span class="badge ok">Met</span></td><td>Every WCAG Level A and AA row is rated in a template term; 35 rows rate several parts, and the worst part stands.</td></tr>
+<tr><td>The report names the WCAG version it was evaluated against</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report names WCAG 2.1.</td></tr>
+<tr><td>The report is on a recognised VPAT edition</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report is on the WCAG edition.</td></tr>
+<tr><td>The report rates every Level A and AA criterion of the WCAG version it names</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report rates all 50 Level A and AA criteria of WCAG 2.1.</td></tr>
+<tr><td>A report that names Section 508 rates every provision of Chapters 3, 5 and 6</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>The report does not name Section 508.</td></tr>
+<tr><td>Every row is a WCAG criterion or a Section 508 provision</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>Every row is a known WCAG criterion or Section 508 provision.</td></tr>
+<tr><td>No criterion is rated twice with different ratings</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>No criterion carries two different ratings.</td></tr>
+<tr><td>Every rating is one of the template's five terms</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>Every rating is one of the five template terms.</td></tr>
+<tr><td>The conformance tables carry remarks</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>35 of 35 rated rows carry a remark.</td></tr>
+<tr><td>The document has a text layer to check the extraction against</td><td>Flag</td><td><span class="badge ok">Met</span></td><td>14 of 14 pages carry text.</td></tr>
+</tbody></table></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-checks" aria-labelledby="tab-checks" tabindex="0" x-show="active === 'checks'">
+<h2>Report checks</h2>
+<div class="scroll"><table><caption>Report checks</caption>
+<thead><tr><th scope="col">Scope</th><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Basis</th></tr></thead><tbody>
+<tr><td>Document</td><td>Reports WCAG 2.0 only (508 edition) for a web or mobile product</td><td><span class="badge ok">Passes</span></td><td>The report covers WCAG 2.0 and WCAG 2.1.</td></tr>
+<tr><td>Document</td><td>No month and year, no product version, or a different version</td><td><span class="badge ok">Passes</span></td><td>The report is dated 2024-03 for version February 2024.</td></tr>
+<tr><td>Document</td><td>Older than 24 months or the last major release</td><td><span class="badge bad">Fails</span></td><td>The evaluation is 31 months old, past the limit of 24.</td></tr>
+<tr><td>Document</td><td>No evaluation methods named</td><td><span class="badge ok">Passes</span></td><td>The report describes its evaluation methods.<blockquote>Evaluation Methods Used: WCAG 2.1 Level AA <span class="cite">page 3</span></blockquote></td></tr>
+<tr><td>Document</td><td>Tested on one browser and one screen reader only</td><td><span class="badge ok">Passes</span></td><td>The report names JAWS 2019, JAWS 2020, Color Contrast Analyzer and ARC Toolkit and Firefox 110 and Firefox 86 (64 bit).</td></tr>
+<tr><td>Document</td><td>&quot;Not Evaluated&quot; outside the AAA table, or &quot;Not Applicable&quot; without a reason</td><td><span class="badge ok">Passes</span></td><td>Every Level A and AA row carries a rating, and every Not Applicable row gives a reason.</td></tr>
+<tr><td>Document</td><td>Does not cover every interface or platform being bought</td><td><span class="badge warn">Analyst decides</span></td><td>The interfaces being bought were not given. The report covers ALEKS Student Module Platform (web), Student Registration Workflow, Student Account Home, Placement Assessment, Assignments, Gradebook, Sign up and Login and Logout Screens.</td></tr>
+<tr><td>Document</td><td>Scope carve-outs in the notes that exclude part of the product</td><td><span class="badge bad">Fails</span></td><td>The notes exclude part of the product in 3 places.<blockquote>There is a separate VPAT document for eBook content audit. <span class="cite">page 1</span></blockquote><blockquote>Components excluded from this assessment are course product content, Quick Tables, the ALEKS platform instructor experience, Calendar, Message Center, instructor added resources, Terms of Use, and Privacy. <span class="cite">page 14</span></blockquote><blockquote>The results reflect the platform when the student level accessibility setting is enabled <span class="cite">page 14</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>&quot;Partially Supports&quot; or &quot;Does Not Support&quot; without remarks</td><td><span class="badge ok">Passes</span></td><td>Every admission has a remark.</td></tr>
+<tr><td>Remarks</td><td>&quot;Supports&quot; on complex criteria without remarks that show the work</td><td><span class="badge bad">Fails</span></td><td>5 Supports rows on complex criteria give no example or method.<blockquote>• All non-text content that is presented to the user has a text alternative that serves the equivalent purpose. <span class="cite">page 5, 1.1.1</span></blockquote><blockquote>• Color alone should not be used to convey the information. <span class="cite">page 6, 1.4.1</span></blockquote><blockquote>• All functionality is operable through keyboard interactions without requiring specific timings of keystrokes. <span class="cite">page 6, 2.1.1</span></blockquote><blockquote>• Headings are defined on most of the tested pages to help users bypass repetitive buttons and access the main content. <span class="cite">page 6, 2.4.1</span></blockquote><blockquote>• Logical movement through the focusable components using only the keyboard, in an order that follows a meaningful sequence. <span class="cite">page 6, 2.4.3</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>A remark describes a failure under a &quot;Supports&quot; rating</td><td><span class="badge bad">Fails</span></td><td>5 remarks describe a result its rating does not match.<blockquote>Content, structure, and relationships are defined as follows: • Headings are defined on all pages. • User interface component labels are associated with the fields they are labeling. • Headings are encoded with HTML heading tags. • Table markup is used for marking up data tables, including row and column headers and table captions/summaries where appropriate. • Data tables specify SUMMARY or CAPTION. Note: For Student Registration Workflow, the screen reader is reading the radio button &quot;No, I have never used ALEKS before&quot; options twice. This is the JAWS version behavior. <span class="cite">page 5, 1.3.1</span></blockquote><blockquote>• Headings are defined on most of the tested pages to help users bypass repetitive buttons and access the main content. <span class="cite">page 6, 2.4.1</span></blockquote><blockquote>• Labels or instructions are provided when content requires user input with few exceptions. • Most input elements are labeled with plain text labels or aria-labels. <span class="cite">page 7, 3.3.2</span></blockquote><blockquote>• Elements in HTML content have complete start and end tags and are properly nested. However, in some exceptions page element Id is missing or is not unique. <span class="cite">page 7, 4.1.1</span></blockquote><blockquote>• Visible Focus indicator is displayed in most of the interactive elements <span class="cite">page 9, 2.4.7</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>Remarks hedge with &quot;some&quot;, &quot;most&quot; or &quot;generally&quot;</td><td><span class="badge bad">Fails</span></td><td>5 remarks hedge with some, most, generally or similar.<blockquote>• Headings are defined on most of the tested pages to help users bypass repetitive buttons and access the main content. <span class="cite">page 6, 2.4.1</span></blockquote><blockquote>• Labels or instructions are provided when content requires user input with few exceptions. • Most input elements are labeled with plain text labels or aria-labels. <span class="cite">page 7, 3.3.2</span></blockquote><blockquote>• Elements in HTML content have complete start and end tags and are properly nested. However, in some exceptions page element Id is missing or is not unique. <span class="cite">page 7, 4.1.1</span></blockquote><blockquote>Most of the UI elements in the Platform are coded in a way that has Name and Role values provided. Below are the exceptions: • The screen reader does not notify about the selected state of the buttons and dynamic changes on the page <span class="cite">page 8, 4.1.2</span></blockquote><blockquote>• Visible Focus indicator is displayed in most of the interactive elements <span class="cite">page 9, 2.4.7</span></blockquote></td></tr></tbody></table></div>
+<h3>Qualifications</h3><table><caption>Qualifications for face value</caption>
+<thead><tr><th scope="col">Qualification</th><th scope="col">Value</th><th scope="col">Basis</th></tr></thead><tbody>
+<tr><td>Age</td><td>out</td><td>Evaluated 2024-03.</td></tr>
+<tr><td>Author</td><td>vendor</td><td>The report names no author.<blockquote>Prepared by: Magic Software Inc. One Penn Plaza, 240 W 34th St 36th Floor, New York, NY 10119 <span class="cite">page 1</span></blockquote></td></tr>
+<tr><td>Remarks</td><td>lowered</td><td>1 of 2 admissions is blank, restated, generic, hedged or repeated, and 5 Supports rows on complex criteria show no work.</td></tr></tbody></table>
+</section>
+<section class="panel" role="tabpanel" id="panel-context" aria-labelledby="tab-context" tabindex="0" x-show="active === 'context'">
+<h2>Product context</h2>
+<p>No product research.</p>
+</section>
+<section class="panel" role="tabpanel" id="panel-leads" aria-labelledby="tab-leads" tabindex="0" x-show="active === 'leads'">
+<h2>Leads</h2>
+<div class="scroll"><table><caption>Admitted failures</caption>
+<thead><tr><th scope="col">Criterion</th><th scope="col">Rating</th><th scope="col">Remark</th><th scope="col">Remark type</th><th scope="col">Features named</th><th scope="col">Groups suggested</th><th scope="col">Placeable</th></tr></thead><tbody>
+<tr><td>4.1.2 Name, Role, Value <span class="cite">A, page 8</span></td><td>Partially Supports</td><td>Most of the UI elements in the Platform are coded in a way that has Name and Role values provided. Below are the exceptions: • The screen reader does not notify about the selected state of the buttons and dynamic changes on the page</td><td>bug_report</td><td>buttons; dynamic page changes</td><td>who are blind</td><td>Yes</td></tr>
+<tr><td>1.4.10 Reflow <span class="cite">AA, page 9</span></td><td>Partially Supports</td><td>• Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for: Vertical scrolling content at a width equivalent to 320 CSS pixels; Horizontal scrolling content at a height equivalent to 256 CSS pixels. For all the webpages (except the pages under student registration flow and student account home) the horizontal scroll bar appears for scrolling the page in the left and right direction. Page content is not reflowing when the page width is set to 320 CSS px.</td><td>bug_report</td><td>all webpages except student registration flow and student account home</td><td>with low vision</td><td>Yes</td></tr>
+</tbody></table></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" tabindex="0" x-show="active === 'notes'">
+<h2>Flags and notes</h2>
+<h3>Process flags</h3><ul><li>The report uses VPAT 2.4. The SFBRN process rejects templates older than VPAT 2.5.</li><li>The report uses conformance terms outside the template's five: &quot;Web: Partially Supports&quot; and &quot;Web: Supports&quot;.</li><li>The report rates 15 Level A and AA criteria Not Applicable. Check each against features the product has.</li></ul><h3>Reading notes</h3><ul><li>Product version is given only as 'February 2024' in the name field; no version number is printed.</li><li>Template is stated as VPAT Version 2.4 (WCAG Edition).</li><li>No evaluator is named; 'Prepared by' names Magic Software Inc., but the report does not call it an outside evaluator, so relationship is unknown. Contact email is at mheducation.com and the disclaimer is from McGraw Hill.</li><li>No separate evaluation date is given.</li><li>Two scope lists with different browser versions (Firefox 110 on page 1 for the Student Registration Workflow; Firefox 86 on page 2 for the product); both recorded.</li><li>Tools named (Color Contrast Analyzer, ARC Toolkit) are testing tools, not assistive technologies, but are listed since the report names them with the screen readers.</li><li>Row 1.4.10 (id 38) and Table 2 rows beyond what was sent, plus AAA rows, were not provided or were handled by rule; first pass notes say 1.4.10 begins on page 9.</li><li>Page 10 note says only WCAG 2.1 AA was audited, so AAA is not reported.</li><li>Rating text 'Web: Supports' is printed with a 'Web:' prefix.</li><li>Disclaimer on page 14 excludes instructor experience, Calendar, Message Center and course content, and disclaims interoperability with third-party LMSs.</li><li>Row ids 1-3, 8, 11-14, 20-21, 23, 31-33, 48 and others were not sent and are not labelled.</li><li>Two-pass extraction: claude-haiku-5-5 transcribed 78 rows; claude-sonnet-5-5 labelled 35; 43 Not Applicable, Not Evaluated or Level AAA rows were labelled by rule; 0 rows whose rating cell points to another section or marks a heading were left out; 0 EN 301 549 rows were left out, since the review does not use that standard.</li></ul>
+</section>
+<section class="panel" role="tabpanel" id="panel-rows" aria-labelledby="tab-rows" tabindex="0" x-show="active === 'rows'">
+<h2>Extracted rows</h2>
+<div class="filter" role="group" aria-label="Filter the rows">
+<label>Table <select id="f-table"><option value="">All</option><option>Table 1: Success Criteria, Level A</option><option>Table 2: Success Criteria, Level AA</option><option>Table 3: Success Criteria, Level AAA</option></select></label>
+<label>Rating <select id="f-rating"><option value="">All</option><option>Supports</option><option>Not Applicable</option><option>Partially Supports</option><option>Not Evaluated</option></select></label>
+<label>Remark type <select id="f-type"><option value="">All</option><option>restated</option><option>generic</option><option>bug_report</option></select></label>
+<label><input type="checkbox" id="f-flagged"> Flagged only</label>
+<label>Search <input type="search" id="f-text" placeholder="criterion or remark"></label>
+<span id="f-count" class="cite" aria-live="polite"></span>
+</div>
+<div class="scroll"><table id="rows"><caption>Extracted rows</caption>
+<thead><tr><th scope="col">Page</th><th scope="col">Table</th><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">Rating</th><th scope="col">Remark</th><th scope="col">Remark type</th><th scope="col">Flags</th></tr></thead><tbody>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>1.1.1 Non-text Content</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• All non-text content that is presented to the user has a text alternative that serves the equivalent purpose.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>1.2.1 Audio-only and Video-only (Prerecorded)</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>1.2.2 Captions (Prerecorded)</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>1.2.3 Audio Description or Media Alternative (Prerecorded)</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="1">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>1.3.1 Info and Relationships</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>Content, structure, and relationships are defined as follows: • Headings are defined on all pages. • User interface component labels are associated with the fields they are labeling. • Headings are encoded with HTML heading tags. • Table markup is used for marking up data tables, including row and column headers and table captions/summaries where appropriate. • Data tables specify SUMMARY or CAPTION. Note: For Student Registration Workflow, the screen reader is reading the radio button &quot;No, I have never used ALEKS before&quot; options twice. This is the JAWS version behavior.</td><td>bug_report</td><td>contradicts rating</td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>1.3.2 Meaningful Sequence</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Structure provided to allow logical navigation (top to bottom, left to right) and can be programmatically determined. • The sequence of elements in the Document Object Model matches a logical reading sequence.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">5</td><td>Table 1: Success Criteria, Level A</td><td>1.3.3 Sensory Characteristics</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Operating content does not rely solely on sensory characteristics of components such as shape, color, size, visual location, orientation, or sound.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>1.4.1 Use of Color</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Color alone should not be used to convey the information.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>1.4.2 Audio Control</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>2.1.1 Keyboard</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• All functionality is operable through keyboard interactions without requiring specific timings of keystrokes.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>2.1.2 No Keyboard Trap</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• All functionality is operable through keyboard interactions without requiring specific timings for individual keystrokes.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>2.1.4 Character Key Shortcuts</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>2.2.1 Timing Adjustable</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>2.2.2 Pause, Stop, Hide</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>2.3.1 Three Flashes or Below Threshold</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="1">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>2.4.1 Bypass Blocks</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Headings are defined on most of the tested pages to help users bypass repetitive buttons and access the main content.</td><td>generic</td><td>hedged, contradicts rating</td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>2.4.2 Page Titled</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Pages have a meaningful title specified in the TITLE element.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>2.4.3 Focus Order</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Logical movement through the focusable components using only the keyboard, in an order that follows a meaningful sequence.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">6</td><td>Table 1: Success Criteria, Level A</td><td>2.4.4 Link Purpose (In Context)</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>2.4.6 Headings and Labels</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Headers describe the topic or purpose of the content below them. • Labels describe the purpose of the associated field.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>2.5.1 Pointer Gestures</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>2.5.2 Pointer Cancellation</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>2.5.3 Label in Name</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Accessible names for user interface controls match with their visual labels on the tested screens.</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>2.5.4 Motion Actuation</td><td>A</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="bug_report" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>3.1.1 Language of Page</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• All pages either have lang=&quot;en-us&quot; or lang=&quot;en&quot; in the &lt;html&gt; tag.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>3.2.1 On Focus</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• When an element receives focus, it does not result in a substantial change to the page, an additional change of keyboard focus.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>3.2.2 On Input</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• When an element receives focus, it does not result in a substantial change to the page, an additional change of keyboard focus.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>3.3.1 Error Identification</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• If an input error is automatically detected, the item that is in error is identified and the error is described to the user in text.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="1">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>3.3.2 Labels or Instructions</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Labels or instructions are provided when content requires user input with few exceptions. • Most input elements are labeled with plain text labels or aria-labels.</td><td>generic</td><td>hedged, contradicts rating</td></tr>
+<tr class="" data-table="Table 1: Success Criteria, Level A" data-rating="Supports" data-type="generic" data-flagged="1">
+<td class="num">7</td><td>Table 1: Success Criteria, Level A</td><td>4.1.1 Parsing</td><td>A</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Elements in HTML content have complete start and end tags and are properly nested. However, in some exceptions page element Id is missing or is not unique.</td><td>generic</td><td>hedged, contradicts rating</td></tr>
+<tr class="admission" data-table="Table 1: Success Criteria, Level A" data-rating="Partially Supports" data-type="bug_report" data-flagged="1">
+<td class="num">8</td><td>Table 1: Success Criteria, Level A</td><td>4.1.2 Name, Role, Value</td><td>A</td>
+<td>Partially Supports<br><span class="cite">printed: Web: Partially Supports</span></td>
+<td>Most of the UI elements in the Platform are coded in a way that has Name and Role values provided. Below are the exceptions: • The screen reader does not notify about the selected state of the buttons and dynamic changes on the page</td><td>bug_report</td><td>hedged</td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>1.2.4 Captions (Live)</td><td>AA</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>1.2.5 Audio Description (Prerecorded)</td><td>AA</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>1.3.4 Orientation</td><td>AA</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>1.3.5 Identify Input Purpose</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Determined in a markup language from elements and attributes that are accessed directly by commonly available assistive technology.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.3 Contrast (Minimum)</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Large-scale text and images of large-scale text have a contrast ratio of at least 3:1 • Other text and images of text have a contrast ratio of at least 4.5:1</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.4 Resize text</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Text can be resized without assistive technology up to 200 percent without loss of content or functionality.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">8</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.5 Images of Text</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Text is used to convey information rather than images of text and any images of text have meaningful, descriptive Alt Text</td><td>restated</td><td></td></tr>
+<tr class="admission" data-table="Table 2: Success Criteria, Level AA" data-rating="Partially Supports" data-type="bug_report" data-flagged="0">
+<td class="num">9</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.10 Reflow</td><td>AA</td>
+<td>Partially Supports<br><span class="cite">printed: Web: Partially Supports</span></td>
+<td>• Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for: Vertical scrolling content at a width equivalent to 320 CSS pixels; Horizontal scrolling content at a height equivalent to 256 CSS pixels. For all the webpages (except the pages under student registration flow and student account home) the horizontal scroll bar appears for scrolling the page in the left and right direction. Page content is not reflowing when the page width is set to 320 CSS px.</td><td>bug_report</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">9</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.11 Non-text Contrast</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• The visual presentation of the User Interface Components and Graphical Objects have a contrast ratio of at least 3:1 against adjacent color(s).</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">9</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.12 Text Spacing</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• In content implemented using markup languages that support the following text style properties, no loss of content or functionality occurs by setting all of the following and by changing no other style property: • Line height (line spacing) to at least 1.5 times the font size. • Spacing following paragraphs to at least 2 times the font size. • Letter spacing (tracking) to at least 0.12 times the font size. • Word spacing to at least 0.16 times the font size.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">9</td><td>Table 2: Success Criteria, Level AA</td><td>1.4.13 Content on Hover or Focus</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Where receiving and then removing pointer hover or keyboard focus triggers additional content to become visible and then hidden for dismissible, Hover able and Persistent</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">9</td><td>Table 2: Success Criteria, Level AA</td><td>2.4.5 Multiple Ways</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• More than one way is available to locate a Web page within a set of Web pages.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="generic" data-flagged="1">
+<td class="num">9</td><td>Table 2: Success Criteria, Level AA</td><td>2.4.7 Focus Visible</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Visible Focus indicator is displayed in most of the interactive elements</td><td>generic</td><td>hedged, contradicts rating</td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">10</td><td>Table 2: Success Criteria, Level AA</td><td>3.1.2 Language of Parts</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Proper use of the lang attribute for text passages that are in a different language than that of the page.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">10</td><td>Table 2: Success Criteria, Level AA</td><td>3.2.3 Consistent Navigation</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Navigational mechanisms that are repeated on multiple Web pages within a set of Web pages occur in the same relative order each time they are repeated, unless a change is initiated by the user.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">10</td><td>Table 2: Success Criteria, Level AA</td><td>3.2.4 Consistent Identification</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Components that have the same functionality within a set of Web pages are identified consistently</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">10</td><td>Table 2: Success Criteria, Level AA</td><td>3.3.3 Error Suggestion</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• The content author may provide the description of the error, or the user agent may provide the description of the error based on technology-specific, programmatically determined information.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Not Applicable" data-type="generic" data-flagged="0">
+<td class="num">10</td><td>Table 2: Success Criteria, Level AA</td><td>3.3.4 Error Prevention (Legal, Financial, Data)</td><td>AA</td>
+<td>Not Applicable</td>
+<td>Not Applicable</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 2: Success Criteria, Level AA" data-rating="Supports" data-type="restated" data-flagged="0">
+<td class="num">10</td><td>Table 2: Success Criteria, Level AA</td><td>4.1.3 Status Messages</td><td>AA</td>
+<td>Supports<br><span class="cite">printed: Web: Supports</span></td>
+<td>• Status information needs to be populated whenever the user does any action on the web application. That information needs to be identified by assistive technology.</td><td>restated</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">10</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.6 Sign Language (Prerecorded)</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">10</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.7 Extended Audio Description (Prerecorded)</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.8 Media Alternative (Prerecorded)</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 3: Success Criteria, Level AAA</td><td>1.2.9 Audio-only (Live)</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 3: Success Criteria, Level AAA</td><td>1.3.6 Identify Purpose</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.6 Contrast (Enhanced)</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.7 Low or No Background Audio</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.8 Visual Presentation</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 3: Success Criteria, Level AAA</td><td>1.4.9 Images of Text (No Exception)</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 3: Success Criteria, Level AAA</td><td>2.1.3 Keyboard (No Exception)</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">11</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.3 No Timing</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.4 Interruptions</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.5 Re-authenticating</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 3: Success Criteria, Level AAA</td><td>2.2.6 Timeouts</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 3: Success Criteria, Level AAA</td><td>2.3.2 Three Flashes</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 3: Success Criteria, Level AAA</td><td>2.3.3 Animation from Interactions</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.8 Location</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.9 Link Purpose (Link Only)</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 3: Success Criteria, Level AAA</td><td>2.4.10 Section Headings</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">12</td><td>Table 3: Success Criteria, Level AAA</td><td>2.5.5 Target Size</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">13</td><td>Table 3: Success Criteria, Level AAA</td><td>2.5.6 Concurrent Input Mechanisms</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">13</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.3 Unusual Words</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">13</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.4 Abbreviations</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">13</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.5 Reading Level</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">13</td><td>Table 3: Success Criteria, Level AAA</td><td>3.1.6 Pronunciation</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">13</td><td>Table 3: Success Criteria, Level AAA</td><td>3.2.5 Change on Request</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">13</td><td>Table 3: Success Criteria, Level AAA</td><td>3.3.5 Help</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+<tr class="" data-table="Table 3: Success Criteria, Level AAA" data-rating="Not Evaluated" data-type="generic" data-flagged="0">
+<td class="num">13</td><td>Table 3: Success Criteria, Level AAA</td><td>3.3.6 Error Prevention (All)</td><td>AAA</td>
+<td>Not Evaluated</td>
+<td>Not Evaluated</td><td>generic</td><td></td></tr>
+</tbody></table></div>
+</section>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "id": "msg_011CgRbk8ej41PbRg2docnHu",
+  "container": null,
+  "content": [
+    {
+      "text": "{\"barriers\":[{\"id\":\"L1.1\",\"feature\":\"Welcome\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Image on Welcome page not identified; step unclear.\",\"ratings\":[]},{\"id\":\"L1.2\",\"feature\":\"Groups\",\"placement\":\"not_essential\",\"function_id\":\"\",\"placement_reason\":\"Core admin Groups page, outside every essential function.\",\"ratings\":[]},{\"id\":\"L1.3\",\"feature\":\"Removal job details\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Removal job details page not described in research.\",\"ratings\":[]},{\"id\":\"L1.4\",\"feature\":\"Attachments: View Student Roster control\",\"placement\":\"essential\",\"function_id\":\"F3\",\"placement_reason\":\"Student roster is a step of managing rosters.\",\"ratings\":[{\"group\":\"without_vision\",\"severity\":\"S2\",\"reason\":\"Control is announced with redundant, misleading text; person can still open the roster.\"}]},{\"id\":\"L1.5\",\"feature\":\"Global: Cornerstone logo link\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Global logo link; no specific function step identified.\",\"ratings\":[]},{\"id\":\"L1.6\",\"feature\":\"Test List page\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Test List page not described in research.\",\"ratings\":[]},{\"id\":\"L1.7\",\"feature\":\"Training Plan Details\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Training Plan Details page not described in research.\",\"ratings\":[]},{\"id\":\"L1.8\",\"feature\":\"Coupon Usage\",\"placement\":\"not_essential\",\"function_id\":\"\",\"placement_reason\":\"Optional e-commerce coupon report, outside every essential function.\",\"ratings\":[]},{\"id\":\"L1.9\",\"feature\":\"Certification Administration\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Certification Administration page not described in research.\",\"ratings\":[]},{\"id\":\"L1.10\",\"feature\":\"Playlists\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Playlist launching sits in F1; caution mark's step unclear.\",\"ratings\":[]},{\"id\":\"L1.11\",\"feature\":\"CSX EXE\",\"placement\":\"not_essential\",\"function_id\":\"\",\"placement_reason\":\"Optional Extended Enterprise e-commerce admin area.\",\"ratings\":[]},{\"id\":\"L1.12\",\"feature\":\"Calendar\",\"placement\":\"essential\",\"function_id\":\"F4\",\"placement_reason\":\"Events Calendar is where learners find events.\",\"ratings\":[{\"group\":\"without_vision\",\"severity\":\"S2\",\"reason\":\"Screen reader announces a decorative arrow on the calendar; extra listening effort.\"}]},{\"id\":\"L1.13\",\"feature\":\"Calendar\",\"placement\":\"essential\",\"function_id\":\"F4\",\"placement_reason\":\"Events Calendar is where learners find events.\",\"ratings\":[{\"group\":\"without_vision\",\"severity\":\"S?\",\"reason\":\"Whether the graph carries event information not available in the calendar text.\"}]}],\"notes\":[\"The ACR does not say which calendar the Calendar barriers refer to; the Events Calendar is assumed.\",\"Several pages named in the barriers are not described in the product research.\"]}",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2492,
+    "inference_geo": "global",
+    "input_tokens": 7210,
+    "iterations": [
+      {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2492,
+        "input_tokens": 7210,
+        "model": null,
+        "output_tokens": 1070,
+        "type": "message"
+      }
+    ],
+    "output_tokens": 1070,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

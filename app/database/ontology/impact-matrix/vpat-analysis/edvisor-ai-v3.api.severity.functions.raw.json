@@ -1,0 +1,47 @@
+{
+  "id": "msg_011CgRbj3aqMtYNBPW7s2WWG",
+  "container": null,
+  "content": [
+    {
+      "text": "{\"essential_functions\":[{\"id\":\"F1\",\"function\":\"Generate, configure and assign course content and assessments\",\"role\":\"employees\",\"basis\":\"research\",\"why_essential\":\"Without it there is no course content for students to use.\"},{\"id\":\"F2\",\"function\":\"Take quizzes and assignments and receive graded feedback\",\"role\":\"students\",\"basis\":\"research\",\"why_essential\":\"Assessment and grading are a core purpose of the platform.\"},{\"id\":\"F3\",\"function\":\"Create, assign and review graded assessments and student results\",\"role\":\"employees\",\"basis\":\"research\",\"why_essential\":\"Instructors set, assign and grade student work; removing it loses grading purpose.\"},{\"id\":\"F4\",\"function\":\"Read assigned course readings\",\"role\":\"students\",\"basis\":\"research\",\"why_essential\":\"Readings are the main learning content; removal changes student use.\"},{\"id\":\"F5\",\"function\":\"Post and reply in graded discussions\",\"role\":\"students\",\"basis\":\"research\",\"why_essential\":\"Graded discussions are an assessment type; removal changes the product's use.\"}],\"notes\":[\"Report covers one vendor sample course in the Courses module only.\",\"Oral assessments and AI chat are not confirmed as in evaluated scope, so they are not listed.\",\"The two leads come from Supports rows, so their remarks may be leftovers from earlier drafts.\"]}",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2292,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2292,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 2239,
+    "iterations": [
+      {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 2292,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 2292,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 2239,
+        "model": null,
+        "output_tokens": 418,
+        "type": "message"
+      }
+    ],
+    "output_tokens": 418,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

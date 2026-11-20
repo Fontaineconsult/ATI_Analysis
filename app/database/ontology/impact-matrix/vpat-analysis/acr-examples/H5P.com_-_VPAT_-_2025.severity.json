@@ -1,0 +1,256 @@
+{
+  "essential_functions": [
+    {
+      "id": "F1",
+      "function": "Author interactive content",
+      "role": "employees",
+      "basis": "acr",
+      "why_essential": "H5P.com exists to let users create interactive content such as Course Presentation."
+    },
+    {
+      "id": "F2",
+      "function": "Complete interactive activities",
+      "role": "students",
+      "basis": "acr",
+      "why_essential": "Learners work through Drag and Drop and Single Choice Set activities, the product's purpose."
+    },
+    {
+      "id": "F3",
+      "function": "View content and receive scores",
+      "role": "students",
+      "basis": "acr",
+      "why_essential": "Scores and feedback on activities are core results of interactive content."
+    },
+    {
+      "id": "F4",
+      "function": "Publish and share content",
+      "role": "employees",
+      "basis": "acr",
+      "why_essential": "Content reaches learners only after instructors publish and embed it."
+    }
+  ],
+  "barriers": [
+    {
+      "id": "L1.1",
+      "lead": 0,
+      "criterion": "1.4.4",
+      "criterionName": "Resize text",
+      "rating": "Partially Supports",
+      "text": "All our supported user agents supports zoom and all H5P content may be zoomed. Most H5P features will also work with text size changes, but there are some places where authors define the size of the text areas. Drag and drop for instance allow the author to create draggable boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow 200 %.",
+      "admittedIn": "lead",
+      "preamble": "",
+      "feature": "Drag and Drop fixed-size text boxes",
+      "placement": "essential",
+      "function_id": "F2",
+      "placement_reason": "Drag and Drop is a core learner activity.",
+      "ratings": [
+        {
+          "group": "limited_vision",
+          "severity": "S?",
+          "reason": "Whether enlarged text is clipped so the draggable box content cannot be read."
+        }
+      ]
+    },
+    {
+      "id": "L2.1",
+      "lead": 1,
+      "criterion": "1.4.12",
+      "criterionName": "Text Spacing",
+      "rating": "Partially Supports",
+      "text": "Most H5P features will work with text spacing changes, but there are some places where authors define the size of the text areas. Course Presentation for instance allows the author to create boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow much. It is possible to avoid these issues by either not using such content types or making sure boxes are big enough for the text to grow inside it.",
+      "admittedIn": "lead",
+      "preamble": "",
+      "feature": "Course Presentation fixed-size text boxes",
+      "placement": "essential",
+      "function_id": "F2",
+      "placement_reason": "Learners view Course Presentation content as an activity.",
+      "ratings": [
+        {
+          "group": "limited_vision",
+          "severity": "S?",
+          "reason": "Whether text spacing changes hide text in boxes so it cannot be read."
+        },
+        {
+          "group": "limited_language_cognitive_learning",
+          "severity": "S?",
+          "reason": "Whether text spacing changes hide text in boxes so it cannot be read."
+        }
+      ]
+    },
+    {
+      "id": "L3.1",
+      "lead": 2,
+      "criterion": "4.1.3",
+      "criterionName": "Status Messages",
+      "rating": "Partially Supports",
+      "text": "Example: We use aria-live=”polite” for the status messages informing the user about their submitted scores per H5P. We are also now adding role=”status” to this message to fully comply with this criterion.",
+      "admittedIn": "lead",
+      "preamble": "",
+      "feature": "Score status message after submission",
+      "placement": "essential",
+      "function_id": "F3",
+      "placement_reason": "Score feedback is part of viewing results.",
+      "ratings": [
+        {
+          "group": "without_vision",
+          "severity": "S?",
+          "reason": "Whether the score message is announced by screen readers without role=status."
+        }
+      ]
+    },
+    {
+      "id": "L4.1",
+      "lead": 3,
+      "criterion": "2.2.1",
+      "criterionName": "Timing Adjustable",
+      "rating": "Supports",
+      "text": "We try to avoid this type of timing altogether. Some places they are essential (ref the essential exception) like in The Chase, other places there are timers that can be toggled. In single choice set for instance in one mode the user controls when feedback on her answer is displayed and when the next question appears, in another mode the feedback is displayed for a few seconds and then the next question automatically appears. To conform with 2.2.1 the author should use the first mode without timing.",
+      "admittedIn": "supports_row",
+      "preamble": "",
+      "feature": "Single Choice Set auto-advance timing and The Chase",
+      "placement": "essential",
+      "function_id": "F2",
+      "placement_reason": "Timed activities are completed by learners.",
+      "ratings": [
+        {
+          "group": "limited_language_cognitive_learning",
+          "severity": "S2",
+          "reason": "Auto-advancing feedback shows for seconds, leaving less time to read answers."
+        },
+        {
+          "group": "limited_manipulation",
+          "severity": "S2",
+          "reason": "Auto-advancing feedback shows for seconds, leaving less time to respond to questions."
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "role": "students",
+      "group": "limited_language_cognitive_learning",
+      "essentialFunction": "Complete interactive activities",
+      "severity": "S2",
+      "barrierId": "L4.1",
+      "criterion": "2.2.1",
+      "criterionName": "Timing Adjustable",
+      "barrier": "We try to avoid this type of timing altogether. Some places they are essential (ref the essential exception) like in The Chase, other places there are timers that can be toggled. In single choice set for instance in one mode the user controls when feedback on her answer is displayed and when the next question appears, in another mode the feedback is displayed for a few seconds and then the next question automatically appears. To conform with 2.2.1 the author should use the first mode without timing.",
+      "feature": "Single Choice Set auto-advance timing and The Chase",
+      "reason": "Auto-advancing feedback shows for seconds, leaving less time to read answers.",
+      "admittedIn": "supports_row",
+      "proposed": true
+    },
+    {
+      "role": "students",
+      "group": "limited_manipulation",
+      "essentialFunction": "Complete interactive activities",
+      "severity": "S2",
+      "barrierId": "L4.1",
+      "criterion": "2.2.1",
+      "criterionName": "Timing Adjustable",
+      "barrier": "We try to avoid this type of timing altogether. Some places they are essential (ref the essential exception) like in The Chase, other places there are timers that can be toggled. In single choice set for instance in one mode the user controls when feedback on her answer is displayed and when the next question appears, in another mode the feedback is displayed for a few seconds and then the next question automatically appears. To conform with 2.2.1 the author should use the first mode without timing.",
+      "feature": "Single Choice Set auto-advance timing and The Chase",
+      "reason": "Auto-advancing feedback shows for seconds, leaving less time to respond to questions.",
+      "admittedIn": "supports_row",
+      "proposed": true
+    }
+  ],
+  "unrated": [
+    {
+      "role": "students",
+      "group": "limited_vision",
+      "essentialFunction": "Complete interactive activities",
+      "severity": "S?",
+      "barrierId": "L1.1",
+      "criterion": "1.4.4",
+      "criterionName": "Resize text",
+      "barrier": "All our supported user agents supports zoom and all H5P content may be zoomed. Most H5P features will also work with text size changes, but there are some places where authors define the size of the text areas. Drag and drop for instance allow the author to create draggable boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow 200 %.",
+      "feature": "Drag and Drop fixed-size text boxes",
+      "reason": "Whether enlarged text is clipped so the draggable box content cannot be read.",
+      "admittedIn": "lead",
+      "proposed": true
+    },
+    {
+      "role": "students",
+      "group": "limited_vision",
+      "essentialFunction": "Complete interactive activities",
+      "severity": "S?",
+      "barrierId": "L2.1",
+      "criterion": "1.4.12",
+      "criterionName": "Text Spacing",
+      "barrier": "Most H5P features will work with text spacing changes, but there are some places where authors define the size of the text areas. Course Presentation for instance allows the author to create boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow much. It is possible to avoid these issues by either not using such content types or making sure boxes are big enough for the text to grow inside it.",
+      "feature": "Course Presentation fixed-size text boxes",
+      "reason": "Whether text spacing changes hide text in boxes so it cannot be read.",
+      "admittedIn": "lead",
+      "proposed": true
+    },
+    {
+      "role": "students",
+      "group": "limited_language_cognitive_learning",
+      "essentialFunction": "Complete interactive activities",
+      "severity": "S?",
+      "barrierId": "L2.1",
+      "criterion": "1.4.12",
+      "criterionName": "Text Spacing",
+      "barrier": "Most H5P features will work with text spacing changes, but there are some places where authors define the size of the text areas. Course Presentation for instance allows the author to create boxes with texts and the size of the box has to be defined by the author. In such content types authors rarely allow for the size of the text to grow much. It is possible to avoid these issues by either not using such content types or making sure boxes are big enough for the text to grow inside it.",
+      "feature": "Course Presentation fixed-size text boxes",
+      "reason": "Whether text spacing changes hide text in boxes so it cannot be read.",
+      "admittedIn": "lead",
+      "proposed": true
+    },
+    {
+      "role": "students",
+      "group": "without_vision",
+      "essentialFunction": "View content and receive scores",
+      "severity": "S?",
+      "barrierId": "L3.1",
+      "criterion": "4.1.3",
+      "criterionName": "Status Messages",
+      "barrier": "Example: We use aria-live=”polite” for the status messages informing the user about their submitted scores per H5P. We are also now adding role=”status” to this message to fully comply with this criterion.",
+      "feature": "Score status message after submission",
+      "reason": "Whether the score message is announced by screen readers without role=status.",
+      "admittedIn": "lead",
+      "proposed": true
+    }
+  ],
+  "notes": [
+    "Functions are drawn from the ACR alone; no vendor research was available.",
+    "Step two was not requested, so no barriers are placed or rated yet.",
+    "Whether the timed mode is the default in Single Choice Set is not stated.",
+    "The Chase timing is claimed as an essential exception and was not rated separately."
+  ],
+  "problems": [],
+  "_source": {
+    "review": "H5P.com_-_VPAT_-_2025.review.json",
+    "context": null,
+    "drafted": "2026-10-26",
+    "model": "claude-sonnet-5-5",
+    "cost_usd": 0.0137,
+    "calls": [
+      {
+        "step": "functions",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRbpFdGnk4hZYuFUb1Cq",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 269,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2292,
+        "output_tokens": 310,
+        "cost_usd": 0.0041
+      },
+      {
+        "step": "place 1/1",
+        "model": "claude-sonnet-5-5",
+        "request_id": "req_011CgRbpUHmyH4mT7Sd1bSAD",
+        "effort": "medium",
+        "stop_reason": "end_turn",
+        "input_tokens": 1256,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2492,
+        "output_tokens": 660,
+        "cost_usd": 0.0096
+      }
+    ]
+  }
+}

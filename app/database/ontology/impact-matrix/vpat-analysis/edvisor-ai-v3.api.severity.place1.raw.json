@@ -1,0 +1,47 @@
+{
+  "id": "msg_011CgRbjHmNbuLCFaYAzn9kM",
+  "container": null,
+  "content": [
+    {
+      "text": "{\"barriers\":[{\"id\":\"L1.1\",\"feature\":\"Focus cursor behavior, modal containment issues under 502.3.12\",\"placement\":\"restates\",\"function_id\":\"\",\"placement_reason\":\"Points back to modal containment barrier under 502.3.12.\",\"ratings\":[]},{\"id\":\"L2.1\",\"feature\":\"Audio description track control in media player\",\"placement\":\"unplaceable\",\"function_id\":\"\",\"placement_reason\":\"Remark names no barrier or step where a gap sits.\",\"ratings\":[]}],\"notes\":[\"L1.1 refers to 502.3.12 modal containment issues, whose barrier id was not supplied.\",\"L2.1 records no defect, only that no audio description control was identified.\"]}",
+      "type": "text"
+    }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2492,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2492,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 2859,
+    "iterations": [
+      {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 2492,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 2492,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 2859,
+        "model": null,
+        "output_tokens": 230,
+        "type": "message"
+      }
+    ],
+    "output_tokens": 230,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}
