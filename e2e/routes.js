@@ -15,7 +15,6 @@ const ROUTES = [
     { name: 'dashboard: instructional materials goal view', path: p('/dashboard/instructional-materials/goal/1') },
     { name: 'dashboard: procurement goal view', path: p('/dashboard/procurement/goal/1') },
     { name: 'dashboard: reports', path: p('/dashboard/reports') },
-    { name: 'dashboard: report overview (copy report)', path: p('/dashboard/report-overview') },
     { name: 'dashboard: implementations', path: p('/dashboard/implementations') },
     { name: 'dashboard: plans', path: p('/dashboard/plans') },
     { name: 'dashboard: campus plan', path: p('/dashboard/campus-plan') },

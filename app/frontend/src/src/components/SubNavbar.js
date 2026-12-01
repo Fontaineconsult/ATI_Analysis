@@ -54,7 +54,6 @@ function SubNavbar() {
                 accent: w.accent,
             })),
             { label: 'View Reports', path: `${campusPrefix}/dashboard/reports`, base: `${campusPrefix}/dashboard/reports` },
-            { label: 'Copy Report', path: `${campusPrefix}/dashboard/report-overview` },
             { label: 'Campus Plan', path: `${campusPrefix}/dashboard/campus-plan` },
             { label: 'Settings', path: `${campusPrefix}/dashboard/settings`, base: `${campusPrefix}/dashboard/settings` },
         ];

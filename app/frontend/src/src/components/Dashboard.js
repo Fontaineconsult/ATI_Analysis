@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { Box, Heading } from '@chakra-ui/react';
 import { Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom';
-import ReportOverviewMasterContainer from './dashboard_components/report_components/ReportOverviewMasterContainer';
 import ImplementationsMasterContainer from './dashboard_components/implementation_components/ImplementationsMasterContainer';
 import SettingsMasterContainer from './dashboard_components/settings_components/SettingsMasterContainer';
 import SingleReportMasterContainer from "./dashboard_components/report_components/SingleReportMasterContainer";
@@ -34,7 +33,6 @@ function Dashboard() {
                 <Route path=":workingGroup/goal/:goalId" element={<WorkingGroupGoalsView />} />
                 <Route path=":workingGroup/goal/:goalId/:indicatorNumber" element={<WorkingGroupGoalsView />} />
 
-                <Route path="report-overview" element={<ReportOverviewMasterContainer />} />
                 {/* Approval workspace. Four segments after `reports`, where the report
                     route takes three, so the literal `approve` cannot be read as a
                     working-group slug. Listed first for readability; React Router ranks

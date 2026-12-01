@@ -14,13 +14,14 @@
   const M = window.ReviewMatrix;
   const label = (s) => s.replace(/_/g, ' ');
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const listOf = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
   const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
   const FACTORS = M.GROUPS.flatMap((g) => g.factors.map((f) => ({ ...f, group: g.id })));
   const HOLD_TEXT = Object.fromEntries(M.HOLDS.map((h) => [h.id, h.text]));
   const REQUIRES_TEXT = {
     serves_everyone_from_day_one: 'The plan serves every affected person from day one',
     best_meets_record: 'A best-meets record with market research (Section 508 E202.7)',
-    exception_record: 'A written undue burden or fundamental alteration determination by the president or a designee (28 CFR 35.204)',
+    exception_record: 'A written undue burden or fundamental alteration determination by the president or a designee (28 CFR 35.204; 45 CFR 84.88)',
     validation_at_review: 'Severity re-rated on evidence at the Veracity floor at the first TAAP review',
     accommodation_scope: 'Approval limited to the accommodation; use beyond the named person returns the product to review',
   };
@@ -62,6 +63,13 @@
         <input type="radio" name="ictKind" id="kind_${id}" value="${id}" x-model="form.ictKind">
         <label for="kind_${id}">${esc(k.label)}</label>
         <span class="desc">${esc(k.standard)}</span>
+      </div>`).join('');
+
+    $('partChoices').innerHTML = M.PRODUCT_PARTS.map((p) => `
+      <div class="choice">
+        <input type="checkbox" id="part_${p.id}" value="${p.id}" x-model="form.parts">
+        <label for="part_${p.id}">${esc(p.label)} <span class="tag">Chapter ${p.chapter}</span></label>
+        <span class="desc">${esc(cap(p.example))}.</span>
       </div>`).join('');
 
     $('floorChoices').innerHTML = M.FLOORS.map((f) => `
@@ -110,6 +118,7 @@
     group: data.group ?? 'without_vision',
     essentialFunction: data.essentialFunction ?? '',
     severity: data.severity ?? 'S2',
+    provision: data.provision ?? 'WCAG',
   });
   // The reviewer's signature survives presets and reloads, since it never changes with the review.
   const SIGNER_KEY = 'reviewTester.signer';
@@ -121,6 +130,7 @@
       // A loaded test review fixes its date, so the ACR's age does not drift. Null means today.
       reviewDate: null,
       ictKind: 'web',
+      parts: [],
       floors: [],
       answers: Object.fromEntries(FACTORS.map((f) => [f.id, { requester: null, reviewer: null }])),
       evidence: 'E0',
@@ -135,7 +145,7 @@
   }
   function formFromPreset(p) {
     const form = blankForm();
-    Object.assign(form, { product: p.product ?? '', vendor: p.vendor ?? '', unit: p.unit ?? '', ictKind: p.ictKind,
+    Object.assign(form, { product: p.product ?? '', vendor: p.vendor ?? '', unit: p.unit ?? '', ictKind: p.ictKind, parts: [...(p.parts ?? [])],
       floors: [...p.floors], evidence: p.evidence, validation: p.validation ?? 'open',
       moreAccessibleProductExists: !!p.moreAccessibleProductExists });
     Object.assign(form.acr, p.acr ?? {});
@@ -156,18 +166,23 @@
     return {
       reviewDate: form.reviewDate || undefined,
       ictKind: form.ictKind,
+      parts: M.SECTION_508_KINDS.includes(form.ictKind) ? M.PRODUCT_PARTS.filter((x) => form.parts.includes(x.id)).map((x) => x.id) : [],
       floors: M.FLOORS.filter((f) => form.floors.includes(f.id)).map((f) => f.id),
       bypasses: M.BYPASSES.filter((b) => form.floors.includes(b.id)).map((b) => b.id),
       answers,
       evidence: form.evidence,
       evidenceNote: form.evidenceNote.trim() || undefined,
       acr: { issued: form.acr.issued || undefined, lastMajorRelease: form.acr.lastMajorRelease || undefined,
-        defects: form.acr.defects.filter((id) => { const c = M.ACR_CHECKS.find((x) => x.id === id); return c && (c.scope === 'document' || form.acr.remarks === 'restated'); }),
+        defects: form.acr.defects.filter((id) => { const c = M.ACR_CHECKS.find((x) => x.id === id); return c && (!c.ict || c.ict.includes(form.ictKind)) && (c.scope === 'document' || form.acr.remarks === 'restated'); }),
         author: form.acr.author, authorName: form.acr.authorName.trim() || undefined, remarks: form.acr.remarks,
         spotCheck: form.acr.spotCheck, spotCheckNote: form.acr.spotCheckNote.trim() || undefined,
         accepted: form.acr.accepted, acceptedNote: form.acr.acceptedNote.trim() || undefined },
       validation: form.validation,
-      findings: form.findings.map(({ role, group, essentialFunction, severity }) => ({ role, group, essentialFunction, severity })),
+      // A provision is recorded for a non-web product only, and only while it still applies.
+      findings: form.findings.map(({ role, group, essentialFunction, severity, provision }) => {
+        const keep = M.SECTION_508_KINDS.includes(form.ictKind) && provision && provision !== 'WCAG';
+        return { role, group, essentialFunction, severity, ...(keep ? { provision } : {}) };
+      }),
       moreAccessibleProductExists: !!form.moreAccessibleProductExists,
       taap: { exists: !!form.taap.exists,
         meets: Object.fromEntries(M.TAAP_REQUIREMENTS.map((r) => [r.id, !!form.taap.meets[r.id]])),
@@ -181,7 +196,7 @@
     Object.assign(form, {
       product: request.product ?? '', vendor: request.vendor ?? '', unit: request.unit ?? '', requester: request.requester ?? '',
       contact: request.contact ?? '', requisition: request.requisition ?? '',
-      reviewDate: r.reviewDate ?? null, ictKind: r.ictKind ?? 'web',
+      reviewDate: r.reviewDate ?? null, ictKind: r.ictKind ?? 'web', parts: [...(r.parts ?? [])],
       floors: [...(r.floors ?? []), ...(r.bypasses ?? [])], evidence: r.evidence ?? 'E0', evidenceNote: r.evidenceNote ?? '',
       validation: r.validation ?? 'open', moreAccessibleProductExists: !!r.moreAccessibleProductExists,
     });
@@ -243,6 +258,15 @@
         { role: 'students', group: 'without_vision', essentialFunction: 'View balance', severity: 'S3' },
         { role: 'students', group: 'limited_manipulation', essentialFunction: 'View balance', severity: 'S3' },
       ] },
+    kioskTaap: { product: 'CheckIn Station', vendor: 'Example Kiosks', unit: 'Student Health Services', ictKind: 'nonweb', parts: ['software', 'hardware', 'closed'],
+      floors: ['public', 'only_route_to_service'], evidence: 'E3b',
+      req: { users: 4000, scope: 'high', required_use: 'high', criticality: 'high', publishes: 'low', frequency: 'high', contract_length: 'medium' },
+      findings: [{ role: 'students', group: 'without_vision', essentialFunction: 'Check in for an appointment', severity: 'S3', provision: '402.2' },
+        { role: 'students', group: 'limited_reach_and_strength', essentialFunction: 'Check in for an appointment', severity: 'S2', provision: '407.8' }] },
+    kioskChapter: { product: 'CheckIn Station', vendor: 'Example Kiosks', unit: 'Student Health Services', ictKind: 'nonweb', parts: ['software', 'hardware', 'closed'],
+      floors: ['public'], evidence: 'E1', acr: { ...RECENT_OUTSIDE, defects: ['missing_508_chapter'] },
+      req: { users: 4000, scope: 'high', required_use: 'high', criticality: 'high', publishes: 'low', frequency: 'high', contract_length: 'medium' },
+      findings: [] },
     accommodation: { product: 'ZoomText Fusion', vendor: 'Example AT', unit: 'Human Resources', ictKind: 'nonweb',
       floors: ['accommodation_purchase', 'known_user_or_request'], evidence: 'E0',
       req: { users: 1, scope: 'low', required_use: 'high', criticality: 'medium', publishes: 'low', frequency: 'high', contract_length: 'medium' },
@@ -285,6 +309,8 @@
       ['unknown', 'Department tool, user count unknown'],
       ['deptClean', 'Department tool, clean vendor ACR, no findings, no spot check yet'],
       ['deptDefect', 'Department tool, vendor ACR with a report defect, no methods named'],
+      ['kioskChapter', 'Health center check-in kiosk, ACR leaves out Chapter 4'],
+      ['kioskTaap', 'Health center check-in kiosk, no speech output, S3, no TAAP yet'],
       ['deptContradicted', 'Department tool, clean ACR, spot check found a barrier'],
       ['deptAdmits', 'Department tool, clean vendor ACR admits one S2 barrier'],
       ['homework', 'Homework platform, S3, no TAAP yet'],
@@ -403,6 +429,32 @@
       get sev() { return this.d ? this.d.severity.slice(0, 2) : 'S?'; },
       get tone() { return this.d ? TONE[this.d.outcome] : 'hold'; },
       get kind() { return M.ICT_KINDS[this.form.ictKind]; },
+      /** The parts block shows for a kind the Section 508 Standards govern. */
+      get partsShown() { return M.SECTION_508_KINDS.includes(this.form.ictKind); },
+      get partsMissing() { return this.partsShown && !this.form.parts.length; },
+      get s508() { return this.d?.section508 ?? null; },
+      get partsStatus() {
+        const s = this.s508;
+        if (!s) return '';
+        const chapters = s.chapters.map((c) => M.CHAPTER_NAME[c]);
+        return this.partsMissing
+          ? `No part ticked yet, so the review applies only ${listOf(chapters)}. Tick the parts the product has.`
+          : `The Section 508 review covers ${listOf(chapters)}.`;
+      },
+      /** The 508 chapters the ACR must report, for the report checks. */
+      get chaptersNeeded() {
+        const s = this.s508;
+        return s ? `This product needs the ACR's ${listOf(s.chapters.map((c) => M.CHAPTER_NAME[c]))} tables. A chapter left out or marked "Not Applicable" fails the chapter check.` : '';
+      },
+      /** The provisions a finding may name, from the parts ticked. */
+      get provisions() { return M.findingProvisions({ ictKind: this.form.ictKind, parts: this.form.parts }); },
+      /** How the analyst exercises an essential function, by part. */
+      get spotMethods() {
+        const parts = this.partsShown ? M.PRODUCT_PARTS.filter((p) => this.form.parts.includes(p.id)) : [];
+        const web = this.form.ictKind !== 'nonweb' || !parts.length ? ['Web and mobile: a screen reader and the keyboard alone, with no mouse.'] : [];
+        return [...web, ...parts.map((p) => `${p.label}: ${p.spotCheck}.`)];
+      },
+      get failuresTitle() { return this.partsShown ? 'Failures of the review standard' : 'WCAG failures'; },
       get evidence() { return evidenceById(this.form.evidence); },
       /** The level after the ACR record: E1+ when the qualifications or the spot check earn it. */
       get derived() { return this.d ? evidenceById(this.d.evidence) : this.evidence; },
@@ -419,7 +471,7 @@
       /** Findings are entered once the ACR is rated, so the ACR is read before any barrier is recorded. */
       get findingsShown() { return this.form.findings.length > 0 || this.acrRated; },
       /** The document checks, with the stale one read from the dates, and the remarks checks. */
-      get documentChecks() { return M.ACR_CHECKS.filter((c) => c.scope === 'document' && c.id !== 'stale'); },
+      get documentChecks() { return M.ACR_CHECKS.filter((c) => c.scope === 'document' && c.id !== 'stale' && (!c.ict || c.ict.includes(this.form.ictKind))); },
       get remarksChecks() { return M.ACR_CHECKS.filter((c) => c.scope === 'remarks'); },
       get staleCheck() { return M.ACR_CHECKS.find((c) => c.id === 'stale'); },
       get isStale() { return !!this.d?.veracity?.acr?.stale; },
@@ -429,12 +481,12 @@
       get remarksChecksShown() { return this.qualificationsShown && this.form.acr.remarks === 'restated'; },
       /** Acceptance is offered for a ticked defect; a stale report is not accepted. */
       get acceptanceShown() { return this.reportChecksShown && this.hasDefect; },
-      get findingsNote() { return 'Record WCAG failures once you have rated the ACR.'; },
+      get findingsNote() { return this.partsShown ? 'Record failures once you have rated the ACR.' : 'Record WCAG failures once you have rated the ACR.'; },
       /** What an empty failure list says about the product, as the review stands. */
       get noFailuresFlag() {
         if (!this.d) return '';
-        if (this.d.evidence === 'E0') return 'No WCAG failure recorded and no evidence on file. The review cannot rate Severity and holds for evidence.';
-        return `No WCAG failure recorded. As it stands, the review reads the ${this.d.evidence} evidence as showing no barrier on any essential function, severity S0, and grades the product on that. Add a row for each failure the evidence shows.`;
+        if (this.d.evidence === 'E0') return (this.partsShown ? 'No failure' : 'No WCAG failure') + ' recorded and no evidence on file. The review cannot rate Severity and holds for evidence.';
+        return `${this.partsShown ? 'No failure' : 'No WCAG failure'} recorded. As it stands, the review reads the ${this.d.evidence} evidence as showing no barrier on any essential function, severity S0, and grades the product on that. Add a row for each failure the evidence shows.`;
       },
       /** The spot check applies to a clean ACR only, so its fieldset shows for one. */
       get spotCheckApplies() { return !!this.d?.veracity?.acr?.clean; },
@@ -1026,7 +1078,7 @@
     const weightRows = M.GROUPS.flatMap((g) => g.factors).filter((f) => !f.numeric)
       .map((f) => [cap(label(f.id)), '0', String(C.answerWeights[f.id]), String(2 * C.answerWeights[f.id])]);
     const WHEN = {
-      exception_claimed: `The TAAP falls below the standard, and the requester claims that equally effective access would be an undue burden or a fundamental alteration (28 CFR 35.164, 35.204).`,
+      exception_claimed: `The TAAP falls below the standard, and the requester claims that equally effective access would be an undue burden or a fundamental alteration (28 CFR 35.164, 35.204; 45 CFR 84.88).`,
       severity_unknown: 'No ACR, demonstration or testing exists.',
       answers_unknown: 'The user count is missing.',
       veracity_below_floor: 'The evidence is below the Veracity floor for this exposure, the floor binds, because the exposure is high or the risk grade rests on the vendor\'s Supports rows, and the spot check, a demonstration or ATI testing can still raise it.',
@@ -1043,6 +1095,16 @@
     return [
       '<h3>Review standard</h3>',
       '<p>Each review tests one campus-requested product against its <strong>review standard</strong>, WCAG 2.1 AA for web and mobile products or the Section 508 Standards for other software and hardware.</p>',
+      '<p><strong>Web and mobile law.</strong> ADA Title II (28 CFR 35.200) requires WCAG 2.1 AA of every campus. The HHS Section 504 rule (45 CFR 84.84) requires the same standard of a campus that receives HHS financial assistance, from May 11, 2027. HHS funding to any part of a campus brings all of the campus\'s operations under the rule (45 CFR 84.10). Each rule covers content a vendor provides under contract, and each provides the same exceptions, minimal-impact tests and undue burden defense, so the two rules give one review standard.</p>',
+      '<p><strong>Other software and hardware law.</strong> Government Code 7405 applies the Section 508 Standards. At a campus that receives HHS financial assistance, 45 CFR 84.83 also bars excluding a person with a disability from a service the campus provides through a kiosk in a health or human service program. That rule sets no technical standard, so the Section 508 Standards remain the review standard for the kiosk.</p>',
+      '<p><strong>Product with web and non-web parts.</strong> The web and mobile parts meet WCAG 2.1 AA, and the non-web parts, such as an installed client or a device, meet the Section 508 Standards. Government Code 7405 binds the non-web parts whatever the web parts are held to.</p>',
+      '<h3>Product parts</h3>',
+      `<p>The Section 508 Standards attach their technical requirements to what a product has, not to what it is called. The reviewer ticks the <strong>parts</strong> a non-web product has, and the parts select the chapters the ACR must report, the provisions a finding may name and the method of the spot check. A kiosk has software the user operates, hardware the user handles and closed functionality. For a product with web and non-web parts, the parts are the non-web parts only.</p>${ul(M.PRODUCT_PARTS.map((p) =>
+        term(p.label, `${cap(p.example)}. Chapter ${p.chapter}: ${p.provisions.map((v) => `${v.id} ${v.name}`).join('; ')}. Spot check: ${p.spotCheck}.`)))}`,
+      `<p>Two chapters bind every non-web product whatever its parts.</p>${ul(M.SECTION_508_ALWAYS.map((p) =>
+        term(p.label, `Chapter ${p.chapter}: ${p.provisions.map((v) => `${v.id} ${v.name}`).join('; ')}. ${p.provisions.map((v) => `${v.text}.`).join(' ')}`)))}`,
+      '<p><strong>Severity.</strong> A failed Section 508 provision is rated by its effect on an essential function, as a WCAG failure is. A kiosk with no speech output stops users who are blind from checking in, which is S3 whatever the provision is called.</p>',
+      '<p><strong>Contract.</strong> Chapter 6 also becomes a contract term for every non-web product: the vendor\'s support documentation lists the accessibility features in an accessible format, and its support services communicate in the ways users with disabilities need.</p>',
       '<h3>Essential function</h3>',
       `<p>An <strong>essential function</strong> is a function the product exists to provide. Registering for a class, submitting homework and paying a bill are essential functions.</p>${ul([
         term('Test', 'A function is essential when its removal would change the product\'s use or purpose. WCAG-EM 2.0 defines essential functionality by the same test.'),
@@ -1059,18 +1121,19 @@
       '<p>Severity attaches to the barrier and never to the nonconformance, because the level of the failed criterion (A or AA) does not predict the effect on users. S1, S2 and S3 match the GSA severity terms <strong>minor</strong>, <strong>major</strong> and <strong>critical</strong>. CSU procurement documents say "gap" or "issue" for a barrier.</p>',
 
       '<h3>Minimal impact</h3>',
-      `<p>A nonconformance has <strong>minimal impact</strong> only when people with disabilities can still do all four of the following with substantially equivalent timeliness, privacy, independence and ease of use (28 CFR 35.205). The rubric calls these the <strong>four minimal-impact tests</strong>.</p>${ul([
+      `<p>A nonconformance has <strong>minimal impact</strong> only when people with disabilities can still do all four of the following with substantially equivalent timeliness, privacy, independence and ease of use (28 CFR 35.205 and 45 CFR 84.89). The rubric calls these the <strong>four minimal-impact tests</strong>.</p>${ul([
         'Access the same information as people without disabilities.',
         'Engage in the same interactions as people without disabilities.',
         'Conduct the same transactions as people without disabilities.',
         'Participate in or benefit from the same services, programs and activities as people without disabilities.',
-      ])}<p><strong>Burden.</strong> The university must demonstrate that the product meets all four tests, so minimal impact rests on evidence, never on assumption.</p><p><strong>Standard.</strong> The tests come from the Title II web rule. The rubric applies them to non-web products as policy, since the Section 508 Standards have no minimal-impact clause.</p>`,
+      ])}<p><strong>Burden.</strong> The university must demonstrate that the product meets all four tests, so minimal impact rests on evidence, never on assumption.</p><p><strong>Standard.</strong> The Title II web rule and the HHS Section 504 web rule state the tests in the same words. The rubric applies them to non-web products as policy, since the Section 508 Standards have no minimal-impact clause.</p>`,
       '<h3>Finding</h3>',
-      `<p>A <strong>finding</strong> records one WCAG failure, a barrier in the product, in four fields. The failure comes from a "Partially Supports" or "Does Not Support" row of the ACR, or from a demonstration, an audit or ATI testing. No finding means the evidence shows no barrier on any essential function, severity S0.</p>${ul([
+      `<p>A <strong>finding</strong> records one failure of the review standard, a barrier in the product, in four fields, and a fifth for a non-web product. The failure comes from a "Partially Supports" or "Does Not Support" row of the ACR, or from a demonstration, an audit or ATI testing. No finding means the evidence shows no barrier on any essential function, severity S0.</p>${ul([
         term('Role', `The users the barrier affects, among them ${roles.slice(0, -1).join(', ')} and ${roles[roles.length - 1]}.`),
         term('Disability group', 'The group the barrier affects.'),
         term('Essential function', 'The function the barrier blocks or slows.'),
         term('Severity', 'Impact of the barrier on the function, from S0 (no effect) to S3 (the user cannot perform the function alone).'),
+        term('Provision', 'For a non-web product, the WCAG success criterion or the Section 508 provision the product fails, drawn from the parts ticked. The provision names the failure for the vendor and the record. It never sets severity.'),
       ])}`,
       '<p>An <strong>ACR lead</strong> is a row marked "Partially Supports" or "Does Not Support" in the vendor\'s ACR (Accessibility Conformance Report). A lead becomes a finding once its remark names the affected feature and the reviewer places that feature on an essential function. A remark in the form of the GSA issue-level supplement, which names the feature, the disability groups affected and any workaround, gives the reviewer what the finding needs.</p>',
 
@@ -1087,7 +1150,7 @@
       '<p>Product <strong>severity</strong> is the maximum impact on an essential function across the findings, raised by the two accumulation conditions below, and independent of vendor report conformance labels or the failed WCAG criterion level.</p>',
       table(['Severity', 'GSA term', 'Meaning'], M.SEVERITY.map((s) => [s.id, s.gsa ?? 'none', s.meaning])),
       '<p><strong>S?</strong> marks unknown severity, in the absence of any ACR, demonstration or testing. <strong>S3 (provisional)</strong> marks the fallback, defined under Evidence.</p>',
-      `<p>The levels sort by the four <strong>minimal-impact tests</strong> of 28 CFR 35.205, defined under Minimal impact. People with disabilities must still be able to do all four with substantially equivalent timeliness, privacy, independence and ease of use.</p>${ul([
+      `<p>The levels sort by the four <strong>minimal-impact tests</strong> of 28 CFR 35.205 and 45 CFR 84.89, defined under Minimal impact. People with disabilities must still be able to do all four with substantially equivalent timeliness, privacy, independence and ease of use.</p>${ul([
         'Access the same information.',
         'Engage in the same interactions.',
         'Conduct the same transactions.',
@@ -1114,7 +1177,7 @@
       '<p><strong>Veracity</strong> rates the reliability of the evidence behind the findings, by evidence level.</p>',
       table(['Evidence', 'What it is'], M.EVIDENCE.map((e) => [e.id, e.holds])),
       '<p>A vendor ACR has two halves with different credibility. Its <strong>admissions</strong>, the "Partially Supports" and "Does Not Support" rows, are credible at any evidence level, because a vendor has no reason to invent a barrier. Its <strong>denials</strong>, the "Supports" rows, are the vendor grading itself, and the published audits of vendor reports found about one row in five wrong. The three E1 levels grade the denials.</p>',
-      `<p>${({ 8: 'Eight', 12: 'Twelve' })[M.ACR_CHECKS.length] ?? M.ACR_CHECKS.length} <strong>report checks</strong> rate the ACR. A failed check is a <strong>report defect</strong>, and an ACR with one ranks E1-. An ACR with no report defect is <strong>clean</strong>. A barrier the product has is a finding, recorded in the Severity step and credible at any evidence level.</p><p>The document checks rate the report's front matter and scope and apply to every ACR.</p>${ul(M.ACR_CHECKS.filter((c) => c.scope === 'document').map((c) => c.text))}<p>The remarks checks rate the Remarks column and open when the remarks fall short of a bug report.</p>${ul(M.ACR_CHECKS.filter((c) => c.scope === 'remarks').map((c) => c.text))}`,
+      `<p>${({ 8: 'Eight', 12: 'Twelve', 14: 'Fourteen' })[M.ACR_CHECKS.length] ?? M.ACR_CHECKS.length} <strong>report checks</strong> rate the ACR. A failed check is a <strong>report defect</strong>, and an ACR with one ranks E1-. An ACR with no report defect is <strong>clean</strong>. A barrier the product has is a finding, recorded in the Severity step and credible at any evidence level.</p><p>The document checks rate the report's front matter and scope. The edition and chapter checks apply to the kinds of technology they name, and the rest apply to every ACR.</p>${ul(M.ACR_CHECKS.filter((c) => c.scope === 'document').map((c) => c.text))}<p>The remarks checks rate the Remarks column and open when the remarks fall short of a bug report.</p>${ul(M.ACR_CHECKS.filter((c) => c.scope === 'remarks').map((c) => c.text))}`,
       '<p>The analyst may <strong>accept</strong> an ACR with a report defect when the defect does not bear on the purchase, such as a version line one patch release behind, and records why it does not matter here. The review rates an accepted ACR like a clean one, by its qualifications and the spot check, and the determination prints the defect and the acceptance. Acceptance never cures a stale report, since the report\'s age is a fact, and never restores an ACR the spot check contradicted.</p>',
       '<p>A report marked Supports on every criterion passes the bare-Supports check only when its remarks show the work, as a remark in the form of the GSA issue-level supplement does. A perfect result is as likely to mean the evaluation was not done as that no barrier exists, so a clean all-Supports report is the case the three qualifications and the spot check below exist for.</p>',
       `<p>Three <strong>qualifications</strong> decide whether the analyst <strong>takes a clean ACR at face value</strong> (E1+) or runs the spot check first (E1). The remarks decide. A finding in an ACR should read like a bug report, with the fields of the GSA issue-level supplement, since a vendor that writes its admissions that way has done the evaluation, which is the best evidence on paper for its Supports rows. Remarks that name the feature with issues but not where it is, how it falls short or who is affected meet the floor the VPAT instructions set. They neither raise nor lower, and the ACR takes the spot check first. Remarks that are blank, restate the criterion, repeat across rows or hedge lower the ACR and open the remarks checks. The analyst reads the age and the author off the front page, and they lower the ACR only together. The analyst does not take an ACR more than a year old by the vendor's own staff at face value even with good remarks. A missing date counts as unknown and neither raises nor lowers. The age reads the evaluation date in the ACR's methods section, or the report date when the methods name none. A major release changes the first version component or carries the vendor's own major label, and an unknown release date neither raises nor lowers. An <strong>outside firm</strong> is any firm other than the vendor, and its name and method print in the determination.</p>${table(['Qualification', 'Raised', 'Lowered', 'Report defect'], [
@@ -1122,7 +1185,7 @@
         ['Author', M.ACR_QUALIFICATIONS.author.raised, M.ACR_QUALIFICATIONS.author.lowered, 'No method named (the methods report check)'],
         ['Remarks', M.ACR_QUALIFICATIONS.remarks.raised, `${M.ACR_QUALIFICATIONS.remarks.lowered}. ${M.ACR_QUALIFICATIONS.remarks.named}`, 'A blank remark on an admission, a bare Supports on a complex criterion, a remark that contradicts its rating, or hedged remarks (the remarks checks)'],
       ])}`,
-      `<p>ATI testing takes two forms. The <strong>spot check</strong> (E3a) is the analyst's own pass over the essential functions with a screen reader and the keyboard, done on top of a clean ACR. It is the cheapest independent look at the product, and it ranks with a demonstration or an audit, so it clears every floor. The <strong>full manual review</strong> (E3b) is the ATI coordinator's evaluation of the product by a named method, and it ranks highest. The spot check applies to a clean or accepted ACR, since a report defect is cured by the vendor or accepted by the analyst, not by a spot check, and the determination records the functions covered and the assistive technology used.</p>${ul([
+      `<p>ATI testing takes two forms. The <strong>spot check</strong> (E3a) is the analyst's own pass over the essential functions with a screen reader and the keyboard, or for a non-web part with the method its Product parts entry names, done on top of a clean ACR. It is the cheapest independent look at the product, and it ranks with a demonstration or an audit, so it clears every floor. The <strong>full manual review</strong> (E3b) is the ATI coordinator's evaluation of the product by a named method, and it ranks highest. The spot check applies to a clean or accepted ACR, since a report defect is cured by the vendor or accepted by the analyst, not by a spot check, and the determination records the functions covered and the assistive technology used.</p>${ul([
         term('Agrees', `${M.ACR_QUALIFICATIONS.spotCheck.agrees}.`),
         term('Contradicts', `${M.ACR_QUALIFICATIONS.spotCheck.contradicts}, and the analyst records the barriers found as findings.`),
       ])}`,
@@ -1240,7 +1303,7 @@
       `<p>A <strong>TAAP</strong> (Temporary Alternate Access Plan) is the CSU's written plan for equally effective access during vendor remediation, held to the six requirements of the CSU TAAP template.</p>${ul(M.TAAP_REQUIREMENTS.map((r) => r.text))}`,
       `<p>Each TAAP includes a campus-written <strong>TAAP accessibility statement</strong>, separate from the vendor's own statement and posted ${M.TAAP_STATEMENT.postedAt}, with the following content.</p>${ul(M.TAAP_STATEMENT.includes.map((x) => x.charAt(0).toUpperCase() + x.slice(1)))}`,
       `<p>Three people sign each TAAP.</p>${ul(M.TAAP_TERMS.signers)}`,
-      `<p>The review approves a TAAP below the standard only under a written determination by the president or a designee that equally effective access would be an undue burden or a fundamental alteration (28 CFR 35.164, 35.204). The determination covers this product only, counts all university resources, and lists the support that remains for each missed requirement. High cost alone does not establish an undue burden. The exception is a defence against this one required action, never a property of the product, so the review never asks for it at intake.</p>`,
+      `<p>The review approves a TAAP below the standard only under a written determination by the president or a designee that equally effective access would be an undue burden or a fundamental alteration (28 CFR 35.164, 35.204; 45 CFR 84.88). The determination covers this product only, counts all university resources, and lists the support that remains for each missed requirement. High cost alone does not establish an undue burden. The exception is a defence against this one required action, never a property of the product, so the review never asks for it at intake.</p>`,
       `<p>A TAAP lasts ${M.TAAP_TERMS.reviewMonths} months or until contract renewal, whichever comes first, with no extension.</p>`,
       '<p>The department using the product provides TAAP-defined support on any problem report, independent of accommodation, which starts with one person\'s request. The procurement review never relies on accommodation.</p>',
 

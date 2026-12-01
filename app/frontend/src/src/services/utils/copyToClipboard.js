@@ -72,4 +72,30 @@ export async function copyRichContent({ html, plainText }) {
     throw new Error('Clipboard not available');
 }
 
+/**
+ * Plain text only. Clipboard API `writeText` in a secure context, else a hidden
+ * textarea + execCommand. Returns 'text' | 'text-legacy'; throws if both fail.
+ */
+export async function copyPlainText(text) {
+    if (window.isSecureContext && navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return 'text';
+        } catch (e) {
+            // fall through to the legacy path (e.g. the document lost focus mid-fetch)
+        }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.setAttribute('style', 'position:fixed;left:-9999px;top:0;');
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) return 'text-legacy';
+    throw new Error('Clipboard not available');
+}
+
 export default copyRichContent;

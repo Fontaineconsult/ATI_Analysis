@@ -5,6 +5,8 @@
 //   - no flex/grid/float, no border-radius/box-shadow, no <style> blocks or classes;
 //   - every interpolated value HTML-escaped; a plain-text fallback is produced alongside.
 
+import { buildIndicatorPlainText } from './indicatorReportPlainText';
+
 // Outlook-safe palette (shared look with the working-group status report).
 const NAVY = '#354A7A';
 const LINK = '#40598F';
@@ -361,118 +363,6 @@ function yseArtifactsHtml(report, origin) {
     return artifactsHtml({ notes, messages, metrics }, origin);
 }
 
-// ── plain-text fallback ─────────────────────────────────────────────────────
-function plainText(report, campus, origin) {
-    const { indicator, status, yse } = report;
-    const L = [];
-    L.push(`${indicator.composite_key} — ${indicator.success_indicator}`);
-    L.push(`Goal ${indicator.goal_number}: ${indicator.goal_name} · ${indicator.working_group} · ${(campus || '').toUpperCase()} · ${report.year}`);
-    L.push('');
-    L.push('STATUS & ADMIN REVIEW');
-    L.push(`  Maturity: ${status?.previous_status_level || '—'} -> ${status?.status_level || '—'}`);
-    const flags = [
-        yse?.priority_level ? `Priority: ${yse.priority_level}` : null,
-        yse?.worked_on_in_current_year ? 'Worked on this year' : null,
-        yse?.will_work_on_next_year ? 'Continuing next year' : null,
-        yse?.ready_for_admin_review ? 'Ready for admin review' : null,
-        yse?.documentation_status ? `Docs: ${yse.documentation_status}` : null,
-        yse?.resources_status ? `Resources: ${yse.resources_status}` : null,
-        yse?.implementation_plan_status ? `Plan: ${yse.implementation_plan_status}` : null,
-    ].filter(Boolean);
-    if (flags.length) L.push(`  ${flags.join(' · ')}`);
-    const copAccountable = [...new Set(
-        (report.implementations || [])
-            .filter((im) => !isTrue(im.retired))
-            .flatMap((im) => im.accountable_communities || [])
-    )].sort();
-    const copStakeholders = (report.community_stakeholders || []).map((c) => c.name).filter(Boolean);
-    if (copAccountable.length) L.push(`  Community of practice (accountable): ${copAccountable.join(', ')}`);
-    if (copStakeholders.length) L.push(`  Community of practice (stakeholders): ${copStakeholders.join(', ')}`);
-    const rev = [`Admin review: ${yse?.administrative_review_complete ? 'Complete' : 'Pending'}`];
-    if (yse?.administrative_review_completed_date) rev.push(yse.administrative_review_completed_date);
-    if (report.people?.admin_review_completed_by?.name) rev.push(`by ${report.people.admin_review_completed_by.name}`);
-    L.push(`  ${rev.join(' · ')}`);
-    (report.admin_review_notes || []).forEach((n) => L.push(`    • ${n.content}${n.created_by?.name ? ` — ${n.created_by.name}` : ''}`));
-    const consTxt = (report.concerns || []).filter((c) => c.status !== 'dismissed');
-    if (consTxt.length) {
-        L.push(`  Concerns (${consTxt.length}):`);
-        consTxt.forEach((c) => {
-            const outcome = c.became ? `became ${c.became.kind}: ${c.became.text}` : c.resolution;
-            L.push(`    • [${(c.status || 'open').toUpperCase()}] ${c.concern}${outcome ? ` — ${outcome}` : ''}`);
-        });
-    }
-    const recsTxt = (report.recommendations || []).filter((r) => r.status !== 'dismissed');
-    if (recsTxt.length) {
-        L.push(`  Recommendations (${recsTxt.length}):`);
-        recsTxt.forEach((r) => L.push(`    • [${(r.status || 'open').toUpperCase()}] ${r.recommendation}${r.resolution ? ` — ${r.resolution}` : ''}`));
-    }
-
-    const people = report.people?.implementers || [];
-    L.push('', `PEOPLE (${people.length})`);
-    if (people.length) people.forEach((p) => L.push(`  • ${p.name}${p.title ? ` (${p.title})` : ''}${p.email ? ` <${p.email}>` : ''}${(p.roles || []).length ? ` [${p.roles.map((r) => r.name).join(', ')}]` : ''}`));
-    else L.push('  (none)');
-
-    const artifactLines = (o, pad) => {
-        (o.documents || []).forEach((d) => L.push(`${pad}FILE ${d.name || 'Document'}${artifactHref(d, origin) ? ` — ${artifactHref(d, origin)}` : ''}${isTrue(d.depreciated) ? ' [deprecated]' : ''}`));
-        (o.webpages || []).forEach((w) => L.push(`${pad}${isTrue(w.no_longer_exists) ? 'GONE' : 'WEB'} ${w.name || w.url}${!isTrue(w.no_longer_exists) && w.url ? ` — ${w.url}` : ''}${isTrue(w.no_longer_exists) ? ' [no longer available]' : ''}`));
-        (o.notes || []).forEach((n) => L.push(`${pad}NOTE ${n.content}`));
-        (o.messages || []).forEach((m) => L.push(`${pad}MSG ${m.content || m.name}${artifactHref(m, origin) ? ` — ${artifactHref(m, origin)}` : ''}`));
-        (o.metrics || []).forEach((m) => L.push(`${pad}METRIC ${m.name}: ${m.single_value ?? '—'}`));
-    };
-
-    const impls = report.implementations || [];
-    L.push('', `IMPLEMENTATION EVIDENCE (${impls.length})`);
-    if (impls.length && impls.every((im) => im.retired)) {
-        L.push('  ⚠ ALL IMPLEMENTATIONS RETIRED — no active work addresses this indicator');
-    }
-    if (impls.length) {
-        impls.forEach((im) => {
-            const S = { 0: 'No Contribution', 1: 'Indirect Support', 2: 'Partial', 3: 'Full' };
-            const strengthTag = im.strength !== null && im.strength !== undefined ? ` [Strength ${im.strength} — ${S[im.strength] || ''}]` : '';
-            L.push(`  - [${im.type}] ${im.title}${strengthTag}${im.retired ? ` (RETIRED${im.retired_date ? ` ${im.retired_date}` : ''})` : ''}${implHref(im.type, im.unique_id, campus, origin) ? ` — ${implHref(im.type, im.unique_id, campus, origin)}` : ''}`);
-            if (im.owner?.name) L.push(`      Owner: ${im.owner.name}`);
-            const accountable = (im.accountable_communities || []).length
-                ? im.accountable_communities.join(', ')
-                : im.accountable_working_group;
-            if (accountable) L.push(`      Accountable: ${accountable}`);
-            (im.participants || []).forEach((p) => L.push(`      Team: ${p.person?.name}${p.role_handle ? ` · ${p.role_handle.replace(/^role:/, '')}` : ''}${p.note ? ` (${p.note})` : ''}`));
-            artifactLines(im, '      ');
-        });
-    } else L.push(report.indicator?.override_implementation_requirement ? '  (exempt from implementation evidence)' : '  (none)');
-
-    const ict = [
-        ...(report.assets || []).map((a) => `  Asset: ${a.title} [${a.asset_identifier}]`),
-        ...(report.interfaces || []).map((i) => `  Interface: ${i.title} [${i.interface_identifier}]`),
-        ...(report.tools || []).map((t) => `  Tool: ${t.title}${t.tool_identifier ? ` [${t.tool_identifier}]` : ''}`),
-        ...(report.vendors || []).map((v) => `  Vendor: ${v.name}${v.sales_contact_email ? ` <${v.sales_contact_email}>` : ''}`),
-    ];
-    L.push('', `ICT FOOTPRINT`);
-    L.push(ict.length ? ict.join('\n') : '  (none)');
-
-    const taaps = report.taaps || [];
-    L.push('', `TEMPORARY ALTERNATE ACCESS PLANS (${taaps.length})`);
-    if (taaps.length) taaps.forEach((t) => {
-        L.push(`  - ${t.title}${t.owner?.name ? ` — owner ${t.owner.name}` : ''}${(t.signed_by || []).length ? ` — signed ${t.signed_by.map((s) => s.name).join(', ')}` : ''}`);
-        artifactLines(t, '      ');
-    });
-    else L.push('  (none)');
-
-    const plans = report.plans || [];
-    const accs = report.accomplishments || [];
-    L.push('', `PLANS & ACCOMPLISHMENTS`);
-    if (plans.length || accs.length) {
-        plans.forEach((p) => L.push(`  Plan: ${p.name} [${p.abandoned ? 'Abandoned' : (p.plan_status || '—')}]`));
-        accs.forEach((a) => L.push(`  Accomplishment: ${a.name}`));
-    } else L.push('  (none)');
-
-    L.push('', `NOTES, MESSAGES & METRICS`);
-    const yseArts = { notes: report.notes || [], messages: report.messages || [], metrics: report.metrics || [] };
-    if (yseArts.notes.length || yseArts.messages.length || yseArts.metrics.length) artifactLines(yseArts, '  ');
-    else L.push('  (none)');
-
-    return L.join('\n');
-}
-
 /**
  * Build the copy-paste export for one single-indicator report.
  * @param {object} report  the get_indicator_report payload (as IndicatorReportView receives)
@@ -500,7 +390,7 @@ export function buildIndicatorReport(report, { origin } = {}) {
     html += heading('Notes, Messages & Metrics') + yseArtifactsHtml(report, origin);
     html += `</div>`;
 
-    return { html, plainText: plainText(report, campus, origin) };
+    return { html, plainText: buildIndicatorPlainText(report, { origin }) };
 }
 
 export default buildIndicatorReport;

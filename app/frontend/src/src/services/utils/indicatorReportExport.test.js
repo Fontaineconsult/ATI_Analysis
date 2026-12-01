@@ -108,7 +108,7 @@ describe('buildIndicatorReport — retired implementations', () => {
     });
 
     it('flags retired implementations in the plain-text export', () => {
-        expect(plainText).toContain('(RETIRED 2026-06-30)');
+        expect(plainText).toContain('RETIRED 2026-06-30');
     });
 });
 
@@ -124,13 +124,13 @@ describe('buildIndicatorReport — evidence strength', () => {
     });
 
     it('flags the strength in the plain-text export', () => {
-        expect(plainText).toContain('[Strength 2 — Partial]');
+        expect(plainText).toContain('Strength 2: Partial');
     });
 
     it('omits the strength tag for unrated links', () => {
         const { html: h2, plainText: t2 } = buildIndicatorReport(REPORT, { origin: ORIGIN });
         expect(h2).not.toContain('STRENGTH');
-        expect(t2).not.toContain('[Strength');
+        expect(t2).not.toContain('Strength ');
     });
 });
 

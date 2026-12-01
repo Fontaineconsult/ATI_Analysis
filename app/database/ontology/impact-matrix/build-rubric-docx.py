@@ -48,7 +48,7 @@ GROUNDING = {
     'Accessible Procurement Process Overview': {
         'rules': [
             ('CSU ATI Procurement Process, Step 3', 'The ATI reviewer approves or denies the acquisition on the review findings. A denial is recorded with a detailed rationale, and each campus provides a way to request reconsideration.'),
-            ('28 CFR 35.200', 'Web content and mobile apps that a public university provides, directly or through a vendor, must conform to WCAG 2.1 AA.'),
+            ('28 CFR 35.200; 45 CFR 84.84', 'Web content and mobile apps that a public university provides, directly or through a vendor, must conform to WCAG 2.1 AA. The HHS Section 504 rule sets the same standard at a campus that receives HHS financial assistance, across all of its operations.'),
             ('Section 508 Standards, E202.7 (36 CFR 1194), through Gov Code 7405', 'When no conforming product meets the need, the CSU buys the product that best meets the standard, documents why, and provides the information and functions by an alternative means.'),
             ('CSU TAAP Authoring Template, instructions', 'A TAAP is needed when barriers are "severe enough to prevent users from performing essential functions". Failures "that do not prohibit core functionality do not require this process."'),
         ],
@@ -60,11 +60,20 @@ GROUNDING = {
     },
     'Review standard': {
         'rules': [
-            ('28 CFR 35.200', 'Web content and mobile apps that a public university provides, directly or through a vendor, must conform to WCAG 2.1 AA.'),
-            ('Gov Code 7405 and 11135; Section 508 Standards (36 CFR 1194)', 'California applies the Section 508 Standards to the technology state entities buy, which sets the standard for software and hardware that is not web or mobile.'),
+            ('28 CFR 35.200; 45 CFR 84.84', 'Web content and mobile apps that a public university provides, directly or through a vendor, must conform to WCAG 2.1 AA. The HHS Section 504 rule sets the same standard at a campus that receives HHS financial assistance, across all of its operations.'),
+            ('Gov Code 7405(a); Section 508 Standards (36 CFR 1194)', 'California applies the Section 508 Standards to the technology state entities buy, which sets the standard for software and hardware that is not web or mobile.'),
         ],
         'principles': [],
-        'calibration': 'None. The kind of technology selects the standard the law names for it.',
+        'calibration': 'None. The kind of technology selects the standard the law names for it. For a product with web and non-web parts, Gov Code 7405 binds the non-web parts and the web rules bind the web and mobile parts.',
+    },
+    'Product parts': {
+        'rules': [
+            ('Gov Code 7405(a); Section 508 Standards, E204.1, E205 to E208 and Chapters 3 to 6 (36 CFR 1194)', 'California applies the Section 508 Standards to technology the CSU develops, procures, maintains or uses. The Standards scope their hardware rules (Chapter 4), software rules (Chapter 5) and support documentation rules (Chapter 6) to the ICT that has those features, and the functional performance criteria (Chapter 3) cover what the technical rules do not address.'),
+        ],
+        'principles': [
+            ("California adopts Section 508 as the state's technology standard", "Section 7405 makes the Section 508 Standards the CSU's standard for the technology it develops, procures, maintains or uses."),
+        ],
+        'calibration': "The six parts are the matrix's grouping of the Standards' provisions, chosen so a reviewer can tick what a product has. The spot check method for each part is the matrix's choice, drawn from the provisions the part brings in.",
     },
     'Essential function': {
         'rules': [
@@ -85,7 +94,7 @@ GROUNDING = {
     },
     'Minimal impact': {
         'rules': [
-            ('28 CFR 35.205', 'A nonconformance counts as compliant only when its impact is so minimal that people with disabilities still get the same information, interactions, transactions and participation, with substantially equivalent timeliness, privacy, independence and ease of use. The public entity must demonstrate it. The test measures the effect on a person, which is why severity attaches to the barrier and not to the failed criterion.'),
+            ('28 CFR 35.205; 45 CFR 84.89', 'A nonconformance counts as compliant only when its impact is so minimal that people with disabilities still get the same information, interactions, transactions and participation, with substantially equivalent timeliness, privacy, independence and ease of use. The university must demonstrate it. The test measures the effect on a person, which is why severity attaches to the barrier and not to the failed criterion.'),
         ],
         'principles': [],
         'calibration': 'The four tests are the regulation\'s. Applying them to non-web products, where the Section 508 Standards have no minimal-impact clause, is the matrix\'s choice.',
@@ -95,7 +104,7 @@ GROUNDING = {
         'principles': [
             ('The audience determines which duty governs', 'Who uses a system decides which law governs its accessibility, so a finding records the role.'),
         ],
-        'calibration': 'None. The four fields are the dimensions the law measures: who is affected, on which function, and how badly.',
+        'calibration': 'None. The four fields are the dimensions the law measures: who is affected, on which function, and how badly. The provision field on a non-web finding names the failed requirement for the record and never sets severity.',
     },
     'Exposure': {
         'rules': [
@@ -115,7 +124,7 @@ GROUNDING = {
     },
     'Severity': {
         'rules': [
-            ('28 CFR 35.205', 'The four tests define S1. A barrier that makes an essential function clearly harder to perform fails the minimal-impact test, so S2 does not conform. The university must be able to show minimal impact, so an S1 rating rests on a remark or evidence that names the function and the impact.'),
+            ('28 CFR 35.205; 45 CFR 84.89', 'The four tests define S1. A barrier that makes an essential function clearly harder to perform fails the minimal-impact test, so S2 does not conform. The university must be able to show minimal impact, so an S1 rating rests on a remark or evidence that names the function and the impact.'),
             ('CSU TAAP Authoring Template, instructions', 'Barriers "severe enough to prevent users from performing essential functions" require a TAAP, which is the S3 line.'),
             ('Section 508 Standards, E202.7 (36 CFR 1194)', 'Section 508 has no minimal-impact exception, so for non-web technology an S1 or S2 product is acceptable only when no conforming product meets the need.'),
         ],
@@ -131,7 +140,7 @@ GROUNDING = {
             ('CSU ATI Procurement Process, Step 2', 'The CSU asks for a current Accessibility Conformance Report for each interface before it buys, which is hold 1.'),
             ('CSU ATI success indicator 1.8-pro', 'Each campus has a process to validate vendors\' conformance claims, which is the loop under hold 3.'),
             ('CSU ATI Procurement Process, Step 3', 'The ATI reviewer decides on the review findings. The matrix confirms the vendor\'s claim of no barrier before an approval rests on it, and confirms the barriers found at the first TAAP review.'),
-            ('28 CFR 35.205', 'The university must be able to show that a nonconformance has minimal impact, which is why an S1 rating rests on a remark or evidence that names the function and the impact.'),
+            ('28 CFR 35.205; 45 CFR 84.89', 'The university must be able to show that a nonconformance has minimal impact, which is why an S1 rating rests on a remark or evidence that names the function and the impact.'),
             ('Section 508 Standards, E202.7.2 (36 CFR 1194); CSU TAAP Authoring Template', 'Where conforming technology is not available, access is provided by an alternative means planned in advance. The fallback applies that remedy when conformance cannot be shown.'),
         ],
         'principles': [
@@ -139,7 +148,7 @@ GROUNDING = {
             ('Report quality and product accessibility are separate measures', 'How far an ACR can be trusted and how accessible the product is are two measures, scored apart. A report with no reported failures is a warning sign.'),
             ('Program accessibility is a proactive, systemic duty', 'Access is planned before deployment, whether or not anyone has asked. Unproven conformance is treated as hiding a blocking barrier for that reason.'),
         ],
-        'calibration': 'The floor values (any evidence at low exposure, and a clean ACR taken at face value at medium and high), the two-year ACR age, the twelve ACR report checks, the one-year line of the age qualification, the author and remarks qualifications and the two forms of ATI testing, the analyst\'s spot check and the ATI coordinator\'s full manual review, are calibration, drawn from CSU practice and the published audits of vendor reports rather than a rule. The split between an ACR\'s admissions and its denials, and the reasoning that at low and medium exposure a Deny and an Alternate access required grade stand on the barriers found at any evidence level, while at high exposure every grade waits for evidence at the floor, are the matrix\'s own. Vendor self-reports understate barriers and do not invent them, so a standard computed from the findings on file is a minimum.',
+        'calibration': 'The floor values (any evidence at low exposure, and a clean ACR taken at face value at medium and high), the two-year ACR age, the fourteen ACR report checks, the one-year line of the age qualification, the author and remarks qualifications and the two forms of ATI testing, the analyst\'s spot check and the ATI coordinator\'s full manual review, are calibration, drawn from CSU practice and the published audits of vendor reports rather than a rule. The split between an ACR\'s admissions and its denials, and the reasoning that at low and medium exposure a Deny and an Alternate access required grade stand on the barriers found at any evidence level, while at high exposure every grade waits for evidence at the floor, are the matrix\'s own. Vendor self-reports understate barriers and do not invent them, so a standard computed from the findings on file is a minimum.',
     },
     'Breadth': {
         'rules': [
@@ -159,7 +168,7 @@ GROUNDING = {
             ('CSU ATI Procurement Process, Step 3; Section 508 Standards, E202.7.2 (36 CFR 1194)', 'The TAAP provides equally effective alternate access "in a timely manner, for anyone that later reports a problem accessing the product". The duty is the institution\'s and is planned before anyone asks.'),
             ('28 CFR 35.130(b)(1); 28 CFR 35.160(b)(2); 28 CFR 35.130(e); 34 CFR 104.4(b)', 'An alternative must be as effective as what others get, timely, private and usable independently, and a person may decline it.'),
             ('CSU Executive Order 1111', 'An accommodation comes from an interactive process with one person, in response to that person\'s request. TAAP support is given on the terms the plan sets, to anyone who reports a problem, and the review never relies on accommodation.'),
-            ('28 CFR 35.164 and 35.204; Section 508 Standards, E202.6', 'Only the head of the university or a designee may decide, in writing and after considering all resources available to the program, that conforming is an undue burden or a fundamental alteration. The university must still give access to the maximum extent possible. Because the decision weighs all resources of the program, the cost of one purchase on its own does not establish the burden.'),
+            ('28 CFR 35.164 and 35.204; 45 CFR 84.88; Section 508 Standards, E202.6', 'Only the head of the university or a designee may decide, in writing and after considering all resources available to the program, that conforming is an undue burden or a fundamental alteration. The university must still give access to the maximum extent possible. Because the decision weighs all resources of the program, the cost of one purchase on its own does not establish the burden.'),
         ],
         'principles': [
             ('Equally effective access', 'Accessible technology must give a person with a disability the same result, benefit or opportunity as others, not merely some alternative.'),
@@ -172,7 +181,7 @@ GROUNDING = {
     'Risk grade': {
         'rules': [
             ('CSU TAAP Authoring Template, instructions', 'A TAAP is needed only for barriers that prevent essential functions, so S0 and S1 are No alternate access required and S3 is Alternate access required at every exposure.'),
-            ('28 CFR 35.205; CSU Executive Order 1111, section IV', 'At medium or high exposure, barriers that make essential functions clearly harder to perform reach too many people for the impact to be minimal, so S2 is Alternate access required there.'),
+            ('28 CFR 35.205; 45 CFR 84.89; CSU Executive Order 1111, section IV', 'At medium or high exposure, barriers that make essential functions clearly harder to perform reach too many people for the impact to be minimal, so S2 is Alternate access required there.'),
             ('Section 508 Standards, E202.7 (36 CFR 1194)', 'For non-web technology, a high-exposure S3 approval also carries a best-meets record with market research.'),
         ],
         'principles': [
@@ -206,7 +215,7 @@ GROUNDING = {
     },
     'Final decision': {
         'rules': [
-            ('28 CFR 35.200; Gov Code 7405 and 11135', 'Web and mobile content must conform to WCAG 2.1 AA, and California applies the Section 508 Standards to the technology the CSU buys.'),
+            ('28 CFR 35.200; 45 CFR 84.84; Gov Code 7405(a)', 'Web and mobile content must conform to WCAG 2.1 AA, and California applies the Section 508 Standards to the technology the CSU buys.'),
             ('CSU ATI Procurement Process', 'The CSU buys the most accessible product that meets the business need, and the ATI reviewer approves or denies on the findings, with a recorded rationale and a reconsideration path.'),
             ('CSU Accessible Technology Initiative Policy (2024)', '"The CSU seeks to improve product accessibility through partnerships and by leveraging the procurement process."'),
             ('28 CFR 35.130(b)(1) and (b)(3); 34 CFR 104.4(b)(1)', 'A university may not give people with disabilities a less effective service, or use methods of administration that have a discriminating effect. Requiring a product some users cannot use can have that effect.'),
@@ -226,7 +235,7 @@ GROUNDING = {
             ('CSU ATI Procurement Process', 'The depth of review depends on how the product will be used (hold 2).'),
             ('CSU ATI success indicator 1.8-pro; CSU ATI Procurement Process, Step 3', 'A process to validate vendor claims, and a decision made on confirmed findings (hold 3).'),
             ('CSU TAAP Authoring Template', 'The TAAP standard a plan is held to before the remedy step resumes (hold 4).'),
-            ('28 CFR 35.164 and 35.204; Section 508 Standards, E202.6', 'The written determination belongs to the president or a designee, after considering all resources (hold 5).'),
+            ('28 CFR 35.164 and 35.204; 45 CFR 84.88; Section 508 Standards, E202.6', 'The written determination belongs to the president or a designee, after considering all resources (hold 5).'),
         ],
         'principles': [
             ('Deference is earned through a documented, individualized process', 'Each hold names who holds it and what releases it, so the record shows the review waited for a fact rather than assumed one.'),
@@ -721,7 +730,7 @@ def main():
     doc.add_paragraph()
     doc.add_paragraph().paragraph_format.space_after = Pt(0)
     doc.add_paragraph(
-        'ADA Title II and Section 508, which Government Code 7405 and 11135 apply to the CSU, require the web pages, '
+        'ADA Title II, and Section 508, which Government Code 7405 applies to the CSU, require the web pages, '
         'apps, software and hardware a campus provides to meet WCAG 2.1 AA or the Section 508 Standards. CSU '
         'policy has the campus Accessible Technology Initiative (ATI) reviewer check every technology purchase '
         'against that standard before the campus buys the product. The Chancellor\'s Office procurement process '

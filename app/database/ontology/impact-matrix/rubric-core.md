@@ -20,6 +20,55 @@ checks them under Node.
 - **Review standard.** The standard each review tests one campus-requested product against,
   WCAG 2.1 AA for web and mobile products or the Section 508 Standards for other software and
   hardware.
+  - **Web and mobile law.** ADA Title II (28 CFR 35.200) requires WCAG 2.1 AA of every campus.
+    The HHS Section 504 rule (45 CFR 84.84) requires the same standard of a campus that
+    receives HHS financial assistance, from May 11, 2027. HHS funding to any part of a campus
+    brings all of the campus's operations under the rule (45 CFR 84.10). Each rule covers
+    content a vendor provides under contract, and each provides the same exceptions,
+    minimal-impact tests and undue burden defense, so the two rules give one review standard.
+  - **Other software and hardware law.** Government Code 7405 applies the Section 508
+    Standards. At a campus that receives HHS financial assistance, 45 CFR 84.83 also bars
+    excluding a person with a disability from a service the campus provides through a kiosk
+    in a health or human service program. That rule sets no technical standard, so the Section
+    508 Standards remain the review standard for the kiosk.
+  - **Product with web and non-web parts.** The web and mobile parts meet WCAG 2.1 AA. The
+    non-web parts, such as an installed client or a device, meet the Section 508 Standards,
+    because Government Code 7405 binds them whatever the web parts are held to.
+
+### Product parts
+
+- **Product parts.** The Section 508 Standards (36 CFR 1194, Appendix C) attach their
+  technical requirements to what a product has, not to what it is called. The reviewer ticks
+  the parts a non-web product has, and the parts select three things: the 508 chapters the ACR
+  must report, the provisions a finding may name, and the method of the spot check. For a
+  product with web and non-web parts, the parts are the non-web parts only.
+  - **Software the user operates.** A desktop or installed app, or a device's or kiosk's
+    on-screen interface. Chapter 5 and E207.2: WCAG 2.0 A and AA applied to software, without
+    2.4.1, 2.4.5, 3.2.3 and 3.2.4; 502 interoperability with assistive technology through the
+    platform accessibility services; 503 user preferences and alternative user interfaces.
+  - **Creates content others read.** A document editor, course or page builder, survey or
+    email tool. 504: accessible output, preservation on conversion, PDF/UA-1 export, prompts
+    and accessible templates.
+  - **Hardware the user handles.** A printer, copier, phone, lab instrument or card reader.
+    Chapter 4: biometrics (403), preservation of accessibility information (404), standard
+    connections (406), operable parts (407), display screens (408), status indicators (409),
+    color coding (410) and audible signals (411).
+  - **Closed functionality.** A kiosk, copier panel, point-of-sale terminal or locked device
+    the user cannot attach assistive technology to. 402: usable without the user's own
+    assistive technology, speech output with private listening, volume, display characters;
+    405 privacy; 407.8 reach range for stationary parts.
+  - **Two-way voice communication.** A desk phone, softphone, call center or video meeting
+    system. 412: volume gain, hearing aid coupling, real-time text, caller identification
+    and video for sign language.
+  - **Plays video or audio.** A media player, display or conferencing device. 413 and 414
+    caption and audio description processing; 415 and 503.4 their controls.
+  - **Every non-web product.** Chapter 3, the functional performance criteria, covers any
+    function the technical requirements do not address (E204.1). Chapter 6 covers the
+    vendor's support documentation (602) and support services (603) (E208).
+- **Example.** A kiosk is software the user operates, hardware the user handles and closed
+  functionality together, so its ACR reports Chapters 3, 4, 5 and 6.
+- **Severity.** A failed Section 508 provision is rated by its effect on an essential function,
+  as a WCAG failure is. The provision names the failure. It never sets severity.
 
 ### Essential function
 
@@ -51,8 +100,8 @@ The rubric separates a failure in the product from its effect on users.
 
 - **Minimal impact.** A nonconformance has minimal impact only when people with disabilities can
   still do all four of the following with substantially equivalent timeliness, privacy,
-  independence and ease of use (28 CFR 35.205). The rubric calls these the **four
-  minimal-impact tests**.
+  independence and ease of use (28 CFR 35.205 and 45 CFR 84.89). The rubric calls these the
+  **four minimal-impact tests**.
   - Access the same information as people without disabilities.
   - Engage in the same interactions as people without disabilities.
   - Conduct the same transactions as people without disabilities.
@@ -60,14 +109,17 @@ The rubric separates a failure in the product from its effect on users.
     disabilities.
 - **Burden.** The university must demonstrate that all four tests are met, so minimal impact
   rests on evidence, never on assumption.
-- **Standard.** The tests come from the Title II web rule. The rubric applies them to non-web
+- **Standard.** The Title II web rule and the HHS Section 504 web rule state the tests in the
+  same words. The rubric applies them to non-web
   products as policy, since the Section 508 Standards have no minimal-impact clause.
 
 ### Finding
 
-- **Finding.** The record of one WCAG failure, a barrier in the product, by user **role**
-  (students, employees, applicants or the public), functional group, essential function and
-  severity. No finding means the evidence shows no barrier on any essential function, S0.
+- **Finding.** The record of one failure of the review standard, a barrier in the product, by
+  user **role** (students, employees, applicants or the public), functional group, essential
+  function and severity. For a non-web product a finding also names its **provision**, the
+  WCAG success criterion or the Section 508 provision of one of the product's parts that it
+  fails. No finding means the evidence shows no barrier on any essential function, S0.
 - **ACR lead.** A "Partially Supports" or "Does Not Support" row in the vendor's **ACR**
   (Accessibility Conformance Report, the vendor's completion of the industry VPAT template).
   A lead becomes a finding once its remark names the affected feature and the reviewer places
@@ -103,7 +155,7 @@ The rubric separates a failure in the product from its effect on users.
 A review begins when a person in a campus department, the **requester**, submits a
 requisition for a product. The review ends in one of three **final decisions**, Approve, Approve with TAAP or
 Deny. Where a fact the review needs is missing, the review pauses in a **hold**, named for
-what it waits for, until a named party supplies that fact. The nine steps below run in the
+what it waits for, until a named party supplies that fact. The ten steps below run in the
 order the reviewer takes them. Section 3 defines each term they use.
 
 ### Read the requisition
@@ -111,8 +163,10 @@ order the reviewer takes them. Section 3 defines each term they use.
 The requisition names the product, the vendor, the quantity, the requester's department
 and the intended use. The reviewer reads four things from it.
 
-- **Kind of technology.** Web and mobile, or other software and hardware. The kind selects
-  the **review standard**, because the law names a different standard for each.
+- **Kind of technology.** Web and mobile, other software and hardware, or a product with
+  both. The kind selects the **review standard**, because the law names a different standard
+  for each. For other software and hardware, the reviewer also ticks the product's **parts**,
+  which select the Section 508 chapters that apply.
 - **Exposure answers.** Who will use the product and how many, whether use is required for
   coursework, a job duty or a university service, whether the product publishes to the
   public, how often it is used and how long the contract runs.
@@ -267,9 +321,17 @@ The reviewer records the final decision in the procurement system with its reaso
 
 The department chair or manager, the dean or division vice president and the ADA
 compliance officer sign the TAAP. The reviewer files it in the campus, regional and
-systemwide repositories, and the purchase proceeds only then. The contract carries the CSU
-accessibility terms, and at medium and high Exposure a vendor roadmap with milestones, so
-that the vendor's remediation is a contractual duty.
+systemwide repositories, and the purchase proceeds only then.
+
+### Contract with the vendor
+
+The contract decides what the vendor owes the university, and the university's own duty to
+users holds whatever the contract says. The contract carries the CSU accessibility terms, and
+at medium and high Exposure a vendor roadmap with milestones, so that the vendor's
+remediation is a contractual duty. The ATI reviewer sets the terms from the final decision,
+the campus buyer puts them to the vendor and records the vendor's agreement, and the ATI
+review team holds the vendor to them until renewal. Section 9 states the contract rules and
+the five steps of the contract process.
 
 ### Keep the plan under review
 
@@ -396,7 +458,7 @@ the failed WCAG criterion level.
 | S3 | An essential function cannot be performed independently, or only with help |
 | S? | Unknown, for lack of evidence |
 
-The levels sort by the four minimal-impact tests of 28 CFR 35.205, defined under Minimal
+The levels sort by the four minimal-impact tests of 28 CFR 35.205 and 45 CFR 84.89, defined under Minimal
 impact. People with disabilities must still be able to do all four with substantially
 equivalent timeliness, privacy, independence and ease of use.
 
@@ -488,17 +550,20 @@ any rating, because a vendor has no reason to invent a barrier. Its **denials**,
 found about one row in five wrong. The three E1 levels grade the denials, and the Veracity
 floor binds the denials alone.
 
-Twelve **report checks** rate the ACR. A failed check is a **report defect**, and an ACR
+Fourteen **report checks** rate the ACR. A failed check is a **report defect**, and an ACR
 with one ranks E1- unless the analyst accepts the ACR as set out below. An ACR with no report
 defect is **clean**. A barrier the product has is a finding, recorded in the Severity step
 and credible at any evidence level.
 
-Eight **document checks** rate the report's front matter and scope, and they apply to every
-ACR.
+Ten **document checks** rate the report's front matter and scope. The first three depend on
+the kind of technology, and the rest apply to every ACR.
 
 - Reports WCAG 2.0 only (the Section 508 edition) for a web or mobile product.
+- Reports WCAG only, with no Section 508 chapter tables, for a non-web product or part. The
+  WCAG and EU editions carry no Chapter 3 to 6 tables.
+- Leaves out a Section 508 chapter the product's parts need, or marks it "Not Applicable".
 - No month and year, no product version, or a different version from the one being bought.
-- Older than the ACR maximum age in section 10, or older than the last major release.
+- Older than the ACR maximum age in section 11, or older than the last major release.
 - No evaluation methods named.
 - Tested on one browser and one screen reader only.
 - "Not Evaluated" outside the AAA table, or "Not Applicable" without a reason.
@@ -543,12 +608,12 @@ any firm other than the vendor, and its name and method print in the determinati
 
 | Qualification | Raised | Lowered | Report defect |
 |---|---|---|---|
-| Age | Evaluated within the ACR recent age in section 10, and after the product's last major release where that release is known | Evaluated more than the recent age ago | Older than the maximum age, or before the last major release (the stale report check) |
+| Age | Evaluated within the ACR recent age in section 11, and after the product's last major release where that release is known | Evaluated more than the recent age ago | Older than the maximum age, or before the last major release (the stale report check) |
 | Author | A named outside firm, with the method named | The vendor's own staff, or no author named | No method named (the methods report check) |
 | Remarks | Read like a bug report. Each "Partially Supports" and "Does Not Support" row names the page, screen, component or workflow affected, how it falls short and who is affected, and the "Supports" rows on complex criteria give an example or the method | Blank, restate the criterion, repeat the same text across rows or hedge with "some", "most" or "generally", so a barrier cannot be placed on an essential function. Remarks that name the feature but not where it is, how it falls short or who is affected neither raise nor lower, and the ACR takes the spot check first | A blank remark on an admission, a bare Supports on a complex criterion, a remark that contradicts its rating, or hedged remarks (the remarks checks) |
 
 ATI testing takes two forms. The **spot check** (E3a) is the analyst's own pass over the
-essential functions with a screen reader and the keyboard, done on top of a clean ACR, the
+essential functions with assistive technology, done on top of a clean ACR, the
 cheapest independent look at the product. It ranks with a demonstration or an audit, so it
 clears every floor. The **full manual review** (E3b) is the ATI coordinator's evaluation of
 the product by a named method, and it ranks highest. The spot check applies to a clean ACR,
@@ -556,8 +621,13 @@ since a report defect is cured by the vendor or accepted by the analyst, not by 
 and the determination
 records the functions covered and the assistive technology used.
 
-- **Agrees.** At least one essential function exercised with a screen reader and the
-  keyboard, and nothing found that the ACR does not report. The evidence is E3a, whatever
+- **Method.** A screen reader and the keyboard for web content and software. A non-web part
+  takes the method its part names: touch alone, one hand and status without sight for
+  hardware; built-in speech output through a private headset jack, tactile keys and a seated
+  reach range for closed functionality; real-time text and hearing aid coupling for two-way
+  voice; caption and audio description controls for media.
+- **Agrees.** At least one essential function exercised by the method, and nothing found that
+  the ACR does not report. The evidence is E3a, whatever
   the qualifications say, since the analyst looked at the product itself.
 - **Contradicts.** The spot check finds a barrier the ACR reports as Supports. The ACR drops
   to E1-, and the barriers found are recorded as findings.
@@ -746,7 +816,7 @@ warning = low       if W < 2
           high      if W ≥ 4
 ```
 
-Under the constants in section 10, two consequences follow.
+Under the constants in section 11, two consequences follow.
 
 - Below the minimum, `met ≤ k − 1`, so `gap ≥ 7 − k(P)` and `W ≥ 4` at every pressure. A plan
   approved under the exception always carries a high warning.
@@ -770,7 +840,35 @@ the cuts are the matrix's, with the Section508.gov risk model as the nearest pre
 template's tiers grade the plan alone and are a different measure, so the matrix never prints
 that phrase for the warning level. The sources are collected in `warning-level-research.md`.
 
-## 9. Requirements by final decision
+## 9. Contract
+
+The contract decides what the vendor owes the university for accessibility. It never decides
+what the university owes the people who use the product. The section holds the contract rules,
+the terms a final decision puts in the contract, the contract process with the vendor, and the
+open questions the process still has to settle.
+
+### Contract rules
+
+| Rule | Applies at | State | Grounds |
+|---|---|---|---|
+| Duty without a contract term | Every step | Required | `principle:duty-runs-through-contracts` |
+
+- **Duty without a contract term.** The university carries the accessibility duty for every
+  product it buys, and the vendor carries only the duties the contract assigns. Title II, the
+  Section 504 regulations and both web rules bind the university for technology it provides
+  "directly or through contractual, licensing, or other arrangements" (28 CFR 35.130(b)(1) and
+  35.200(b); 34 CFR 104.4(b)(1); 45 CFR 84.84(a)). No rule places that duty on the vendor. A
+  barrier the contract does not make the vendor's to fix therefore leaves the university with
+  the whole cost of the remedy.
+  - **What a term changes.** A contract term gives the university a claim against the vendor,
+    such as a fix by a set date or a cost the vendor bears. The term never moves the duty to
+    users off the university, because that duty runs through the contract.
+  - **Complaint resolution.** Gov Code 7405(b) requires a vendor that contracts with the CSU
+    to "agree to respond to, and resolve any complaint regarding accessibility of, its
+    products or services". The vendor's duty exists once the contract records the agreement,
+    which is why complaint resolution is a standard contract term.
+
+### Contract terms
 
 `R` marks a CSU Vendor Accessibility Roadmap requirement.
 
@@ -782,16 +880,55 @@ R = hold 4  ∨  hold 5  ∨  final_decision = Approve with TAAP
 Only S1 reaches the last line, since every No alternate access required risk grade at medium or high Exposure is S0
 or S1.
 
-- **Accommodation scope.** An approval under `A` states that it is limited to the
-  accommodation, and use of the product beyond the named person returns it to review.
-- **Standard contract terms.** Every approval carries four terms.
+- **Standard contract terms.** Every approval carries four terms, and a fifth for a non-web or
+  mixed product.
   - CSU General Provisions for IT Acquisitions, clause 45
   - Complaint resolution under Gov Code 7405(b)
   - Regular ACR updates
   - A vendor-published accessibility statement for the product
+  - For a non-web or mixed product, support documentation and support services that meet
+    Chapter 6 of the Section 508 Standards (602 and 603)
 - **Roadmap terms.** Under `R`, the approval also carries two terms.
   - Roadmap milestones in the contract
   - A vendor demonstration of progress against the milestones
+
+### Contract process
+
+The contract process runs from the final decision to renewal in five steps. Each step names
+the person who acts and the fact the step settles. The rules column collects the contract
+rules that govern the step, so a new rule enters the table at the step it governs.
+
+| Step | Who acts | What the step settles | Rules |
+|---|---|---|---|
+| 1. Set the terms | The ATI reviewer | The terms this purchase requires, read from the final decision, with the standard terms on every approval and the roadmap terms under `R` | Contract terms |
+| 2. Put the terms to the vendor | The campus buyer | The purchase order or contract sent to the vendor carries every term from step 1 | None yet |
+| 3. Record the vendor's agreement | The campus buyer | The contract or purchase order the vendor signs carries every term, and a copy is filed with the review | None yet |
+| 4. Hold the vendor to the terms | The ATI review team | The vendor meets each roadmap milestone, updates its ACR and resolves the accessibility complaints it receives, checked at each TAAP review | None yet |
+| 5. Renew | The ATI reviewer | Renewal returns the product to intake, and the vendor supplies updated accessibility documentation for the new review | None yet |
+
+The duty without a contract term applies at every step. Under a TAAP, step 4 follows the TAAP
+template's rule that the TAAP stays valid only while the vendor shows measurable progress.
+
+### Open questions
+
+Each question names the step whose rule it would become.
+
+- **Step 2, a term the vendor refuses.** What the review does when the vendor strikes or
+  rewrites a required term.
+- **Step 3, a purchase before agreement.** Whether the purchase may proceed before the signed
+  contract carries the terms.
+- **Step 4, a missed milestone outside a TAAP.** What follows when a vendor under roadmap terms
+  misses a milestone or leaves a complaint unresolved, on an Approve with no TAAP.
+- **Every step, the university's claims.** Which claims the contract gives the university
+  against the vendor, such as a warranty, remediation by a set date or indemnity. The answer
+  waits on the text of clause 45 of the CSU General Provisions for IT Acquisitions.
+
+## 10. Requirements by final decision
+
+Section 9 defines the standard contract terms, the roadmap terms and `R`.
+
+- **Accommodation scope.** An approval under `A` states that it is limited to the
+  accommodation, and use of the product beyond the named person returns it to review.
 - **Day-one service.** At high Exposure and S3, the plan serves every affected person from the
   first day of use.
 - **Best-meets record.** At high Exposure and S3 for a non-web or mixed product, a best-meets
@@ -802,7 +939,7 @@ or S1.
   unknown barriers and a support contact.
 - **Exception record.** Under a Non-Equal Alternative, the written undue
   burden or fundamental alteration determination by the president or a designee (28 CFR 35.164
-  and 35.204; Section 508 E202.6), listing the support that remains for each missed requirement.
+  and 35.204; 45 CFR 84.88; Section 508 E202.6), listing the support that remains for each missed requirement.
 - **Validation at review.** Under the fallback, and whenever the TAAP standard is
   provisional because the vendor's denials were below the Veracity floor, the first TAAP
   review re-rates Severity on evidence at the floor, which the vendor demonstration under the
@@ -821,7 +958,7 @@ or S1.
 | Hold 5 | The exception record, followed by the Approve with TAAP terms under a high warning | Open until the determination is on file |
 | Holds 1 to 3 | Submission of what the hold waits for, or the ATI review team's record that the evidence cannot be raised | Open until the documentation or the record is on file |
 
-## 10. Constants
+## 11. Constants
 
 Pilot calibration sets these values. Any change creates a new matrix version.
 

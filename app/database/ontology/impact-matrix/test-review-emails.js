@@ -32,6 +32,14 @@ const CASES = {
   deny_more_accessible: [base({ answers: answers(BIG), evidence: 'E1', acr: trusted, findings: S3, moreAccessibleProductExists: true }), ['denial_notice']],
   accommodation: [base({ bypasses: ['accommodation_purchase'] }), ['approval_notice']],
   fallback: [base({ answers: answers(BIG), evidence: 'E1', acr: { issued: monthsAgo(3), author: 'vendor', remarks: 'restated', spotCheck: 'none', defects: [] }, validation: 'unavailable' }), ['taap_request']],
+  // Section 508: a kiosk is software, hardware and closed functionality together.
+  kiosk_no_evidence: [base({ ictKind: 'nonweb', parts: ['software', 'hardware', 'closed'], answers: answers(BIG) }), ['evidence_request', 'supplier_request']],
+  kiosk_missing_chapter: [base({ ictKind: 'nonweb', parts: ['software', 'hardware', 'closed'], answers: answers(BIG), evidence: 'E1', acr: { ...trusted, defects: ['missing_508_chapter'] } }), ['supplier_correction', 'demonstration_request']],
+  kiosk_taap: [base({ ictKind: 'nonweb', parts: ['software', 'hardware', 'closed'], answers: answers(BIG), evidence: 'E3b',
+    findings: [{ role: 'public', group: 'without_vision', essentialFunction: 'Check in', severity: 'S3', provision: '402.2' }] }), ['taap_request']],
+  mixed_approve: [base({ ictKind: 'mixed', parts: ['software'], evidence: 'E1', acr: trusted }), ['approval_notice']],
+  // A 508 check left ticked on a web product does not count against its ACR.
+  web_stray_508_check: [base({ evidence: 'E1', acr: { ...trusted, defects: ['no_508_chapters'] } }), ['approval_notice']],
 };
 
 const ctx = { product: 'FormBuilder', vendor: 'Example Forms Inc.', unit: 'Facilities', requester: 'Dana', requisition: 'R-10492', signer: 'Sam Reviewer', date: '2026-10-23' };
@@ -71,6 +79,33 @@ for (const [name, [review, expected]] of Object.entries(CASES)) {
     if (!t.placeholders.includes('[Your name]')) fail(`${name}/${t.id}: no signature placeholder with blank context`);
   }
   console.log(`${name.padEnd(22)} ${d.hold ? `hold ${d.hold}` : d.outcome}  ->  ${ids.join(', ')}`);
+}
+
+// Section 508 content reaches the messages that need it.
+const textOf = (name, id) => {
+  const [review] = CASES[name];
+  const d = M.evaluate(review);
+  return E.templates(review, d, M.explain(review, d, ctx), ctx).find((t) => t.id === id)?.text ?? '';
+};
+const expectText = (name, id, needle) => { if (!textOf(name, id).includes(needle)) fail(`${name}/${id}: missing ${JSON.stringify(needle)}`); };
+const rejectText = (name, id, needle) => { if (textOf(name, id).includes(needle)) fail(`${name}/${id}: unexpected ${JSON.stringify(needle)}`); };
+expectText('kiosk_no_evidence', 'supplier_request', 'Chapter 4 (hardware)');
+expectText('kiosk_no_evidence', 'supplier_request', 'the Section 508 edition of the VPAT');
+expectText('kiosk_missing_chapter', 'supplier_correction', 'This product needs Chapter 3');
+expectText('kiosk_missing_chapter', 'demonstration_request', 'built-in speech output');
+expectText('kiosk_taap', 'full_determination', 'Section 508 402.2, speech output');
+expectText('kiosk_taap', 'full_determination', 'Chapter 5 (software)');
+expectText('mixed_approve', 'approval_notice', 'Section 508 Standards, 602 and 603');
+rejectText('approve_s0', 'approval_notice', '602 and 603');
+rejectText('hold1_no_evidence', 'supplier_request', 'Section 508 tables');
+{
+  const d = M.evaluate(CASES.web_stray_508_check[0]);
+  if (d.veracity.acr.defective) fail('web_stray_508_check: a 508 check marked a web ACR defective');
+  const k = M.evaluate(CASES.kiosk_missing_chapter[0]);
+  if (!k.veracity.acr.defective) fail('kiosk_missing_chapter: the missing chapter did not mark the ACR defective');
+  const none = M.section508({ ictKind: 'nonweb', parts: [] });
+  if (JSON.stringify(none.chapters) !== '[3,6]') fail(`section508 with no parts: expected chapters 3 and 6, got ${none.chapters}`);
+  if (M.section508({ ictKind: 'web', parts: ['hardware'] }) !== null) fail('section508: a web product has 508 coverage');
 }
 
 // Print one message in full for a read-through.

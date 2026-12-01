@@ -247,6 +247,9 @@ th { font-weight: 600; color: var(--text-2); font-size: 0.85rem; }
   border-radius: 8px;
 }
 .finding .field { margin: 0; }
+/* The provision names the failed requirement for a non-web product. It takes its own row, so
+   the four finding fields keep their width. */
+.finding .provision { grid-column: 1 / span 4; grid-row: 2; }
 .finding .field > span { font-size: 0.8rem; }
 .empty { color: var(--text-2); font-style: italic; margin: 0 0 8px; }
 
@@ -424,6 +427,7 @@ pre { background: var(--surface-2); border: 1px solid var(--line); border-radius
 }
 @media (max-width: 640px) {
   .finding { grid-template-columns: 1fr 1fr; }
+  .finding .provision { grid-column: 1 / -1; grid-row: auto; }
   /* The Definitions markup is fixed by the document build, so its wide tables scroll
      inside the body instead of being rewrapped. */
   .defs-prose { overflow-x: auto; }

@@ -1090,6 +1090,96 @@
            collect(DISTINCT {name: p.name, role: s.role, signed: toString(s.signed_date)}) AS signers
     ORDER BY t.title, t.taap_identifier
 
+- name: taap_counts
+  category: taaps
+  description: >-
+    TAAP counts per campus for one reporting cycle, from the TAAP records in the
+    graph. A TAAP counts when its effective date (or, failing that, its creation
+    date) falls between start_date and end_date. A TAAP with neither date counts in
+    the cycle its taap_in_year edge names. The 2025-2026 cycle runs 2025-07-01 to
+    2026-12-31, so the window does not follow the taap_in_year edge. "completed" counts signed TAAPs, which is the number indicator 8.10-pro
+    asks for. The rest are broken out by status and outcome. Inactive TAAPs are
+    left out. refresh_taap_metrics writes the same numbers onto each campus's
+    "Total SFBRN TAAPs" tracker.
+  mode: read
+  params: [academic_year, start_date, end_date]   # e.g. "2025-2026", "2025-07-01", "2026-12-31"
+  cypher: |
+    MATCH (c:Campus)
+    OPTIONAL MATCH (t:TAAP)-[:taap_at_campus]->(c)
+    WHERE coalesce(t.active, true)
+      AND CASE WHEN coalesce(t.effective_date, t.creation_date) IS NULL
+               THEN EXISTS { (t)-[:taap_in_year]->(:AcademicYear {name: $academic_year}) }
+               ELSE date($start_date) <= coalesce(t.effective_date, t.creation_date) <= date($end_date) END
+    WITH c, collect(t) AS ts
+    WHERE size(ts) > 0 OR EXISTS {
+      MATCH (tr:Tracking) WHERE tr.title = toUpper(c.abbreviation) + ' Total SFBRN TAAPs' }
+    RETURN c.abbreviation AS campus, $academic_year AS academic_year,
+           size([x IN ts WHERE x.taap_status = 'signed']) AS completed,
+           size([x IN ts WHERE x.taap_status = 'awaiting_signature']) AS awaiting_signature,
+           size([x IN ts WHERE x.taap_status = 'draft']) AS draft,
+           size([x IN ts WHERE x.taap_status = 'signed' AND x.outcome = 'equally_effective']) AS completed_equally_effective,
+           size([x IN ts WHERE x.taap_status = 'signed' AND x.outcome = 'non_equal_alternative']) AS completed_non_equal_alternative,
+           size([x IN ts WHERE x.taap_status = 'signed' AND x.outcome = 'referral']) AS completed_referral
+    ORDER BY campus
+
+- name: refresh_taap_metrics
+  category: taaps
+  description: >-
+    Write the taap_counts numbers onto each campus's "Total SFBRN TAAPs" tracker for
+    one reporting cycle, counted by the same date window as taap_counts. MERGEs the year's Metric by composite_key
+    (<year>_sfbrn_taaps_<campus>), links it to the Tracking and the AcademicYear, and
+    sets single_value to the completed (signed) count with the breakdown in
+    value_dict. Re-run whenever TAAPs are added or signed. A campus with no TAAP in
+    the graph gets 0 and stays out of the report, because a zero there means no
+    records, not no TAAPs.
+  mode: write
+  params: [academic_year, start_date, end_date]   # e.g. "2025-2026", "2025-07-01", "2026-12-31"
+  cypher: |
+    MATCH (ay:AcademicYear {name: $academic_year})
+    MATCH (c:Campus)
+    MATCH (tr:Tracking) WHERE tr.title = toUpper(c.abbreviation) + ' Total SFBRN TAAPs'
+      AND NOT coalesce(tr.retired, false)
+    OPTIONAL MATCH (t:TAAP)-[:taap_at_campus]->(c)
+    WHERE coalesce(t.active, true)
+      AND CASE WHEN coalesce(t.effective_date, t.creation_date) IS NULL
+               THEN EXISTS { (t)-[:taap_in_year]->(ay) }
+               ELSE date($start_date) <= coalesce(t.effective_date, t.creation_date) <= date($end_date) END
+    WITH ay, c, tr, collect(t) AS ts
+    WITH ay, c, tr, ts,
+         size([x IN ts WHERE x.taap_status = 'signed']) AS completed,
+         size([x IN ts WHERE x.taap_status <> 'signed']) AS open
+    MERGE (m:Metric {composite_key: $academic_year + '_sfbrn_taaps_' + c.abbreviation})
+    ON CREATE SET m.unique_id = replace(randomUUID(), '-', ''),
+                  m.metric_type = 'tabular',
+                  m.name = 'Total SFBRN TAAPs (' + c.abbreviation + ')'
+    MERGE (tr)-[:has_metric]->(m)
+    MERGE (m)-[:measured_in_year]->(ay)
+    SET m.single_value = toString(completed),
+        m.value_schema = 'taap-counts/1',
+        m.value_dict = apoc.convert.toJson({
+          schema: 'taap-counts/1', campus: c.abbreviation, academic_year: $academic_year,
+          as_of: toString(date()), window: {start: $start_date, end: $end_date},
+          source: 'TAAP records in the ATI graph, counted by effective date (registry query taap_counts)',
+          completed: completed,
+          by_status: {signed: completed,
+                      awaiting_signature: size([x IN ts WHERE x.taap_status = 'awaiting_signature']),
+                      draft: size([x IN ts WHERE x.taap_status = 'draft'])},
+          completed_by_outcome: {
+            equally_effective: size([x IN ts WHERE x.taap_status = 'signed' AND x.outcome = 'equally_effective']),
+            non_equal_alternative: size([x IN ts WHERE x.taap_status = 'signed' AND x.outcome = 'non_equal_alternative']),
+            referral: size([x IN ts WHERE x.taap_status = 'signed' AND x.outcome = 'referral'])},
+          taaps: [x IN ts WHERE x.taap_status = 'signed' | x.taap_identifier]}),
+        m.description = CASE WHEN size(ts) = 0
+          THEN 'The graph holds no TAAP for ' + c.name + ' in the ' + $academic_year + ' reporting cycle (' + $start_date + ' to ' + $end_date + ').'
+          ELSE toString(completed) + ' TAAPs were signed at ' + c.name + ' in the ' + $academic_year
+               + ' reporting cycle (' + $start_date + ' to ' + $end_date + '), counted from the TAAP records in the graph.'
+               + CASE WHEN open > 0 THEN ' ' + toString(open) + ' more are in draft or awaiting signature.' ELSE '' END
+          END,
+        m.measured_on = date(),
+        m.include_in_report = size(ts) > 0
+    RETURN c.abbreviation AS campus, m.single_value AS completed, open, m.include_in_report AS in_report
+    ORDER BY campus
+
 - name: taaps_due_for_review
   category: taaps
   description: >-

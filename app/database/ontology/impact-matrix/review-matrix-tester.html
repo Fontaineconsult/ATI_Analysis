@@ -114,9 +114,16 @@
       <legend class="label">The kind decides the review standard.</legend>
       <div id="kindChoices"></div>
     </fieldset>
+    <fieldset x-show="partsShown" x-cloak>
+      <legend class="label" x-text="form.ictKind === 'mixed' ? 'Non-web parts of the product' : 'Parts of the product'"></legend>
+      <p class="help explain">The Section 508 Standards attach their requirements to what a product has. Tick each part the product has, so the review applies the right chapters. A kiosk has software the user operates, hardware the user handles and closed functionality.
+        <a href="#def-product-parts" @click.prevent="showDefinition('def-product-parts')">What each part brings in</a>.</p>
+      <div id="partChoices"></div>
+    </fieldset>
     <p class="step-status" x-cloak>
       <span x-text="kind.standard"></span>. If the product cannot conform: <span x-text="kind.whenNonConforming"></span>.
     </p>
+    <p class="step-status" :class="partsMissing ? 'attention' : ''" x-show="partsShown" x-text="partsStatus" x-cloak></p>
   </section>
 
   <section class="card step" aria-labelledby="h-exposure">
@@ -215,6 +222,7 @@
       <fieldset x-show="reportChecksShown">
         <legend class="label">Report checks</legend>
         <p class="help explain">The document checks rate the report's front matter and scope, and they apply to every ACR. Tick each check the report fails. The dates above decide the stale check.</p>
+        <p class="help explain" x-show="chaptersNeeded" x-text="chaptersNeeded" x-cloak></p>
         <template x-for="c in documentChecks" :key="c.id">
           <div class="choice">
             <input type="checkbox" :id="'defect_' + c.id" :value="c.id" x-model="form.acr.defects">
@@ -259,7 +267,7 @@
         </div>
         <div class="choice">
           <input type="radio" name="acrSpot" id="acrSpot_agrees" value="agrees" x-model="form.acr.spotCheck" :disabled="form.acr.spotCheck === 'contradicts'">
-          <label for="acrSpot_agrees">Agrees: an essential function exercised with a screen reader and the keyboard, nothing found that the ACR does not report</label>
+          <label for="acrSpot_agrees">Agrees: an essential function exercised with the method below, nothing found that the ACR does not report</label>
           <span class="desc" x-show="form.acr.spotCheck === 'contradicts'">A contradicted ACR takes a full manual review or a demonstration, recorded below. A second spot check cannot restore it.</span>
         </div>
         <div class="choice">
@@ -267,6 +275,9 @@
           <label for="acrSpot_contradicts">Contradicts: a barrier found that the ACR reports as Supports</label>
           <span class="desc">Record the barriers the spot check found as findings below.</span>
         </div>
+        <ul class="help explain" aria-label="Spot check method">
+          <template x-for="m in spotMethods" :key="m"><li x-text="m"></li></template>
+        </ul>
         <label class="field" x-show="form.acr.spotCheck !== 'none'"><span>Functions covered and assistive technology used</span><input type="text" autocomplete="off" x-model="form.acr.spotCheckNote" placeholder="Book a room and cancel a booking, NVDA and keyboard"></label>
       </fieldset>
       <label class="field" x-show="raiseBy" for="raiseResult"><span x-text="raiseBy === 'spot_check' ? 'Or record a stronger step' : 'Record the result'"></span></label>
@@ -280,21 +291,24 @@
 
     <p class="step-status quiet" x-show="!findingsShown" x-text="findingsNote" x-cloak></p>
     <fieldset style="margin-top: 14px;" x-show="findingsShown" x-cloak>
-      <legend><h3 class="label">WCAG failures</h3></legend>
+      <legend><h3 class="label" x-text="failuresTitle"></h3></legend>
       <div class="help wide explain">
-        <p>Add a row for each WCAG failure the evidence shows. A failure is a "Partially Supports" or "Does Not Support" row in the ACR, or a barrier the analyst found in a demonstration, an audit or ATI testing. Each row is one finding.</p>
-        <p>Name the essential function the failure affects, the role and disability group it stops, and its severity.</p>
+        <p>Add a row for each failure of the review standard the evidence shows. A failure is a "Partially Supports" or "Does Not Support" row in the ACR, or a barrier the analyst found in a demonstration, an audit or ATI testing. Each row is one finding.</p>
+        <p>Name the essential function the failure affects, the role and disability group it stops, and its severity.<span x-show="partsShown"> For a non-web product, also name the provision it fails: a WCAG success criterion or a Section 508 requirement of one of the product's parts.</span></p>
         <p>An essential function is one the product exists to provide, such as registering for a class or submitting homework. A function counts as essential when removing it would change the product's use or purpose.</p>
         <p>An ACR the analyst takes at face value, with only minor admitted failures, needs no row.
           <a href="#def-finding" @click.prevent="showDefinition('def-finding')">What a finding records</a>.</p>
       </div>
-      <ol class="findings" aria-label="WCAG failures">
+      <ol class="findings" :aria-label="failuresTitle">
         <template id="findingRow" x-for="(f, i) in form.findings" :key="f.key">
           <li class="finding">
             <label class="field"><span>Role</span><select x-model="f.role" data-opts="role"></select></label>
             <label class="field"><span>Disability group</span><select x-model="f.group" data-opts="group"></select></label>
             <label class="field"><span>Essential function</span><input type="text" x-model="f.essentialFunction" placeholder="Submit homework"></label>
             <label class="field"><span>Severity</span><select x-model="f.severity" data-opts="severity"></select></label>
+            <label class="field provision" x-show="partsShown"><span>Provision</span><select x-model="f.provision">
+              <template x-for="v in provisions" :key="v.id"><option :value="v.id" :selected="v.id === f.provision" x-text="v.id === 'WCAG' ? v.name : v.id + ' ' + v.name"></option></template>
+            </select></label>
             <button type="button" class="btn quiet small" :aria-label="'Remove failure ' + (i + 1)" @click="removeFinding(f.key)">Remove</button>
           </li>
         </template>
@@ -316,7 +330,7 @@
         </ul>
       </div>
       <p class="step-status attention" role="status" x-show="!form.findings.length" x-text="noFailuresFlag" x-cloak></p>
-      <button type="button" class="btn" @click="addFinding()">Add a WCAG failure</button>
+      <button type="button" class="btn" @click="addFinding()" x-text="partsShown ? 'Add a failure' : 'Add a WCAG failure'"></button>
     </fieldset>
     <p class="step-status" :class="sev === 'S?' ? 'attention' : ''" x-show="findingsShown" x-text="severityStatus" x-cloak></p>
   </section>

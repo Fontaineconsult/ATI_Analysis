@@ -18,6 +18,7 @@ import Card from '../../graph_components/common/Card';
 import { computeReportMetrics } from './reportMetrics';
 import ReportMetricsOverview from './ReportMetricsOverview';
 import CopyStatusReportButton from './CopyStatusReportButton';
+import CopyFullReportButton from './CopyFullReportButton';
 import { STATUS_REPORT_WORKING_GROUPS } from '../../../services/utils/workingGroupStatusReport';
 import ReportReferenceRow from './ReportReferenceRow';
 import SuccessIndicatorReportTables from './SuccessIndicatorReportTables';
@@ -156,6 +157,15 @@ const ReportMasterList = () => {
                         <Button size="sm" colorScheme="teal" onClick={openMeetingMode} mr="auto">
                             Meeting mode
                         </Button>
+                        {/* Every indicator on the page, each as its full View report, as
+                            plain text. Copies what the filters show. Replaces the retired
+                            /dashboard/report-overview page. */}
+                        <CopyFullReportButton
+                            data={filteredData}
+                            filterState={filterState}
+                            shown={shown}
+                            total={total}
+                        />
                         <Text fontSize="xs" color="gray.600" fontWeight="medium">Copy status report for email:</Text>
                         <ButtonGroup size="sm" spacing={2}>
                             {STATUS_REPORT_WORKING_GROUPS

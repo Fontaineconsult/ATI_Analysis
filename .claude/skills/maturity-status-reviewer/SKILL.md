@@ -258,6 +258,13 @@ batch file, which keeps one reviewable record of what changed.
 
 ## Step 3 — Grade each dimension, conservatively
 
+**Rate every link before grading.** Each live `is_evidence_for` link on an entry under
+review gets `strength`, `control` and a `rationale` that says what the work does for
+THIS indicator and what it leaves unanswered. Write these into the batch file and
+derive the status from the rationales. A link left unrated is a gap in the review, and
+writing the rationale is what shows that a page only lists contacts or that a
+procedure covers one step of the process (Daniel Fontaine, 2026-11-30).
+
 Evidence weights (strongest first):
 
 1. **Implementation + active linked documentation** — documented operating
@@ -296,6 +303,28 @@ Evidence weights (strongest first):
    or (critically) that it does NOT ("no substantive VPAT review" beats a
    procedure document's implication). Adverse testimony in notes caps the
    grade; favorable testimony without a wired implementation does not raise it.
+
+   **Hard rule: notes never raise a grade to Established or above.** Established,
+   Managed and Optimizing each need a live document or webpage on a live
+   implementation, or Metric nodes for the measures, that a reviewer could attach
+   to the CSU report as evidence. Notes, messages, minutes and meeting testimony
+   that describe a policy or practice never meet that bar on their own, however
+   detailed, and the cap applies when a status is held as well as when it is
+   raised. An entry whose Established-or-higher grade rests only on notes is
+   regraded to Defined at most: Defined when the notes describe a documented or
+   common practice, Initiated when they describe a rule or practice nobody can
+   produce or that no longer exists. Before recommending or holding any entry at
+   Established or higher, name the artifact a reviewer would upload; if there is
+   none, the grade is below Established. The artifact is necessary, not
+   sufficient: it must show the Established bar itself, a formal procedure, ATI
+   tasks in job descriptions or allocated resources, and documentation that fully
+   reflects the practice. A page that only lists contacts or states a rule shows
+   that the practice is documented, which is Defined. (Calibration:
+   2025-2026-1.10-pro-csueb, 2026-11-30, held at Established because a contact
+   page existed; regraded to Defined, matching SSU and SF State 1.10.)
+   (Calibration: 2025-2026-1.7-pro-csueb,
+   2026-11-30, held at Established on three notes restating a P-card policy whose
+   page and process no longer existed; Daniel Fontaine regraded it to Initiated.)
 5. **Metrics** — the Managed bar's "measures of success" needs actual Metric
    nodes or documented milestone data, not numbers spoken in passing.
 6. **Plans** — intent only. Plans NEVER advance a grade; they name the gap

@@ -75,25 +75,147 @@ const ICT_KINDS = {
   web: {
     label: 'Web content, web application, mobile app',
     standard: 'WCAG 2.1 AA',
-    law: 'ADA Title II (28 CFR 35 subpart H); Section 504; Gov Code 7405',
-    whenNonConforming: 'TAAP; where the plan falls short of equally effective access, a written determination by the president or designee (28 CFR 35.204)',
+    law: 'ADA Title II (28 CFR 35 subpart H); Section 504, through the HHS web rule (45 CFR 84 subpart I) at a campus that receives HHS financial assistance; Gov Code 7405',
+    whenNonConforming: 'TAAP; where the plan falls short of equally effective access, a written determination by the president or designee (28 CFR 35.204; 45 CFR 84.88)',
     state: 'required', grounds: ['conformance-to-an-external-technical-standard'],
   },
   nonweb: {
     label: 'Non-web software, hardware, kiosk',
-    standard: 'Section 508 Standards (WCAG 2.0 AA content, Chapters 4 and 5, Chapter 3 FPC)',
-    law: 'Section 508 through Gov Code 7405; Title II and 504 general rules',
+    standard: 'Section 508 Standards: WCAG 2.0 AA, Chapter 3 functional performance criteria, Chapters 4 and 5 by the product\'s parts, Chapter 6 support documentation',
+    law: 'Section 508 through Gov Code 7405; Title II and 504 general rules; 45 CFR 84.83 for a kiosk in a health or human service program at a campus that receives HHS financial assistance',
     whenNonConforming: 'Best-meets record with market research, plus a TAAP (508 E202.7)',
     state: 'required', grounds: ['state-law-adopts-the-federal-standard'],
   },
   mixed: {
     label: 'Product with web and non-web parts',
-    standard: 'WCAG 2.1 AA for the web and mobile use',
-    law: 'Title II governs the web and mobile use (CSU 2026 Title II Update)',
-    whenNonConforming: 'As for web',
-    state: 'required', grounds: ['conformance-to-an-external-technical-standard'],
+    standard: 'WCAG 2.1 AA for the web and mobile parts; Section 508 Standards for the non-web parts',
+    law: 'Title II governs the web and mobile use (CSU 2026 Title II Update), and so does 45 CFR 84 subpart I at a campus that receives HHS financial assistance; Section 508 through Gov Code 7405 governs the non-web parts',
+    whenNonConforming: 'As for web for the web and mobile parts; best-meets record and a TAAP for the non-web parts (508 E202.7)',
+    state: 'required', grounds: ['conformance-to-an-external-technical-standard', 'state-law-adopts-the-federal-standard'],
   },
 };
+
+/** The kinds whose non-web parts the Section 508 Standards govern. */
+const SECTION_508_KINDS = ['nonweb', 'mixed'];
+
+/**
+ * The parts of a non-web product. The Section 508 Standards (36 CFR 1194, Appendix C) attach
+ * their technical requirements to what a product has, not to what it is called, so the
+ * reviewer ticks the parts and the parts select the provisions. A kiosk is software the user
+ * operates, hardware and closed functionality together. For a mixed product the parts are its
+ * non-web parts only; WCAG 2.1 AA covers the web and mobile parts. `chapter` is the 508
+ * chapter of the ACR that must report the part. `spotCheck` is how the analyst exercises an
+ * essential function on that part, since a screen reader cannot reach a closed device.
+ */
+const PRODUCT_PARTS = [
+  { id: 'software', label: 'Software the user operates', chapter: 5,
+    example: 'a desktop or installed app, a device\'s on-screen interface, a kiosk\'s interface',
+    spotCheck: 'a screen reader that reads the platform accessibility API, the keyboard alone, and the platform\'s high contrast and text size settings',
+    provisions: [
+      { id: 'E207.2', name: 'WCAG applied to software', text: 'WCAG 2.0 Level A and AA, applied to software. 2.4.1, 2.4.5, 3.2.3 and 3.2.4 do not apply to non-web software' },
+      { id: '502.2', name: 'platform accessibility features', text: 'Does not disrupt or override the platform\'s accessibility features' },
+      { id: '502.3', name: 'assistive technology interoperability', text: 'Exposes each control\'s role, name, state, value, focus and changes to assistive technology through the platform accessibility services, and lets assistive technology change them' },
+      { id: '503.2', name: 'user preferences', text: 'Follows the user\'s platform settings for color, contrast, font size and focus cursor' },
+      { id: '503.3', name: 'alternative user interfaces', text: 'An alternative user interface that works as assistive technology uses the platform accessibility services' },
+    ] },
+  { id: 'authoring', label: 'Creates content others read', chapter: 5,
+    example: 'a document editor, course or page builder, survey or email tool',
+    spotCheck: 'creating content with the tool and checking that the output can meet WCAG 2.0 AA, including any PDF it exports',
+    provisions: [
+      { id: '504.2', name: 'accessible content creation', text: 'Can create content that conforms to WCAG 2.0 AA' },
+      { id: '504.2.1', name: 'preservation on conversion', text: 'Keeps the accessibility information when it converts content to another format' },
+      { id: '504.2.2', name: 'PDF export', text: 'Exports PDF that conforms to PDF/UA-1' },
+      { id: '504.3', name: 'prompts', text: 'Prompts the author to create accessible content, such as alternative text' },
+      { id: '504.4', name: 'templates', text: 'Ships accessible templates where it offers templates' },
+    ] },
+  { id: 'hardware', label: 'Hardware the user handles', chapter: 4,
+    example: 'a printer, copier, phone, lab instrument, card reader, keyboard or headset',
+    spotCheck: 'operating the controls by touch alone, with one hand and no tight grasping or twisting, and reading each status without relying on color, sound or sight alone',
+    provisions: [
+      { id: '403', name: 'biometrics', text: 'Biometrics are never the only means of identification or control' },
+      { id: '404', name: 'preservation of accessibility information', text: 'Keeps the information provided for accessibility, such as captions, when it transmits or converts content' },
+      { id: '406', name: 'standard connections', text: 'Standard connections for the assistive technology the user brings' },
+      { id: '407', name: 'operable parts', text: 'Operable parts identifiable by touch, usable with one hand, and operable without tight grasping, pinching or twisting' },
+      { id: '408', name: 'display screens', text: 'A display screen is visible without the user having to move it' },
+      { id: '409', name: 'status indicators', text: 'Each status indicator, such as a power light, is perceivable without vision' },
+      { id: '410', name: 'color coding', text: 'Color coding is never the only means of conveying information' },
+      { id: '411', name: 'audible signals', text: 'Each audible signal has a visual equivalent' },
+    ] },
+  { id: 'closed', label: 'Closed functionality', chapter: 4,
+    example: 'a kiosk, copier panel, point-of-sale terminal or locked device the user cannot attach assistive technology to',
+    spotCheck: 'operating the essential functions with the built-in speech output through a private headset jack, tactile keys only, and from a seated reach range',
+    provisions: [
+      { id: '402.1', name: 'operable without assistive technology', text: 'Usable without the user attaching or installing assistive technology, other than a personal headset' },
+      { id: '402.2', name: 'speech output', text: 'Speech output for all information, operating instructions and on-screen feedback, with private listening' },
+      { id: '402.3', name: 'volume', text: 'Volume control for speech output, with a volume gain' },
+      { id: '402.4', name: 'characters on display screens', text: 'Characters on a display screen in a sans serif font at least 3/16 inch high' },
+      { id: '405', name: 'privacy', text: 'Accessibility options give the same privacy as other options, such as a PIN entered without speech echo' },
+      { id: '407.8', name: 'reach range', text: 'Stationary or installed operable parts sit within the forward or side reach range' },
+    ] },
+  { id: 'voice', label: 'Two-way voice communication', chapter: 4,
+    example: 'a desk phone, softphone, call center or video meeting system',
+    spotCheck: 'placing a call with real-time text, reading caller information without vision, and checking volume gain and hearing aid coupling',
+    provisions: [
+      { id: '412', name: 'two-way voice communication', text: 'Volume gain, hearing aid coupling, real-time text, caller identification in text and speech, and video at a frame rate that supports sign language' },
+    ] },
+  { id: 'media', label: 'Plays video or audio', chapter: 4,
+    example: 'a media player, display, set-top box, lecture capture or conferencing device',
+    spotCheck: 'turning captions and audio description on and off from the same menu level as the volume control',
+    provisions: [
+      { id: '413', name: 'closed caption processing', text: 'Displays closed captions on hardware that shows video with synchronized audio' },
+      { id: '414', name: 'audio description processing', text: 'Plays audio description on hardware that plays video' },
+      { id: '415 and 503.4', name: 'caption and audio description controls', text: 'Caption and audio description controls at the same menu level as the volume or program selection controls' },
+    ] },
+].map((p) => ({ ...p, state: 'required', source: 'Section 508 Standards (36 CFR 1194), through Gov Code 7405',
+  grounds: ['state-law-adopts-the-federal-standard'] }));
+
+/**
+ * The 508 chapters that bind every non-web product whatever its parts. Chapter 3 covers what
+ * the technical requirements do not (E204.1), and Chapter 6 covers the vendor's support
+ * documentation and support services (E208).
+ */
+const SECTION_508_ALWAYS = [
+  { id: 'fpc', label: 'Functional performance criteria', chapter: 3,
+    provisions: [{ id: '302', name: 'functional performance criteria', text: 'A function the technical requirements do not address is usable by each of the nine functional groups (E204.1)' }] },
+  { id: 'support', label: 'Support documentation and services', chapter: 6,
+    provisions: [
+      { id: '602', name: 'support documentation', text: 'Support documentation lists the accessibility features, and is provided in an accessible electronic format or an alternate format on request' },
+      { id: '603', name: 'support services', text: 'Support services give information on the accessibility features and communicate in the ways users with disabilities need' },
+    ] },
+].map((p) => ({ ...p, state: 'required', source: 'Section 508 Standards (36 CFR 1194), through Gov Code 7405',
+  grounds: ['state-law-adopts-the-federal-standard'] }));
+
+/** The WCAG provision a finding names when it is a WCAG failure. */
+const WCAG_PROVISION = { web: { id: 'WCAG', name: 'WCAG success criterion', text: 'A WCAG 2.1 Level A or AA success criterion' },
+  nonweb: { id: 'WCAG', name: 'WCAG success criterion', text: 'A WCAG 2.0 Level A or AA success criterion, applied to the content or software (E205, E207.2)' } };
+
+/** The ticked parts that apply to this review: none for a web product. */
+const partsOf = (review) => (SECTION_508_KINDS.includes(review.ictKind)
+  ? PRODUCT_PARTS.filter((p) => review.parts?.includes(p.id)) : []);
+
+/**
+ * The 508 coverage of one review: the chapters its ACR must report and the provisions a
+ * finding may name. Null for a web product, which has no 508 coverage of its own.
+ * @returns {{parts: string[], chapters: number[], provisions: {id: string, text: string, part: string}[], spotCheck: string[]}|null}
+ */
+function section508(review) {
+  if (!SECTION_508_KINDS.includes(review.ictKind)) return null;
+  const parts = partsOf(review);
+  const applied = [...parts, ...SECTION_508_ALWAYS];
+  return {
+    parts: parts.map((p) => p.id),
+    chapters: [...new Set(applied.map((p) => p.chapter))].sort(),
+    provisions: applied.flatMap((p) => p.provisions.map((v) => ({ ...v, part: p.id }))),
+    spotCheck: parts.map((p) => p.spotCheck),
+  };
+}
+
+/** The provisions a finding may name for one review, WCAG first. */
+function findingProvisions(review) {
+  const s = section508(review);
+  const wcag = review.ictKind === 'nonweb' ? WCAG_PROVISION.nonweb : WCAG_PROVISION.web;
+  return [{ ...wcag, part: 'wcag' }, ...(s ? s.provisions : [])];
+}
 
 // ---------------------------------------------------------------------------------------
 // Step 1. Exposure. Sets review depth, evidence, approver and term; never the outcome alone.
@@ -151,11 +273,11 @@ const GROUPS = [
 ].map((g) => ({ ...g, state: 'proposed', grounds: ['same-facts-same-answer'] }));
 
 // ---------------------------------------------------------------------------------------
-// Step 2. Severity (28 CFR 35.205 tests) and evidence.
+// Step 2. Severity (the minimal-impact tests of 28 CFR 35.205 and 45 CFR 84.89) and evidence.
 // ---------------------------------------------------------------------------------------
 const SEVERITY = [
   { id: 'S0', rank: 0, gsa: null, meaning: 'No effect on information, interactions, transactions or participation' },
-  { id: 'S1', rank: 1, gsa: 'Minor', meaning: 'Minimal impact, demonstrated: the four 35.205 tests documented as met' },
+  { id: 'S1', rank: 1, gsa: 'Minor', meaning: 'Minimal impact, demonstrated: the four minimal-impact tests (28 CFR 35.205; 45 CFR 84.89) documented as met' },
   { id: 'S2', rank: 2, gsa: 'Major', meaning: 'An essential function can be performed independently, with clearly unequal time or effort' },
   { id: 'S3', rank: 3, gsa: 'Critical', meaning: 'An essential function cannot be performed independently, or only with help' },
 ].map((s) => ({ ...s, state: 'required', grounds: ['equally-effective-access'] }));
@@ -173,7 +295,7 @@ const SEVERITY = [
  * value, and the verification steps are for the ones that give a reason not to.
  *
  * ATI testing comes in two forms. The spot check (E3a) is the analyst's own pass over the
- * essential functions with a screen reader and the keyboard, done on top of a clean ACR. It
+ * essential functions with assistive technology, done on top of a clean ACR. It
  * is derived from the ACR record and ranks with a demonstration or an audit. The full manual
  * review (E3b) is the ATI coordinator's evaluation of the product by a named method.
  */
@@ -186,7 +308,7 @@ const EVIDENCE = [
   { id: 'E1+', rank: 3, holds: 'Clean vendor ACR taken at face value, because its remarks read like a bug report and it is not both more than a year old and by the vendor\'s own staff', state: 'proposed', derived: true },
   { id: 'E2a', rank: 4, holds: 'Live vendor demonstration of essential functions with assistive technology', state: 'agreed' },
   { id: 'E2b', rank: 4, holds: 'Third-party audit with a named method', state: 'proposed' },
-  { id: 'E3a', rank: 4, holds: 'ATI spot check by the analyst: essential functions exercised with a screen reader and the keyboard, agreeing with a clean vendor ACR', state: 'proposed', derived: true },
+  { id: 'E3a', rank: 4, holds: 'ATI spot check by the analyst: essential functions exercised with assistive technology (a screen reader and the keyboard, or the method a non-web part calls for), agreeing with a clean vendor ACR', state: 'proposed', derived: true },
   { id: 'E3b', rank: 5, holds: 'ATI full manual review by the ATI coordinator, by a named method', state: 'agreed' },
 ].map((e) => ({ ...e, grounds: ['vendor-claims-require-proportionate-validation'] }));
 const ACR_LEVELS = ['E1-', 'E1', 'E1+'];
@@ -201,7 +323,14 @@ const LEGACY_EVIDENCE = { E3: 'E3b' };
  * the dates, and the analyst ticks the others. A barrier the product has is a finding.
  */
 const ACR_CHECKS = [
-  { id: 'wrong_edition', scope: 'document', text: 'Reports WCAG 2.0 only (508 edition) for a web or mobile product' },
+  { id: 'wrong_edition', scope: 'document', ict: ['web', 'mixed'], text: 'Reports WCAG 2.0 only (508 edition) for a web or mobile product' },
+  // A non-web product is reported on the 508 or INT edition, which carries the 508 chapters.
+  // The WCAG and EU editions carry no Chapter 3 to 6 tables, so they cannot speak to the
+  // functional performance criteria, the hardware or software rules, or support documentation.
+  { id: 'no_508_chapters', scope: 'document', ict: SECTION_508_KINDS, text: 'Reports WCAG only, with no Section 508 chapter tables, for a non-web product or part' },
+  // The parts set the chapters (section508().chapters). "Not Applicable" on a chapter the
+  // product's parts need, or a chapter left out, leaves that part unreported.
+  { id: 'missing_508_chapter', scope: 'document', ict: SECTION_508_KINDS, text: 'Leaves out a Section 508 chapter the product\'s parts need, or marks it "Not Applicable"' },
   { id: 'no_date_or_version', scope: 'document', text: 'No month and year, no product version, or a different version' },
   { id: 'stale', scope: 'document', text: `Older than ${CALIBRATION.acrMaxAgeMonths} months or the last major release` },
   { id: 'no_methods', scope: 'document', text: 'No evaluation methods named' },
@@ -223,7 +352,7 @@ const ACR_CHECKS = [
  * bug list"; the GSA issue-level supplement names the fields). Age and author come off the
  * front page and lower it only together. An ACR more than a year old by the vendor's own staff
  * is not taken at face value even with good remarks. The spot check, the analyst's own pass over the
- * essential functions with a screen reader and the keyboard, is ATI testing in its own right.
+ * essential functions with assistive technology, is ATI testing in its own right.
  * When it agrees with a clean ACR the evidence is E3a, which ranks with a demonstration or an
  * audit and clears every floor. When it contradicts the ACR the ACR drops to E1-, and the
  * barriers the spot check finds are recorded as findings.
@@ -256,7 +385,7 @@ const ACR_QUALIFICATIONS = {
   // The spot check applies to an ACR with no report defect, or one the analyst accepted. It
   // cannot cure a report defect on its own.
   spotCheck: {
-    agrees: 'At least one essential function exercised with a screen reader and the keyboard, and nothing found that the ACR does not report. The evidence is E3a, the spot check\'s own rank, which clears every floor',
+    agrees: 'At least one essential function exercised with assistive technology, a screen reader and the keyboard or the method a non-web part calls for, and nothing found that the ACR does not report. The evidence is E3a, the spot check\'s own rank, which clears every floor',
     contradicts: 'The spot check finds a barrier the ACR reports as Supports. The ACR drops to E1-',
   },
   state: 'calibrate', grounds: ['vendor-claims-require-proportionate-validation', 'report-quality-and-product-accessibility-are-separate-measures'],
@@ -270,7 +399,7 @@ const ACR_QUALIFICATIONS = {
  */
 const RAISE = {
   spot_check: { label: 'the analyst\'s spot check',
-    text: 'The analyst exercises the essential functions with a screen reader and the keyboard. If the spot check agrees with the ACR, the evidence is E3a and the review proceeds. If it finds a barrier the ACR denies, the analyst records the barrier as a finding, and the ATI coordinator\'s full manual review or a vendor demonstration re-rates the product.' },
+    text: 'The analyst exercises the essential functions with a screen reader and the keyboard, or for a non-web part with the method that part calls for. If the spot check agrees with the ACR, the evidence is E3a and the review proceeds. If it finds a barrier the ACR denies, the analyst records the barrier as a finding, and the ATI coordinator\'s full manual review or a vendor demonstration re-rates the product.' },
   review_contradicted: { label: 'a full manual review or a demonstration',
     text: 'The spot check found a barrier the ACR reports as Supports, so the ACR\'s Supports rows are no longer trusted and a second spot check cannot restore them. The ATI coordinator\'s full manual review, or a vendor demonstration of the essential functions with assistive technology, re-rates the product.' },
   review_failed_check: { label: 'a corrected or accepted ACR, a full manual review or a demonstration',
@@ -405,7 +534,7 @@ const HOLDS = [
   // The exception is a defence against one required action, here the TAAP standard. It is
   // claimed only where the plan falls below the standard, never at intake.
   { id: 'exception_claimed', waits: 'a written determination', holder: 'president_or_designee', state: 'required',
-    text: 'The TAAP falls below the standard, and the requester claims that equally effective access would be an undue burden or a fundamental alteration (28 CFR 35.164, 35.204)',
+    text: 'The TAAP falls below the standard, and the requester claims that equally effective access would be an undue burden or a fundamental alteration (28 CFR 35.164, 35.204; 45 CFR 84.88)',
     grounds: ['bounded-duty-burden-limits'] },
 ];
 
@@ -480,6 +609,45 @@ const TAAP_TERMS = {
 const ROADMAP_LEVELS = ['medium', 'high'];
 
 /**
+ * The contract process with the vendor, rubric section 9. Each step names who acts and the fact
+ * the step settles. A contract rule names the steps it governs in `appliesAt`, so a new rule
+ * attaches to a step without changing the steps.
+ */
+const CONTRACT_PROCESS = [
+  { id: 'set_terms', step: 'Set the terms', actor: 'the ATI reviewer',
+    settles: 'The terms this purchase requires, read from the final decision, with the standard terms on every approval and the roadmap terms under R' },
+  { id: 'put_to_vendor', step: 'Put the terms to the vendor', actor: 'the campus buyer',
+    settles: 'The purchase order or contract sent to the vendor carries every term from the first step' },
+  { id: 'record_agreement', step: 'Record the vendor\'s agreement', actor: 'the campus buyer',
+    settles: 'The contract or purchase order the vendor signs carries every term, and a copy is filed with the review' },
+  { id: 'hold_to_terms', step: 'Hold the vendor to the terms', actor: 'the ATI review team',
+    settles: 'The vendor meets each roadmap milestone, updates its ACR and resolves the accessibility complaints it receives, checked at each TAAP review' },
+  { id: 'renew', step: 'Renew', actor: 'the ATI reviewer',
+    settles: 'Renewal returns the product to intake, and the vendor supplies updated accessibility documentation for the new review' },
+].map((s) => ({ ...s, state: 'proposed' }));
+
+/** Questions the contract process still has to settle. Each becomes a rule at its step. */
+const CONTRACT_QUESTIONS = [
+  { id: 'term_refused', at: ['put_to_vendor'], question: 'What the review does when the vendor strikes or rewrites a required term' },
+  { id: 'purchase_before_agreement', at: ['record_agreement'], question: 'Whether the purchase may proceed before the signed contract carries the terms' },
+  { id: 'missed_milestone_no_taap', at: ['hold_to_terms'], question: 'What follows when a vendor under roadmap terms misses a milestone or leaves a complaint unresolved, on an Approve with no TAAP' },
+  { id: 'university_claims', at: CONTRACT_PROCESS.map((s) => s.id), question: 'Which claims the contract gives the university against the vendor, such as a warranty, remediation by a set date or indemnity. The answer waits on the text of clause 45 of the CSU General Provisions for IT Acquisitions' },
+];
+
+/**
+ * Rules about what a contract does, rubric section 9. The university's duty to the people who
+ * use a product runs through every contract and never moves to the vendor. The vendor owes the
+ * university only the duties the contract states, so CONTRACT_TERMS below is the whole of what
+ * the university can claim from the vendor.
+ */
+const CONTRACT_RULES = [
+  { id: 'duty_without_contract_term', appliesAt: CONTRACT_PROCESS.map((s) => s.id),
+    rule: 'The university carries the accessibility duty for every product it buys, and the vendor carries only the duties the contract assigns. A barrier the contract does not make the vendor\'s to fix leaves the university with the whole cost of the remedy.',
+    cites: ['28 CFR 35.130(b)(1)', '28 CFR 35.200(b)', '34 CFR 104.4(b)(1)', '45 CFR 84.84(a)', 'Gov Code 7405(b)'],
+    state: 'required', grounds: ['duty-runs-through-contracts'] },
+];
+
+/**
  * The accessibility terms for the PO or contract. Step 4 of the CSU ATI Procurement Process
  * lists them as what the terms "usually include". Complaint resolution is state law.
  */
@@ -490,6 +658,9 @@ const CONTRACT_TERMS = [
   { id: 'acr_updates', text: 'the vendor updates its ACR and other accessibility documentation regularly, such as each year or after a major release', appliesTo: 'all', source: STEP_4 },
   // The vendor's own statement, distinct from the campus-written TAAP statement below.
   { id: 'accessibility_statement', text: 'the vendor publishes its own accessibility statement for the product, as the CSU recommends', appliesTo: 'all', source: `${STEP_4}; Step 3` },
+  // Chapter 6 binds the vendor's documentation and support for a non-web product (E208).
+  { id: 'support_documentation', text: 'the vendor\'s support documentation lists the product\'s accessibility features and comes in an accessible format, and its support services communicate in the ways users with disabilities need (Section 508 Standards, 602 and 603)',
+    appliesTo: 'all', ict: SECTION_508_KINDS, source: 'Section 508 Standards, Chapter 6 (36 CFR 1194), through Gov Code 7405' },
   { id: 'roadmap_milestones', text: 'the Vendor Accessibility Roadmap, with a contractual commitment to meet its milestones', appliesTo: 'roadmap', source: STEP_4 },
   { id: 'roadmap_demonstration', text: 'a vendor demonstration that validates the ACR claims and the progress on the roadmap', appliesTo: 'roadmap', source: STEP_4 },
 ].map((t) => ({ ...t, state: 'required' }));
@@ -558,20 +729,26 @@ const AUTHORITY = {
   approve: [
     { cite: '28 CFR 35.200', kind: 'federal_law', ict: WEB,
       says: 'Web content and mobile apps that a public university provides, directly or through a vendor, must conform to WCAG 2.1 AA.' },
-    { cite: 'Gov Code 7405 and 11135', kind: 'state_law', ict: ['nonweb'],
-      says: 'California applies the Section 508 Standards to the technology state entities buy. The CSU follows them for software and hardware.' },
+    { cite: '45 CFR 84.84 and 84.10', kind: 'federal_law', ict: WEB,
+      says: 'The HHS Section 504 rule sets the same WCAG 2.1 AA standard for a university that receives HHS financial assistance, from May 11, 2027 for a recipient with fifteen or more employees. The rule reaches all of the university\'s operations, not only the program the HHS funds pay for, and it covers content a vendor provides under contract.' },
+    { cite: 'Gov Code 7405(a)', kind: 'state_law', ict: ['nonweb'],
+      says: 'California applies the Section 508 Standards to the technology state entities develop, procure, maintain or use. The CSU follows them for software and hardware.' },
+    { cite: 'Gov Code 7405(a)', kind: 'state_law', ict: ['mixed'],
+      says: 'California applies the Section 508 Standards to the technology state entities develop, procure, maintain or use. The non-web parts of this product, such as an installed client or a device, meet the Section 508 Standards, and the web and mobile parts meet WCAG 2.1 AA.' },
     { cite: 'CSU ATI Procurement Process', kind: 'csu_policy',
       says: 'The CSU buys the most accessible product that meets the business need.' },
     // Known barriers that do not block an essential function. The TAAP line comes from the template's own
     // instructions. The EEAAP clause of the ATI Policy (2024) is deprecated for this tool.
     { cite: 'CSU TAAP Authoring Template, instructions', kind: 'csu_policy', severity: ['S1', 'S2'],
       says: 'A TAAP is needed only when barriers are "severe enough to prevent users from performing essential functions". Failures "that do not prohibit core functionality do not require this process."' },
-    { cite: '28 CFR 35.205', kind: 'federal_law', ict: WEB, severity: ['S1'],
+    { cite: '28 CFR 35.205; 45 CFR 84.89', kind: 'federal_law', ict: WEB, severity: ['S1'],
       says: 'A nonconformance counts as compliant only when its impact is so small that people with disabilities still get the same information, interactions and transactions. They must get them with substantially equivalent timeliness, privacy, independence and ease of use. The university must be able to show this, so an S1 rating rests on a remark or evidence that names the function and the impact.' },
-    { cite: '28 CFR 35.205', kind: 'federal_law', ict: WEB, severity: ['S2'],
+    { cite: '28 CFR 35.205; 45 CFR 84.89', kind: 'federal_law', ict: WEB, severity: ['S2'],
       says: 'An S2 barrier makes an essential function clearly harder to perform, so it does not meet the minimal-impact test. The law does not excuse it, and the product does not conform.' },
     { cite: 'Section 508 Standards, E202.7 (36 CFR 1194)', kind: 'federal_standard', ict: ['nonweb'], severity: ['S1', 'S2'],
       says: 'Section 508 has no minimal-impact exception. A product that does not conform is acceptable only when no conforming product meets the need, and the record shows the market research.' },
+    { cite: 'Section 508 Standards, E202.7 (36 CFR 1194)', kind: 'federal_standard', ict: ['mixed'], severity: ['S1', 'S2'],
+      says: 'Section 508 has no minimal-impact exception, so the minimal-impact tests reach the web and mobile parts only. A non-web part that does not conform is acceptable only when no conforming product meets the need, and the record shows the market research.' },
     { ...ROADMAP_DUTY, severity: ['S1', 'S2'], exposure: ROADMAP_LEVELS },
     CONTRACT_DUTY,
     RENEWAL,
@@ -580,7 +757,7 @@ const AUTHORITY = {
     { cite: 'CSU TAAP Authoring Template, instructions', kind: 'csu_policy', severity: ['S3'],
       says: 'A TAAP is needed when barriers are "severe enough to prevent users from performing essential functions".' },
     // Broad S2: no single barrier blocks a function, but together they are more than minimal impact.
-    { cite: '28 CFR 35.205', kind: 'federal_law', ict: WEB, severity: ['S2'],
+    { cite: '28 CFR 35.205; 45 CFR 84.89', kind: 'federal_law', ict: WEB, severity: ['S2'],
       says: 'A nonconformance is excused only when its impact is so minimal that people with disabilities still get the same information, interactions and transactions, with substantially equivalent timeliness, privacy, independence and ease of use. At Medium or High exposure, barriers that make essential functions clearly harder to perform reach too many people for the impact to be minimal, even though none blocks a function.' },
     { cite: 'CSU Executive Order 1111, section IV', kind: 'csu_policy', severity: ['S2'],
       says: '"Accessible" means equal information, interactions and services "in an equally effective and equally integrated manner, with substantially equivalent ease of use." Technology access "must provide comparable functionality, affordability, and timeliness."' },
@@ -600,9 +777,9 @@ const AUTHORITY = {
     { cite: 'CSU ATI Procurement Process, Step 3; CSU TAAP Authoring Template, Referenced Documentation', kind: 'csu_policy',
       says: 'When an acquisition with barriers is approved, the ATI reviewer obtains an Accessibility Roadmap from the vendor and creates the TAAP. The roadmap is "a specific plan by the Vendor to remediate identified accessibility gaps in a reasonable and defined period of time", and the TAAP links to it.' },
     { ...ROADMAP_DUTY, exposure: ROADMAP_LEVELS },
-    { cite: '28 CFR 35.204', kind: 'federal_law', ict: WEB,
+    { cite: '28 CFR 35.204; 45 CFR 84.88', kind: 'federal_law', ict: WEB,
       says: 'Web content or a mobile app may fall short of WCAG 2.1 AA only where conforming would be an undue burden or a fundamental alteration. The head of the university or a designee decides that in writing. The university must still give access to the greatest extent it can.' },
-    { cite: 'Section 508 Standards, E202.7 (36 CFR 1194)', kind: 'federal_standard', ict: ['nonweb'],
+    { cite: 'Section 508 Standards, E202.7 (36 CFR 1194)', kind: 'federal_standard', ict: SECTION_508_KINDS,
       says: 'When no conforming product meets the need, the CSU buys the product that best meets the standard and documents why. It provides the information and functions to people with disabilities by an alternative means.' },
     { cite: '28 CFR 35.130(b)(1); 34 CFR 104.4(b)', kind: 'federal_law',
       says: 'An aid or service given to people with disabilities must be as effective as what others get. An alternative with fewer functions does not meet this. The law does not scale with exposure, so a plan that meets fewer than six requirements is a Non-Equal Alternative, not a compliant result.' },
@@ -638,11 +815,11 @@ const AUTHORITY = {
   ],
   // Holds. A hold is not an answer about the barrier, so each hold has its own basis.
   exception_claimed: [
-    { cite: '28 CFR 35.164 and 35.204', kind: 'federal_law', ict: WEB,
+    { cite: '28 CFR 35.164 and 35.204; 45 CFR 84.88', kind: 'federal_law', ict: WEB,
       says: 'Only the head of the university or a designee may decide that conforming is an undue burden or a fundamental alteration. The decision is in writing and considers all resources available to the program. The university carries the burden of proof, and it must still give access to the maximum extent possible.' },
     { cite: '28 CFR 35.164', kind: 'federal_law', ict: ['nonweb'],
       says: 'Only the head of the university or a designee may decide that an access duty is an undue burden or a fundamental alteration. The decision is in writing and considers all resources available to the program.' },
-    { cite: 'Section 508 Standards, E202.6 (36 CFR 1194)', kind: 'federal_standard', ict: ['nonweb'],
+    { cite: 'Section 508 Standards, E202.6 (36 CFR 1194)', kind: 'federal_standard', ict: SECTION_508_KINDS,
       says: 'An undue-burden claim is documented. The information and functions are still provided by an alternative means.' },
     { cite: 'CSU guidance on Title II defenses', kind: 'csu_policy',
       says: 'The CSU reads "all resources" as the resources of the whole university. High cost alone is not enough.' },
@@ -822,7 +999,7 @@ const WARNING_LEVELS = {
  *           a full TAAP and sets the warning
  *           set whenever the risk grade is Alternate access required, including on hold 4
  * @property {boolean} taapOnFile
- * @property {boolean} exception    the plan is approved under a written determination (28 CFR 35.204)
+ * @property {boolean} exception    the plan is approved under a written determination (28 CFR 35.204; 45 CFR 84.88)
  * @property {string[]} caveats     S2_CAVEATS ids a Low exposure S2 approval carries
  * @property {boolean} roadmap      the vendor completes the CSU Vendor Accessibility Roadmap
  * @property {string[]} contractTerms
@@ -903,7 +1080,7 @@ function resolveTaap(review, severity, std) {
   if (std.met === 0) return ['deny', 'no_alternative', null];
   // Below the standard, at any severity and pressure, a Non-Equal Alternative is lawful only
   // under a written undue burden or fundamental alteration determination (28 CFR 35.204;
-  // 508 E202.6). The shortfall is recorded in the denial and the hold, never accepted.
+  // 45 CFR 84.88; 508 E202.6). The shortfall is recorded in the denial and the hold, never accepted.
   const exception = review.taap.exception ?? 'none';
   if (exception === 'determined') return ['approve_with_taap', null, 'exception'];
   if (exception === 'claimed') return ['on_hold', 'exception_claimed', null];
@@ -922,9 +1099,16 @@ function evaluate(review) {
   const unavailable = review.validation === 'unavailable';
   // An ACR's level comes from its record; every other level is as recorded.
   const reviewDate = (review.reviewDate ?? new Date().toISOString()).slice(0, 10);
-  const acr = ACR_LEVELS.includes(review.evidence) ? acrLevel(review.evidence, review.acr, reviewDate.slice(0, 7)) : null;
+  // A report check counts only for the kinds it applies to, so a check ticked under one kind
+  // and left ticked after the kind changes does not mark the ACR defective.
+  const acrRecord = review.acr && { ...review.acr, defects: (review.acr.defects ?? []).filter((id) => {
+    const c = ACR_CHECKS.find((x) => x.id === id);
+    return !c?.ict || c.ict.includes(review.ictKind);
+  }) };
+  const acr = ACR_LEVELS.includes(review.evidence) ? acrLevel(review.evidence, acrRecord, reviewDate.slice(0, 7)) : null;
   const ev = EVIDENCE.find((e) => e.id === (acr ? acr.level : (LEGACY_EVIDENCE[review.evidence] ?? review.evidence)));
-  const base = { matrixVersion: MATRIX_VERSION, reviewDate, standard: ICT_KINDS[review.ictKind],
+  const forKind = (t) => !t.ict || t.ict.includes(review.ictKind);
+  const base = { matrixVersion: MATRIX_VERSION, reviewDate, standard: ICT_KINDS[review.ictKind], section508: section508(review),
     exposure: exp, severity, evidence: ev.id, veracity: { rank: ev.rank, floor: 0, binds: false, confirmed: true, acr },
     breadth: breadth(review), accumulation: null, fallback: false, requires: [], approver: null,
     taapReview: null, taapStandard: null, roadmap: false, contractTerms: [], bypass: null };
@@ -934,7 +1118,7 @@ function evaluate(review) {
   if (bypass) {
     return { ...base, outcome: bypass.outcome, hold: null, bypass: bypass.id, requires: ['accommodation_scope'],
       exception: false, taapOnFile: false, caveats: [], denyReason: null, taapUnmet: [],
-      contractTerms: CONTRACT_TERMS.filter((t) => t.appliesTo === 'all').map((t) => t.id),
+      contractTerms: CONTRACT_TERMS.filter((t) => t.appliesTo === 'all' && forKind(t)).map((t) => t.id),
       authority: authorityFor(bypass.id, review.ictKind, severity) };
   }
 
@@ -1007,7 +1191,7 @@ function evaluate(review) {
     caveats: outcome === 'approve' && severity === 'S2' ? S2_CAVEATS.map((c) => c.id) : [],
     roadmap,
     contractTerms: outcome === 'deny' ? []
-      : CONTRACT_TERMS.filter((t) => t.appliesTo === 'all' || roadmap).map((t) => t.id),
+      : CONTRACT_TERMS.filter((t) => (t.appliesTo === 'all' || roadmap) && forKind(t)).map((t) => t.id),
     denyReason,
     taapUnmet,
     authority: authorityFor(held ? reason : outcome, review.ictKind, severity, denyReason, exp.level),
@@ -1033,10 +1217,31 @@ const WHO = {
 const ROLE_WORD = { students: 'students', employees: 'employees', applicants: 'applicants', public: 'members of the public' };
 const SEVERITY_WORD = { S0: 'no barriers found', S1: 'a minor barrier', S2: 'a major barrier', S3: 'a critical barrier' };
 const KIND_PHRASE = {
-  web: 'The review standard for a web or mobile product is WCAG 2.1 AA, under ADA Title II.',
+  web: 'The review standard for a web or mobile product is WCAG 2.1 AA, under ADA Title II and, at a campus that receives HHS financial assistance, the HHS Section 504 rule.',
   nonweb: 'The review standard for non-web software or hardware is the Section 508 Standards, which California law applies to the CSU.',
-  mixed: 'The review standard for the web and mobile parts is WCAG 2.1 AA, under ADA Title II.',
+  mixed: 'The review standard for the web and mobile parts is WCAG 2.1 AA, under ADA Title II and, at a campus that receives HHS financial assistance, the HHS Section 504 rule. The review standard for the non-web parts is the Section 508 Standards, which California law applies to the CSU.',
 };
+/** The VPAT edition each kind is reported on. */
+const ACR_EDITION = {
+  web: 'the WCAG edition',
+  nonweb: 'the Section 508 edition, with its Chapter 3 to 6 tables',
+  mixed: 'the INT edition, or the WCAG and Section 508 editions together',
+};
+const CHAPTER_NAME = { 3: 'Chapter 3 (functional performance criteria)', 4: 'Chapter 4 (hardware)', 5: 'Chapter 5 (software)', 6: 'Chapter 6 (support documentation and services)' };
+/** The sentence naming the non-web parts and the 508 chapters they bring in, or null. */
+function partsPhrase(s) {
+  if (!s) return null;
+  const chapters = list(s.chapters.map((c) => CHAPTER_NAME[c]));
+  if (!s.parts.length) return `No non-web part is recorded yet, so the review applies only ${chapters}. Record the parts the product has, because each one brings in its own Section 508 requirements.`;
+  const names = list(PRODUCT_PARTS.filter((p) => s.parts.includes(p.id)).map((p) => lower(p.label)));
+  return `The ${s.parts.length === 1 ? 'non-web part is' : 'non-web parts are'} ${names}, so the Section 508 review covers ${chapters}.`;
+}
+/** A finding's provision, as a parenthesis after its function: ' (402.2 speech output)'. */
+function provisionPhrase(review, f) {
+  if (!f.provision || f.provision === 'WCAG') return '';
+  const v = findingProvisions(review).find((x) => x.id === f.provision);
+  return v ? ` (Section 508 ${v.id}, ${v.name})` : '';
+}
 const BECAUSE = {
   required_for_grade: 'the product is required of students for coursework or a grade',
   only_route_to_service: 'the product is the only route to a university service',
@@ -1092,7 +1297,7 @@ const ANSWER_NAME = {
 const NEEDS = {
   serves_everyone_from_day_one: 'The alternate access plan serves every affected person from the first day of use.',
   best_meets_record: 'A best-meets record with market research is on file (Section 508 E202.7).',
-  exception_record: 'A written determination by the president or a designee is on file that equally effective access would be an undue burden or a fundamental alteration (28 CFR 35.164, 35.204), listing the support that remains for each missed requirement.',
+  exception_record: 'A written determination by the president or a designee is on file that equally effective access would be an undue burden or a fundamental alteration (28 CFR 35.164, 35.204; 45 CFR 84.88), listing the support that remains for each missed requirement.',
   validation_at_review: 'The first TAAP review re-rates Severity on evidence at the Veracity floor, which the vendor demonstration under the roadmap terms supplies.',
   accommodation_scope: 'The approval covers the accommodation it serves only. Use of the product beyond the named person returns it to review.',
 };
@@ -1227,6 +1432,8 @@ function explain(review, d = evaluate(review), ctx = {}) {
   // How we graded it
   const how = [];
   how.push(KIND_PHRASE[review.ictKind]);
+  const parts = partsPhrase(d.section508);
+  if (parts) how.push(parts);
   const floors = FLOORS.filter((f) => e.floorsApplied.includes(f.id));
   how.push(e.unknownsMatter ? 'Exposure is not yet rated, because the user count is missing.' : floors.length
     ? `Exposure is ${e.level} because ${list(floors.map((f) => BECAUSE[f.id]))}, ${floors.length > 1 ? 'facts that each set' : 'a fact that sets'} a minimum exposure on ${floors.length > 1 ? 'their' : 'its'} own. Apart from ${floors.length > 1 ? 'those facts' : 'that fact'}, ${answersPhrase(e)}.`
@@ -1252,7 +1459,7 @@ function explain(review, d = evaluate(review), ctx = {}) {
     }
   } else {
     const effect = { S1: 'meet minor barriers in', S2: 'need clearly more time or effort to perform', S3: 'cannot independently perform' }[sev];
-    const who = worst.map((f) => `${ROLE_WORD[f.role]} ${WHO[f.group]} ${effect} ${f.essentialFunction ? `"${f.essentialFunction}"` : 'an essential function'}`);
+    const who = worst.map((f) => `${ROLE_WORD[f.role]} ${WHO[f.group]} ${effect} ${f.essentialFunction ? `"${f.essentialFunction}"` : 'an essential function'}${provisionPhrase(review, f)}`);
     how.push(`The most serious finding is ${SEVERITY_WORD[sev]} (${sev}). ${cap(list(who))}.`);
     const others = review.findings.length - worst.length;
     if (others) how.push(`The review also found ${plural(others, 'less serious barrier')}.`);
@@ -1272,7 +1479,7 @@ function explain(review, d = evaluate(review), ctx = {}) {
   switch (d.hold) {
     case 'severity_unknown':
       why.push('An accessibility grade requires evidence, and none is on file.');
-      why.push('Please ask the vendor for a current Accessibility Conformance Report on the WCAG edition, or arrange a live demonstration of the essential functions with assistive technology.');
+      why.push(`Please ask the vendor for a current Accessibility Conformance Report on ${ACR_EDITION[review.ictKind]}, or arrange a live demonstration of the essential functions with assistive technology.`);
       break;
     case 'answers_unknown':
       why.push('The user count sets the reach of the product, which sets the depth of review, so the review needs it before it rates anything. The other answers are optional, and a blank counts as high.');
@@ -1334,12 +1541,12 @@ function explain(review, d = evaluate(review), ctx = {}) {
             if (unmet.length) why.push(`The plan falls short where ${list(unmet.map((r) => r.failed))}.`);
             if (d.denyReason === 'taap_below_standard') {
               why.push('Signer acceptance of a below-standard plan is not available at any exposure.');
-              why.push('The requester may ask the president or a designee for a written determination that equally effective access would be an undue burden or a fundamental alteration (28 CFR 35.164 and 35.204). With that determination on file, the review can approve the plan as a Non-Equal Alternative.');
+              why.push('The requester may ask the president or a designee for a written determination that equally effective access would be an undue burden or a fundamental alteration (28 CFR 35.164 and 35.204; 45 CFR 84.88). With that determination on file, the review can approve the plan as a Non-Equal Alternative.');
             } else if (referred) {
               why.push('Signer acceptance of a below-standard plan is not available, and the requester claims that equally effective access would be an undue burden or a fundamental alteration.');
-              why.push('That determination belongs to the president or a designee, in writing, after a review of all resources available to the program (28 CFR 35.164 and 35.204). High cost alone does not establish an undue burden.');
+              why.push('That determination belongs to the president or a designee, in writing, after a review of all resources available to the program (28 CFR 35.164 and 35.204; 45 CFR 84.88). High cost alone does not establish an undue burden.');
             } else if (d.exception) {
-              why.push('A written determination by the president or a designee is on file that equally effective access would be an undue burden or a fundamental alteration, so the review approves the plan as a Non-Equal Alternative under 28 CFR 35.204.');
+              why.push('A written determination by the president or a designee is on file that equally effective access would be an undue burden or a fundamental alteration, so the review approves the plan as a Non-Equal Alternative under 28 CFR 35.204 and 45 CFR 84.88.');
               why.push('The university must still provide access to the maximum extent possible, through the named department support for each missed requirement.');
             } else if (unmet.length) {
               why.push('The plan is therefore a Non-Equal Alternative, with named department support required for each missed requirement.');
@@ -1425,9 +1632,9 @@ function rubricNotes() {
 }
 
 const ReviewMatrix = {
-  MATRIX_VERSION, STATES, LEVELS, ROLES, FUNCTIONAL_GROUPS, CALIBRATION, ICT_KINDS, FLOORS, BYPASSES,
+  MATRIX_VERSION, STATES, LEVELS, ROLES, FUNCTIONAL_GROUPS, CALIBRATION, ICT_KINDS, SECTION_508_KINDS, PRODUCT_PARTS, SECTION_508_ALWAYS, WCAG_PROVISION, section508, findingProvisions, ACR_EDITION, CHAPTER_NAME, FLOORS, BYPASSES,
   GROUPS, SEVERITY, EVIDENCE, ACR_LEVELS, ACR_CHECKS, ACR_QUALIFICATIONS, acrLevel, RAISE, raiseStep, EVIDENCE_LIMITS, veracityFloor, RISK_GRADES, OUTCOMES, HOLDERS, HOLDS,
-  GRID, TAAP_REQUIREMENTS, S2_CAVEATS, TAAP_TERMS, TAAP_STATEMENT, ROADMAP_LEVELS, CONTRACT_TERMS, accumulation, breadth, taapStandard, WARNING_LEVELS, AUTHORITY_KINDS, AUTHORITY, WHO, HEADLINE, exposure, worstSeverity, evaluate, explain, rubricNotes,
+  GRID, TAAP_REQUIREMENTS, S2_CAVEATS, TAAP_TERMS, TAAP_STATEMENT, ROADMAP_LEVELS, CONTRACT_PROCESS, CONTRACT_QUESTIONS, CONTRACT_RULES, CONTRACT_TERMS, accumulation, breadth, taapStandard, WARNING_LEVELS, AUTHORITY_KINDS, AUTHORITY, WHO, HEADLINE, exposure, worstSeverity, evaluate, explain, rubricNotes,
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = ReviewMatrix;

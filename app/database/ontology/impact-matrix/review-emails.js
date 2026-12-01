@@ -53,7 +53,21 @@
     mixed: 'the INT edition of the VPAT, or the WCAG and Section 508 editions together',
   };
   /** The standard, named for a requester. */
-  const STANDARD = { web: 'WCAG 2.1 AA', nonweb: 'the Section 508 Standards', mixed: 'WCAG 2.1 AA' };
+  const STANDARD = { web: 'WCAG 2.1 AA', nonweb: 'the Section 508 Standards',
+    mixed: 'WCAG 2.1 AA for the web and mobile parts and the Section 508 Standards for the other parts' };
+  /** The assistive technology a demonstration or spot check uses, named by the product's parts. */
+  const WEB_METHOD = 'a screen reader (NVDA or JAWS on desktop, VoiceOver on mobile) and the keyboard alone, with no mouse';
+  function atMethods(review, d) {
+    const parts = d.section508 ? M.PRODUCT_PARTS.filter((x) => d.section508.parts.includes(x.id)) : [];
+    const web = review.ictKind !== 'nonweb' || !parts.length;
+    return [...(web ? [WEB_METHOD] : []), ...parts.map((x) => `for the ${lower(x.label)}, ${x.spotCheck}`)];
+  }
+  /** One finding's provision, for a finding line: ' (Section 508 402.2, speech output)'. */
+  function provisionOf(review, f) {
+    if (!f.provision || f.provision === 'WCAG') return '';
+    const v = M.findingProvisions(review).find((x) => x.id === f.provision);
+    return v ? ` (Section 508 ${v.id}, ${v.name})` : '';
+  }
   /** The documentation on file, in the requester's words. */
   const EVIDENCE_WORDS = {
     E0: 'no accessibility documentation',
@@ -100,7 +114,7 @@
     const contact = ctx.contact?.trim() || null;
     const date = ctx.date ?? d.reviewDate;
     const findingLines = review.findings.map((f) =>
-      `${cap(ROLE_WORD[f.role])} ${M.WHO[f.group]} ${EFFECT[f.severity] ?? 'meet no barrier in'} ${f.essentialFunction ? `"${lower(f.essentialFunction)}"` : 'an essential function'}.`);
+      `${cap(ROLE_WORD[f.role])} ${M.WHO[f.group]} ${EFFECT[f.severity] ?? 'meet no barrier in'} ${f.essentialFunction ? `"${lower(f.essentialFunction)}"` : 'an essential function'}${provisionOf(review, f)}.`);
     const functions = unique(review.findings.map((f) => f.essentialFunction));
     const unknownAnswers = FACTORS.filter((f) => { const a = review.answers[f.id]; return !a || (a.reviewer ?? a.requester) == null; });
     const floors = M.FLOORS.filter((x) => d.exposure.floorsApplied.includes(x.id)).map((x) => lower(x.fact));
@@ -110,6 +124,7 @@
     const users = d.exposure.usersValue;
     return { sev, product, supplier, unit, requisition, first, signer, date, contact, findingLines, functions, unknownAnswers, floors, std, need,
       level, users, acr: d.veracity.acr, raise: d.veracity.raise?.by ?? null, standard: STANDARD[review.ictKind],
+      methods: atMethods(review, d), chapters: d.section508 ? d.section508.chapters : [],
       evidence: EVIDENCE_WORDS[d.evidence] ?? 'the documentation on file' };
   }
   /** One exposure question with its answers, for a list the requester answers. */
@@ -118,8 +133,10 @@
     return `${QUESTION[factor.id]} Reply with one of these answers. ${M.LEVELS.map((l) => factor.levels[l]).join(' / ')}.`;
   }
   /** What the VPAT or ACR fails, named for the supplier. */
-  function defectLines(acr) {
-    const lines = (acr?.defects || []).map((id) => M.ACR_CHECKS.find((c) => c.id === id)).filter(Boolean).map((c) => `${c.text}.`);
+  function defectLines(acr, review) {
+    const chapters = review ? chapterNames(review) : [];
+    const lines = (acr?.defects || []).map((id) => M.ACR_CHECKS.find((c) => c.id === id)).filter(Boolean)
+      .map((c) => (c.id === 'missing_508_chapter' && chapters.length ? `${c.text}. This product needs ${list(chapters)}.` : `${c.text}.`));
     if (acr?.stale && !acr.defects?.includes('stale')) lines.unshift(`${M.ACR_CHECKS.find((c) => c.id === 'stale').text}.`);
     return lines;
   }
@@ -200,11 +217,20 @@
   ] : []);
   const roadmapBlock = (d, f) => (d.roadmap
     ? [p(`${f.supplier} completes the CSU Vendor Accessibility Roadmap, which records each barrier, its status and its remediation date, and the contract commits the supplier to the roadmap's milestones.`)] : []);
+  /** Examples of the parts a report must cover, by kind. */
+  const INTERFACES = {
+    web: ', such as the web application, the mobile app and any administrator console',
+    nonweb: ', such as the installed software, the device itself and any administrator console',
+    mixed: ', such as the web application, the mobile app, any installed software or device and any administrator console',
+  };
+  /** The 508 chapters the product's parts need, named. */
+  const chapterNames = (review) => (M.section508(review)?.chapters ?? []).map((c) => M.CHAPTER_NAME[c]);
   /** What a usable VPAT or ACR covers, said once for the requester and once for the supplier. */
   const reportCovers = (review, ctx) => [
     `Use ${EDITION[review.ictKind]}.`,
+    ...(M.SECTION_508_KINDS.includes(review.ictKind) ? [`Complete the Section 508 tables for ${list(chapterNames(review))}. Mark a criterion "Not Applicable" only with a reason, and never a whole chapter the product needs.`] : []),
     'Name the product version evaluated, the month and year of the evaluation, the evaluation method and the evaluator. We cannot use a report older than two years, or one that predates the product\'s last major release.',
-    `Cover every part of the product in the purchase${ctx.interfaces ? ` (${ctx.interfaces})` : ', such as the web application, the mobile app and any administrator console'}.`,
+    `Cover every part of the product in the purchase${ctx.interfaces ? ` (${ctx.interfaces})` : INTERFACES[review.ictKind]}.`,
     'On each item marked Partially Supports or Does Not Support, name the feature affected, how it falls short and who it affects.',
   ];
 
@@ -227,7 +253,7 @@
             p(`Please also answer the ${f.unknownAnswers.length === 1 ? 'question' : 'questions'} below in your reply, so we can complete the review as soon as the document arrives.${f.unknownAnswers.some((q) => q.numeric) ? ' The review needs the number of users.' : ''} ${f.unknownAnswers.filter((q) => !q.numeric).length ? 'The other answers are optional, and a blank answer counts as the highest level, so an answer can only lower what the review asks of you.' : ''}`.trim()),
             ol(f.unknownAnswers.map(questionLine)),
           ] : []),
-          p('You may use the supplier request below to request the required documentation. If a live demonstration of the product with a screen reader is easier for the supplier to arrange than a report, tell us, and we will set one up.'),
+          p('You may use the supplier request below to request the required documentation. If a live demonstration of the product with assistive technology is easier for the supplier to arrange than a report, tell us, and we will set one up.'),
           ...why([
             `The review rates ${f.product} on the barriers the supplier reports and on how many people rely on the product. ${cap(impactBecause(f))}. Without the VPAT or ACR we cannot tell which functions people with disabilities can use, so the review does not proceed.`,
           ]),
@@ -258,9 +284,9 @@
         greeting: 'Hello,',
         blocks: [
           p(`Thank you for the VPAT or ACR for ${f.product}${review.acr?.issued ? `, dated ${review.acr.issued}` : ''}. Before we can complete the accessibility compliance review, the report needs the corrections below.`),
-          ul(defectLines(f.acr)),
+          ul(defectLines(f.acr, review)),
           p('Please send a corrected VPAT or ACR, or tell us why a point does not apply to this purchase. A corrected report names the version evaluated, the evaluation date and the method, and on each item marked Partially Supports or Does Not Support names the feature affected, how it falls short and who it affects.'),
-          p(`If a corrected report is not available, a live demonstration of ${f.product} with a screen reader and the keyboard can stand in for it. Please let us know if you can arrange one.`),
+          p(`If a corrected report is not available, a live demonstration of ${f.product} with assistive technology can stand in for it. Please let us know if you can arrange one.`),
         ],
         footer: false,
       }),
@@ -300,8 +326,10 @@
           greeting: 'Hello,',
           blocks: [
             p(`The SFBRN Procurement team is reviewing ${f.product} for purchase by the ${f.unit} department. ${because}`),
-            p('Please demonstrate the functions below in a live session that our analyst joins, using a screen reader (NVDA or JAWS on desktop, VoiceOver on mobile) and the keyboard alone, with no mouse.'),
+            p(f.methods.length === 1 ? `Please demonstrate the functions below in a live session that our analyst joins, using ${f.methods[0]}.`
+              : 'Please demonstrate the functions below in a live session that our analyst joins.'),
             ul(fns),
+            ...(f.methods.length > 1 ? [p('Demonstrate each part of the product with the method below.'), ul(f.methods.map((m) => `${cap(m)}.`))] : []),
             p('During the session we record what a user of each assistive technology can complete on each function, and that record stands as evidence for the review. Please propose two or three times in the next two weeks.'),
             p('If a demonstration cannot be arranged, we complete the review on the documentation we have and treat the functions we could not verify as barriers.'),
           ],
@@ -320,8 +348,10 @@
           greeting: 'Team,',
           blocks: [
             p(`The ACR for ${f.product} passes the report checks, but its qualifications keep it short of face value, because ${notTrustedBecause(f.acr)}. At ${lower(f.level)} exposure the vendor's Supports rows need confirmation before the review proceeds, and the spot check comes first.`),
-            p('Exercise the essential functions below with a screen reader and the keyboard, and record the functions covered and the assistive technology used.'),
+            p(f.methods.length === 1 && f.methods[0] === WEB_METHOD ? 'Exercise the essential functions below with a screen reader and the keyboard, and record the functions covered and the assistive technology used.'
+              : 'Exercise the essential functions below with the methods listed after them, and record the functions covered and the assistive technology used.'),
             ul(fns),
+            ...(f.methods.length === 1 && f.methods[0] === WEB_METHOD ? [] : [ul(f.methods.map((m) => `${cap(m)}.`))]),
             p('If nothing turns up that the ACR does not report, the spot check agrees, the evidence clears the floor, and the review proceeds on the report. If a barrier appears that the ACR rates as Supports, record the barrier as a finding with its function and the users affected. The ACR\'s Supports rows then drop out, and the ATI coordinator\'s full manual review or a vendor demonstration re-rates the product.'),
             ...determination(ex, ['How we graded it']),
           ],
@@ -467,14 +497,14 @@
       build: (review, d, ex, f) => {
         const unmet = M.TAAP_REQUIREMENTS.filter((r) => d.taapUnmet.includes(r.id));
         return {
-          subject: `Written Determination Requested for the Purchase of ${f.product} (28 CFR 35.164 and 35.204)`,
+          subject: `Written Determination Requested for the Purchase of ${f.product} (28 CFR 35.164 and 35.204; 45 CFR 84.88)`,
           greeting: 'Dear [Name],',
           blocks: [
             p(`The ${f.unit} department requests ${f.product} from ${f.supplier}, requisition ${f.requisition}. The accessibility review found that ${barriersPhrase(f, d)}, so the purchase requires a Temporary Alternate Access Plan (TAAP).`),
             ...(review.findings.length ? [ul(f.findingLines)] : []),
             p(`The plan the SFBRN Procurement team drafted with the requester meets ${f.std.met} of the six CSU requirements, ${plural(f.std.shortfall, 'requirement')} short of the ${f.std.required} this purchase requires. The plan falls short where ${list(unmet.map((r) => r.failed))}.`),
-            p('The requester claims that equally effective access would be an undue burden or a fundamental alteration. Under 28 CFR 35.164 that determination belongs to the head of the public entity or a designee, in writing, after considering all resources available for use in the funding and operation of the program. High cost alone does not establish an undue burden.'),
-            p('With the determination on file, we approve the plan as a Non-Equal Alternative under 28 CFR 35.204, and the university still provides access to the maximum extent possible. The determination lists the support that remains for each requirement the plan misses, and the Dean or Division Vice President acknowledges the residual risk in the plan.'),
+            p('The requester claims that equally effective access would be an undue burden or a fundamental alteration. Under 28 CFR 35.164, and under 45 CFR 84.88 where the HHS Section 504 rule applies, that determination belongs to the head of the university or a designee, in writing, after considering all resources available for use in the funding and operation of the program. High cost alone does not establish an undue burden.'),
+            p('With the determination on file, we approve the plan as a Non-Equal Alternative under 28 CFR 35.204 and 45 CFR 84.88, and the university still provides access to the maximum extent possible. The determination lists the support that remains for each requirement the plan misses, and the Dean or Division Vice President acknowledges the residual risk in the plan.'),
             p('We attach the review, the barriers found and the plan. The review resumes on receipt of the determination, or of a revised plan that meets the required number.'),
             ...why([
               `The ICT Impact Level is ${f.level} because ${impactBecause(f)}. The review rested on ${f.evidence}.`,
@@ -537,7 +567,7 @@
       p('This documentation is required for software purchases and renewals funded by the University. The VPAT or ACR outlines the product\'s accessibility features and its conformance with Section 508 and WCAG.'),
       p(`Please send the current VPAT or ACR for ${f.product} for our review. A report we can use meets the points below.`),
       ul(reportCovers(review, ctx)),
-      p('If a VPAT or ACR is not available, please let us know. We can provide a roadmap to help document the product\'s supported and unsupported accessibility features, and a live demonstration of the product with a screen reader can stand in for the report while you prepare it.'),
+      p('If a VPAT or ACR is not available, please let us know. We can provide a roadmap to help document the product\'s supported and unsupported accessibility features, and a live demonstration of the product with assistive technology can stand in for the report while you prepare it.'),
     ];
   }
 

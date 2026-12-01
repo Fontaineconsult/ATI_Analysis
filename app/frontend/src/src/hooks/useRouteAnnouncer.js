@@ -22,7 +22,6 @@ const SEGMENT_LABELS = {
     // Working-group route segments (slug -> display name), derived from the SSOT.
     ...Object.fromEntries(WORKING_GROUP_LIST.map((w) => [w.slug, w.name])),
     reports: 'View Reports',
-    'report-overview': 'Copy Report',
     'campus-plan': 'Campus Plan',
     settings: 'Settings',
     implementations: 'Implementations',
