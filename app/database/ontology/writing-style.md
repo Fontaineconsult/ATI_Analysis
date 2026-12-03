@@ -303,6 +303,28 @@ count."
 Wrong: "The plan is temporary, and it does not make the product compliant."
 Right: "The plan covers access for a set time and does not make the product compliant."
 
+**No ", and" between two finished claims.** "X happened, and Y happened" is one of the
+clearest markers of machine writing. The comma and the "and" join two claims without
+saying how they relate, so the sentence sounds connected while connecting nothing.
+Before writing ", and", name the relation between the clauses. When it is cause,
+contrast, consequence or two things holding at once, use the word that says so: because,
+so, but, though, while, which means. When the two clauses make one point, write the
+point. A full stop is the last resort, for clauses with no relation worth naming. It is
+not the default fix, because two bare sentences drop the relation just as ", and" hides
+it. A list of three or more items keeps its "and".
+
+Wrong: "Every Canvas integration faculty requested in 2025-26 passed an accessibility
+review before installation, and at least 12 were declined."
+Right: "The Canvas integration review turned away at least 12 tools that faculty requested
+in 2025-26."
+
+The point was that the review blocks tools, not only checks them. "Passed a review" and
+"were declined" were two halves of that one point.
+
+Wrong: "Student assistants remediate faculty files, and faculty request the work through
+one form."
+Right: "Student assistants remediate the files faculty send through one form."
+
 **Keep sentences short.** One clause, two at most. A sentence that needs a third clause
 is two sentences.
 

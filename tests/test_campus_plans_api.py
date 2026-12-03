@@ -123,8 +123,9 @@ def test_get_campus_plan_returns_200_with_full_shape(
     assert data["academic_year"] == TEST_ACADEMIC_YEAR_NAME
     assert data["campus"]["abbreviation"] == CAMPUS_ABBREV
 
-    # A fresh plan has no president's report attached yet
-    assert data["presidents_report"] is None
+    # A fresh plan has no President's Summary Report yet, so no final report file.
+    assert "presidents_report" not in data
+    assert data["presidents_summary"] is None
 
     # Six child WorkingGroupPlans: every registry group carries a campus plan as of
     # 2026-2027 (com/gov flipped True alongside web/pro/ins and Steering).

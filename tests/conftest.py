@@ -170,6 +170,15 @@ def cleanup_plan_family(neo4j_connection):
         """,
         {"year": TEST_ACADEMIC_YEAR_NAME},
     )
+    # A test report's final-report Document exists only for that report.
+    db.cypher_query(
+        """
+        MATCH (r:PresidentsSummaryReport)-[:has_final_report]->(d:Document)
+        WHERE r.report_identifier STARTS WITH $year
+        DETACH DELETE d
+        """,
+        {"year": TEST_ACADEMIC_YEAR_NAME},
+    )
     db.cypher_query(
         """
         MATCH (r:PresidentsSummaryReport)

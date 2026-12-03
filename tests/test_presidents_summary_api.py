@@ -149,3 +149,119 @@ def test_save_without_fields_returns_400(flask_client, sentinel_academic_year, c
         json={"action": "save_presidents_summary", "plan_identifier": PLAN_ID},
     )
     assert resp.status_code == 400
+
+
+# --------------------------------------------------------------------------- #
+# Final report file (has_final_report)                                         #
+# --------------------------------------------------------------------------- #
+import io
+import uuid
+
+from app.database.graph_schema import StoredFile
+
+
+def _upload(flask_client, name, body):
+    resp = flask_client.post(
+        f"{URL_PREFIX}/files",
+        data={"file": (io.BytesIO(body), name)},
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 201
+    return resp.get_json()["data"]
+
+
+def _attach(flask_client, uploaded, plan_identifier=PLAN_ID):
+    return flask_client.post(f"{URL_PREFIX}/campus-plans", json={
+        "action": "attach_presidents_final_report",
+        "plan_identifier": plan_identifier,
+        "storage_key": uploaded["key"],
+        "original_filename": uploaded["filename"],
+        "content_type": uploaded["content_type"],
+        "size": uploaded["size"],
+    })
+
+
+@pytest.fixture
+def uploaded_blobs(flask_client):
+    """Keys uploaded during a test; their StoredFile nodes and blobs go afterwards."""
+    keys = []
+    yield keys
+    for key in keys:
+        stored = StoredFile.nodes.get_or_none(storage_key=key)
+        if stored is not None:
+            stored.delete()
+        flask_client.delete(f"{URL_PREFIX}/files/{key}")
+
+
+@pytest.mark.integration
+@pytest.mark.api
+def test_attach_final_report_then_download_and_replace(
+    flask_client, sentinel_academic_year, cleanup_plan_family, uploaded_blobs
+):
+    create_campus_plan(CAMPUS_ABBREV, TEST_ACADEMIC_YEAR_NAME)
+    first = _upload(flask_client, "psr.docx", f"{TEST_ACADEMIC_YEAR_NAME} first {uuid.uuid4()}".encode())
+    uploaded_blobs.append(first["key"])
+
+    # Attaching creates the report on first use and links Document -> StoredFile.
+    resp = _attach(flask_client, first)
+    assert resp.status_code == 200
+    final = resp.get_json()["data"]["final_report"]
+    assert final["name"] == "psr.docx"
+    assert final["include_in_report"] is False
+    assert final["file"]["storage_key"] == first["key"]
+
+    # The GET carries it, and its download_url returns the uploaded bytes.
+    assert _get_summary(flask_client)["final_report"]["unique_id"] == final["unique_id"]
+    download = flask_client.get(final["file"]["download_url"] + "&download=1")
+    assert download.status_code == 200
+    assert download.data.startswith(TEST_ACADEMIC_YEAR_NAME.encode())
+
+    # A second upload replaces the file on the same Document.
+    second = _upload(flask_client, "psr-final.pdf", f"{TEST_ACADEMIC_YEAR_NAME} second {uuid.uuid4()}".encode())
+    uploaded_blobs.append(second["key"])
+    replaced = _attach(flask_client, second).get_json()["data"]["final_report"]
+    assert replaced["unique_id"] == final["unique_id"]
+    assert replaced["name"] == "psr-final.pdf"
+    assert replaced["file"]["storage_key"] == second["key"]
+    report = PresidentsSummaryReport.nodes.get(
+        report_identifier=make_presidents_summary_identifier(TEST_ACADEMIC_YEAR_NAME, CAMPUS_ABBREV)
+    )
+    assert len(report.final_report.all()) == 1
+
+
+@pytest.mark.integration
+@pytest.mark.api
+def test_remove_final_report_deletes_the_document(
+    flask_client, sentinel_academic_year, cleanup_plan_family, uploaded_blobs
+):
+    create_campus_plan(CAMPUS_ABBREV, TEST_ACADEMIC_YEAR_NAME)
+    up = _upload(flask_client, "psr.docx", f"{TEST_ACADEMIC_YEAR_NAME} rm {uuid.uuid4()}".encode())
+    uploaded_blobs.append(up["key"])
+    doc_id = _attach(flask_client, up).get_json()["data"]["final_report"]["unique_id"]
+
+    resp = flask_client.post(f"{URL_PREFIX}/campus-plans", json={
+        "action": "remove_presidents_final_report", "plan_identifier": PLAN_ID,
+    })
+    assert resp.status_code == 200
+    assert resp.get_json()["data"]["final_report"] is None
+    from app.database.graph_schema import Document
+    assert Document.nodes.get_or_none(unique_id=doc_id) is None
+    # The stored file stays; gc_orphan_files reclaims it.
+    assert StoredFile.nodes.get_or_none(storage_key=up["key"]) is not None
+
+
+@pytest.mark.integration
+@pytest.mark.api
+def test_attach_rejects_other_file_types_and_missing_fields(
+    flask_client, sentinel_academic_year, cleanup_plan_family
+):
+    create_campus_plan(CAMPUS_ABBREV, TEST_ACADEMIC_YEAR_NAME)
+    bad_type = _attach(flask_client, {"key": "0" * 64, "filename": "notes.txt", "content_type": "text/plain", "size": 1})
+    assert bad_type.status_code == 400
+    missing = flask_client.post(f"{URL_PREFIX}/campus-plans", json={
+        "action": "attach_presidents_final_report", "plan_identifier": PLAN_ID,
+    })
+    assert missing.status_code == 400
+    unknown = _attach(flask_client, {"key": "0" * 64, "filename": "psr.docx", "content_type": None, "size": 1},
+                      plan_identifier="9999-9999-nope")
+    assert unknown.status_code == 404

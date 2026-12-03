@@ -42,6 +42,9 @@ jest.mock('../../../services/api/post', () => ({
     addProgressUpdate: jest.fn(),
     addPrioritizedIndicator: jest.fn(),
     savePresidentsSummary: jest.fn(),
+    uploadFile: jest.fn(),
+    attachPresidentsFinalReport: jest.fn(),
+    removePresidentsFinalReport: jest.fn(),
 }));
 jest.mock('../../../context/SettingsContext', () => ({
     useSettings: () => ({
@@ -58,6 +61,7 @@ jest.mock('./WgQueriesSection', () => ({ __esModule: true, default: () => null }
 jest.mock('./WgMinutesSection', () => ({ __esModule: true, default: () => null }));
 
 import { fetchCampusPlan, fetchCommunitiesByWorkingGroup } from '../../../services/api/get';
+import { uploadFile, attachPresidentsFinalReport } from '../../../services/api/post';
 import { createCampusPlan, savePresidentsSummary } from '../../../services/api/post';
 import CampusPlanContainer from './CampusPlanContainer';
 
@@ -92,7 +96,6 @@ const PLAN_FIXTURE = {
     executive_sponsors: [
         { unique_id: 's1', name: 'Dana Sponsor', title: 'VP, IT' },
     ],
-    presidents_report: null,
     working_group_plans: [
         wgp('2025-2026-sfsu-web', 'Web'),
         wgp('2025-2026-sfsu-pro', 'Procurement', {
@@ -144,8 +147,8 @@ describe('CampusPlanContainer (v2 single-page shell)', () => {
         expect(screen.getByText('Dana Sponsor')).toBeInTheDocument();
         expect(screen.getByText(/VP, IT/)).toBeInTheDocument();
 
-        // President's Report card: no document yet, plus the report-input chips.
-        expect(screen.getByText(/no report document for 2025-2026/i)).toBeInTheDocument();
+        // President's Report card: no final report yet, plus the report-input chips.
+        expect(screen.getByText(/no final report uploaded for 2025-2026/i)).toBeInTheDocument();
         const chips = screen.getByRole('list', { name: /what the graph holds toward the report/i });
         expect(within(chips).getByText('Executive sponsors')).toBeInTheDocument();
         expect(within(chips).getByText('Priorities below Established')).toBeInTheDocument();
@@ -187,21 +190,57 @@ describe('CampusPlanContainer (v2 single-page shell)', () => {
         expect(screen.getAllByText(/no indicators prioritized yet/i).length).toBeGreaterThanOrEqual(1);
     });
 
-    it('renders a download link when presidents_report is present', async () => {
+    it('renders a download link when the report has a final report file', async () => {
         const withReport = {
             ...PLAN_FIXTURE,
-            presidents_report: {
-                hash: 'abc123',
-                name: 'sfsu-2025-2026-president-summary.pdf',
-                uri_path: 'https://example.invalid/reports/sfsu-2025-2026.pdf',
-                file_path: null,
+            presidents_summary: {
+                report_identifier: '2025-2026-sfsu-psr',
+                status: 'draft',
+                executive_summary: null,
+                support_requested: null,
+                areas: {},
+                suggestions: [],
+                final_report: {
+                    unique_id: 'd1',
+                    name: 'psr-sfsu.docx',
+                    file: {
+                        storage_key: 'abc',
+                        original_filename: 'psr-sfsu.docx',
+                        size: 40960,
+                        uploaded_date: '2026-12-02',
+                        download_url: '/ati/data-api/v1/files/abc?name=psr-sfsu.docx',
+                    },
+                },
             },
         };
         fetchCampusPlan.mockResolvedValueOnce({ status: 'success', data: withReport });
         renderPage();
 
-        const link = await screen.findByRole('link', { name: /sfsu-2025-2026-president-summary\.pdf/ });
-        expect(link).toHaveAttribute('href', 'https://example.invalid/reports/sfsu-2025-2026.pdf');
+        const link = await screen.findByRole('link', { name: /download psr-sfsu\.docx/i });
+        expect(link).toHaveAttribute('href', '/ati/data-api/v1/files/abc?name=psr-sfsu.docx&download=1');
+        expect(screen.getByRole('button', { name: /replace final report/i })).toBeInTheDocument();
+    });
+
+    it('uploads a final report and records it on the report', async () => {
+        fetchCampusPlan.mockResolvedValueOnce({ status: 'success', data: PLAN_FIXTURE });
+        uploadFile.mockResolvedValueOnce({ key: 'k1', filename: 'psr.docx', content_type: 'x', size: 10 });
+        attachPresidentsFinalReport.mockResolvedValueOnce({
+            status: 'success',
+            data: {
+                report_identifier: '2025-2026-sfsu-psr', status: 'draft', areas: {}, suggestions: [],
+                final_report: { unique_id: 'd1', name: 'psr.docx',
+                    file: { download_url: '/ati/data-api/v1/files/k1?name=psr.docx', size: 10 } },
+            },
+        });
+        renderPage();
+
+        expect(await screen.findByText(/no final report uploaded for 2025-2026/i)).toBeInTheDocument();
+        const input = screen.getByLabelText(/final report file/i);
+        await userEvent.upload(input, new File(['x'], 'psr.docx'));
+
+        await waitFor(() => expect(attachPresidentsFinalReport).toHaveBeenCalledWith(
+            '2025-2026-sfsu', { key: 'k1', filename: 'psr.docx', content_type: 'x', size: 10 }));
+        expect(await screen.findByRole('link', { name: /download psr\.docx/i })).toBeInTheDocument();
     });
 
     it('opens the report modal with the template text fields and the linked nodes', async () => {

@@ -1204,11 +1204,8 @@ class CampusPlan(StructuredNode):
 
     general_note = RelationshipTo("Note", "is_documented_by")
 
-    presidents_report = RelationshipTo("Document", "has_presidents_report", cardinality=ZeroOrOne)
-
-    # The structured President's Summary Report for this plan's year. The
-    # `presidents_report` Document above is the generated file. This node holds
-    # the parts the file is generated from.
+    # The structured President's Summary Report for this plan's year. The final
+    # file is the Document on PresidentsSummaryReport.has_final_report.
     presidents_summary = RelationshipTo("PresidentsSummaryReport", "has_presidents_summary",
                                         cardinality=ZeroOrOne)
 
@@ -1309,7 +1306,9 @@ class PresidentsSummaryReport(StructuredNode):
       Support requested    support_requested_narrative, plus the SupportRequest
                            nodes linked by requests_support.
 
-    The generated file is the Document on CampusPlan.has_presidents_report.
+    The final file is the Document on has_final_report. The campus exports the
+    report (app/database/tools/report_export/presidents_summary), edits it, and
+    uploads the result, so the Document holds what was actually sent.
 
     get_or_create_presidents_summary in queries/committees/create.py is the
     only sanctioned creation path, because the has_presidents_summary edge
@@ -1339,6 +1338,10 @@ class PresidentsSummaryReport(StructuredNode):
     support_requests = RelationshipTo("SupportRequest", "requests_support")
     # Ideas the /report-suggestions skill generated for this report's text boxes.
     suggestions = RelationshipTo("ReportSuggestion", "has_suggestion")
+    # The finished report as the campus sends it (the exported .docx, or the PDF made
+    # from it). The Document holds the uploaded bytes through has_file. Attached and
+    # replaced only by attach_presidents_final_report in queries/committees/update.py.
+    final_report = RelationshipTo("Document", "has_final_report", cardinality=ZeroOrOne)
 
     def serialize(self):
         return {

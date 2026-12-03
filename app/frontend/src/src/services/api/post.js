@@ -472,6 +472,41 @@ export const savePresidentsSummary = async (planIdentifier, fields) => {
     }
 }
 
+// Record an uploaded file as the report's final file (has_final_report). `uploaded`
+// is the uploadFile() result. Returns the report summary with its final_report.
+export const attachPresidentsFinalReport = async (planIdentifier, uploaded) => {
+    try {
+        const response = await axios.post(
+            `${process.env.REACT_APP_API_URL}/campus-plans`,
+            {
+                action: 'attach_presidents_final_report',
+                plan_identifier: planIdentifier,
+                storage_key: uploaded.key,
+                original_filename: uploaded.filename,
+                content_type: uploaded.content_type,
+                size: uploaded.size,
+            }
+        );
+        return response.data;
+    } catch (error) {
+        console.error("Error attaching the final President's Summary Report:", error);
+        throw error;
+    }
+}
+
+export const removePresidentsFinalReport = async (planIdentifier) => {
+    try {
+        const response = await axios.post(
+            `${process.env.REACT_APP_API_URL}/campus-plans`,
+            { action: 'remove_presidents_final_report', plan_identifier: planIdentifier }
+        );
+        return response.data;
+    } catch (error) {
+        console.error("Error removing the final President's Summary Report:", error);
+        throw error;
+    }
+}
+
 export const assignExecutiveSponsor = async (planIdentifier, personUniqueId) => {
     try {
         const response = await axios.post(
