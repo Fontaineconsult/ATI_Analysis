@@ -1,0 +1,2604 @@
+[
+ {
+  "yse": "2025-2026-1.1-pro-sfsu",
+  "indicator_text": "Developed and published an Accessible ATI E&IT Procurement Plan.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "high",
+  "reason": "Daniel's 2026-11-30 decision (Note 'Status lowered to Defined'): plan to be published in the executive report; nothing published is wired. Respected.",
+  "summary": "SF State closed 1,617 IT Review requests from July 2025 to June 2026 in BuyIT, SF State's own purchase approval system. Mantasha Lakdawala reviews SF State requisitions for accessibility in CSUBuy, the CSU purchasing system. The status for 2025-2026 is Defined because SF State reviews technology purchases as a common practice, but SF State has not published an Accessible ATI E&IT Procurement Plan.",
+  "claims": [
+   {
+    "claim": "SF State closed 1,617 BuyIT IT Review requests from July 2025 to June 2026",
+    "source": "Metric 'BuyIT IT Reviews (sfsu)' on Tracking 'SFSU BuyIT (Reviews)' (fiscal year count, to be re-pulled for the new window)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Mantasha Lakdawala reviews SF State requisitions for accessibility in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (sfsu)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'; Person title Accessible Procurement Analyst",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SF State has not published an Accessible ATI E&IT Procurement Plan",
+    "source": "Note 'Status lowered to Defined (2025-2026-1.1-pro-sfsu, 2026-11-30)'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The plan will be published in the executive report",
+    "source": "Same note; future intent",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "Avi Advani, Ingrid Williams and Diane Bettencourt are wired as implementing this entry. Are they still the plan's owners?"
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.3-pro-sfsu",
+  "indicator_text": "Developed a process to determine impact based on the impact matrix/criteria.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Now in-window: procedure v1.0 (July 2026, written risk criteria) and matrix v3 (Nov 2026). Both document impact criteria, but the matrix plan is still In Progress and November testing found gaps, so the matrix is not yet the standard practice. Bar Budget and Output bare; Position met by the analyst position. Old SF State process retired (absent).",
+  "summary": "Mantasha Lakdawala reviews SF State requisitions for accessibility in CSUBuy, the CSU purchasing system. SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, wrote an IT Accessibility Review Procedure in July 2026 that tells reviewers to rate a product high risk for more than 25 users, required use or public access. In November 2026 Daniel Fontaine published a draft SFBRN review matrix, which rates a purchase's Exposure low, medium or high from the user count and six optional answers. The status for 2025-2026 is Defined because SFBRN has drafted impact criteria, but SFBRN reviewers are still testing the matrix and have not adopted the matrix for every review.",
+  "claims": [
+   {
+    "claim": "Mantasha Lakdawala reviews SF State requisitions for accessibility in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (sfsu)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'; Person title Accessible Procurement Analyst",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN wrote an IT Accessibility Review Procedure in July 2026 rating products high risk for more than 25 users, required use or public access",
+    "source": "Document 'IT Accessibility Review Procedure v1.0' (dated 7.13.2026), section 'Determining product risk'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Daniel Fontaine published the SFBRN review matrix in November 2026; Exposure rated from user count and six optional answers",
+    "source": "Item 'SFBRN Impact Matrix' (owner Daniel Fontaine) description and rationale; Document 'SFBRN Accessible Procurement Rubric' (captured 2026-11-30)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN reviewers are still testing the matrix and have not adopted it for every review",
+    "source": "Plan 'Create official SFBRN Impact Matrix' In Progress ('Done when ... the SFBRN CSUBuy review applies it'); minutes 10/28 (reviewers asked to try the app); minutes 11/12 (Sara Marquez tested it on a live requisition, no approval path without evidence)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SF State and Sonoma State reviewers judged impact informally with no written rubric",
+    "source": "Minutes 10/1 and 10/14 (Oct 2026). Conflicts with the July 2026 procedure's written risk criteria, so held for Daniel",
+    "verdict": "removed"
+   },
+   {
+    "claim": "Note '1.3-pro review' praises SF State's process document",
+    "source": "Describes the retired document",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The July 2026 SFBRN procedure gives written risk criteria, but in October 2026 Sara Marquez and Mantasha Lakdawala described their impact judgment as informal with no written rubric. Did reviewers use the procedure's risk section? The summary leaves the testimony out until this is settled.",
+   "Retired items count as absent here. If the retired 'SF State Accessible Technology Procurement Process' (impact levels, methods of procurement, EEAAPs) were credited for this window, it could support Established on this entry. Should it count?"
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.4-pro-sfsu",
+  "indicator_text": "Developed a process to determine the level/complexity of 508 evaluation that will be required for new procurements and/or renewals.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Matrix v3 now in-window gives written depth-of-review criteria (Exposure x Severity), renewals included. Not yet adopted (plan In Progress, November testing). Vendor page (Updated 2025) offers testing or demo. Holds Defined.",
+  "summary": "In November 2026 Daniel Fontaine published a draft review matrix for SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State. The matrix maps a purchase's Exposure and the Severity of its barriers to a risk grade that sets the depth of review, and the matrix treats a renewal as a new review. The status for 2025-2026 is Defined because SFBRN has drafted criteria for the depth of review, but SFBRN reviewers are still testing the matrix and have not adopted the matrix for every review.",
+  "claims": [
+   {
+    "claim": "Daniel Fontaine published the SFBRN review matrix in November 2026; Exposure rated from user count and six optional answers",
+    "source": "Item 'SFBRN Impact Matrix' (owner Daniel Fontaine) description and rationale; Document 'SFBRN Accessible Procurement Rubric' (captured 2026-11-30)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The matrix maps Exposure and Severity to a risk grade that sets depth of review and treats a renewal as a new review",
+    "source": "Item 'SFBRN Impact Matrix' description and 1.4 rationale",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN reviewers are still testing the matrix and have not adopted it for every review",
+    "source": "Plan 'Create official SFBRN Impact Matrix' In Progress ('Done when ... the SFBRN CSUBuy review applies it'); minutes 10/28 (reviewers asked to try the app); minutes 11/12 (Sara Marquez tested it on a live requisition, no approval path without evidence)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "ATI team offers testing or a live demonstration when no ACR is available",
+    "source": "Webpage 'Vendor Accessibility Requirements' (Updated 2025)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SF State and Sonoma State reviewers judged impact informally with no written rubric",
+    "source": "Minutes 10/1 and 10/14 (Oct 2026). Conflicts with the July 2026 procedure's written risk criteria, so held for Daniel",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.5-pro-sfsu",
+  "indicator_text": "Developed a process for procurements that require an evaluation of Section 508 compliance. The process must address requirements for both competitive and non-competitive bid procurements.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "BuyIT approval precedes CSUBuy accessibility review (Oct 2026 testimony). Matrix (strength 2) covers every requisition but does not separate bid types. BuyIT business process not yet written. Holds Defined.",
+  "summary": "Mantasha Lakdawala reported in October 2026 that an SF State requisition reaches the accessibility review in CSUBuy, the CSU purchasing system, only after approval in BuyIT, SF State's own purchase approval system. SF State closed 1,617 BuyIT IT Review requests from July 2025 to June 2026. The status for 2025-2026 is Defined because SF State has a common two-step review for technology purchases, but no written procedure covers the BuyIT step or separates competitive from non-competitive bids.",
+  "claims": [
+   {
+    "claim": "SF State requisitions reach accessibility review only after BuyIT approval",
+    "source": "MeetingMinutes 'Procurement Working Group 10/1' (2026-10-01), Mantasha Lakdawala",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "SF State closed 1,617 BuyIT IT Review requests from July 2025 to June 2026",
+    "source": "Metric 'BuyIT IT Reviews (sfsu)' on Tracking 'SFSU BuyIT (Reviews)' (fiscal year count, to be re-pulled for the new window)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No written procedure covers SF State's BuyIT step",
+    "source": "Note 'acr-process-document-set-oct-2026' (business process for CSUBuy, P2P and Buy IT still being written); Note 'Procurment Process Document Review' (old document predates BuyIT)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Matrix does not separate competitive from non-competitive bids",
+    "source": "Item 'SFBRN Impact Matrix' 1.5 rationale",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Does the BuyIT IT Review include an accessibility check, or only the CSUBuy step?"
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.6-pro-sfsu",
+  "indicator_text": "Developed a process for all non-competitive bid procurements that require an evaluation of Section 508 compliance.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Only evidence items are dead pages ('Public Tar Guidance') and the retired SF State process. Practice (BuyIT then CSUBuy) runs. The July 2026 procedure is not linked to this entry and does not cover BuyIT.",
+  "summary": "SF State closed 1,617 IT Review requests from July 2025 to June 2026 in BuyIT, SF State's own purchase approval system. Mantasha Lakdawala reviews SF State requisitions for accessibility in CSUBuy, the CSU purchasing system. The status for 2025-2026 is Defined because SF State has a common review practice for technology purchases, but no written procedure covers the BuyIT step that every SF State purchase passes.",
+  "claims": [
+   {
+    "claim": "SF State closed 1,617 BuyIT IT Review requests from July 2025 to June 2026",
+    "source": "Metric 'BuyIT IT Reviews (sfsu)' on Tracking 'SFSU BuyIT (Reviews)' (fiscal year count, to be re-pulled for the new window)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Mantasha Lakdawala reviews SF State requisitions for accessibility in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (sfsu)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'; Person title Accessible Procurement Analyst",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No written procedure covers SF State's BuyIT step",
+    "source": "Note 'acr-process-document-set-oct-2026' (business process for CSUBuy, P2P and Buy IT still being written); Note 'Procurment Process Document Review' (old document predates BuyIT)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Every SF State purchase passes the BuyIT step",
+    "source": "Minutes 10/1, Mantasha Lakdawala (no eREC reaches ATI approval without BuyIT approval)",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "Public TAR guidance",
+    "source": "Webpages deprecated or no longer exist",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "Retired items count as absent here. If the retired 'SF State Accessible Technology Procurement Process' (impact levels, methods of procurement, EEAAPs) were credited for this window, it could support Established on this entry. Should it count?",
+   "The SFBRN IT Accessibility Review Procedure (July 2026) is not listed on this entry. Should it be, given that it covers every CSUBuy requisition?"
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.7-pro-sfsu",
+  "indicator_text": "Developed a process for all purchase card purchases that require an evaluation of Section 508 compliance.",
+  "recorded_status": "Initiated",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "Daniel's note 'Lowered 1.7-pro': no purchase card step in the SFBRN process, P-card holders must use CSUBuy but nothing verifies it. P-card centralized in SFBRN (2026-10-15) with policies due for review. P-card documents have no captured text.",
+  "summary": "SF State requires purchase card holders to buy technology through CSUBuy, the CSU purchasing system, where Mantasha Lakdawala reviews requisitions for accessibility. SF State has no check that confirms a purchase card holder used CSUBuy for a technology purchase. The status for 2025-2026 is Initiated because SF State has a stated route for purchase card technology purchases, but SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, has no review step for purchase card holders.",
+  "claims": [
+   {
+    "claim": "Purchase card holders must buy technology through CSUBuy; nothing verifies it; SFBRN process has no purchase card step",
+    "source": "Note 'Lowered 1.7-pro'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Mantasha Lakdawala reviews SF State requisitions for accessibility in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (sfsu)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'; Person title Accessible Procurement Analyst",
+    "verdict": "supported"
+   },
+   {
+    "claim": "P-card administration centralized in SFBRN, policies need review",
+    "source": "Note 'P-card centralized in SFBRN (2026-10-15)'; kept in the reason, not the summary",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Do the SF State PCard Training Handbook and University Policy Procurement Card Handbook mention Section 508 review? Neither text is captured."
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.8-pro-sfsu",
+  "indicator_text": "Developed a process for validating accessibility conformance claims (ACRs, Roadmaps, Accessibility Statements, accessibility demonstrations, RFP responses, and testing documentation).",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Matrix v3 (in-window) validates ACRs with fourteen checks and a Veracity scale, rated 2 because roadmaps are checked only at TAAP and RFPs not at all. October testimony: no live demo ever requested, ATI testing informal. VPAT/ACR guides undated, not credited.",
+  "summary": "In November 2026 Daniel Fontaine published a draft review matrix with fourteen checks of a vendor's ACR for SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State. Daniel Fontaine confirmed in October 2026 that no SFBRN reviewer had requested a live vendor demonstration and that ATI team testing runs informally. The status for 2025-2026 is Defined because SFBRN has drafted checks for a vendor's ACR, but the matrix checks a vendor roadmap only at TAAP review and sets no check for RFP responses.",
+  "claims": [
+   {
+    "claim": "SF State requires ACRs on VPAT 2.5",
+    "source": "Webpage 'Vendor Accessibility Requirements' (Updated 2025)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The matrix holds fourteen checks of a vendor's ACR; checks a roadmap only at TAAP review; no RFP check",
+    "source": "Item 'SFBRN Impact Matrix' 1.8 rationale; MeetingMinutes 'Procurement Working Group 10/28' (report quality checks)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No live vendor demonstration requested; ATI testing informal",
+    "source": "MeetingMinutes 'Procurement Working Group 10/14' (2026-10-14), Daniel Fontaine",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "SF State keeps written VPAT/ACR review guides",
+    "source": "Documents 'VPAT-ACR Review Quick Guide.docx' and 'VPAT-ACR Review in Depth Guide.docx' (undated, include_in_report=false)",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "Who wrote the VPAT-ACR Review Quick Guide and In Depth Guide, and when?"
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.9-pro-sfsu",
+  "indicator_text": "Developed a process to evaluate Section 508 compliance for campus adoptions of procurements made by multiple campuses or at the system wide level (e.g., Master Enabling Agreements).",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "low",
+  "reason": "In-window: September 2026 cross-campus prior-review practice (common, informal) and matrix v3 starting from earlier reviews or TAAPs. No MEA-specific procedure. Common informal practice for multi-campus procurements = Defined; low confidence because the indicator centres on systemwide agreements.",
+  "summary": "Reviewers for SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, described in September 2026 a common practice of checking whether another campus has already reviewed a product and whether the product's use has changed. The draft SFBRN review matrix, published in November 2026, starts each review from any earlier review or TAAP for the same product at the three campuses. The status for 2025-2026 is Defined because SF State reviewers reuse reviews from the other SFBRN campuses as a common practice, but no procedure covers a campus adoption of a systemwide agreement such as a Master Enabling Agreement.",
+  "claims": [
+   {
+    "claim": "Reviewers check for a prior review at another campus and whether use changed",
+    "source": "MeetingMinutes 'SFBRN ATI Procurement Working Group 9/16' (2026-09-16), group consensus on current practice, not yet formalized",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "The matrix starts each review from any earlier review or TAAP at the three campuses; no MEA process",
+    "source": "Item 'SFBRN Impact Matrix' 1.9 rationale",
+    "verdict": "supported"
+   },
+   {
+    "claim": "CO SPAN network will manage MEAs",
+    "source": "Note 'SPAN Network'; future CO effort",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "SF State reviewers sit outside the 30-day cross-campus pickup rule because only Daniel Fontaine and Mantasha Lakdawala have BuyIT access (minutes 10/1). Does the prior-review reuse apply to SF State reviews in practice?",
+   "Is cross-campus reuse within SFBRN enough for an indicator about Master Enabling Agreements and systemwide adoptions? If not, all three campuses drop to Initiated together."
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.10-pro-sfsu",
+  "indicator_text": "Developed a process so that vendors and campus members involved in ICT procurements know who to contact for assistance, resources, and support.",
+  "recorded_status": "Managed",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "No measures, so not Managed. In-window: vendor contact access@sfsu.edu, SFBRN service catalog (captured Aug 2026). September 2026 testimony: requesters have no resource explaining the TAAP. Guidance page plan In Progress. Note '1.10 review' says lowered to Defined, contradicting recorded Managed. The Vendor Accessibility Requirements page (access@sfsu.edu) now redirects away and counts as absent; the SFBRN service catalog is the remaining route.",
+  "summary": "Campus members request accessibility help through the service catalog of SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State. Amanda McGowan reported in September 2026 that staff asked what a TAAP is and that no resource answered the question beyond Sara Marquez explaining by hand. The status for 2025-2026 is Defined because campus members reach the reviewers through the SFBRN service catalog, but no published guidance explains the procurement review or names a contact for vendors.",
+  "claims": [
+   {
+    "claim": "access@sfsu.edu is the vendor contact",
+    "source": "Webpage 'Vendor Accessibility Requirements' (Updated 2025)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Campus members request help through the SFBRN service catalog",
+    "source": "Item 'SFBRN Service Catalog Routing for Accessibility'; Webpage 'Digital Accessibility Service Catalog' (captured 2026-08-25)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Staff asked what a TAAP is with no resource beyond Sara Marquez",
+    "source": "MeetingMinutes 'SFBRN ATI Procurement Working Group 9/16' (2026-09-16), Amanda McGowan; Note 'procurement-guidance-page-scope-sep-2026'",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "No published guidance explains the review",
+    "source": "Plan 'SFBRN: Publish the accessible procurement Guidance page' In Progress; SF State procurement pages deprecated",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Note '1.10 review' says the entry was lowered to Defined, but the recorded status is Managed. Which is current?"
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.11-pro-sfsu",
+  "indicator_text": "Assigned authority and responsibility for the ICT procurement process to a body (person(s) or business entity).",
+  "recorded_status": "Managed",
+  "recommended_status": "Established",
+  "confidence": "med",
+  "reason": "Daniel's procurement-team role is in his position description; Mantasha holds the Accessible Procurement Analyst position with a PD document on file. No measures, so not Managed.",
+  "summary": "Mantasha Lakdawala holds SF State's Accessible Procurement Analyst position and reviews SF State requisitions for accessibility in CSUBuy, the CSU purchasing system. Daniel Fontaine's position description includes procurement accessibility review. The status for 2025-2026 is Established because SF State assigns the procurement accessibility review through position descriptions, but SF State collects no measures of how the review performs.",
+  "claims": [
+   {
+    "claim": "Mantasha Lakdawala holds the Accessible Procurement Analyst position",
+    "source": "Person title; Document 'Accessible Procurement Analyst Position Description'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Mantasha Lakdawala reviews SF State requisitions for accessibility in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (sfsu)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'; Person title Accessible Procurement Analyst",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Daniel Fontaine's position description includes procurement review",
+    "source": "holds_role 'Procurement Team', in_position_description=true",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No measures of review performance",
+    "source": "No Metric on the entry",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The Accessible Procurement Analyst Position Description has no captured text and is excluded from the report. Can it be captured?"
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.3-pro-csueb",
+  "indicator_text": "Developed a process to determine impact based on the impact matrix/criteria.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "VPAT Analysis Tool claims established:3 and runs daily; October testimony (now in-window) says reviewers attach the analysis to the requisition, which addresses Output. But the tool is unmaintained, its rules were never written down until the matrix reworked them, the matrix is not yet adopted, and bar Position and Budget are bare.",
+  "summary": "Jonathan Hale and Margaret Price set each CSU East Bay request's impact level in the CSUEB VPAT Analysis Tool, and Jonathan Hale reported in October 2026 that they attach the completed analysis to the requisition in CSUBuy, the CSU purchasing system. Jonathan Hale also reported that a student employee built the tool years ago and that nobody maintains the tool. In November 2026 Daniel Fontaine reworked the tool's scoring into a draft review matrix for SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State. The status for 2025-2026 is Defined because CSU East Bay applies one impact tool to every request, but SFBRN reviewers are still testing the matrix and have not adopted the matrix for every review.",
+  "claims": [
+   {
+    "claim": "Jonathan Hale and Margaret Price set impact levels in the CSUEB VPAT Analysis Tool",
+    "source": "Item 'CSUEB VPAT Analysis Tool'; minutes 10/14 ('active, reliable day-to-day use')",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Reviewers attach the completed analysis to the requisition",
+    "source": "MeetingMinutes 'Procurement Working Group 10/14' (2026-10-14), Jonathan Hale; Note 'csueb-impact-analysis-shared-oct-2026'",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "A student built the tool; nobody maintains it",
+    "source": "MeetingMinutes 'Procurement Working Group 10/1' (2026-10-01), Jonathan Hale",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "Daniel Fontaine reworked the tool's scoring into the matrix",
+    "source": "MeetingMinutes 'Procurement Working Group 10/28' ('Reworked by Daniel from CSU East Bay's original point system')",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Impact analysis on every request",
+    "source": "Webpages 'About ICT Purchases', 'About Technology Purchases (SFBRN)'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN reviewers are still testing the matrix and have not adopted it for every review",
+    "source": "Plan 'Create official SFBRN Impact Matrix' In Progress ('Done when ... the SFBRN CSUBuy review applies it'); minutes 10/28 (reviewers asked to try the app); minutes 11/12 (Sara Marquez tested it on a live requisition, no approval path without evidence)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "ServiceNow rebuild of the tool requested",
+    "source": "Existing summary; minutes 10/1 say the effort stalled",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "Do Jonathan Hale's and Margaret Price's position descriptions name the ATI review work? With that and an adopted matrix, Established is arguable.",
+   "The existing Evidence Summary calls Established accurate. This review recommends Defined. Confirm before the summary is replaced."
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.4-pro-csueb",
+  "indicator_text": "Developed a process to determine the level/complexity of 508 evaluation that will be required for new procurements and/or renewals.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Tool sets impact and guidance says impact decides partial or full VPAT review, renewals included. Matrix v3 adds written criteria, not yet adopted. Holds Defined, consistent with 1.3.",
+  "summary": "CSU East Bay's ICT purchase guidance tells requesters that the review team completes an impact analysis on each request and that the analysis decides whether the product needs a partial or full VPAT review. Jonathan Hale and Margaret Price set that impact level in the CSUEB VPAT Analysis Tool. In November 2026 Daniel Fontaine published a draft review matrix for SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State. The status for 2025-2026 is Defined because one impact tool sets the depth of review for new purchases and renewals, but SFBRN reviewers are still testing the matrix and have not adopted the matrix for every review.",
+  "claims": [
+   {
+    "claim": "Impact analysis decides partial or full VPAT review; renewals included",
+    "source": "Webpages 'About ICT Purchases' and 'About Technology Purchases (SFBRN)'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Jonathan Hale and Margaret Price set impact in the tool",
+    "source": "Item 'CSUEB VPAT Analysis Tool'; minutes 10/14",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Daniel Fontaine published the SFBRN review matrix in November 2026; Exposure rated from user count and six optional answers",
+    "source": "Item 'SFBRN Impact Matrix' (owner Daniel Fontaine) description and rationale; Document 'SFBRN Accessible Procurement Rubric' (captured 2026-11-30)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN reviewers are still testing the matrix and have not adopted it for every review",
+    "source": "Plan 'Create official SFBRN Impact Matrix' In Progress ('Done when ... the SFBRN CSUBuy review applies it'); minutes 10/28 (reviewers asked to try the app); minutes 11/12 (Sara Marquez tested it on a live requisition, no approval path without evidence)",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.5-pro-csueb",
+  "indicator_text": "Developed a process for procurements that require an evaluation of Section 508 compliance. The process must address requirements for both competitive and non-competitive bid procurements.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Campus statement: 508 review before any bid. ATI page (Dec 2025) covers free and custom products. November 2026 testimony: free products enter CSUBuy as zero dollar requisitions. No written competitive-bid procedure; matrix does not split bid types.",
+  "summary": "CSU East Bay requires a Section 508 review with an affirmative recommendation before Procurement begins any competitive or non-competitive bid for an IT purchase. CSU East Bay's ATI procurement page, last updated in December 2025, tells requesters to submit an ICT review for free products and for applications built for the campus. Jonathan Hale reported in November 2026 that a free product enters CSUBuy, the CSU purchasing system, as a zero dollar requisition so that the accessibility review still runs. The status for 2025-2026 is Defined because CSU East Bay requires the review before any bid begins, but no written procedure sets out the review steps for a competitive bid.",
+  "claims": [
+   {
+    "claim": "508 review with affirmative recommendation before any bid",
+    "source": "Note 'Note - 2024-2025-1.5-pro-csueb - 2026-03-05 20:56:41'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "ATI page, last updated December 2025, covers free products and campus-built applications",
+    "source": "Webpage 'CSUEB ATI - Procurement'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Free products enter CSUBuy as zero dollar requisitions",
+    "source": "MeetingMinutes 'Procurement Working Group 11/12' (2026-11-12), Jonathan Hale; Note 'csueb-zero-dollar-review-closeout-nov-2026'",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "No written competitive-bid procedure",
+    "source": "Item 'SFBRN Impact Matrix' 1.5 rationale",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.7-pro-csueb",
+  "indicator_text": "Developed a process for all purchase card purchases that require an evaluation of Section 508 compliance.",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "low",
+  "reason": "P-card Policy prohibits computers and software; exceptions in writing after ICT number check; AP audits. Policy webpage no longer exists; P-card centralized in SFBRN in October 2026 with policies due for review. No measures.",
+  "summary": "CSU East Bay's P-card Policy prohibits buying computers, software or software subscriptions on a purchase card. The Procurement Director or a designee grants an exception only in advance and in writing, after Procurement staff verify a current ICT number. Accounts Payable staff audit purchase card submissions, and a repeat violation can lead to loss of purchase card privileges. The status for 2025-2026 is Established because a formal policy keeps technology purchases off the purchase card, but no record counts the exceptions granted or the violations found.",
+  "claims": [
+   {
+    "claim": "Policy prohibits computers and software/subscriptions",
+    "source": "Note 'Note - 2024-2025-1.7-pro-csueb - 2026-03-05 20:59:41'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Exceptions in advance, in writing, after ICT number verification",
+    "source": "Note '... 2026-03-05 21:00:00'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Accounts Payable audits; repeat violations can cost privileges",
+    "source": "Note '... 2026-03-05 21:00:16'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No record counts exceptions or violations",
+    "source": "No Metric on the entry",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The CSUEB P-card Policy webpage no longer exists. Can the PolicyStat text be captured?",
+   "The exception step relies on an ICT number from the ServiceNow form East Bay stopped using around January 2026 (Jonathan Hale, minutes 9/16). What does Procurement verify now, and does the October 2026 move of P-card administration to SFBRN change the policy?"
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.8-pro-csueb",
+  "indicator_text": "Developed a process for validating accessibility conformance claims (ACRs, Roadmaps, Accessibility Statements, accessibility demonstrations, RFP responses, and testing documentation).",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "ACR review in CSUBuy and on the LTI gate; Zach's August 2026 twelve-denials figure now falls in the window. Matrix v3 adds written ACR checks but not roadmap or RFP validation. ACRs kept locally (Oct 2026). VPAT Review Procedure plan In Progress.",
+  "summary": "Jonathan Hale and Margaret Price review vendor conformance reports for CSU East Bay ICT requisitions in CSUBuy, the CSU purchasing system. Zach Oshri reported in August 2026 that the Online Campus keeps any Canvas integration that fails the accessibility checks out of Canvas, and estimated at least twelve denials on accessibility grounds that year. In November 2026 Daniel Fontaine published a draft review matrix with fourteen checks of a vendor's ACR for SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State. The status for 2025-2026 is Defined because SFBRN has drafted checks for a vendor's ACR, but the matrix checks a vendor roadmap only at TAAP review and sets no check for RFP responses.",
+  "claims": [
+   {
+    "claim": "Jonathan Hale and Margaret Price review CSU East Bay requisitions in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (csueb)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Failing Canvas integrations stay out of Canvas; at least twelve denials that year",
+    "source": "MeetingMinutes 'Meeting Notes: CSU East Bay - Video Captioning Automation...' (2026-08-07), Zach Oshri ('this year alone')",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "The matrix holds fourteen checks of a vendor's ACR; checks a roadmap only at TAAP review; no RFP check",
+    "source": "Item 'SFBRN Impact Matrix' 1.8 rationale; MeetingMinutes 'Procurement Working Group 10/28' (report quality checks)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "CSU East Bay keeps ACRs on local storage",
+    "source": "Minutes 10/28, Jonathan Hale; kept out of the summary for length",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The 2026-08-07 minutes name 'Jay' as the person who enters the ICT questionnaire into P2P, and the Note names Jonathan Hale. Same person?"
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.9-pro-csueb",
+  "indicator_text": "Developed a process to evaluate Section 508 compliance for campus adoptions of procurements made by multiple campuses or at the system wide level (e.g., Master Enabling Agreements).",
+  "recorded_status": "Initiated",
+  "recommended_status": "Defined",
+  "confidence": "low",
+  "reason": "In-window: September 2026 cross-campus prior-review practice, matrix v3 starting from earlier reviews or TAAPs, and guidance to check the CSU Contract Store for a systemwide contract or CO VPAT. Common informal practice, no MEA procedure. Low confidence for the same reason as SF State.",
+  "summary": "Reviewers for SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, described in September 2026 a common practice of checking whether another campus has already reviewed a product and whether the product's use has changed. The draft SFBRN review matrix, published in November 2026, starts each review from any earlier review or TAAP for the same product at the three campuses. CSU East Bay's ICT purchase guidance also tells requesters to check the CSU Contract Store for a systemwide contract or for a VPAT the Chancellor's Office already holds. The status for 2025-2026 is Defined because CSU East Bay reviewers reuse reviews from the other SFBRN campuses as a common practice, but no procedure covers a campus adoption of a systemwide agreement such as a Master Enabling Agreement.",
+  "claims": [
+   {
+    "claim": "Reviewers check for a prior review at another campus and whether use changed",
+    "source": "MeetingMinutes 'SFBRN ATI Procurement Working Group 9/16' (2026-09-16), group consensus on current practice, not yet formalized",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "The matrix starts each review from any earlier review or TAAP at the three campuses; no MEA process",
+    "source": "Item 'SFBRN Impact Matrix' 1.9 rationale",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Guidance tells requesters to check the CSU Contract Store",
+    "source": "Webpages 'About ICT Purchases' and 'About Technology Purchases (SFBRN)', step 2",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Systemwide purchases use the same review as campus purchases",
+    "source": "Note 'Note - 2024-2025-1.9-pro-csueb - 2026-03-05 21:13:05'; kept in the reason",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Is cross-campus reuse within SFBRN enough for an indicator about Master Enabling Agreements? If not, all three campuses sit at Initiated."
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.10-pro-csueb",
+  "indicator_text": "Developed a process so that vendors and campus members involved in ICT procurements know who to contact for assistance, resources, and support.",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "med",
+  "reason": "ATI procurement page (Dec 2025) names vpat@ and iso-review@ contacts and a barrier form; Procurement trains users. No measures.",
+  "summary": "CSU East Bay's ATI procurement page, last updated in December 2025, tells requesters and vendors to write to vpat@csueastbay.edu about accessibility review and to iso-review@csueastbay.edu about information security. The same page gives a form for reporting an accessibility barrier in an ICT product. CSU East Bay Procurement runs periodic training that directs users to the ICT review request. The status for 2025-2026 is Established because CSU East Bay publishes named contacts and trains requesters on where to start, but CSU East Bay collects no measures of how requesters and vendors use those contacts.",
+  "claims": [
+   {
+    "claim": "Page names vpat@ and iso-review@ contacts; last updated December 2025",
+    "source": "Webpage 'CSUEB ATI - Procurement'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Page gives a barrier report form",
+    "source": "Same webpage",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Procurement runs periodic training",
+    "source": "Note 'Note - 2024-2025-1.10-pro-csueb - 2026-03-05 21:15:57'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No measures collected",
+    "source": "No Metric on the entry",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.11-pro-csueb",
+  "indicator_text": "Assigned authority and responsibility for the ICT procurement process to a body (person(s) or business entity).",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "med",
+  "reason": "Barnett (Senior Director Procurement, SFBRN) and McGowan implement; McGowan said in November 2026 she manages the ATI team; Nov 12 decision put LTI review with Jonathan Hale's team. No PD for CSUEB reviewers. Existing summary's claim that About ICT Purchases names Barnett and McGowan is unsupported.",
+  "summary": "Jenifer Barnett, Senior Director of Procurement and Accounts Payable, holds authority over the procurement process for CSU East Bay. Amanda McGowan, Deputy CIO for the Project Management Office, Business Operations and Accessible Technology, stated in November 2026 that the ATI review team reports to the Deputy CIO. Jonathan Hale and Margaret Price review CSU East Bay requisitions in CSUBuy, the CSU purchasing system, and the procurement working group assigned Canvas integration reviews to Jonathan Hale's team in November 2026. The status for 2025-2026 is Established because named leaders in Procurement and Accessible Technology hold the ICT procurement process, but CSU East Bay collects no measures of how the process performs.",
+  "claims": [
+   {
+    "claim": "Jenifer Barnett holds authority over procurement",
+    "source": "Person title; implements edge to the entry; employed by SFBRN",
+    "verdict": "supported"
+   },
+   {
+    "claim": "ATI review team reports to Amanda McGowan",
+    "source": "MeetingMinutes 'Procurement Working Group 11/12' (2026-11-12), Amanda McGowan ('she manages the ATI team')",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "Jonathan Hale and Margaret Price review CSU East Bay requisitions in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (csueb)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Canvas integration reviews assigned to Jonathan Hale's team",
+    "source": "Minutes 11/12 (Amanda McGowan and Daniel Fontaine agreed); Note 'csueb-lti-review-single-owner-nov-2026'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "About ICT Purchases guidance names Barnett and McGowan",
+    "source": "Existing summary; captured page text names neither",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The existing summary says the About ICT Purchases guidance names Jenifer Barnett and Amanda McGowan. Which document does?"
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.3-pro-ssu",
+  "indicator_text": "Developed a process to determine impact based on the impact matrix/criteria.",
+  "recorded_status": "Managed",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "No Metric for Managed (bar: share of purchases rated for risk). Procedure v1.0 and matrix v3 now in-window give written criteria; matrix not yet adopted. Bar Position and Budget bare.",
+  "summary": "Sara Marquez reviews Sonoma State requisitions for accessibility in CSUBuy, the CSU purchasing system. SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, wrote an IT Accessibility Review Procedure in July 2026 that tells reviewers to rate a product high risk for more than 25 users, required use or public access. In November 2026 Daniel Fontaine published a draft SFBRN review matrix, which rates a purchase's Exposure low, medium or high from the user count and six optional answers. The status for 2025-2026 is Defined because SFBRN has drafted impact criteria, but SFBRN reviewers are still testing the matrix and have not adopted the matrix for every review.",
+  "claims": [
+   {
+    "claim": "Sara Marquez reviews Sonoma State requisitions for accessibility in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (ssu)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN wrote an IT Accessibility Review Procedure in July 2026 rating products high risk for more than 25 users, required use or public access",
+    "source": "Document 'IT Accessibility Review Procedure v1.0' (dated 7.13.2026), section 'Determining product risk'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Daniel Fontaine published the SFBRN review matrix in November 2026; Exposure rated from user count and six optional answers",
+    "source": "Item 'SFBRN Impact Matrix' (owner Daniel Fontaine) description and rationale; Document 'SFBRN Accessible Procurement Rubric' (captured 2026-11-30)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN reviewers are still testing the matrix and have not adopted it for every review",
+    "source": "Plan 'Create official SFBRN Impact Matrix' In Progress ('Done when ... the SFBRN CSUBuy review applies it'); minutes 10/28 (reviewers asked to try the app); minutes 11/12 (Sara Marquez tested it on a live requisition, no approval path without evidence)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SF State and Sonoma State reviewers judged impact informally with no written rubric",
+    "source": "Minutes 10/1 and 10/14 (Oct 2026). Conflicts with the July 2026 procedure's written risk criteria, so held for Daniel",
+    "verdict": "removed"
+   },
+   {
+    "claim": "IT has a procedure to track users and determine impact",
+    "source": "Note 'Note - 2024-2025-1.3-pro-ssu - 2026-03-12 14:26:07'; no separate record",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The July 2026 SFBRN procedure gives written risk criteria, but in October 2026 Sara Marquez and Mantasha Lakdawala described their impact judgment as informal with no written rubric. Did reviewers use the procedure's risk section? The summary leaves the testimony out until this is settled."
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.4-pro-ssu",
+  "indicator_text": "Developed a process to determine the level/complexity of 508 evaluation that will be required for new procurements and/or renewals.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Campus statement: undocumented products treated as noncompliant. Matrix v3 written depth criteria, not adopted. Holds Defined.",
+  "summary": "Sonoma State treats a product with no accessibility documentation as fully noncompliant with WCAG. In November 2026 Daniel Fontaine published a draft review matrix for SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State. The matrix maps a purchase's Exposure and the Severity of its barriers to a risk grade that sets the depth of review, and the matrix treats a renewal as a new review. The status for 2025-2026 is Defined because SFBRN has drafted criteria for the depth of review, but SFBRN reviewers are still testing the matrix and have not adopted the matrix for every review.",
+  "claims": [
+   {
+    "claim": "Sonoma State treats a product with no accessibility documentation as fully noncompliant with WCAG",
+    "source": "Notes 'Note - 2024-2025-1.4-pro-ssu - 2026-03-12' and 1.8-pro-ssu of the same date",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Daniel Fontaine published the SFBRN review matrix in November 2026; Exposure rated from user count and six optional answers",
+    "source": "Item 'SFBRN Impact Matrix' (owner Daniel Fontaine) description and rationale; Document 'SFBRN Accessible Procurement Rubric' (captured 2026-11-30)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The matrix maps Exposure and Severity to a risk grade that sets depth of review and treats a renewal as a new review",
+    "source": "Item 'SFBRN Impact Matrix' description and 1.4 rationale",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN reviewers are still testing the matrix and have not adopted it for every review",
+    "source": "Plan 'Create official SFBRN Impact Matrix' In Progress ('Done when ... the SFBRN CSUBuy review applies it'); minutes 10/28 (reviewers asked to try the app); minutes 11/12 (Sara Marquez tested it on a live requisition, no approval path without evidence)",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.5-pro-ssu",
+  "indicator_text": "Developed a process for procurements that require an evaluation of Section 508 compliance. The process must address requirements for both competitive and non-competitive bid procurements.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "SSU page: every CSUBuy software purchase reviewed regardless of cost. No competitive-bid procedure; matrix does not split bid types.",
+  "summary": "Sonoma State's Accessible Procurement page tells requesters that IT staff review every software purchase submitted through CSUBuy, the CSU purchasing system, for accessibility before Procurement approves the purchase, regardless of cost. Sara Marquez carries out the accessibility review for Sonoma State requisitions. The status for 2025-2026 is Defined because Sonoma State reviews every software purchase as a common practice, but no written procedure sets out the review for competitive bid procurements.",
+  "claims": [
+   {
+    "claim": "IT staff review every CSUBuy software purchase regardless of cost",
+    "source": "Webpage 'Accessible Procurement' (accessibility.sonoma.edu, captured 2026-09-01), 'Procurement Process'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Sara Marquez reviews Sonoma State requisitions for accessibility in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (ssu)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No competitive-bid procedure",
+    "source": "Item 'SFBRN Impact Matrix' 1.5 rationale",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.7-pro-ssu",
+  "indicator_text": "Developed a process for all purchase card purchases that require an evaluation of Section 508 compliance.",
+  "recorded_status": "Managed",
+  "recommended_status": "Established",
+  "confidence": "low",
+  "reason": "No Metric for Managed. Campus statement: ProCard handbook prohibits IT hardware and software; all IT purchases go through Procurement. Handbook text not captured. P-card centralized in SFBRN October 2026, policies due for review.",
+  "summary": "Sonoma State's Procurement Card Handbook lists IT hardware and software as prohibited purchases. Sonoma State sends all IT purchases through Procurement so that the Technology Procurement Review applies. The status for 2025-2026 is Established because a written handbook keeps technology purchases off the purchase card, but Sonoma State collects no measures of compliance with the prohibition.",
+  "claims": [
+   {
+    "claim": "ProCard handbook prohibits IT hardware and software",
+    "source": "Note 'Note - 2024-2025-1.7-pro-ssu - 2026-03-12 14:28:24'; handbook listed on Webpage 'Procurement Forms - Policies - Procedures'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "All IT purchases go through Procurement's review",
+    "source": "Same note",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No compliance measures",
+    "source": "No Metric on the entry",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Can the Sonoma State Procurement Card Handbook text be captured? Without it, Defined is the safer level."
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.8-pro-ssu",
+  "indicator_text": "Developed a process for validating accessibility conformance claims (ACRs, Roadmaps, Accessibility Statements, accessibility demonstrations, RFP responses, and testing documentation).",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Campus statement plus SSU page on VPAT/ACR review; September 2026 AI Essentials manual review now in-window; matrix v3 checks ACRs but not roadmaps or RFPs.",
+  "summary": "Sara Marquez reviews the VPAT or ACR attached to Sonoma State requisitions in CSUBuy, the CSU purchasing system. In September 2026 Sara Marquez described sending a purchase to manual review because the vendor's VPAT claimed no accessibility issues at all. In November 2026 Daniel Fontaine published a draft review matrix with fourteen checks of a vendor's ACR for SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State. The status for 2025-2026 is Defined because SFBRN has drafted checks for a vendor's ACR, but the matrix checks a vendor roadmap only at TAAP review and sets no check for RFP responses.",
+  "claims": [
+   {
+    "claim": "Sara Marquez reviews Sonoma State requisitions for accessibility in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (ssu)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Sara Marquez sent a purchase to manual review over an implausible VPAT",
+    "source": "MeetingMinutes 'SFBRN ATI Procurement Working Group 9/16' (2026-09-16), Sara Marquez; Note 'ai-essentials-vpat-quality-sep-2026'",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "The matrix holds fourteen checks of a vendor's ACR; checks a roadmap only at TAAP review; no RFP check",
+    "source": "Item 'SFBRN Impact Matrix' 1.8 rationale; MeetingMinutes 'Procurement Working Group 10/28' (report quality checks)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Sonoma State treats a product with no accessibility documentation as fully noncompliant with WCAG",
+    "source": "Notes 'Note - 2024-2025-1.4-pro-ssu - 2026-03-12' and 1.8-pro-ssu of the same date",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.9-pro-ssu",
+  "indicator_text": "Developed a process to evaluate Section 508 compliance for campus adoptions of procurements made by multiple campuses or at the system wide level (e.g., Master Enabling Agreements).",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "low",
+  "reason": "In-window: September 2026 cross-campus reuse practice and matrix v3. Earlier campus note (March 2026) said case by case with no process; the fall practice moves it to a common informal practice. No MEA procedure.",
+  "summary": "Reviewers for SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, described in September 2026 a common practice of checking whether another campus has already reviewed a product and whether the product's use has changed. The draft SFBRN review matrix, published in November 2026, starts each review from any earlier review or TAAP for the same product at the three campuses. The status for 2025-2026 is Defined because Sonoma State reviewers reuse reviews from the other SFBRN campuses as a common practice, but no procedure covers a campus adoption of a systemwide agreement such as a Master Enabling Agreement.",
+  "claims": [
+   {
+    "claim": "Reviewers check for a prior review at another campus and whether use changed",
+    "source": "MeetingMinutes 'SFBRN ATI Procurement Working Group 9/16' (2026-09-16), group consensus on current practice, not yet formalized",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "The matrix starts each review from any earlier review or TAAP at the three campuses; no MEA process",
+    "source": "Item 'SFBRN Impact Matrix' 1.9 rationale",
+    "verdict": "supported"
+   },
+   {
+    "claim": "MEA adoptions handled case by case with no process",
+    "source": "Note 'Note - 2024-2025-1.9-pro-ssu - 2026-03-12 14:31:35' (March 2026, before the fall practice)",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "Is cross-campus reuse within SFBRN enough for an indicator about Master Enabling Agreements? If not, all three campuses sit at Initiated."
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.10-pro-ssu",
+  "indicator_text": "Developed a process so that vendors and campus members involved in ICT procurements know who to contact for assistance, resources, and support.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "SSU page routes requesters to an SFBRN ServiceNow ticket (captured Sept 2026, in-window); vendor pages name no contact.",
+  "summary": "Sonoma State's Accessible Procurement page tells requesters with procurement questions to submit a ServiceNow ticket to SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State. Sonoma State's vendor page links a VPAT guide and the CSU web evaluation method but names no contact. The status for 2025-2026 is Defined because Sonoma State gives requesters one route to help, but Sonoma State publishes no named contact for vendors.",
+  "claims": [
+   {
+    "claim": "Requesters submit an SFBRN ServiceNow ticket",
+    "source": "Webpage 'Accessible Procurement' (accessibility.sonoma.edu, captured 2026-09-01), 'Contact'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Vendor page names no contact",
+    "source": "Webpages 'SSU Information for Vendors' and 'SSU IT Purchasing Requirements'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-1.11-pro-ssu",
+  "indicator_text": "Assigned authority and responsibility for the ICT procurement process to a body (person(s) or business entity).",
+  "recorded_status": "Managed",
+  "recommended_status": "Established",
+  "confidence": "med",
+  "reason": "No Metric for Managed. Contract Manager assigns ICT requisitions to buyers; Barnett implements; Sara reviews. No PD-flagged role at SSU; the analyst named in 2024-2025 appears to have left.",
+  "summary": "Sonoma State's Contract Manager assigns ICT requisitions to Procurement buyers. Sara Marquez carries out the accessibility review of Sonoma State requisitions in CSUBuy, the CSU purchasing system. Jenifer Barnett, Senior Director of Procurement and Accounts Payable, holds authority over the procurement process. The status for 2025-2026 is Established because named roles in Procurement and IT hold the ICT procurement process, but Sonoma State collects no measures of how the process performs.",
+  "claims": [
+   {
+    "claim": "Contract Manager assigns ICT requisitions to buyers",
+    "source": "Note 'Note - 2024-2025-1.11-pro-ssu - 2026-03-12 14:34:43'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Sara Marquez reviews Sonoma State requisitions for accessibility in CSUBuy",
+    "source": "Metric 'Total CSUBuy ICT Reviews (ssu)'; participant list on 'SFBRN CSUBuy IT Accessibility Review Procedure'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Jenifer Barnett holds authority over procurement",
+    "source": "Person title; implements edge to the entry",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Brad Starkey-Owens holds review responsibility",
+    "source": "Same note; no Person node; minutes 11/12 say a colleague named Brad left",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "Is the Accessibility Services Analyst position named in the 2024-2025 note filled? No Sonoma State position description names the accessibility review."
+  ],
+  "group": "goal1"
+ },
+ {
+  "yse": "2025-2026-5.1-pro-sfsu",
+  "indicator_text": "Developed a process to integrate accessible procurement information into new employee orientation.",
+  "recorded_status": "Initiated",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "Live item 'New Employee Orientation' (Guidance, owner Nancy Rovegno-Ganner) says accessibility guidance is in orientation; its only documentation is an undescribed screenshot. Nothing shows procurement content: the 'Not able to verify 5.1 pro' note (deprecated, Dec 2024) and the completed plan whose description is only 'We need to determine who has this information' leave the procurement question open. Two other links are retired. No bar.",
+  "summary": "Nancy Rovegno-Ganner, Assistant Director of Operations in Human Resources, owns SF State's new employee orientation, which includes accessibility guidance. A screenshot of the orientation is the only documentation on file. The status for 2025-2026 is Initiated because orientation addresses accessibility, but no record shows that orientation tells new employees how to buy accessible technology.",
+  "claims": [
+   {
+    "claim": "Nancy Rovegno-Ganner owns the new employee orientation",
+    "source": "Implementation 'New Employee Orientation' (owner edge)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Nancy Rovegno-Ganner is Assistant Director of Operations in Human Resources",
+    "source": "Person.title 'Asst. Director of Operations, H/R - Human Resources'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Orientation includes accessibility guidance",
+    "source": "'New Employee Orientation' description",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A screenshot is the only documentation",
+    "source": "Document 'Employee Orientation Screen Shot' (no description, no URL); no other documentation on the item",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No record shows orientation content on accessible procurement",
+    "source": "Absence across evidence; deprecated note 'Not able to verify 5.1 pro' (2024-12-16)",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The completed plan 'Verify if New Employee Orientation Contains reference to TAR accessibility process' records no outcome. What did the check find?",
+   "What does the orientation screenshot show? It has no description or saved text.",
+   "Crediting the retired SF State items on this entry would not change the grade."
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.2-pro-sfsu",
+  "indicator_text": "Developed a training process for purchase requestors and administrative support staff.",
+  "recorded_status": "Managed",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "All three linked items (Public TAR (BuyIT) Guidance, Procurement Trainings, Buyer Training) are retired and count as absent. The only report-included note (Buyer III report) concerns buyer training, not requesters, and has no materials. The completed plan about P-card materials cannot raise a grade. No Metrics, so Managed has nothing under it. BuyIT's IT review (1,617 requests, tracker) shows requesters meet a review step, which is ad hoc exposure rather than training.",
+  "summary": "SF State requesters buy technology through BuyIT, the campus purchase approval system with an IT review. BuyIT handled 1,617 IT review requests from July 2025 to June 2026. The review record holds no training materials for requesters or administrative support staff. The status for 2025-2026 is Initiated because requesters meet the IT review step inside BuyIT, but the campus has no training process for requesters or support staff.",
+  "claims": [
+   {
+    "claim": "SF State requesters buy technology through BuyIT, which has an IT review",
+    "source": "Brief context 2026-11-30; Procurement Working Group 10/1 minutes (2026-10-01) on BuyIT as SF State's front end",
+    "verdict": "supported"
+   },
+   {
+    "claim": "BuyIT handled 1,617 IT review requests from July 2025 to June 2026",
+    "source": "Tracking Metric: SF State BuyIT IT Review requests, FY 2025-07-01 to 2026-06-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No training materials for requesters or support staff",
+    "source": "Absence: all linked items retired; Buyer III report note says no materials",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Retired items count as absent here. Crediting the retired SF State training items (Procurement Trainings, Buyer Training, Public TAR (BuyIT) Guidance) would raise this entry one level if they ran during July 2025 to December 2026."
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.3-pro-sfsu",
+  "indicator_text": "Developed a training process for technology support staff (e.g., Information Technology Consultants).",
+  "recorded_status": "Initiated",
+  "recommended_status": "Not Started",
+  "confidence": "med",
+  "reason": "Report-included note 'No Formal Training to Technology Staff' (Daniel Fontaine, Dec 2024) states there is no formal training and the knowledge stays with DPRC. Both linked items are retired. No plan targets technology staff training. Nothing reaches the 'ad hoc practice' bar for Initiated, so the lower level holds.",
+  "summary": "SF State gives technology support staff no formal training in accessible procurement. Staff in the Disability Programs and Resource Center (DPRC) hold the campus's knowledge of accessible procurement and apply that knowledge in purchase reviews. The status for 2025-2026 is Not Started because the DPRC review team holds the expertise, but no practice or plan carries that expertise to technology support staff.",
+  "claims": [
+   {
+    "claim": "No formal training for technology support staff",
+    "source": "Note 'No Formal Training to Technology Staff' (Daniel Fontaine, 2024-12-16)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "DPRC holds the knowledge and applies it in purchase reviews",
+    "source": "Same note: 'Knowledge of accessible procurement rests with DPRC and is applied through the TAR process'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No practice or plan carries the expertise to technology staff",
+    "source": "Absence: no live implementation, no plan on the entry",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Retired items count as absent here. Crediting the retired SF State training items (Procurement Trainings, Buyer Training, Public TAR (BuyIT) Guidance) would raise this entry one level if they ran during July 2025 to December 2026.",
+   "This entry drops from Initiated to Not Started. Confirm no technology staff training happened at SF State between July 2025 and December 2026."
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.4-pro-sfsu",
+  "indicator_text": "Developed a training process for Buyers (procurement staff).",
+  "recorded_status": "Defined",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "The only live evidence is testimony: 'Buyer III report' (recorded by Daniel Fontaine, Dec 2024) says TAR information is in buyer training but there are no materials. 'Buyer Training' is retired. The deprecated note 'Training is in place for all p-card holders' is excluded. Defined needs a consistent practice with draft documentation; nothing documents the training content.",
+  "summary": "A Procurement Buyer III reported to Daniel Fontaine in December 2024 that buyer training covers the technology request process in BuyIT, SF State's purchase approval system with an IT review. The Buyer III had no training materials to share. The status for 2025-2026 is Initiated because buyer training mentions the review process, but no documentation shows what buyers learn about accessible technology.",
+  "claims": [
+   {
+    "claim": "A Buyer III reported in December 2024 that buyer training covers the TAR/BuyIT process",
+    "source": "Note 'Buyer III report' (created by Daniel Fontaine, 2024-12-16)",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "The Buyer III had no materials to share",
+    "source": "Same note",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No documentation shows training content",
+    "source": "Absence; 'Buyer Training' item retired with no documentation",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Retired items count as absent here. Crediting the retired SF State training items (Procurement Trainings, Buyer Training, Public TAR (BuyIT) Guidance) would raise this entry one level if they ran during July 2025 to December 2026.",
+   "The Buyer III testimony dates from December 2024. Does anyone hold buyer training material from July 2025 to December 2026?"
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.5-pro-sfsu",
+  "indicator_text": "Developed a training process for all purchase card holders.",
+  "recorded_status": "Managed",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Live 'Purchase Card Training Resources' carries the 'PCard Training Handbook' (description: BuyIT process labeled; accessible procurement required for P-card) and the Financial Services PCard page; neither has saved text. That is written training content stating the requirement (Defined). No record of delivery, owner or completion, and no Metrics, so Managed and Established both fail. The completed plan cannot raise a grade.",
+  "summary": "The PCard Training Handbook requires SF State card holders to follow the accessible procurement process in BuyIT, the campus purchase approval system with an IT review. No record shows who delivers the training to card holders. The status for 2025-2026 is Defined because the handbook states the requirement, but the campus has no documented training process with completion counts.",
+  "claims": [
+   {
+    "claim": "The PCard Training Handbook requires holders to follow the accessible procurement process in BuyIT",
+    "source": "Document 'PCard Training Handbook' description: 'BuyIT procurement process clearly labeled. Accessible procurement process is required for Pcard.'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No record shows who delivers the training",
+    "source": "Absence: implementation has no owners or participants",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No completion counts",
+    "source": "Absence: no Metrics on the entry",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The handbook and the PCard page have no saved text. Capturing them would let the summary quote the requirement.",
+   "Daniel's note of 2026-10-15 says P-card is now centralized in SFBRN. Does SFBRN still use the SF State PCard Training Handbook?"
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.6-pro-sfsu",
+  "indicator_text": "Developed a process to provide ongoing professional development for employees with ATI responsibilities.",
+  "recorded_status": "Not Started",
+  "recommended_status": "Initiated",
+  "confidence": "low",
+  "reason": "Note '5.6 pro is not implemented' (Dec 2024): no process or funds. In the window, the SFBRN working group gives reviewers ad hoc training (rubric walkthrough 10/28, joint TAAP as training 10/14); Mantasha Lakdawala attended 10/1 and 10/14 but not 10/28. Ad hoc development now exists, with no campus process or funds. Raised to Initiated.",
+  "summary": "SF State has no process or funds for professional development for employees with ATI procurement duties. The procurement working group of SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, trained reviewers from the three campuses in fall 2026 meetings, including a review rubric walkthrough in October. The status for 2025-2026 is Initiated because Mantasha Lakdawala, the Accessible Procurement Analyst, learns through the shared working group, but no campus process or funds support that development.",
+  "claims": [
+   {
+    "claim": "No process or funds for professional development",
+    "source": "Note '5.6 pro is not implemented' (Daniel Fontaine, 2024-12-16)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN working group trained reviewers in its meetings, including an October 2026 rubric walkthrough",
+    "source": "Procurement Working Group 10/28 minutes (2026-10-28; Daniel Fontaine walked Jonathan Hale, Margaret Price and Sara Marquez through the rubric); 10/14 minutes (joint TAAP framed as training)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Mantasha Lakdawala takes part in the working group",
+    "source": "Procurement Working Group 10/1 and 10/14 minutes list her as a participant",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "This entry rises from Not Started on the strength of working group meetings. Do you count those meetings as professional development?",
+   "The July 2026 Amanda/Daniel 1:1 mentions a Monterey conference that Amanda, Daniel and Jonathan planned to attend. Did it happen before 2026-12-31, and was it accessibility-related?"
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.9-pro-sfsu",
+  "indicator_text": "Developed a process for working collaboratively with vendors during the procurement process to asses and improve the accessibility of their product (i.e., ACR review process, Accessibility Roadmap).",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Year window now runs to 2026-12-31, so the SFBRN Impact Matrix v3 (strength 2) and the SFBRN CSUBuy IT Accessibility Review Procedure v1.0 (2026-07-13, not linked to 5.9 but a live SFBRN record) count. Together with Jonathan Hale's ACR-request templates and the rule-of-three SLA (fall 2026 minutes), the assess half of the indicator is a written common practice across the three campuses. The improve half is on paper only: the matrix put roadmap terms in contracts on 2026-11-30, the 10/14 minutes say roadmap tracking was undesigned, and no reviewer had ever requested a vendor demonstration. Established needs that standard practice in operation and communicated; it is a month old at cycle end. Defined across all three campuses. SFSU's own note 'ACR Review needs to be revisited' (Dec 2024) predates the procedure and matrix. The retired SF State process stays absent. Holds Defined.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, has a written review procedure that tells reviewers to ask each vendor, through the requester, for a current conformance report. The draft SFBRN review matrix, published in November 2026, requires a vendor remediation roadmap with milestones in the contract for medium and high exposure purchases. Mantasha Lakdawala, the Accessible Procurement Analyst, reviews SF State purchases under the SFBRN procedure. The status for 2025-2026 is Defined because SFBRN reviewers follow a written practice for obtaining vendor reports, but no record yet shows a vendor held to a remediation roadmap.",
+  "claims": [
+   {
+    "claim": "SFBRN is the shared procurement accessibility group for CSUEB, SFSU and SSU",
+    "source": "Brief context 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A written SFBRN procedure tells reviewers to ask the vendor, through the requester, for a current conformance report",
+    "source": "Procedure 'SFBRN CSUBuy IT Accessibility Review Procedure' v1.0 (2026-07-13): 'add a comment in P2P requesting that the requestor obtain a current VPAT from the vendor'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The review matrix, published November 2026, requires a vendor roadmap with milestones in the contract at medium and high exposure",
+    "source": "Document 'SFBRN Accessible Procurement Rubric' saved text, section 1.9 'Contract with the vendor'; v3 published 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No record shows a vendor held to a roadmap",
+    "source": "Procurement Working Group 10/14 minutes (2026-10-14): roadmap tracking not designed; matrix TAAP review at first roadmap milestone has not yet run; absence",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Mantasha Lakdawala reviews SF State purchases",
+    "source": "Person.title 'Accessible Procurement Analyst'; brief context; Procurement Working Group 10/1 minutes (2026-10-01)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Review of products without a report is not well practiced",
+    "source": "Note 'ACR Review needs to be revisited' (2024-12-16), superseded in-window by the procedure",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The SFBRN CSUBuy IT Accessibility Review Procedure (v1.0, 2026-07-13) has reviewers ask the vendor for a VPAT through the requester and carries a vendor letter offering a roadmap. It is not linked to 5.9-pro at any campus. Should it be?",
+   "Crediting the retired SF State procurement process would not move this entry past Defined, since the improve half is unpracticed either way.",
+   "Mantasha Lakdawala was added to the ACR-request template process only in October 2026. Confirm she applies the procedure the same way as the other reviewers."
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.10-pro-sfsu",
+  "indicator_text": "Developed an ongoing general campus communication with executive support that promotes ICT procurement awareness.",
+  "recorded_status": "Not Started",
+  "recommended_status": "Not Started",
+  "confidence": "med",
+  "reason": "Two report-included notes by Daniel Fontaine: 'ITS handles ICT process awareness' (Dec 2024, a to-do) and 'ICT Awareness' (Nov 2025): no standalone awareness effort beyond public documents and the ATI committee. No implementation, no executive communication. The SFBRN guidance page plan is In Progress and cannot raise a grade.",
+  "summary": "In November 2025 Daniel Fontaine found no standalone SF State effort to raise technology procurement awareness beyond public documents and the ATI committee. No executive office has sponsored a campus message on accessible procurement. The status for 2025-2026 is Not Started because the campus has public procurement documents and an ATI committee, but no communication with executive support promotes procurement awareness.",
+  "claims": [
+   {
+    "claim": "No standalone awareness effort beyond public documents and the ATI committee",
+    "source": "Note 'ICT Awareness' (Daniel Fontaine, 2025-11-03)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No executive-sponsored campus message",
+    "source": "Absence across evidence and minutes",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.1-pro-csueb",
+  "indicator_text": "Developed a process to integrate accessible procurement information into new employee orientation.",
+  "recorded_status": "Not Started",
+  "recommended_status": "Not Started",
+  "confidence": "high",
+  "reason": "No implementations, notes or plans. The prior Evidence Summary states orientation has no procurement content and no HR owner. Holds.",
+  "summary": "CSU East Bay's new employee orientation includes no information on accessible procurement. The review record names no owner for that content in Human Resources. The status for 2025-2026 is Not Started because the campus has no orientation material on accessible procurement, but no office in Human Resources owns that content.",
+  "claims": [
+   {
+    "claim": "Orientation includes no accessible procurement information",
+    "source": "Prior Evidence Summary on this entry; absence of any evidence",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No owner in Human Resources",
+    "source": "Prior Evidence Summary on this entry",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.2-pro-csueb",
+  "indicator_text": "Developed a training process for purchase requestors and administrative support staff.",
+  "recorded_status": "Initiated",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "'About ICT Purchases - VPAT' (Guidance, unrated) carries the CSUEB ATI Procurement page (updated December 2025), which instructs requesters. Note: Procurement offers P2P information webinars. No accessibility-specific training process. Ad hoc, holds Initiated. Margaret Price (SFBRN 9/16 minutes, in window) reports incomplete requisitions from newer staff and calls it a training opportunity, which confirms the gap.",
+  "summary": "CSU East Bay Procurement offers information webinars on CSUBuy, the CSU purchasing system, to the campus community. The campus ATI procurement page tells requesters to submit every technology acquisition for review, including free software, with the vendor's accessibility conformance report. Margaret Price reported in September 2026 that many requisitions from staff new to CSUBuy arrive incomplete. The status for 2025-2026 is Initiated because requesters have published instructions and general webinars, but no training process teaches requesters or support staff the accessibility review.",
+  "claims": [
+   {
+    "claim": "Procurement offers P2P information webinars",
+    "source": "Note 'Note - 2024-2025-5.2-pro-csueb - 2026-03-09'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The ATI procurement page tells requesters to submit every technology acquisition for review, including free software",
+    "source": "Webpage 'CSUEB ATI - Procurement' saved text ('What campus buyers and requesters must do'; last updated December 2025)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The page tells requesters to provide the vendor's conformance report",
+    "source": "Same page: 'Gather accessibility documentation'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Margaret Price reported in September 2026 that many requisitions from staff new to CSUBuy arrive incomplete",
+    "source": "SFBRN ATI Procurement Working Group 9/16 minutes (2026-09-16)",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "No training process on the accessibility review",
+    "source": "Prior Evidence Summary; absence",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.3-pro-csueb",
+  "indicator_text": "Developed a training process for technology support staff (e.g., Information Technology Consultants).",
+  "recorded_status": "Not Started",
+  "recommended_status": "Not Started",
+  "confidence": "med",
+  "reason": "Note: IT staff fulfilling ICT requests attend ATI committee meetings and had Level Access training; 'will look to formalize'. Those staff are the reviewers, not the wider technology support staff the indicator names. No training process exists for the target group. Holds Not Started, consistent with the prior review.",
+  "summary": "CSU East Bay has no training process for technology support staff. The IT staff who handle technology review requests attend ATI committee meetings. The status for 2025-2026 is Not Started because the campus keeps its own reviewers informed, but no training reaches the wider technology support staff.",
+  "claims": [
+   {
+    "claim": "No training process for technology support staff",
+    "source": "Prior Evidence Summary; absence",
+    "verdict": "supported"
+   },
+   {
+    "claim": "IT staff who handle review requests attend ATI committee meetings",
+    "source": "Note 'Note - 2024-2025-5.3-pro-csueb - 2026-03-09'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Level Access training",
+    "source": "Same note; the prior summary dates it to 2024-25",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The note (2026-03-09) says IT staff completed Level Access training, which may fall inside the July 2025 to December 2026 window. If it does and reached technology support staff beyond the reviewers, this entry could reach Initiated."
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.4-pro-csueb",
+  "indicator_text": "Developed a training process for Buyers (procurement staff).",
+  "recorded_status": "Not Started",
+  "recommended_status": "Not Started",
+  "confidence": "med",
+  "reason": "Note: Procurement staff are advised of ICT requirements; no formal training process. Held at Not Started, matching the prior review, though the rubric's 'ad hoc practice' could be read to cover informal advice (see question).",
+  "summary": "CSU East Bay Procurement advises its buyers of the technology review requirements. The status for 2025-2026 is Not Started because the campus offers buyers informal advice only, but no formal training process for buyers exists.",
+  "claims": [
+   {
+    "claim": "Procurement advises its buyers of the requirements",
+    "source": "Note 'Note - 2024-2025-5.4-pro-csueb - 2026-03-09'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No formal training process for buyers",
+    "source": "Same note",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Informal advice to buyers could count as the ad hoc practice that defines Initiated. This review holds Not Started to match the prior review. Do you want Initiated?"
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.5-pro-csueb",
+  "indicator_text": "Developed a training process for all purchase card holders.",
+  "recorded_status": "Initiated",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "Live 'CSUEB P-card Policy' (InternalPolicy, unrated, page text not captured). Notes: P-cards issued only after required CSU Learn training; refresher every 2 years. The training process is formal, but nothing shows it covers accessible technology purchasing, so the indicator's subject stays ad hoc. Holds Initiated.",
+  "summary": "CSU East Bay issues a P-card only after the holder completes required training in CSU Learn, the CSU's learning management system. Card holders and department approvers repeat the training every two years. The status for 2025-2026 is Initiated because every card holder completes required training, but no record shows that the training covers accessible technology purchases.",
+  "claims": [
+   {
+    "claim": "P-cards issue only after required CSU Learn training",
+    "source": "Note 'Note - 2024-2025-5.5-pro-csueb - 2026-03-09 13:00:21'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Holders and department approvers repeat training every two years",
+    "source": "Same note",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No record shows the training covers accessible technology purchases",
+    "source": "Absence; policy page text not captured",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The P-card Policy explains the ICT requirements",
+    "source": "Note '...13:00:35' says 'These requirements are explained in the P-Card Policy'; policy text not saved",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "Does the CSU Learn P-card course cover technology or accessibility review? If it does, this entry could reach Defined or higher.",
+   "The PolicyStat P-card policy page has no saved text. Capture it to confirm what it says about technology purchases.",
+   "Daniel's note of 2026-10-15 says P-card is now centralized in SFBRN and the policies need review. When did centralization happen, and does SFBRN train card holders?"
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.6-pro-csueb",
+  "indicator_text": "Developed a process to provide ongoing professional development for employees with ATI responsibilities.",
+  "recorded_status": "Initiated",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "Note: IT staff fulfilling ICT requests attend ATI committee meetings, had Level Access training, and the campus will formalize PD with an ATI Coordinator. No PD plan or budget. Ad hoc. Level Access training year unconfirmed, so it stays out of the summary. In-window additions: SFBRN working group training (rubric walkthrough 10/28 with Jonathan Hale and Margaret Price) and the joint TAAP framed as training for East Bay reviewers (10/14). Still ad hoc. Holds Initiated.",
+  "summary": "The IT staff who handle technology review requests at CSU East Bay attend ATI committee meetings. The procurement working group of SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, trained reviewers from the three campuses in fall 2026 meetings, including a review rubric walkthrough in October. In October 2026 Amanda McGowan framed a joint Temporary Alternative Access Plan (TAAP) with Sonoma State as training for East Bay reviewers who had not written one. The status for 2025-2026 is Initiated because these staff learn through committee and working group meetings, but the campus has no professional development plan or budget for ATI duties.",
+  "claims": [
+   {
+    "claim": "IT staff who handle review requests attend ATI committee meetings",
+    "source": "Note 'Note - 2024-2025-5.6-pro-csueb - 2026-03-09'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN working group trained reviewers in its meetings, including an October 2026 rubric walkthrough",
+    "source": "Procurement Working Group 10/28 minutes (2026-10-28; Daniel Fontaine walked Jonathan Hale, Margaret Price and Sara Marquez through the rubric); 10/14 minutes (joint TAAP framed as training)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Amanda McGowan framed a joint TAAP with Sonoma State as training for East Bay reviewers",
+    "source": "Procurement Working Group 10/14 minutes (2026-10-14): Amanda's proposed structure; Margaret Price confirmed she had not completed a TAAP",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No professional development plan or budget",
+    "source": "Prior Evidence Summary; absence",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The ATI Coordinator attends accessibility conferences",
+    "source": "Prior Evidence Summary only",
+    "verdict": "removed"
+   },
+   {
+    "claim": "Level Access training",
+    "source": "Note; year unconfirmed",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The prior summary said the ATI Coordinator attends accessibility conferences. No record supports that. Is there one for 2025-2026?"
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.9-pro-csueb",
+  "indicator_text": "Developed a process for working collaboratively with vendors during the procurement process to asses and improve the accessibility of their product (i.e., ACR review process, Accessibility Roadmap).",
+  "recorded_status": "Initiated",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Year window now runs to 2026-12-31, so the SFBRN Impact Matrix v3 (strength 2) and the SFBRN CSUBuy IT Accessibility Review Procedure v1.0 (2026-07-13, not linked to 5.9 but a live SFBRN record) count. Together with Jonathan Hale's ACR-request templates and the rule-of-three SLA (fall 2026 minutes), the assess half of the indicator is a written common practice across the three campuses. The improve half is on paper only: the matrix put roadmap terms in contracts on 2026-11-30, the 10/14 minutes say roadmap tracking was undesigned, and no reviewer had ever requested a vendor demonstration. Established needs that standard practice in operation and communicated; it is a month old at cycle end. Defined across all three campuses. CSUEB adds the LTI gate (vendor documentation before Canvas, Expert TA engagement, twelve denials). Raised from Initiated.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, has a written review procedure that tells reviewers to ask each vendor, through the requester, for a current conformance report. The draft SFBRN review matrix, published in November 2026, requires a vendor remediation roadmap with milestones in the contract for medium and high exposure purchases. At CSU East Bay, Zach Oshri, the ATI Coordinator, worked directly with the vendor of Expert TA, a physics homework platform, during its review for Canvas. The status for 2025-2026 is Defined because SFBRN reviewers follow a written practice for obtaining vendor reports, but no record yet shows a vendor held to a remediation roadmap.",
+  "claims": [
+   {
+    "claim": "SFBRN is the shared procurement accessibility group for CSUEB, SFSU and SSU",
+    "source": "Brief context 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A written SFBRN procedure tells reviewers to ask the vendor, through the requester, for a current conformance report",
+    "source": "Procedure 'SFBRN CSUBuy IT Accessibility Review Procedure' v1.0 (2026-07-13): 'add a comment in P2P requesting that the requestor obtain a current VPAT from the vendor'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The review matrix, published November 2026, requires a vendor roadmap with milestones in the contract at medium and high exposure",
+    "source": "Document 'SFBRN Accessible Procurement Rubric' saved text, section 1.9 'Contract with the vendor'; v3 published 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No record shows a vendor held to a roadmap",
+    "source": "Procurement Working Group 10/14 minutes (2026-10-14): roadmap tracking not designed; matrix TAAP review at first roadmap milestone has not yet run; absence",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Zach Oshri is the ATI Coordinator",
+    "source": "Person.title; owner of the LTI gate Process",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Zach Oshri worked directly with the Expert TA vendor during its review",
+    "source": "Implementation note '2025-26 worked examples: ACR review and vendor engagement' (2026-08-07), which names 'the ATI coordinator'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Vendors often decline collaboration",
+    "source": "Campus note 2026-03-09",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The SFBRN CSUBuy IT Accessibility Review Procedure (v1.0, 2026-07-13) has reviewers ask the vendor for a VPAT through the requester and carries a vendor letter offering a roadmap. It is not linked to 5.9-pro at any campus. Should it be?",
+   "The LTI gate's control flag is unset. Mark it internal?",
+   "The campus note says vendors often decline collaboration, vendor by vendor. That caps the improve half at CSUEB too, and is left out of the summary to keep the SFBRN text the same at all three campuses."
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.10-pro-csueb",
+  "indicator_text": "Developed an ongoing general campus communication with executive support that promotes ICT procurement awareness.",
+  "recorded_status": "Initiated",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "Notes: Procurement reminds end users of the ICT process in periodic training; requisitions without an ICT number are returned. The CSUEB ATI Procurement page (Dec 2025) instructs requesters. No executive-sponsored communication. Holds Initiated. The ICT-number rule conflicts with the move off the standalone ICT form around January 2026, so it stays out.",
+  "summary": "CSU East Bay Procurement reminds end users of the technology review process during its periodic training. The campus ATI procurement page, updated in December 2025, tells requesters to submit every technology acquisition for review. The status for 2025-2026 is Initiated because Procurement repeats the message in training, but no campus communication has executive sponsorship.",
+  "claims": [
+   {
+    "claim": "Procurement reminds end users of the review process in periodic training",
+    "source": "Note 'Note - 2024-2025-5.10-pro-csueb - 2026-03-09 14:37:58'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The ATI procurement page, updated December 2025, tells requesters to submit every technology acquisition for review",
+    "source": "Webpage 'CSUEB ATI - Procurement' saved text",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No executive-sponsored communication",
+    "source": "Prior Evidence Summary; absence",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Requisitions without an ICT number are returned",
+    "source": "Note '...14:38:23'",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The note says Procurement returns requisitions without an ICT number. Jonathan Hale said in September 2026 that East Bay stopped using the standalone ICT form around January 2026 when SFBRN began. Did the rule hold for the whole year?"
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.1-pro-ssu",
+  "indicator_text": "Developed a process to integrate accessible procurement information into new employee orientation.",
+  "recorded_status": "Initiated",
+  "recommended_status": "Initiated",
+  "confidence": "low",
+  "reason": "No implementations. Report-included notes (2026-03-12): working with HR on a CSU Learn course for new employees; CSUBuy rollout training late 2024. A developing practice with no course chosen. Holds Initiated.",
+  "summary": "Sonoma State is working with Human Resources to choose a course in CSU Learn, the CSU's learning management system, for new employees. The review record shows no course chosen or assigned. The status for 2025-2026 is Initiated because the campus has opened the discussion with Human Resources, but orientation holds no content on accessible procurement.",
+  "claims": [
+   {
+    "claim": "Sonoma State is working with HR to choose a CSU Learn course for new employees",
+    "source": "Note 'Note - 2024-2025-5.1-pro-ssu - 2026-03-12 14:40:08'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No course chosen or assigned",
+    "source": "Absence",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.2-pro-ssu",
+  "indicator_text": "Developed a training process for purchase requestors and administrative support staff.",
+  "recorded_status": "Initiated",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "No implementations. Note planned requester training for the CSUBuy rollout in late 2024; the 5.10-pro-ssu note confirms rollout training covered ICT awareness for the campus. A one-time event before the year, nothing continuing. Holds Initiated.",
+  "summary": "Sonoma State trained the campus on CSUBuy, the CSU purchasing system, during its rollout in late 2024. That rollout training covered technology procurement awareness. The status for 2025-2026 is Initiated because the rollout reached requesters once, but the campus has no continuing training process for requesters or support staff.",
+  "claims": [
+   {
+    "claim": "Sonoma State trained the campus during the CSUBuy rollout in late 2024",
+    "source": "Note 'Note - 2024-2025-5.2-pro-ssu' (planned for late 2024); note on 5.10-pro-ssu (past tense)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Rollout training covered technology procurement awareness",
+    "source": "Note 'Note - 2024-2025-5.10-pro-ssu - 2026-03-12 14:54:52'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No continuing training process",
+    "source": "Absence",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.3-pro-ssu",
+  "indicator_text": "Developed a training process for technology support staff (e.g., Information Technology Consultants).",
+  "recorded_status": "Initiated",
+  "recommended_status": "Initiated",
+  "confidence": "low",
+  "reason": "No implementations. Note planned ICT staff training for the CSUBuy rollout (future tense); the 5.10 note confirms rollout training happened for the campus, but nothing confirms technology staff attended. Held at Initiated with low confidence.",
+  "summary": "Sonoma State planned training for technology staff as part of the late-2024 rollout of CSUBuy, the CSU purchasing system. The rollout training covered technology procurement awareness for the campus. The status for 2025-2026 is Initiated because the rollout introduced the requirement, but the campus has no continuing training process for technology support staff.",
+  "claims": [
+   {
+    "claim": "Training for technology staff was planned for the late-2024 CSUBuy rollout",
+    "source": "Note 'Note - 2024-2025-5.3-pro-ssu - 2026-03-12 14:51:34'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Rollout training covered technology procurement awareness for the campus",
+    "source": "Note on 5.10-pro-ssu",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No continuing training process for technology staff",
+    "source": "Absence",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Did technology support staff attend the CSUBuy rollout training? The note is in the future tense."
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.4-pro-ssu",
+  "indicator_text": "Developed a training process for Buyers (procurement staff).",
+  "recorded_status": "Defined",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "No implementations, no documentation. Note planned buyer training for the late-2024 CSUBuy rollout; nothing continuing in 2025-2026 and no materials. Defined needs a consistent practice with draft documentation. Down to Initiated, matching the earlier pass.",
+  "summary": "Sonoma State planned buyer training for the late-2024 rollout of CSUBuy, the CSU purchasing system. The rollout training covered technology procurement awareness for the campus. The status for 2025-2026 is Initiated because the rollout introduced the requirement, but the campus has no continuing training process or training materials for buyers.",
+  "claims": [
+   {
+    "claim": "Buyer training was planned for the late-2024 CSUBuy rollout",
+    "source": "Note 'Note - 2024-2025-5.4-pro-ssu - 2026-03-12 14:52:28'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Rollout training covered technology procurement awareness",
+    "source": "Note on 5.10-pro-ssu",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No continuing process or materials",
+    "source": "Absence",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "SFBRN now centralizes procurement for the three campuses. Who trains Sonoma State buyers now, and is there material from 2025-2026?"
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.5-pro-ssu",
+  "indicator_text": "Developed a training process for all purchase card holders.",
+  "recorded_status": "Defined",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "No implementations. Note: department procard holders cannot buy IT hardware or software unless Procurement reviews and approves, so no training was developed. A routing control substitutes for training, but the indicator asks for training. No documentation. Down to Initiated.",
+  "summary": "Sonoma State bars department P-card holders from buying technology hardware or software with a P-card unless Procurement has reviewed and approved the purchase. Sonoma State has developed no training for P-card holders because of that restriction. The status for 2025-2026 is Initiated because the restriction routes technology purchases to Procurement, but card holders receive no training on the accessibility requirement.",
+  "claims": [
+   {
+    "claim": "Department P-card holders cannot buy technology without Procurement review and approval",
+    "source": "Note 'Note - 2024-2025-5.5-pro-ssu - 2026-03-12 14:52:48'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No training developed for P-card holders",
+    "source": "Same note",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Where is the P-card restriction written down? A written rule with acknowledgment by card holders could support Defined."
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.6-pro-ssu",
+  "indicator_text": "Developed a process to provide ongoing professional development for employees with ATI responsibilities.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "No implementations. One note: PD budget allocated per year; buyer PD goals in performance evaluations; examples from Oct 2023 to Apr 2024, mostly contract negotiation and licensing, one CAPED conference. Budget and evaluation process point to a consistent informal practice, but nothing in 2025-2026, no ATI-specific PD, no documentation. Established fails on documentation and in-year evidence. In-window SFBRN working group training (Sara Marquez at the 10/28 rubric walkthrough) adds ad hoc accessibility development but no campus plan. Holds the Defined recommendation.",
+  "summary": "Administrators at Sonoma State set professional development goals for buyers in performance evaluations, funded from an annual budget. The training the campus reports took place in 2023 and 2024 and mostly covered contract negotiation and software licensing. The procurement working group of SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, trained reviewers from the three campuses in fall 2026 meetings, including a review rubric walkthrough in October. The status for 2025-2026 is Defined because a budget and an evaluation process exist, but the campus documents no accessibility training plan for staff with ATI duties.",
+  "claims": [
+   {
+    "claim": "Administrators set PD goals for buyers in performance evaluations",
+    "source": "Note 'Note - 2024-2025-5.6-pro-ssu - 2026-03-12 14:53:23'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "PD budget allocated each year",
+    "source": "Same note",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Reported training took place in 2023 and 2024, mostly contract negotiation and software licensing",
+    "source": "Same note",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN working group trained reviewers in its meetings, including an October 2026 rubric walkthrough",
+    "source": "Procurement Working Group 10/28 minutes (2026-10-28; Daniel Fontaine walked Jonathan Hale, Margaret Price and Sara Marquez through the rubric); 10/14 minutes (joint TAAP framed as training)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No documented accessibility training plan",
+    "source": "Absence",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Does Sonoma State's PD budget cover accessibility training for Sara Marquez or other staff with ATI review duties?"
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.9-pro-ssu",
+  "indicator_text": "Developed a process for working collaboratively with vendors during the procurement process to asses and improve the accessibility of their product (i.e., ACR review process, Accessibility Roadmap).",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Year window now runs to 2026-12-31, so the SFBRN Impact Matrix v3 (strength 2) and the SFBRN CSUBuy IT Accessibility Review Procedure v1.0 (2026-07-13, not linked to 5.9 but a live SFBRN record) count. Together with Jonathan Hale's ACR-request templates and the rule-of-three SLA (fall 2026 minutes), the assess half of the indicator is a written common practice across the three campuses. The improve half is on paper only: the matrix put roadmap terms in contracts on 2026-11-30, the 10/14 minutes say roadmap tracking was undesigned, and no reviewer had ever requested a vendor demonstration. Established needs that standard practice in operation and communicated; it is a month old at cycle end. Defined across all three campuses. SSU adds the analyst's practice of giving requesters EEAAP/TAAP documentation of needed improvements, and 21 signed TAAPs in the window (6 to June 2026, 15 July-September 2026). Holds Defined.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, has a written review procedure that tells reviewers to ask each vendor, through the requester, for a current conformance report. The draft SFBRN review matrix, published in November 2026, requires a vendor remediation roadmap with milestones in the contract for medium and high exposure purchases. Sonoma State holds 21 signed Temporary Alternative Access Plans (TAAPs) from July 2025 to September 2026, each naming the barriers a vendor has to fix. The status for 2025-2026 is Defined because SFBRN reviewers follow a written practice for obtaining vendor reports, but no record yet shows a vendor held to a remediation roadmap.",
+  "claims": [
+   {
+    "claim": "SFBRN is the shared procurement accessibility group for CSUEB, SFSU and SSU",
+    "source": "Brief context 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A written SFBRN procedure tells reviewers to ask the vendor, through the requester, for a current conformance report",
+    "source": "Procedure 'SFBRN CSUBuy IT Accessibility Review Procedure' v1.0 (2026-07-13): 'add a comment in P2P requesting that the requestor obtain a current VPAT from the vendor'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The review matrix, published November 2026, requires a vendor roadmap with milestones in the contract at medium and high exposure",
+    "source": "Document 'SFBRN Accessible Procurement Rubric' saved text, section 1.9 'Contract with the vendor'; v3 published 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No record shows a vendor held to a roadmap",
+    "source": "Procurement Working Group 10/14 minutes (2026-10-14): roadmap tracking not designed; matrix TAAP review at first roadmap milestone has not yet run; absence",
+    "verdict": "supported"
+   },
+   {
+    "claim": "21 signed TAAPs from July 2025 to September 2026",
+    "source": "taaps_by_campus_year ssu 2025-2026 (6 signed) and 2026-2027 (15 signed, created 2026-07-01 to 2026-09-25)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Each TAAP names the barriers",
+    "source": "TAAP records carry a barriers field (taap_public_search indexes it); SSU note 'provides EEAAP documentation to demonstrate specific areas where products need to be improved'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The SFBRN CSUBuy IT Accessibility Review Procedure (v1.0, 2026-07-13) has reviewers ask the vendor for a VPAT through the requester and carries a vendor letter offering a roadmap. It is not linked to 5.9-pro at any campus. Should it be?",
+   "The note names an 'Accessibility Services Analyst'. Sara Marquez's title in the graph is Accessibility Student Assistant. Who is the analyst?",
+   "Several of the six TAAPs show division executive signatures as null while the status is signed. Confirm the status."
+  ],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-5.10-pro-ssu",
+  "indicator_text": "Developed an ongoing general campus communication with executive support that promotes ICT procurement awareness.",
+  "recorded_status": "Defined",
+  "recommended_status": "Initiated",
+  "confidence": "med",
+  "reason": "No implementations. One note: ICT procurement awareness covered during CSUBuy training and rollout (late 2024). A one-time event before the year with no executive sponsor. The SFBRN guidance page plan cannot raise a grade. Down to Initiated.",
+  "summary": "Sonoma State covered technology procurement awareness for the campus during training for the late-2024 rollout of CSUBuy, the CSU purchasing system. The review record shows no ongoing communication or executive message for 2025-2026. The status for 2025-2026 is Initiated because the rollout training reached the campus once, but no ongoing communication with executive support followed.",
+  "claims": [
+   {
+    "claim": "Awareness covered during CSUBuy rollout training",
+    "source": "Note 'Note - 2024-2025-5.10-pro-ssu - 2026-03-12 14:54:52'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Rollout in late 2024",
+    "source": "Notes on 5.1-5.4-pro-ssu",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No ongoing or executive communication in 2025-2026",
+    "source": "Absence",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "goal5"
+ },
+ {
+  "yse": "2025-2026-2.2-pro-sfsu",
+  "indicator_text": "Identified contact person(s) and process for E&IT product/service provider, purchase requestors, and staff to ask questions about procurements.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Only linked evidence is the retired VPAT/ACR Guidance for Vendors. In-window, the SFBRN 'About Technology Purchases' page tells requesters how to get a VPAT but names no contact, and it is listed only on CSU East Bay entries. The 9/16 meeting found no resource to point confused requesters to and planned an Accessible Procurement Guidance page; nothing shows it published. Named reviewers in the purchasing workflow support a common but informal practice. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "Mantasha Lakdawala reviews SF State technology purchases for accessibility in CSUBuy, the CSU purchasing system, and approved 70 SF State requisitions there from July 2025 to June 2026. The procurement working group found in September 2026 that reviewers had no published resource to send requesters with questions about the review process. The status for 2025-2026 is Defined because SF State has named accessibility reviewers in the purchasing workflow, but no published procedure tells vendors, requesters or staff whom to ask about a procurement.",
+  "claims": [
+   {
+    "claim": "Mantasha Lakdawala reviews SF State purchases for accessibility in CSUBuy",
+    "source": "Brief context (accessibility reviewers); Metric 'Total CSUBuy ICT Reviews (sfsu)'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Mantasha approved 70 SF State requisitions in CSUBuy, July 2025 to June 2026",
+    "source": "Metric 'Total CSUBuy ICT Reviews (sfsu)' = 70 (fiscal year)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "In September 2026 the working group had no published resource for requesters' questions",
+    "source": "SFBRN ATI Procurement Working Group 9/16 minutes (2026-09-16), new task for an Accessible Procurement Guidance page",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "No published procedure names whom to ask",
+    "source": "Absence: no live documentation on 2.2-pro-sfsu; SFBRN 'About Technology Purchases' page names no contact",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The SF State Accessible Technology Procurement Process and its public page (access.sfsu.edu/ati/procurement/procedure) were in force from July 2025 until the page was deprecated on 2026-06-15; the process was retired on 2026-11-30. Under the standing rule they count as absent. The retired page told requesters to contact DPRC. Crediting it would support Established.",
+   "Was the Accessible Procurement Guidance page planned on 9/16 published before 2026-12-31? If so, it would answer this indicator."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-4.1-pro-sfsu",
+  "indicator_text": "Documented a process that outlines when an equally effective access plan is necessary",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "The SFBRN review matrix is a draft (Daniel Fontaine, 2026-11-30) and counts toward Defined only. SFBRN has no written TAAP procedure; TAAPs are ad hoc.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, published a draft review matrix in November 2026. The matrix requires a TAAP (Temporary Alternative Access Plan, the successor to the EEAAP) on file before approval when a barrier keeps people with disabilities from using an essential function of the product, or makes the function clearly harder to use for a large or required audience. SFBRN's IT Accessibility Review Procedure, dated July 2026, tells reviewers that a product more than 25 people use, or one required for work or coursework, typically needs a TAAP. The status for 2025-2026 is Defined because two SFBRN documents state when a purchase needs a TAAP, but the matrix is a draft and SFBRN has no written TAAP procedure.",
+  "claims": [
+   {
+    "claim": "SFBRN published its review matrix in November 2026",
+    "source": "SFBRN Impact Matrix; SFBRN Accessible Procurement Rubric text ('Review matrix version 3. Built 2026-11-29'); brief: v3 published 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The matrix requires a TAAP on file before approval when a barrier blocks an essential function, or makes it clearly harder for a large or required audience",
+    "source": "SFBRN Accessible Procurement Rubric ('Alternate access required ... a TAAP must be on file before a final decision'); severity definitions S3/S2 and Exposure in 10/28 minutes; link rationale on 4.1",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The IT Accessibility Review Procedure (July 2026) says a product with more than 25 users or required for work or coursework typically needs a TAAP",
+    "source": "IT Accessibility Review Procedure v1.0, dated 7.13.2026, 'Determining product risk'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No measures show how consistently reviewers apply the rule",
+    "source": "Absence: no Metric on 4.1; Managed bar",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The SFBRN review matrix v3 was published 2026-11-30, the same day as the 4.6 decision, and its Plan stays In Progress. The rubric text calls it 'the model the SFBRN campuses run'. Is the matrix the rule reviewers apply now, or a draft the group still has to ratify? The 10/28 and 11/12 minutes describe thresholds as a starting point for calibration and an open question about products with no evidence.",
+   "Daniel's 4.6 note says 'No finished procedure yet requires a TAAP for every product approved with known barriers.' The matrix requires a TAAP at S2 with medium or high Exposure and at S3 at any Exposure, not for every product with a known barrier. If Daniel's note means the matrix rule is not yet in force, 4.1 and 4.2 should fall to Defined.",
+   "The SF State Accessible Technology Procurement Process and its public page (access.sfsu.edu/ati/procurement/procedure) were in force from July 2025 until the page was deprecated on 2026-06-15; the process was retired on 2026-11-30. Under the standing rule they count as absent. Not needed for this grade."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-4.2-pro-sfsu",
+  "indicator_text": "Established a process with roles assigned for all parts of creating an equally effective alternate access plan.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "The draft matrix assigns TAAP roles, but TAAP authoring is ad hoc with no written procedure (Daniel Fontaine, 2026-11-30).",
+  "summary": "Under its draft review matrix of November 2026, SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, has its Procurement team draft each TAAP (Temporary Alternative Access Plan, the successor to the EEAAP) with the person in the requester's department who will support the product. The department chair or manager, the dean or division vice president and the ADA compliance officer sign the plan, and the reviewer files the signed plan in the campus, regional and systemwide repositories. SF State's two TAAPs from 2025-2026 carry the signatures of those three roles. The status for 2025-2026 is Defined because the draft matrix assigns each step of a TAAP to a named role, but SFBRN reviewers write TAAPs ad hoc, with no written TAAP procedure.",
+  "claims": [
+   {
+    "claim": "SFBRN published its review matrix in November 2026",
+    "source": "SFBRN Impact Matrix; SFBRN Accessible Procurement Rubric text ('Review matrix version 3. Built 2026-11-29'); brief: v3 published 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The SFBRN Procurement team drafts each TAAP with the person in the requester's department who will support the product",
+    "source": "SFBRN Accessible Procurement Rubric ('the SFBRN Procurement team drafts a TAAP ... with the person in the requester's department who will administer and s[upport]'); link rationale on 4.2",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Department chair or manager, dean or division VP and ADA compliance officer sign; the reviewer files in campus, regional and systemwide repositories",
+    "source": "SFBRN Accessible Procurement Rubric ('The department chair or manager, the dean or division vice president and the ADA compliance officer sign the TAAP. The reviewer files it in the campus, regional and systemwide repositories')",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SF State's two TAAPs carry department head, division executive and ADA coordinator signatures",
+    "source": "taaps_by_campus_year sfsu 2025-2026 (Pearson Revel, Opendorse)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The TAAP Procedural Document is not yet written",
+    "source": "Plan 'SFBRN: Write the TAAP Procedural Document', status Not Started; note taap-authoring-workflow-stalled-sep-2026",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Daniel's 4.6 note says 'No finished procedure yet requires a TAAP for every product approved with known barriers.' The matrix requires a TAAP at S2 with medium or high Exposure and at S3 at any Exposure, not for every product with a known barrier. If Daniel's note means the matrix rule is not yet in force, 4.1 and 4.2 should fall to Defined. Daniel's note also says the TAAP authoring workflow is not formally locked down. If he reads that as roles not yet settled, 4.2 falls to Defined.",
+   "The SFBRN review matrix v3 was published 2026-11-30, the same day as the 4.6 decision, and its Plan stays In Progress. The rubric text calls it 'the model the SFBRN campuses run'. Is the matrix the rule reviewers apply now, or a draft the group still has to ratify? The 10/28 and 11/12 minutes describe thresholds as a starting point for calibration and an open question about products with no evidence."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-4.3-pro-sfsu",
+  "indicator_text": "Established a process that tracks how many equally effective alternate access plans have been created.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "TAAPs are counted from imported plan records, but filing is ad hoc with no written procedure (Daniel Fontaine, 2026-11-30).",
+  "summary": "Daniel Fontaine imports the TAAPs (Temporary Alternative Access Plans, the successor to the EEAAP) that SFBRN reviewers file in a shared folder into the ATI database, which counts each campus's plans by status. Daniel Fontaine described the import to the procurement working group in October 2026 and asked reviewers to keep filing every completed TAAP. The ATI database counts two signed SF State TAAPs for 2025-2026. The status for 2025-2026 is Defined because SF State counts its TAAPs from the plan records, but SFBRN reviewers file TAAPs ad hoc, with no written procedure that requires a record of each plan.",
+  "claims": [
+   {
+    "claim": "Daniel imports TAAPs filed in the shared folder into the ATI database, which counts plans by status",
+    "source": "Registry queries taap_counts and refresh_taap_metrics; Tracking 'SFSU Total SFBRN TAAPs' (owner Daniel Fontaine)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Daniel described the import in October 2026 and asked reviewers to keep filing completed TAAPs",
+    "source": "Procurement Working Group 10/14 minutes (2026-10-14)",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "Two signed SF State TAAPs for 2025-2026",
+    "source": "Metric 'Total SFBRN TAAPs (sfsu)' = 2; taaps_by_campus_year sfsu",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No recurring report or measure of success",
+    "source": "Note 'Status held at Established (2025-2026-8.10-pro-sfsu, 2026-11-30)'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The only items listed on 4.3-pro-sfsu are retired (EEAAP Tracking, SF State process). Should the 'SFSU Total SFBRN TAAPs' tracking be listed on 4.3 as well? Without it the report shows no live evidence under this indicator.",
+   "Daniel's 4.6 note says 'no log records each TAAP with an accessible copy'. If he means the ATI database is not yet the TAAP log, 4.3 should be Defined."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-4.4-pro-sfsu",
+  "indicator_text": "Established a process to ensure that accommodations were provided.",
+  "recorded_status": "Defined",
+  "recommended_status": "Initiated",
+  "confidence": "low",
+  "reason": "No implementations. The ADA coordinator signs each SF State TAAP, an ad hoc touchpoint with the accommodation side. The only practice note ('DPRC is consulted', emails in Box) is from 2024-09-28, before the window. In-window, the Oct 2026 note says no process checks that a TAAP's alternative is in place and working, and the group treats that verification as undesigned. The matrix v3 schedules a TAAP review at its term but that review re-rates the product, not whether accommodations were delivered. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "Ingrid Williams, the ADA coordinator, signed both of SF State's 2025-2026 TAAPs (Temporary Alternative Access Plans, the successor to the EEAAP). The procurement working group reported in October 2026 that no process checks whether the alternative a TAAP promises is in place and working. The status for 2025-2026 is Initiated because the ADA coordinator signs each TAAP, but no procedure confirms that people who meet a barrier receive the accommodations a TAAP names.",
+  "claims": [
+   {
+    "claim": "Ingrid Williams, ADA coordinator, signed both SF State TAAPs",
+    "source": "taaps_by_campus_year sfsu 2025-2026 (signed 2025-10-08 and 2026-01-12)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No process checks that a TAAP's alternative is in place and working",
+    "source": "Note taap-effect-verification-oct-2026 on 4.4-pro-sfsu; Procurement Working Group 10/14 minutes (2026-10-14)",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "DPRC is consulted whenever a department receives an accommodation request",
+    "source": "Note 'EEAAPs are tracked separately', dated 2024-09-28, before the window",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "Is the 2024 note ('Whenever a department receives accommodation request, DPRC is consulted') still SF State practice? A dated record of it in the window would support Defined."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-4.6-pro-sfsu",
+  "indicator_text": "Develop a process for providing equally effective alternate access. The process must outline when an Equally Effective Alternate Access Plan (EEAAP) is required, assigned roles and responsibilities, and distribution strategy.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. The new window brings in the matrix v3, which covers when, roles and distribution. That does not make Defined plainly wrong: the companion bar's Output element (every TAAP centrally logged with an accessible copy) and Budget element are unmet, and Daniel's note names the missing TAAP procedure. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, published a draft review matrix in November 2026. The matrix states when a purchase needs a TAAP (Temporary Alternative Access Plan, the successor to the EEAAP), names who drafts and signs each plan, and requires a product accessibility statement wherever the product is in use. SF State signed two TAAPs in 2025-2026, for Pearson Revel and Opendorse. The status for 2025-2026 is Defined because SFBRN writes TAAPs on a common template under the matrix, but no finished TAAP procedure governs the authoring workflow and no log keeps an accessible copy of each TAAP.",
+  "claims": [
+   {
+    "claim": "SFBRN published its review matrix in November 2026",
+    "source": "SFBRN Impact Matrix; SFBRN Accessible Procurement Rubric text ('Review matrix version 3. Built 2026-11-29'); brief: v3 published 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The matrix states when a TAAP is required, names who drafts and signs, and requires a posted product accessibility statement",
+    "source": "SFBRN Accessible Procurement Rubric; link rationale on 4.6",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SF State signed two TAAPs (Pearson Revel, Opendorse)",
+    "source": "taaps_by_campus_year sfsu 2025-2026",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN writes TAAPs on a common template",
+    "source": "Note 'Status lowered to Defined (2025-2026-4.6-pro-sfsu, 2026-11-30)'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No finished TAAP procedure; no log keeps an accessible copy of each TAAP",
+    "source": "Note 'Status lowered to Defined (2025-2026-4.6-pro-sfsu, 2026-11-30)'; Plan 'SFBRN: Write the TAAP Procedural Document' Not Started",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Pearson Revel's TAAP was created 2025-09-25. Who authored SF State's 2025-2026 TAAPs, DPRC or SFBRN? The summary does not say."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-6.2-pro-sfsu",
+  "indicator_text": "Established a process for working collaboratively with vendors during the procurement process to assess and improve the accessibility of their product (i.e. VPAT review process, Accessibility Roadmap).",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "In-window now: matrix v3 has the contract carry CSU accessibility terms and, at medium and high Exposure, a vendor roadmap with milestones, reviewed at the first milestone; procedure v1.0 has reviewers request a VPAT from the vendor through the requester; the missing-ACR template and three-outreach SLA were agreed in Oct 2026. But the indicator asks for an established collaborative practice, and the record shows no vendor roadmap in any contract yet, no vendor demonstration ever requested (10/14), and roadmap tracking left undesigned as of 10/14. The roadmap rule is one month old. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "Under its draft review matrix of November 2026, SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, requires the purchase contract to carry a vendor roadmap with milestones when many people use or must use the product. SFBRN reviewers ask the vendor for an accessibility conformance report through the requester, under the IT Accessibility Review Procedure of July 2026. The procurement working group reported in October 2026 that no reviewer had ever asked a vendor for a live demonstration. The status for 2025-2026 is Defined because SFBRN reviewers read vendor conformance reports as a common practice, but the record shows no contract yet that holds a vendor to a roadmap under the matrix.",
+  "claims": [
+   {
+    "claim": "SFBRN published its review matrix in November 2026",
+    "source": "SFBRN Impact Matrix; SFBRN Accessible Procurement Rubric text ('Review matrix version 3. Built 2026-11-29'); brief: v3 published 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The contract carries a vendor roadmap with milestones at medium and high Exposure; the ATI review team reviews at the first milestone",
+    "source": "SFBRN Accessible Procurement Rubric (contract and Review sections); link rationale on 6.2",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Reviewers request an ACR from the vendor through the requester",
+    "source": "IT Accessibility Review Procedure v1.0 (7.13.2026), steps 7-8 and VPAT request language; Procurement Working Group 10/1 and 10/14 minutes",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No reviewer had ever asked a vendor for a live demonstration",
+    "source": "Procurement Working Group 10/14 minutes (2026-10-14)",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "No contract yet holds a vendor to a roadmap under the matrix",
+    "source": "Absence in 6.2 evidence; 10/14 minutes left roadmap tracking undesigned",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The SFBRN review matrix v3 was published 2026-11-30, the same day as the 4.6 decision, and its Plan stays In Progress. The rubric text calls it 'the model the SFBRN campuses run'. Is the matrix the rule reviewers apply now, or a draft the group still has to ratify? The 10/28 and 11/12 minutes describe thresholds as a starting point for calibration and an open question about products with no evidence. If the matrix counts as adopted practice and a contract carried a roadmap before 2026-12-31, Established is arguable.",
+   "The SF State Accessible Technology Procurement Process and its public page (access.sfsu.edu/ati/procurement/procedure) were in force from July 2025 until the page was deprecated on 2026-06-15; the process was retired on 2026-11-30. Under the standing rule they count as absent. The retired page described ATI testing, an accessibility report to the vendor and a Vendor Roadmap Template; crediting it would support Established."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-6.3-pro-sfsu",
+  "indicator_text": "Established an ongoing general campus communication that promotes E&IT procurement awareness",
+  "recorded_status": "Established",
+  "recommended_status": "Not Started",
+  "confidence": "med",
+  "reason": "The only remaining communication was the access.sfsu.edu EEAAP page, which now redirects to the DPRC home page. Old SF State pages count as absent; only BuyIT items hold (Daniel Fontaine, 2026-11-30). Nothing promotes accessible purchasing to the campus.",
+  "summary": "SF State's October 2021 campus memo, its technology procurement request page and its ATI procurement pages no longer exist. The procurement working group reported in September 2026 that campus staff often ask what a TAAP is, with no published page that answers the question. The status for 2025-2026 is Not Started because SF State routes technology purchases through the BuyIT review, but no published communication promotes accessible technology purchasing to the campus.",
+  "claims": [
+   {
+    "claim": "The 2021 campus memo and the technology procurement request page no longer exist",
+    "source": "Webpages 'October-25-2021' and 'Technology Procurement Request' no_longer_exists=true (TPR deprecated 2025-10-13)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Staff often ask what a TAAP is, with no published page to answer them",
+    "source": "SFBRN ATI Procurement Working Group 9/16 minutes (2026-09-16), Amanda McGowan and Sara Marquez",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "SF State keeps a public page on alternate access plans",
+    "source": "Webpage 'Equally Effective Alternate Access Plan (EEAAP)', access.sfsu.edu/ati/procurement/eeaap, live",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No ongoing communication promotes accessible purchasing",
+    "source": "Absence across 6.3-pro-sfsu evidence and procurement minutes",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Was the Accessible Procurement Guidance page planned on 9/16 published before 2026-12-31, and does SF State link to it?",
+   "The EEAAP page's content has never been saved, so its date and wording are unverified."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-8.8-pro-sfsu",
+  "indicator_text": "Total number of ICT purchase",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. CSUBuy count 69 covers July 2025 to June 2026 and will be re-pulled for the extended window. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "CSUBuy, the CSU purchasing system, shows 69 IT Request purchases that SF State completed from July 2025 to June 2026, out of 96 IT Requests submitted. The status for 2025-2026 is Established because procurement records give SF State a yearly count of technology purchases, but no recurring report or measure of success turns the count into a managed practice.",
+  "claims": [
+   {
+    "claim": "69 completed IT Request purchases of 96 submitted, July 2025 to June 2026",
+    "source": "Metric 'Total CSUBuy ICT Purchases (sfsu)' = 69",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No recurring report or measure of success",
+    "source": "Note 'Status held at Established (2025-2026-8.8-pro-sfsu, 2026-11-30)'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The 'BuyIT ICT Purchases (sfsu)' count has no value. Should SF State's BuyIT purchase count be added?",
+   "The count will be re-pulled for July 2025 to December 2026; the summary figure changes with it."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-8.9-pro-sfsu",
+  "indicator_text": "Total number of ICT reviews",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. CSUBuy 70 (Mantasha; may include non-accessibility approvals) and BuyIT 1,617 IT Review requests (all IT review). Both cover July 2025 to June 2026. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "Mantasha Lakdawala approved 70 SF State requisitions in CSUBuy, the CSU purchasing system, from July 2025 to June 2026. CSUBuy does not record which approval step a reviewer completed, so the count can include approvals other than accessibility reviews. Over the same months SF State closed 1,617 IT Review requests in BuyIT, its own purchase approval system, including requests the accessibility team did not review. The status for 2025-2026 is Established because both systems give SF State a yearly count of reviews, but no recurring report or measure of success turns the counts into a managed practice.",
+  "claims": [
+   {
+    "claim": "Mantasha approved 70 SF State requisitions in CSUBuy, July 2025 to June 2026",
+    "source": "Metric 'Total CSUBuy ICT Reviews (sfsu)' = 70",
+    "verdict": "supported"
+   },
+   {
+    "claim": "CSUBuy does not record the approval step",
+    "source": "Metric 'Total CSUBuy ICT Reviews (sfsu)' description",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SF State closed 1,617 BuyIT IT Review requests, including ones the accessibility team did not review",
+    "source": "Metric 'BuyIT IT Reviews (sfsu)' = 1617; Tracking 'SFSU BuyIT (Reviews)' description",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No recurring report or measure of success",
+    "source": "Note 'Status held at Established (2025-2026-8.9-pro-sfsu, 2026-11-30)'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "A Nov 2025 email says the accessibility team reviewed 424 of 1,423 BuyIT requests in calendar 2025 (to 11/3). Should the report give an accessibility-only BuyIT count alongside the all-IT-review figure?",
+   "Both counts will be re-pulled for July 2025 to December 2026."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-8.10-pro-sfsu",
+  "indicator_text": "Total number of EEAAPs completed",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. Two signed SF State TAAPs in the window, both with full signer sets and dates; none added July-December 2026. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "SF State signed two TAAPs (Temporary Alternative Access Plans, the successor to the EEAAP) in the 2025-2026 reporting cycle, for Pearson Revel in the Lam Family College of Business and for Opendorse in the Department of Athletics. The requesting department head, a division executive and the ADA coordinator signed each plan. The status for 2025-2026 is Established because SF State counts completed TAAPs from the signed plans, but no recurring report or measure of success turns the count into a managed practice.",
+  "claims": [
+   {
+    "claim": "Two signed TAAPs: Pearson Revel (Lam Family College of Business), Opendorse (Department of Athletics)",
+    "source": "taaps_by_campus_year sfsu 2025-2026; 2026-2027 query returns none; Metric 'Total SFBRN TAAPs (sfsu)' = 2",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Department head, division executive and ADA coordinator signed each plan",
+    "source": "taaps_by_campus_year signers with dates",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No recurring report or measure of success",
+    "source": "Note 'Status held at Established (2025-2026-8.10-pro-sfsu, 2026-11-30)'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-9.1-pro-sfsu",
+  "indicator_text": "Developed a process for the ATI Steering Committee to review, revise and approve the updated ATI Procurement Plan.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "The Administrative Review Process is a working review step with named owners. The indicator asks for a Steering Committee to review and approve the ATI Procurement Plan. In the window the committee is still being assembled (plan In Progress), the Steering group is data-only, and Daniel set 1.1-pro-sfsu to Defined because the Procurement Plan is not yet published. The 7/2 1:1 records Amanda and Daniel agreeing to run committee meetings, not a committee approving a plan. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "Amanda McGowan and Daniel Fontaine run an administrative review in the ATI database, where designated reviewers check each success indicator before the campus submits its report to the Chancellor's Office. SFBRN is still assembling an ATI committee for the three campuses. The status for 2025-2026 is Defined because a review step with named approvers exists in the ATI database, but the record shows no steering committee approving an ATI Procurement Plan for 2025-2026.",
+  "claims": [
+   {
+    "claim": "Amanda McGowan and Daniel Fontaine run an administrative review in the ATI database before submission to the Chancellor's Office",
+    "source": "Implementation 'Administrative Review Process' description and owners",
+    "verdict": "supported"
+   },
+   {
+    "claim": "SFBRN is still assembling an ATI committee for the three campuses",
+    "source": "Plan 'Assemble ATI Committee and Support Groups', status In Progress",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No steering committee approval of an ATI Procurement Plan for 2025-2026",
+    "source": "Absence in 9.1 evidence; brief: 1.1-pro-sfsu Defined because the Procurement Plan will be published in the executive report",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Will the ATI Procurement Plan be approved by a committee before 2026-12-31? If a dated approval lands in the window, Established could hold."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-9.2-pro-sfsu",
+  "indicator_text": "Developed a process for the procurement subcommittee to inform the revision and coordinate the implementation of Annual Procurement Plan.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "In-window now: the Procurement Working Group formed in Sept 2026, meets about twice a month, and coordinates implementation (SLAs, rubric, templates). That is a working subcommittee. The indicator ties it to the Annual Procurement Plan, which is not published (1.1-pro-sfsu Defined). Administrative Review Process is a report-review step; the ATI Charter is retired. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, coordinates procurement accessibility review across the three campuses. Daniel Fontaine set up the Procurement Working Group in September 2026, and the group met five times through November 2026. The group adopted shared rules for picking up another campus's aged requisitions and for closing requests whose requesters stop responding. The status for 2025-2026 is Defined because the Procurement Working Group coordinates procurement review across the campuses, but the record holds no annual procurement plan for the group to revise.",
+  "claims": [
+   {
+    "claim": "SFBRN coordinates procurement accessibility review for the three campuses",
+    "source": "Brief context; SFBRN CSUBuy IT Accessibility Review Procedure participants",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Daniel set up the Procurement Working Group in September 2026",
+    "source": "Note procurement-working-group-scope-sep-2026; SFBRN 9/16 minutes",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "The group met five times through November 2026",
+    "source": "MeetingMinutes 9/16, 10/1, 10/14, 10/28, 11/12",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The group adopted the 30-day pickup rule and the three-outreach closure rule",
+    "source": "Procurement Working Group 10/1 minutes; confirmed final in 10/14 minutes",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No annual procurement plan for the group to revise",
+    "source": "Absence in 9.2 evidence; Plan 'Assemble ATI Committee and Support Groups' In Progress; brief: 1.1-pro-sfsu plan not yet published",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "If the ATI Procurement Plan is published before 2026-12-31 and the working group's input to it is recorded, 9.2 could reach Established."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-4.6-pro-csueb",
+  "indicator_text": "Develop a process for providing equally effective alternate access. The process must outline when an Equally Effective Alternate Access Plan (EEAAP) is required, assigned roles and responsibilities, and distribution strategy.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. Matrix v3 now counts and covers when, roles and distribution, but Output (central log with accessible copies) and Budget are unmet, no finished TAAP procedure exists, and CSUEB has no signed TAAP in the window; its first, for library subscriptions, was cancelled 2026-11-12 for revision. Not plainly wrong. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, published a draft review matrix in November 2026. The matrix states when a purchase needs a TAAP (Temporary Alternative Access Plan, the successor to the EEAAP), names who drafts and signs each plan, and requires a product accessibility statement wherever the product is in use. CSU East Bay has no signed TAAP in the 2025-2026 reporting cycle. The status for 2025-2026 is Defined because SFBRN writes TAAPs on a common template under the matrix, but no finished TAAP procedure governs the authoring workflow and no log keeps an accessible copy of each TAAP.",
+  "claims": [
+   {
+    "claim": "SFBRN published its review matrix in November 2026",
+    "source": "SFBRN Impact Matrix; SFBRN Accessible Procurement Rubric text ('Review matrix version 3. Built 2026-11-29'); brief: v3 published 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The matrix states when a TAAP is required, names who drafts and signs, and requires a posted product accessibility statement",
+    "source": "SFBRN Accessible Procurement Rubric; link rationale on 4.6",
+    "verdict": "supported"
+   },
+   {
+    "claim": "CSU East Bay has no signed TAAP in the reporting cycle",
+    "source": "Note 'No CSUEB TAAPs authored (2025-2026-8.10-pro-csueb, 2026-11-30)'; taaps_by_campus_year csueb 2025-2026 and 2026-2027 return none",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No finished TAAP procedure; no log keeps an accessible copy of each TAAP",
+    "source": "Note 'Status lowered to Defined (2025-2026-4.6-pro-csueb, 2026-11-30)'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Disability Services had not been consulted on any TAAP under the new system",
+    "source": "CSUEB Disability Services minutes 2026-08-19, Pamela Baird",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "Zach Oshri wrote in August 2026 that the EEAAP trigger 'runs through my LTI review gate. We've had live cases this year', and Amanda McGowan said in October 2026 that Margaret Price followed up with a customer a year after an EAP/TAAP was issued. Do these describe CSU East Bay plans in the window that the zero count misses?",
+   "The prior Evidence Summary says Established is accurate; it is superseded by the Defined decision."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-8.8-pro-csueb",
+  "indicator_text": "Total number of ICT purchase",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. CSUBuy count 144 for July 2025 to June 2026, to be re-pulled. The prior summary's ~700 came from a note carried from 2024-2025. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "CSUBuy, the CSU purchasing system, shows 144 IT Request purchases that CSU East Bay completed from July 2025 to June 2026, out of 197 IT Requests submitted. The status for 2025-2026 is Established because procurement records give CSU East Bay a yearly count of technology purchases, but no recurring report or measure of success turns the count into a managed practice.",
+  "claims": [
+   {
+    "claim": "144 completed IT Request purchases of 197 submitted, July 2025 to June 2026",
+    "source": "Metric 'Total CSUBuy ICT Purchases (csueb)' = 144",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No recurring report or measure of success",
+    "source": "Note 'Status held at Established (2025-2026-8.8-pro-csueb, 2026-11-30)'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The prior summary cites about 700 purchases from a note named for 2024-2025 (dated 2026-03-09). Confirm that figure drops from this year's entry.",
+   "The count will be re-pulled for July 2025 to December 2026."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-8.9-pro-csueb",
+  "indicator_text": "Total number of ICT reviews",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. CSUBuy 249 approvals by Price and Hale for July 2025 to June 2026; the approval step is not recorded. The prior summary's 793 came from a 2024-2025 note. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "Margaret Price and Jonathan Hale approved 249 CSU East Bay requisitions in CSUBuy, the CSU purchasing system, from July 2025 to June 2026. CSUBuy does not record which approval step a reviewer completed, so the count can include approvals other than accessibility reviews. The status for 2025-2026 is Established because CSUBuy gives CSU East Bay a yearly count of reviews, but no recurring report or measure of success turns the count into a managed practice.",
+  "claims": [
+   {
+    "claim": "Price and Hale approved 249 CSUEB requisitions, July 2025 to June 2026",
+    "source": "Metric 'Total CSUBuy ICT Reviews (csueb)' = 249",
+    "verdict": "supported"
+   },
+   {
+    "claim": "CSUBuy does not record the approval step",
+    "source": "Metric 'Total CSUBuy ICT Reviews (csueb)' description",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No recurring report or measure of success",
+    "source": "Note 'Status held at Established (2025-2026-8.9-pro-csueb, 2026-11-30)'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The prior summary cites 793 reviews from a note named for 2024-2025. Confirm it drops from this year's entry.",
+   "The count will be re-pulled for July 2025 to December 2026."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-8.10-pro-csueb",
+  "indicator_text": "Total number of EEAAPs completed",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. No CSUEB TAAP in either year query; the library-subscriptions TAAP was cancelled 2026-11-12 for revision and is not signed. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, writes TAAPs (Temporary Alternative Access Plans, the successor to the EEAAP) for CSU East Bay on the CSU template. CSU East Bay has no signed TAAP in the 2025-2026 reporting cycle, so the count is zero. Jonathan Hale cancelled the campus's first plan, for library subscriptions, in November 2026 for revision. The status for 2025-2026 is Defined because SFBRN writes CSU East Bay's TAAPs on the CSU template, but the TAAP authoring workflow has no finished procedure.",
+  "claims": [
+   {
+    "claim": "SFBRN writes TAAPs for CSU East Bay on the CSU template",
+    "source": "Note 'Status lowered to Defined (2025-2026-4.6-pro-csueb, 2026-11-30)'; SFBRN TAAP Authoring Process (CSUEB TAAP Blank Template)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No signed CSUEB TAAP in the cycle; the count is zero",
+    "source": "Note 'No CSUEB TAAPs authored (2025-2026-8.10-pro-csueb, 2026-11-30)'; Metric 'Total SFBRN TAAPs (csueb)' = 0; taaps_by_campus_year csueb 2026-2027 returns none",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Jonathan Hale cancelled the library-subscriptions TAAP in November 2026 for revision",
+    "source": "Procurement Working Group 11/12 minutes (decision 5); note taap-no-disability-services-referral-nov-2026 (dated 2026-11-12)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The workflow has no finished procedure",
+    "source": "Note 'Status lowered to Defined (2025-2026-8.10-pro-csueb, 2026-11-30)'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "If Jonathan's revised library TAAP is signed before 2026-12-31, the CSU East Bay count becomes one. Should the count be refreshed at year end?",
+   "Same open contradiction as 4.6-pro-csueb (Zach Oshri's 'live cases this year'; Margaret Price's follow-up on an issued EAP)."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-9.1-pro-csueb",
+  "indicator_text": "Developed a process for the ATI Steering Committee to review, revise and approve the updated ATI Procurement Plan.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Same basis as sfsu 9.1. CSUEB's March 2026 notes say plan review needs revisiting once the network transition settles and a process is established, which is adverse in-window testimony. The prior summary's Gene Lim approver claim is not in the evidence pulled and is left out. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "Amanda McGowan and Daniel Fontaine run an administrative review in the ATI database, where designated reviewers check each success indicator before the campus submits its report to the Chancellor's Office. A CSU East Bay reviewer noted in March 2026 that plan review would need revisiting once the transition to the shared network settles. The status for 2025-2026 is Defined because a review step with named approvers exists in the ATI database, but the record shows no steering committee approving an ATI Procurement Plan for 2025-2026.",
+  "claims": [
+   {
+    "claim": "Amanda McGowan and Daniel Fontaine run an administrative review in the ATI database before submission to the Chancellor's Office",
+    "source": "Implementation 'Administrative Review Process' description and owners",
+    "verdict": "supported"
+   },
+   {
+    "claim": "A CSUEB reviewer noted in March 2026 that plan review needs revisiting after the network transition",
+    "source": "Notes 'Note - 2024-2025-9.1-pro-csueb - 2026-03-09' (two copies)",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "No steering committee approval of an ATI Procurement Plan for 2025-2026",
+    "source": "Absence in 9.1 evidence; Plan 'Assemble ATI Committee and Support Groups' In Progress",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Gene Lim, Deputy Network CIO, signs off as campus executive approver",
+    "source": "Prior admin_review_description only; not found in pulled evidence",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The prior summary names Gene Lim as the campus executive approver in the review. Is that recorded anywhere? Left out until sourced."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-9.2-pro-csueb",
+  "indicator_text": "Developed a process for the procurement subcommittee to inform the revision and coordinate the implementation of Annual Procurement Plan.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "med",
+  "reason": "Same basis as sfsu 9.2. CSU East Bay reviewers Margaret Price and Jonathan Hale attend the working group. CSUEB's March 2026 note says plan review needs revisiting once the network transition settles. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, coordinates procurement accessibility review across the three campuses. Daniel Fontaine set up the Procurement Working Group in September 2026, and the group met five times through November 2026. The group adopted shared rules for picking up another campus's aged requisitions and for closing requests whose requesters stop responding. The status for 2025-2026 is Defined because the Procurement Working Group coordinates procurement review across the campuses, but the record holds no annual procurement plan for the group to revise.",
+  "claims": [
+   {
+    "claim": "SFBRN coordinates procurement accessibility review for the three campuses",
+    "source": "Brief context; SFBRN CSUBuy IT Accessibility Review Procedure participants",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Daniel set up the Procurement Working Group in September 2026",
+    "source": "Note procurement-working-group-scope-sep-2026; SFBRN 9/16 minutes",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "The group met five times through November 2026",
+    "source": "MeetingMinutes 9/16, 10/1, 10/14, 10/28, 11/12",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The group adopted the 30-day pickup rule and the three-outreach closure rule",
+    "source": "Procurement Working Group 10/1 minutes; confirmed final in 10/14 minutes",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No annual procurement plan for the group to revise",
+    "source": "Absence in 9.2 evidence; Plan 'Assemble ATI Committee and Support Groups' In Progress; brief: 1.1-pro-sfsu plan not yet published",
+    "verdict": "supported"
+   },
+   {
+    "claim": "CSUEB reviewer noted in March 2026 that plan review needs revisiting",
+    "source": "Note 'Note - 2024-2025-9.2-pro-csueb - 2026-03-09' (context only)",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "If the ATI Procurement Plan is published before 2026-12-31 and the working group's input to it is recorded, 9.2 could reach Established."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-4.6-pro-ssu",
+  "indicator_text": "Develop a process for providing equally effective alternate access. The process must outline when an Equally Effective Alternate Access Plan (EEAAP) is required, assigned roles and responsibilities, and distribution strategy.",
+  "recorded_status": "Defined",
+  "recommended_status": "Defined",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. Matrix v3 counts in the window and SSU has its own published EEAAP procedure, plus 21 signed TAAPs (6 May-June, 15 July-September 2026). Output (central log with accessible copies) and Budget remain unmet and no finished TAAP procedure exists, so Defined is not plainly wrong. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, published a draft review matrix in November 2026. The matrix states when a purchase needs a TAAP (Temporary Alternative Access Plan, the successor to the EEAAP), names who drafts and signs each plan, and requires a product accessibility statement wherever the product is in use. Sonoma State signed 21 TAAPs in the 2025-2026 reporting cycle, 6 from May to June 2026 and 15 from July to September 2026. The status for 2025-2026 is Defined because SFBRN writes TAAPs on a common template under the matrix, but no finished TAAP procedure governs the authoring workflow and no log keeps an accessible copy of each TAAP.",
+  "claims": [
+   {
+    "claim": "SFBRN published its review matrix in November 2026",
+    "source": "SFBRN Impact Matrix; SFBRN Accessible Procurement Rubric text ('Review matrix version 3. Built 2026-11-29'); brief: v3 published 2026-11-30",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The matrix states when a TAAP is required, names who drafts and signs, and requires a posted product accessibility statement",
+    "source": "SFBRN Accessible Procurement Rubric; link rationale on 4.6",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Sonoma State signed 21 TAAPs in the cycle, 6 in May-June and 15 in July-September 2026",
+    "source": "taaps_by_campus_year ssu 2025-2026 (6) and 2026-2027 (15 with status signed); team-lead count",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No finished TAAP procedure; no log keeps an accessible copy of each TAAP",
+    "source": "Note 'Status lowered to Defined (2025-2026-4.6-pro-ssu, 2026-11-30)'",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Under SSU's published procedure the Accessibility Services Analyst drafts each EEAAP with the requester",
+    "source": "Webpage 'Accessible Procurement' (accessibility.sonoma.edu); dropped to keep the SFBRN description consistent across campuses",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "Signature dates across Sonoma State's 21 signed TAAPs: 7 have every signer dated (Iris Booth, Campus Rec Entertainment Room, Euna Budget Solutions, Handshake, HealthStream, Humanity for Campus Recreation, Procare Essentials) and Signup Genius has its one signer dated. 6 have only one of two signers dated (Cayuse, Code HS, Edvisorly, Humanity D1, Humanity D4, Kaplan). 7 have no signature date at all (Anatomy LT, Atrium Campus One Card, Insights Discovery Profiles, Intuit Mailchimp, Edmundo BV, Humanity for Information Technology, SAS). Procare Essentials has no creation date. Daniel's note says each plan has a signed copy; please confirm before 21 is published. Also, Humanity counts four times (one product, four requesting departments). Is that four TAAPs or one?",
+   "Sonoma State's page says the requester, the Accessibility Services Analyst and IT Leadership sign an EEAAP; the matrix names the department chair or manager, the dean or division VP and the ADA compliance officer; the SSU TAAP records list a department head and a division executive only. Which signer rule applied?"
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-8.8-pro-ssu",
+  "indicator_text": "Total number of ICT purchase",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. CSUBuy count 205 for July 2025 to June 2026, to be re-pulled. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "CSUBuy, the CSU purchasing system, shows 205 IT Request purchases that Sonoma State completed from July 2025 to June 2026, out of 357 IT Requests submitted. Sonoma State reported in March 2026 that Procurement assigns two designated buyers to technology purchases and contracts. The status for 2025-2026 is Established because procurement records give Sonoma State a yearly count of technology purchases, but no recurring report or measure of success turns the count into a managed practice.",
+  "claims": [
+   {
+    "claim": "205 completed IT Request purchases of 357 submitted, July 2025 to June 2026",
+    "source": "Metric 'Total CSUBuy ICT Purchases (ssu)' = 205",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Procurement has two designated buyers for ICT purchases and contracts",
+    "source": "Note 'Note - 2024-2025-8.8-pro-ssu - 2026-03-12 15:00:24'",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "No recurring report or measure of success",
+    "source": "Note 'Status held at Established (2025-2026-8.8-pro-ssu, 2026-11-30)'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The count will be re-pulled for July 2025 to December 2026."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-8.9-pro-ssu",
+  "indicator_text": "Total number of ICT reviews",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "high",
+  "reason": "Held per Daniel's decision. CSUBuy 299 approvals by Sara Marquez for July 2025 to June 2026; the approval step is not recorded. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "Sara Marquez approved 299 Sonoma State requisitions in CSUBuy, the CSU purchasing system, from July 2025 to June 2026, 287 for the campus and 12 for auxiliary units. CSUBuy does not record which approval step a reviewer completed, so the count can include approvals other than accessibility reviews. The status for 2025-2026 is Established because CSUBuy gives Sonoma State a yearly count of reviews, but no recurring report or measure of success turns the count into a managed practice.",
+  "claims": [
+   {
+    "claim": "Sara Marquez approved 299 SSU requisitions (287 campus, 12 auxiliary), July 2025 to June 2026",
+    "source": "Metric 'Total CSUBuy ICT Reviews (ssu)' = 299",
+    "verdict": "supported"
+   },
+   {
+    "claim": "CSUBuy does not record the approval step",
+    "source": "Metric 'Total CSUBuy ICT Reviews (ssu)' description",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No recurring report or measure of success",
+    "source": "Note 'Status held at Established (2025-2026-8.9-pro-ssu, 2026-11-30)'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "The count will be re-pulled for July 2025 to December 2026."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-8.10-pro-ssu",
+  "indicator_text": "Total number of EEAAPs completed",
+  "recorded_status": "Established",
+  "recommended_status": "Established",
+  "confidence": "med",
+  "reason": "Held per Daniel's decision, now on 21 signed TAAPs (6 May-June, 15 July-September 2026; the 15 carry taap_in_year 2026-2027 in the graph). Confidence med because 13 of the 21 records lack one or all signature dates. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "Sonoma State signed 21 TAAPs (Temporary Alternative Access Plans, the successor to the EEAAP) in the 2025-2026 reporting cycle, 6 from May to June 2026 and 15 from July to September 2026. The plans cover products such as Cayuse in the Office of Sponsored Research and Programs and Handshake in the Career Center. The status for 2025-2026 is Established because Sonoma State counts completed TAAPs from the signed plans, but no recurring report or measure of success turns the count into a managed practice.",
+  "claims": [
+   {
+    "claim": "21 signed SSU TAAPs in the cycle, 6 in May-June and 15 in July-September 2026",
+    "source": "taaps_by_campus_year ssu 2025-2026 and 2026-2027; team-lead count",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Products include Cayuse (Office of Sponsored Research and Programs) and Handshake (Career Center)",
+    "source": "taaps_by_campus_year ssu",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Department head and division executive sign each SSU plan",
+    "source": "taaps_by_campus_year ssu signer roles (Signup Genius lists only a division executive)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No recurring report or measure of success",
+    "source": "Note 'Status held at Established (2025-2026-8.10-pro-ssu, 2026-11-30)'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Signature dates across Sonoma State's 21 signed TAAPs: 7 have every signer dated (Iris Booth, Campus Rec Entertainment Room, Euna Budget Solutions, Handshake, HealthStream, Humanity for Campus Recreation, Procare Essentials) and Signup Genius has its one signer dated. 6 have only one of two signers dated (Cayuse, Code HS, Edvisorly, Humanity D1, Humanity D4, Kaplan). 7 have no signature date at all (Anatomy LT, Atrium Campus One Card, Insights Discovery Profiles, Intuit Mailchimp, Edmundo BV, Humanity for Information Technology, SAS). Procare Essentials has no creation date. Daniel's note says each plan has a signed copy; please confirm before 21 is published. Also, Humanity counts four times (one product, four requesting departments). Is that four TAAPs or one?",
+   "The Sonoma State tracking count reads 6 for 2025-2026. Will it be refreshed to 21 for the extended window, given the 15 later plans carry taap_in_year 2026-2027?",
+   "Two more SSU TAAPs are awaiting signature (Myers Briggs Strong Interest Inventory Profile Report, Therapy Mate) and two are drafts. If any is signed before 2026-12-31, the count rises."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-9.1-pro-ssu",
+  "indicator_text": "Developed a process for the ATI Steering Committee to review, revise and approve the updated ATI Procurement Plan.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "low",
+  "reason": "SSU has a standing ATI Committee per its web page (flagged stale in a Nov 2026 doc-fix note; Amanda left the 10/14 meeting to join Sonoma State's ATI meeting, which shows the meeting runs in the window) and a March 2026 note describing an annual September plan cycle with the executive sponsor. No procurement plan approval is in the record for the window, and the only linked annual plan is the IM plan for 2023-24. Notes alone do not raise the grade. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "Sonoma State's ATI web page says the President's ATI Committee meets monthly and works on web, procurement and instructional materials. Sonoma State reported in March 2026 that each September the ATI Executive Sponsor asks working group leads for recommended actions and approves an annual plan. The status for 2025-2026 is Defined because Sonoma State's executive sponsor approves an annual ATI plan each September, but the record shows no procurement plan approved for 2025-2026.",
+  "claims": [
+   {
+    "claim": "The SSU ATI web page says the President's ATI Committee meets monthly, covering web, procurement and IM",
+    "source": "Webpage 'ATI at Sonoma State' (text captured 2026-08-25)",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Each September the executive sponsor collects working group recommendations and approves an annual plan",
+    "source": "Notes 'Note - 2024-2025-9.1-pro-ssu - 2026-03-12' (15:04:23 and 15:04:42)",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "No procurement plan approved for 2025-2026 in the record",
+    "source": "Absence; the only linked plan is the 'Annual IM Plan for 2023-24'",
+    "verdict": "supported"
+   }
+  ],
+  "questions": [
+   "Amanda McGowan's admin review note (2026-09-01) says 'As discussed, Dan will shut this one off.' What does that mean for 9.1-pro-ssu?",
+   "Did the September 2026 cycle produce a procurement plan the executive sponsor approved? A dated approval in the window would support Established.",
+   "A Nov 2026 doc-fix note says the 'ATI at Sonoma State' page is stale (it names staff who have left)."
+  ],
+  "group": "rest"
+ },
+ {
+  "yse": "2025-2026-9.2-pro-ssu",
+  "indicator_text": "Developed a process for the procurement subcommittee to inform the revision and coordinate the implementation of Annual Procurement Plan.",
+  "recorded_status": "Established",
+  "recommended_status": "Defined",
+  "confidence": "low",
+  "reason": "Same SFBRN basis as sfsu 9.2; Sara Marquez attends the working group. The SSU note describing the procurement working group's fall planning ends 'annual plan for IM', so it reads as copied from the IM entry and is not relied on. Year window per Daniel's 2026-11-30 correction: 2025-07-01 to 2026-12-31. Counts from CSUBuy and BuyIT cover July 2025 to June 2026 and will be re-pulled.",
+  "summary": "SFBRN, the shared procurement accessibility review group for CSU East Bay, SF State and Sonoma State, coordinates procurement accessibility review across the three campuses. Daniel Fontaine set up the Procurement Working Group in September 2026, and the group met five times through November 2026. The group adopted shared rules for picking up another campus's aged requisitions and for closing requests whose requesters stop responding. The status for 2025-2026 is Defined because the Procurement Working Group coordinates procurement review across the campuses, but the record holds no annual procurement plan for the group to revise.",
+  "claims": [
+   {
+    "claim": "SFBRN coordinates procurement accessibility review for the three campuses",
+    "source": "Brief context; SFBRN CSUBuy IT Accessibility Review Procedure participants",
+    "verdict": "supported"
+   },
+   {
+    "claim": "Daniel set up the Procurement Working Group in September 2026",
+    "source": "Note procurement-working-group-scope-sep-2026; SFBRN 9/16 minutes",
+    "verdict": "attributed testimony"
+   },
+   {
+    "claim": "The group met five times through November 2026",
+    "source": "MeetingMinutes 9/16, 10/1, 10/14, 10/28, 11/12",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The group adopted the 30-day pickup rule and the three-outreach closure rule",
+    "source": "Procurement Working Group 10/1 minutes; confirmed final in 10/14 minutes",
+    "verdict": "supported"
+   },
+   {
+    "claim": "No annual procurement plan for the group to revise",
+    "source": "Absence in 9.2 evidence; Plan 'Assemble ATI Committee and Support Groups' In Progress; brief: 1.1-pro-sfsu plan not yet published",
+    "verdict": "supported"
+   },
+   {
+    "claim": "The SSU procurement working group develops its plan each fall with the subcommittee",
+    "source": "Note 'Note - 2024-2025-9.2-pro-ssu - 2026-03-12 15:05:49' (text says 'annual plan for IM')",
+    "verdict": "removed"
+   }
+  ],
+  "questions": [
+   "The SSU 9.2 note describes the plan as 'the annual plan for IM'. Was it copied from the instructional materials entry, or does a procurement plan exist?"
+  ],
+  "group": "rest"
+ }
+]
