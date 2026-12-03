@@ -1,0 +1,6 @@
+// CSU East Bay 2025-2026 President's Summary Report: executive summary.
+// Twin of save_presidents_summary_text (executive_summary -> PresidentsSummaryReport.executive_summary).
+// Sources: minutes 2026-09-16 (SFBRN centralization), 2026-08-31 (alt media 7-9 to 21), 2026-08-07 (Verbit automation), saved ins.milestones text,
+// web.testing text and its two Pope Tech metrics, saved support_requested text.
+MATCH (r:PresidentsSummaryReport {report_identifier: '2025-2026-csueb-psr'})
+SET r.executive_summary = 'In 2025-26, CSU East Bay\'s web and procurement accessibility work moved into the SFBRN network, while instructional materials stayed with the campus. Zach Oshri and the Online Campus team built a remediation operation that worked on 5,446 faculty files across 184 courses. Zach\'s team also took on alternative media for 21 students this year, up from 7 to 9, and he automated Verbit captioning on every new Canvas course. With the Title II deadline set for April 26, 2027, the campus homepage still fails automated testing, and no campus website has had a manual evaluation. Next year the work is to put the remediated PDFs on the public sites, begin regular manual evaluation, and complete the first TAAPs for products that do not conform. Finishing the hire for the approved AT3 position will give the network the staff to carry this work.';
