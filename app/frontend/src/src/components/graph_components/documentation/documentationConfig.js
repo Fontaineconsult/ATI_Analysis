@@ -302,7 +302,7 @@ export const REL_TYPE_LABELS = {
     has_metric: 'Metric for',
     admin_review_note: 'Admin review note on',
     progress_documented_by: 'Progress update on',
-    has_presidents_report: "President's report for",
+    has_final_report: "Final report of",
     describes_asset: 'Describes asset',
     describes_interface: 'Describes interface',
     describes_component: 'Describes component',

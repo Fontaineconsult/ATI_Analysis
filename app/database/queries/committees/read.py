@@ -61,14 +61,6 @@ def fetch_campus_plan(campus_abbrev: str, year_name: str) -> dict:
     campus_node = plan.campus.single()
     year_node = plan.academic_year.single()
 
-    # Policy intent is one President Summary Report per plan, so serialize as a
-    # single object (or None) even though the schema allows many. If multiple
-    # are attached, take the first — eventually we'll add cardinality=ZeroOrOne.
-    presidents_report_nodes = plan.presidents_report.all()
-    presidents_report = (
-        presidents_report_nodes[0].serialize() if presidents_report_nodes else None
-    )
-
     # The campus + year used to surface plans per WGP — pulled from the
     # connected nodes when present, falling back to the args.
     campus_for_plans = campus_node.abbreviation if campus_node else campus_abbrev
@@ -84,7 +76,6 @@ def fetch_campus_plan(campus_abbrev: str, year_name: str) -> dict:
         ),
         "executive_summary": plan.executive_summary,
         "executive_sponsors": [p.serialize() for p in plan.executive_sponsors.all()],
-        "presidents_report": presidents_report,
         "presidents_summary": serialize_presidents_summary(plan),
         "working_group_plans": [
             _serialize_working_group_plan(wgp, campus_for_plans, year_for_plans)
@@ -106,6 +97,8 @@ def serialize_presidents_summary(plan):
         "support_requested": str | None,
         "areas": {"web": {"milestones": ..., "testing": ..., "priorities": ...},
                   "ins": {...}, "pro": {...}},
+        "final_report": Document.serialize() | None,   # has_final_report; its
+                                                       # file.download_url downloads it
       }
 
     Every area in presidents_summary_areas is present, with null fields where
@@ -114,6 +107,7 @@ def serialize_presidents_summary(plan):
     report = plan.presidents_summary.single()
     if report is None:
         return None
+    final_report = report.final_report.single()
 
     # working_group_names also maps each full name to itself, so the inverse is
     # built from the report areas only.
@@ -138,6 +132,7 @@ def serialize_presidents_summary(plan):
         "executive_summary": report.executive_summary,
         "support_requested": report.support_requested_narrative,
         "areas": areas,
+        "final_report": final_report.serialize() if final_report else None,
         "suggestions": _fetch_report_suggestions(report.report_identifier),
     }
 

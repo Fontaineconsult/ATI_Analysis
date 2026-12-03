@@ -1,6 +1,8 @@
 #
 # COMMITTEE UPDATE QUERIES
 #
+import os
+
 from neomodel import db
 
 from app.data_config import (
@@ -8,12 +10,14 @@ from app.data_config import (
     presidents_summary_areas,
     presidents_summary_area_fields,
     presidents_summary_web_only_fields,
+    presidents_summary_final_report_types,
 )
 from app.database.graph_schema import *
 from app.database.queries.committees.create import (
     get_or_create_presidents_summary,
     get_or_create_priority_area_summary,
 )
+from app.database.queries.files.create import register_stored_file, link_file_to_node
 from app.endpoints.data_api.errors.custom_exceptions import (
     CrudError,
     NotFoundError,
@@ -367,6 +371,94 @@ def save_presidents_summary_text(plan_identifier: str, fields: dict) -> Presiden
         raise
     except Exception as e:
         raise CrudError(f"Failed to save the President's Summary Report for {plan_identifier!r}: {e}")
+    return report
+
+
+def attach_presidents_final_report(
+    plan_identifier: str,
+    storage_key: str,
+    original_filename: str,
+    content_type: str = None,
+    size: int = None,
+) -> PresidentsSummaryReport:
+    """
+    Attach the finished report file to a campus plan's President's Summary Report.
+
+    The bytes are already in the file store (POST /files returned `storage_key`).
+    This registers the StoredFile and points the report's final-report Document at
+    it, creating the report and the Document on first use:
+
+      PresidentsSummaryReport -[:has_final_report]-> Document -[:has_file]-> StoredFile
+
+    A second upload replaces the file on the same Document, so a report has one final
+    file. The replaced blob stays in the store; gc_orphan_files reclaims it.
+
+    The file must be a .docx or a .pdf (data_config.presidents_summary_final_report_types).
+
+    Raises ValidationError on a missing key or another file type, NotFoundError if the
+    CampusPlan is missing, CrudError on a write failure.
+    """
+    if not storage_key:
+        raise ValidationError("storage_key is required")
+    extension = os.path.splitext(original_filename or "")[1].lower()
+    if extension not in presidents_summary_final_report_types:
+        raise ValidationError(
+            f"The final report must be one of {sorted(presidents_summary_final_report_types)}; "
+            f"got {original_filename!r}"
+        )
+
+    report = get_or_create_presidents_summary(plan_identifier)
+    try:
+        document = report.final_report.single()
+        if document is None:
+            document = Document(
+                name=original_filename,
+                description=f"Final President's Summary Report {report.report_identifier}",
+                include_in_report=False,
+            ).save()
+            report.final_report.connect(document)
+        elif document.name != original_filename:
+            document.name = original_filename
+            document.save()
+
+        stored_file = register_stored_file(
+            storage_key,
+            original_filename=original_filename,
+            content_type=content_type or presidents_summary_final_report_types[extension],
+            size=size,
+        )
+        link_file_to_node(document, stored_file)
+    except (ValidationError, CrudError):
+        raise
+    except Exception as e:
+        raise CrudError(f"Failed to attach the final report to {plan_identifier!r}: {e}")
+    return report
+
+
+def remove_presidents_final_report(plan_identifier: str) -> PresidentsSummaryReport:
+    """
+    Remove the final file from a campus plan's President's Summary Report.
+
+    The Document was created for this edge alone, so it is deleted with the edge.
+    The StoredFile and its blob stay: the same bytes may back another record, and
+    gc_orphan_files reclaims them when nothing does. Idempotent.
+
+    Raises NotFoundError if the CampusPlan or its report is missing, CrudError on a
+    write failure.
+    """
+    try:
+        plan = CampusPlan.nodes.get(plan_identifier=plan_identifier)
+    except CampusPlan.DoesNotExist:
+        raise NotFoundError(f"CampusPlan {plan_identifier!r} not found")
+    report = plan.presidents_summary.single()
+    if report is None:
+        raise NotFoundError(f"CampusPlan {plan_identifier!r} has no President's Summary Report")
+    try:
+        document = report.final_report.single()
+        if document is not None:
+            document.delete()
+    except Exception as e:
+        raise CrudError(f"Failed to remove the final report from {plan_identifier!r}: {e}")
     return report
 
 

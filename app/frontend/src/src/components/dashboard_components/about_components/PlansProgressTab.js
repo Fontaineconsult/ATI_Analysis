@@ -38,7 +38,8 @@ function PlansProgressTab() {
                 <CodePattern>
 {`CampusPlan ("2025-2026-sfsu")
  ├── executive_summary, has_executive_sponsor ──▶ Person
- ├── has_presidents_report ──▶ Document (optional)
+ ├── has_presidents_summary ─▶ PresidentsSummaryReport (optional)
+ │     └── has_final_report ──▶ Document ──▶ StoredFile
  ├── WorkingGroupPlan "2025-2026-sfsu-web"   ─┐
  ├── WorkingGroupPlan "2025-2026-sfsu-ins"    ├─ one per working group
  └── WorkingGroupPlan "2025-2026-sfsu-pro"   ─┘

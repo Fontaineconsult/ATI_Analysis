@@ -9,7 +9,6 @@ import {
     Button,
     Heading,
     HStack,
-    Link,
     Menu,
     MenuButton,
     MenuItemOption,
@@ -47,6 +46,7 @@ import Card from '../../graph_components/common/Card';
 import CampusPlanStatStrip from './CampusPlanStatStrip';
 import WorkingGroupCard from './WorkingGroupCard';
 import PresidentsReportModal from './PresidentsReportModal';
+import FinalReportFile from './FinalReportFile';
 import { InlineList, ListEntry } from './lists';
 import { orderWorkingGroupPlans } from './campusPlanConfig';
 import { summarizeReportInputs } from './presidentsReportConfig';
@@ -210,7 +210,6 @@ function CampusPlanContainer() {
 
     if (!plan) return null;
 
-    const presidentsReport = plan.presidents_report;
     const orderedWgps = orderWorkingGroupPlans(plan.working_group_plans);
     const reportInputs = summarizeReportInputs(plan);
     // What the graph holds toward the report. `bad` marks a count that blocks a complete
@@ -251,21 +250,12 @@ function CampusPlanContainer() {
                     )}
                 >
                     <VStack align="stretch" spacing={3}>
-                        {presidentsReport ? (
-                            <Link
-                                href={presidentsReport.uri_path || presidentsReport.file_path}
-                                color="teal.700"
-                                fontSize="sm"
-                                isExternal
-                            >
-                                {presidentsReport.name || 'View report'}
-                            </Link>
-                        ) : (
-                            <Alert status="warning" borderRadius="md" fontSize="sm" py={2}>
-                                <AlertIcon />
-                                No report document for {plan.academic_year}.
-                            </Alert>
-                        )}
+                        <FinalReportFile
+                            planIdentifier={plan.plan_identifier}
+                            academicYear={plan.academic_year}
+                            finalReport={plan.presidents_summary?.final_report || null}
+                            onChange={(summary) => patchPlan(currentCampus, { presidents_summary: summary })}
+                        />
                         <InlineList aria-label="What the graph holds toward the report" gap={2} rowGap={2}>
                             {reportChips.map((chip) => (
                                 <ListEntry

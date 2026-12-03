@@ -19,6 +19,8 @@ from app.database.queries.committees.update import (
     update_campus_plan_summary,
     add_progress_update,
     save_presidents_summary_text,
+    attach_presidents_final_report,
+    remove_presidents_final_report,
     assign_executive_sponsor_to_campus_plan,
     unassign_executive_sponsor_from_campus_plan,
     assign_group_lead_to_working_group_plan,
@@ -160,6 +162,50 @@ class CampusPlansAPI(MethodView):
                         status="success",
                         data=serialize_presidents_summary(plan),
                         message="President's Summary Report saved.",
+                    ),
+                    200,
+                )
+
+            if action == "attach_presidents_final_report":
+                # The bytes go to POST /files first; this records the returned key
+                # as the report's final file.
+                required = ["plan_identifier", "storage_key", "original_filename"]
+                missing = [k for k in required if not data.get(k)]
+                if missing:
+                    return (
+                        make_response(status="error", error=f"Missing required fields: {missing}"),
+                        400,
+                    )
+
+                report = attach_presidents_final_report(
+                    data["plan_identifier"],
+                    data["storage_key"],
+                    data["original_filename"],
+                    content_type=data.get("content_type"),
+                    size=data.get("size"),
+                )
+                return (
+                    make_response(
+                        status="success",
+                        data=serialize_presidents_summary(report.campus_plan.single()),
+                        message="Final report attached.",
+                    ),
+                    200,
+                )
+
+            if action == "remove_presidents_final_report":
+                if not data.get("plan_identifier"):
+                    return (
+                        make_response(status="error", error="Missing required fields: ['plan_identifier']"),
+                        400,
+                    )
+
+                report = remove_presidents_final_report(data["plan_identifier"])
+                return (
+                    make_response(
+                        status="success",
+                        data=serialize_presidents_summary(report.campus_plan.single()),
+                        message="Final report removed.",
                     ),
                     200,
                 )
