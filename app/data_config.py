@@ -493,6 +493,46 @@ presidents_summary_area_fields = {
 }
 presidents_summary_web_only_fields = ["testing"]
 
+# File types accepted as a report's final file (PresidentsSummaryReport.has_final_report):
+# the exported Word document, or the PDF made from it. Extension -> content type.
+presidents_summary_final_report_types = {
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".pdf": "application/pdf",
+}
+
+# How the report names a success indicator. The graph's composite key ("1.6-ins") is
+# internal; the report prints the area prefix first ("IM-1.6"). The exporter rewrites
+# every composite key in the saved text when it renders, so writers may use either form.
+presidents_summary_indicator_prefixes = {
+    "web": "WEB",
+    "ins": "IM",
+    "pro": "PRO",
+    "com": "CT",
+    "gov": "GOV",
+}
+
+# A note under Status at a Glance for a year whose statuses were measured differently
+# from the year before. Printed with a "**" mark, after the "*" note on the previous-year
+# counts. Keyed by academic year; a year with no entry prints no note.
+presidents_summary_status_notes = {
+    "2025-2026": "Some statuses are lower than in 2024-25 because the Chancellor's Office "
+                 "provided Bar Coverage: specific examples of the evidence each status level "
+                 "requires for each indicator. Each status was measured against those examples, "
+                 "which made the assessment more exact.",
+}
+
+# One sentence under each area heading of the report, saying what the area is
+# responsible for. The report's readers are not ATI members.
+presidents_summary_area_descriptions = {
+    "web": "The Web area is responsible for the accessibility of campus websites and web "
+           "applications, from design and testing through repair.",
+    "ins": "The Instructional Materials area is responsible for the accessibility of course "
+           "content, including textbooks, Canvas materials, captioned media and alternate "
+           "formats for students with disabilities.",
+    "pro": "The Procurement area is responsible for reviewing the accessibility of information "
+           "and communication technology before the campus buys or renews it.",
+}
+
 # Every text box of the report, as one flat key list. Report-level boxes use
 # their API field name. Area boxes use '<area>.<field>', e.g. 'web.milestones'.
 # A ReportSuggestion names the box it belongs to with one of these keys, and

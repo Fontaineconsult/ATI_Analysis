@@ -40,6 +40,15 @@ _bookmark_ids = count(1)
 # fills inlined (Word cannot take the SVG from python-docx). Regenerate the PNG if the
 # SVG changes.
 LOGO = Path(__file__).with_name("assets") / "sfbrn-logo.png"
+LOGO_ALT = "SFBRN logo"
+
+
+def _add_logo(doc, width):
+    """Add the SFBRN logo with its alt text. Word stores alt text in the drawing's
+    docPr descr attribute, and carries it into a tagged PDF."""
+    shape = doc.add_picture(str(LOGO), width=width)
+    shape._inline.docPr.set("descr", LOGO_ALT)
+    return shape
 
 
 # --------------------------------------------------------------------------- #
@@ -487,7 +496,7 @@ def _dated_entries(doc, entries, *, name_key="name", date_key="date", body_key="
 # --------------------------------------------------------------------------- #
 def _cover(doc, model):
     if LOGO.is_file():
-        doc.add_picture(str(LOGO), width=T.LOGO_WIDTH)
+        _add_logo(doc, T.LOGO_WIDTH)
     for _ in range(5):
         doc.add_paragraph()
     p = doc.add_paragraph(style="Report Kicker")
