@@ -147,6 +147,16 @@ the qualifier that says what produces the concept or what it measures. "Risk gra
 separates the result of the risk factors from the final decision. "Grade" alone
 does not.
 
+**Use the noun, not the indirect question.** A clause that opens on how, who, what, when
+or where often stands in for a noun the domain already has. "How often the sites are
+evaluated" is the evaluation schedule. "Who does the review" is the reviewer. "What
+documentation the CSU asks for" is the required documentation. The clause makes the reader
+work out the noun, and a run of such clauses is the rule-of-threes frame under another
+name. Keep the clause only when no noun exists for the thing.
+
+Wrong: "The procedure says who reviews, who approves and how often the list is checked."
+Right: "The procedure assigns the reviewer and the approver and sets the review schedule."
+
 **Hold terms steady.** One word per thing, for the length of the document. A Query
 stays a Query throughout, never a question, an item or an open point.
 
@@ -243,6 +253,25 @@ has_note". A gesture verb is fine when the relation literally is containment or
 conveyance. "The edge carries a strength rating" is true. "This carries our
 commitment to access" is not.
 
+**Say what a document does.** A procedure, policy, plan or page acts on the work: it sets
+a schedule, assigns an owner, requires a method, lists the steps. Reporting verbs (names,
+covers, addresses, outlines, lays out, speaks to, tells) say only that the subject comes up
+in the document, which is a gesture verb for documents. Use the verb for the effect. The
+same sentence usually opens on "It", pointing back at the document, and exists only to
+unpack that noun. Put the content on the noun where the noun first appears, or open the
+second sentence on the noun with a verb that acts.
+
+Wrong: "SFBRN will write the manual evaluation procedure. It names the pages, templates
+and documents evaluated, how often they are evaluated, the methods used, and who does the
+work."
+Right: "SFBRN will write the procedure for manual accessibility evaluation of campus
+websites, CMS templates, documents and third-party web applications. The procedure sets
+the evaluation schedule, the test methods and the reporting of results to content owners."
+
+The wrong version fails four ways at once. "Names" reports where "sets" acts. The list
+moves from noun to clause and back. "The work" is a placeholder. The objects are generic
+where the right version names what is evaluated.
+
 **One claim per sentence, where the claims are independent.** A qualification
 rides along with the claim it qualifies. Splitting "the page returns 404, which is
 link rot rather than an outage" makes it worse, because the second half is not a
@@ -334,6 +363,28 @@ is two sentences.
 
 Wrong: "Attach the report to the requisition, so we can move things along."
 Right: "Attach the report to the requisition."
+
+**End on the specific thing.** The end of an English sentence is its stress position. The
+last words carry the most emphasis, and the reader remembers them longest. An unstressed
+pronoun such as "it", "this" or "them" is the weakest word the sentence could end on, so a
+sentence that lands on one gives its strongest position to its weakest word. A concrete
+noun ("the federal mandate") or a verb that carries the action ("execute") holds the
+stress and gives the sentence its authority.
+
+So a sentence does not end on a preposition, or on a pronoun that points back at something
+named earlier. "To meet it", "what the plan depends on" and "the two areas SFBRN now
+holds" each spend the stress position on a weak word and send the reader back up the
+sentence to find the thing. Put the thing itself at the end, with its date or its figure. The same rule moves a
+deadline out of an opening clause such as "With the deadline approaching", where it is
+scenery, to the end of the sentence, where it is the point. Name the missing thing with
+the verb that says it is missing: "lacks the resources" is stronger than "has not yet the
+resources".
+
+Wrong: "With the Title II deadline approaching, the campus has a baseline and a plan, but
+not yet the resources and legitimacy to meet it."
+Right: "The campus now has an evidence-based baseline and a clear plan for digital
+accessibility, but lacks the resources and institutional legitimacy to execute before the
+April 2027 deadline."
 
 **State facts in the present tense, not framings.** "Attendance is not tracked per
 individual" beats "there is an opportunity to improve attendance tracking". "The
