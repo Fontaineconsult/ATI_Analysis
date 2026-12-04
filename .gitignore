@@ -51,6 +51,7 @@ node_modules/
 
 # Generated annual report documents
 app/database/tools/report_export/out/
+app/database/tools/report_export/presidents_summary/out/
 
 # Word lock files
 ~$*

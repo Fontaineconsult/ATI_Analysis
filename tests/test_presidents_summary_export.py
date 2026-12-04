@@ -6,7 +6,9 @@ import docx
 import pytest
 
 from app.database.tools.report_export.presidents_summary import model as M
-from app.database.tools.report_export.presidents_summary.docx_renderer import EMPTY_TEXT, render
+from app.database.tools.report_export.presidents_summary.docx_renderer import (
+    ADDENDUM_TITLE, EMPTY_TEXT, PREPARATION_NOTE, render,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -84,9 +86,13 @@ def test_render_follows_the_template_order(tmp_path):
         ("Heading 2", "Milestones met"),
         ("Heading 2", "Top priorities below Established"),
         ("Heading 1", "Support Requested from Leadership"),
+        ("Heading 1", ADDENDUM_TITLE),
         ("Heading 1", "President's Acknowledgment"),
     ]
     body = [p.text for p in d.paragraphs]
+    # The addendum's note follows its heading, at caption size.
+    note = d.paragraphs[body.index(ADDENDUM_TITLE) + 1]
+    assert (note.text, note.style.name) == (PREPARATION_NOTE, "Report Caption")
     # A typed "1. " line becomes a real Word list item; the typed marker is dropped.
     items = [p for p in d.paragraphs if p.text in ("First.", "Second.", "WEB-1.2", "PRO-4.6")]
     assert [p.style.name for p in items] == ["List Number"] * 4
@@ -94,8 +100,10 @@ def test_render_follows_the_template_order(tmp_path):
     assert num_ids[0] == num_ids[1]                  # one list per text box
     assert len({num_ids[0], num_ids[2], num_ids[3]}) == 3   # each box restarts at 1
     assert body.count(EMPTY_TEXT) == 2          # ins.priorities and pro.milestones
-    assert "Campus: CSU East Bay" in body
-    assert "ATI Executive Sponsor: A Sponsor, Provost" in body
+    # Header fields: label, tab, value. Campus and Reporting year share a line.
+    assert "Campus	CSU East Bay	Reporting year	2025-26" in body
+    assert "ATI Executive Sponsor	A Sponsor, Provost" in body
+    assert "Prepared by	" in body and "Date submitted	" in body   # blank, kept to fill in
     # Status table: header row plus three areas and the total, "current (previous)" cells.
     table = d.tables[0]
     assert len(table.rows) == 5
@@ -150,3 +158,44 @@ def test_logo_has_alt_text(tmp_path):
     d = docx.Document(render(_model(None), str(tmp_path / "l.docx")))
     doc_prs = d.element.body.findall(".//" + qn("wp:docPr"))
     assert [p.get("descr") for p in doc_prs] == ["SFBRN logo"]
+
+
+def _rendered(tmp_path, text=None):
+    return docx.Document(render(_model(text), str(tmp_path / "r.docx")))
+
+
+def test_executive_summary_is_a_tinted_panel(tmp_path):
+    from docx.oxml.ns import qn
+    d = _rendered(tmp_path, {"executive_summary": "One sentence.", "support_requested": "Staff."})
+    by_text = {p.text: p for p in d.paragraphs}
+    summary = by_text["One sentence."]._p.pPr
+    assert summary.find(qn("w:shd")) is not None
+    assert summary.find(qn("w:pBdr")).find(qn("w:left")) is not None
+    # Only the summary: every other box is plain body text.
+    assert by_text["Staff."]._p.pPr is None or by_text["Staff."]._p.pPr.find(qn("w:shd")) is None
+
+
+def test_leading_indicator_key_is_bold_and_the_text_is_unchanged(tmp_path):
+    d = _rendered(tmp_path, {"areas": {"web": {"priorities": "1. 1.2-web: Build the list."}}})
+    item = next(p for p in d.paragraphs if p.text == "WEB-1.2: Build the list.")
+    assert [(r.text, bool(r.font.bold)) for r in item.runs] == [("WEB-1.2:", True), (" Build the list.", False)]
+
+
+def test_footer_counts_pages_and_page_one_has_no_running_header(tmp_path):
+    from docx.oxml.ns import qn
+    d = _rendered(tmp_path)
+    section = d.sections[0]
+    assert section.different_first_page_header_footer
+    assert section.first_page_header.paragraphs[0].text == ""
+    assert section.header.paragraphs[0].text == "CSU East Bay	2025-26 ATI President's Summary Report"
+    for footer in (section.footer, section.first_page_footer):
+        fields = [i.text.strip() for i in footer._element.iter(qn("w:instrText"))]
+        assert fields == ["PAGE", "NUMPAGES"]
+
+
+def test_document_title_and_table_header_row(tmp_path):
+    from docx.oxml.ns import qn
+    d = _rendered(tmp_path)
+    assert d.core_properties.title == "2025-26 ATI President's Summary Report: CSU East Bay"
+    assert d.core_properties.author != "python-docx"
+    assert d.tables[0].rows[0]._tr.trPr.find(qn("w:tblHeader")) is not None
