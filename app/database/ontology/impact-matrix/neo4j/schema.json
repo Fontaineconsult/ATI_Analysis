@@ -1,0 +1,908 @@
+{
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
+  "version": "0.10.0",
+  "id": "vpat-acr",
+  "name": "VPAT Accessibility Conformance Report",
+  "description": "The shape of a VPAT template and of an Accessibility Conformance Report (ACR) completed on it. Edition, Standard, CriteriaTable, Criterion, Component and ConformanceTerm are the skeleton, loaded once from the ITI templates. Vendor, Product and Report are the slots one ACR fills. A ReportedResult is added for each criteria row found in it, and a TestProcess when the document discloses how it was tested. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose parse_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a standard node. Each place the document departs from the template is a Deviation node, so the departures can be listed in one query. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why, so the choices can be listed in one query. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
+  "nodes": {
+    "Edition": {
+      "label": "Edition",
+      "description": "One edition of the VPAT template at one template version. The edition decides which standards and criteria tables a report holds.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The edition code and the template version, such as '508-2.5', 'INT-2.5Rev'."
+        },
+        "code": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "WCAG",
+            "508",
+            "EU",
+            "INT"
+          ]
+        },
+        "name": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "WCAG Edition",
+            "Revised Section 508 Edition",
+            "EN 301 549 Edition",
+            "International Edition"
+          ],
+          "description": "The edition line printed under the report title."
+        },
+        "template_version": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "From the line '(Based on VPAT Version ...)', such as '2.4', '2.5', '2.5Rev'."
+        },
+        "released": {
+          "type": "STRING",
+          "description": "The template's release month, such as 'February 2025'."
+        }
+      }
+    },
+    "Standard": {
+      "label": "Standard",
+      "description": "A standard or guideline a report can cover, one row of the Applicable Standards/Guidelines table.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "Such as 'wcag-2.0', 'wcag-2.1', 'wcag-2.2', 'section-508', 'en-301-549'."
+        },
+        "name": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The name as the template prints it."
+        },
+        "family": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "WCAG",
+            "Revised Section 508",
+            "EN 301 549"
+          ]
+        },
+        "version": {
+          "type": "STRING",
+          "description": "Such as '2.1', or 'V3.2.1 (2021-03)'."
+        },
+        "has_levels": {
+          "type": "BOOLEAN",
+          "must_exist": true,
+          "description": "True for WCAG, which is reported by Level A, AA and AAA."
+        }
+      }
+    },
+    "CriteriaTable": {
+      "label": "CriteriaTable",
+      "description": "One criteria table of the template, such as 'Table 1: Success Criteria, Level A', 'Chapter 5: Software' or 'Clause 11: Software'.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "Such as 'wcag-a', '508-ch5', 'en-clause-11'."
+        },
+        "title": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The heading as the template prints it."
+        },
+        "report_section": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "WCAG Report",
+            "Revised Section 508 Report",
+            "EN 301 549 Report"
+          ],
+          "description": "The template prints the WCAG section as 'WCAG 2.0 Report' in the 508 edition and 'WCAG 2.x Report' in the others."
+        },
+        "level": {
+          "type": "STRING",
+          "one_of": [
+            "A",
+            "AA",
+            "AAA"
+          ],
+          "description": "WCAG tables only."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The table's place in document order."
+        }
+      }
+    },
+    "Criterion": {
+      "label": "Criterion",
+      "description": "One row of a criteria table: a WCAG success criterion, a Section 508 provision or an EN 301 549 clause.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The family and the number, such as 'wcag:1.1.1', '508:502.3.1', 'en:11.5.2.5'."
+        },
+        "number": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The number as printed, such as '1.1.1' or '302.1'."
+        },
+        "name": {
+          "type": "STRING",
+          "must_exist": true
+        },
+        "template_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The whole Criteria cell as the template prints it, one line per printed line. A document's cell is compared with this, and a difference becomes a Deviation."
+        },
+        "description": {
+          "type": "STRING",
+          "description": "The normative text of the success criterion as the standard prints it, one line per paragraph, definition or list item. WCAG criteria take it from the WCAG 2.2 Recommendation at https://www.w3.org/TR/WCAG22/, with the informative notes left out. Absent where the standard prints no normative text, as for 4.1.1 Parsing, which WCAG 2.2 removed."
+        },
+        "level": {
+          "type": "STRING",
+          "one_of": [
+            "A",
+            "AA",
+            "AAA"
+          ],
+          "description": "WCAG success criteria only."
+        },
+        "wcag_versions": {
+          "type": "LIST<STRING>",
+          "description": "The WCAG versions that hold the criterion, from the row's level tag: '2.0', '2.1', '2.2'."
+        },
+        "row_kind": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "response",
+            "heading",
+            "reference",
+            "advisory",
+            "reserved"
+          ],
+          "description": "What the template asks of the row. 'response' takes a conformance level and a remark. 'heading' prints 'Heading cell - no response required'. 'reference' points at other rows, such as 'See WCAG 2.x section'. 'advisory' prints 'Advisory - no response required'. 'reserved' prints 'Reserved for future'."
+        },
+        "instruction": {
+          "type": "STRING",
+          "description": "The text the template prints in the row's Conformance Level cell, for a heading, reference, advisory or reserved row."
+        },
+        "template_note": {
+          "type": "STRING",
+          "description": "Lines the template prints in the Criteria cell under the criterion, such as the 4.1.1 note 'WCAG 2.0 and 2.1 - Always answer Supports'."
+        },
+        "template_answer": {
+          "type": "STRING",
+          "description": "The conformance level the template prints in a response row, which the vendor is told to keep. Only 4.1.1 Parsing has one."
+        },
+        "template_remark": {
+          "type": "STRING",
+          "description": "The remark the template prints with its own answer."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The row's place within its table."
+        }
+      }
+    },
+    "Component": {
+      "label": "Component",
+      "description": "A product component a row is answered for separately. The template prints these as lines inside the Conformance Level and Remarks cells.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "one_of": [
+            "web",
+            "electronic-docs",
+            "software",
+            "closed",
+            "authoring-tool"
+          ]
+        },
+        "name": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "Web",
+            "Electronic Docs",
+            "Software",
+            "Closed",
+            "Authoring Tool"
+          ]
+        }
+      }
+    },
+    "ConformanceTerm": {
+      "label": "ConformanceTerm",
+      "description": "A conformance level a response can be rated at. The five the template defines under Terms are part of the skeleton. A level a document prints outside those five is added as a term with in_template false.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "For a template term, one of 'supports', 'partially-supports', 'does-not-support', 'not-applicable', 'not-evaluated'. For any other, 'other:' and the printed text in lower case."
+        },
+        "name": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The term as the template writes it, or as the document prints it for a term outside the template."
+        },
+        "definition": {
+          "type": "STRING",
+          "description": "The definition as the template prints it. Absent on a term outside the template."
+        },
+        "allowed_levels": {
+          "type": "LIST<STRING>",
+          "description": "'Not Evaluated' is allowed in the WCAG Level AAA table only."
+        },
+        "in_template": {
+          "type": "BOOLEAN",
+          "must_exist": true,
+          "description": "True for the five terms the template defines."
+        }
+      }
+    },
+    "Vendor": {
+      "label": "Vendor",
+      "description": "The company named in the report title, '[Company] Accessibility Conformance Report'.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true
+        },
+        "name": {
+          "type": "STRING",
+          "description": "The text before 'Accessibility Conformance Report' in the title. Absent when the title does not take that form."
+        }
+      }
+    },
+    "Product": {
+      "label": "Product",
+      "description": "The product the report describes.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true
+        },
+        "name": {
+          "type": "STRING",
+          "description": "The product's name, split from the report's 'Name of Product/Version' field. Splitting that field is a judgement, so a reader sets this, never a rule."
+        },
+        "description": {
+          "type": "STRING",
+          "description": "The report's 'Product Description' field."
+        }
+      }
+    },
+    "Report": {
+      "label": "Report",
+      "description": "One Accessibility Conformance Report: one completed VPAT for one version of one product.",
+      "aliases": [
+        "ACR"
+      ],
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true
+        },
+        "parse_status": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "stub",
+            "parsing",
+            "parsed"
+          ],
+          "description": "'stub' before any document is read. 'parsed' once the whole document has been read, which is when a missing property counts as an absence."
+        },
+        "source_file": {
+          "type": "STRING",
+          "description": "The name of the file the report was read from."
+        },
+        "source_sha256": {
+          "type": "STRING",
+          "description": "The SHA-256 of that file."
+        },
+        "page_count": {
+          "type": "INTEGER"
+        },
+        "parser": {
+          "type": "STRING",
+          "description": "What read the document, such as 'pdf-table-geometry' or a model id."
+        },
+        "labels_found": {
+          "type": "LIST<STRING>",
+          "description": "The front-page field labels the document prints, whether or not a value follows them. A label missing from this list was not printed at all."
+        },
+        "title": {
+          "type": "STRING",
+          "description": "The report title as printed."
+        },
+        "edition_text": {
+          "type": "STRING",
+          "description": "The edition line as printed, such as 'WCAG Edition'."
+        },
+        "template_version_text": {
+          "type": "STRING",
+          "description": "The version in the line '(Based on VPAT Version ...)', as printed."
+        },
+        "name_of_product_version": {
+          "type": "STRING",
+          "description": "The 'Name of Product/Version' field as printed, unsplit."
+        },
+        "product_version": {
+          "type": "STRING",
+          "description": "The version half of that field. Set by a reader, never by a rule."
+        },
+        "report_date_text": {
+          "type": "STRING",
+          "description": "The 'Report Date' field as printed."
+        },
+        "report_date": {
+          "type": "DATE",
+          "description": "The report date as a date. Set only when the printed text gives a day, month and year without doubt."
+        },
+        "contact_information": {
+          "type": "STRING"
+        },
+        "notes": {
+          "type": "STRING",
+          "description": "The front-page 'Notes' field."
+        },
+        "legal_disclaimer": {
+          "type": "STRING",
+          "description": "The text under the 'Legal Disclaimer' heading."
+        }
+      }
+    },
+    "TestProcess": {
+      "label": "TestProcess",
+      "description": "The testing the document says produced its results. It exists only when the document discloses one, so a parsed report with results and no TestProcess gives results without saying how they were reached.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id and ':test-process'."
+        },
+        "disclosed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The 'Evaluation Methods Used' field as printed."
+        },
+        "page": {
+          "type": "INTEGER"
+        }
+      }
+    },
+    "ReportedResult": {
+      "label": "ReportedResult",
+      "description": "What the document reports for one criterion: the text the vendor gives as the outcome of testing it, and the conformance level it claims, for one component where the row is split by component. It exists only when the document reports a result. A row that says the criterion was not evaluated reports no result, so it gets no ReportedResult: the report gets a DECLARES_NOT_EVALUATED edge to the criterion instead. A stub holds no results. The conformance level is never a property here: it is the CLAIMS_CONFORMANCE edge.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, the criterion id and the component id or 'all', joined by '|'. A row that matches no criterion takes 'unmatched' and its sequence number in place of the criterion id, and a Deviation says what the row printed."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page the row starts on."
+        },
+        "reported_text": {
+          "type": "STRING",
+          "description": "The Remarks and Explanations cell as printed: what the vendor reports its testing of the criterion showed. Absent when the cell is blank. It is the vendor's account, not a verified result."
+        }
+      }
+    },
+    "Deviation": {
+      "label": "Deviation",
+      "description": "One place the document departs from the template. A parsed report with no Deviation nodes follows the template in every respect the reader compares.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'deviation', the kind and a key, joined by '|'."
+        },
+        "kind": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "criterion_cell_differs",
+            "unmatched_row",
+            "repeated_criterion",
+            "term_outside_template",
+            "term_wording",
+            "template_mismatch",
+            "unexpected_standard",
+            "unexpected_table",
+            "edition_line_wording"
+          ],
+          "description": "'criterion_cell_differs': a Criteria cell worded differently from the template's. 'unmatched_row': a row that matches no criterion. 'repeated_criterion': a criterion printed more than once. 'term_outside_template': a conformance level outside the template's five. 'term_wording': a template term written differently, one node per distinct wording. 'template_mismatch': the document names an edition or version the skeleton was not built from. 'edition_line_wording': the document names the skeleton's edition and version in different words, such as 'WCAG Edition 2.1' for 'WCAG Edition'. 'unexpected_standard' and 'unexpected_table': a standards row or table heading the skeleton does not hold."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "description": "What the document prints."
+        },
+        "expected_text": {
+          "type": "STRING",
+          "description": "What the template prints in that place."
+        },
+        "page": {
+          "type": "INTEGER"
+        },
+        "count": {
+          "type": "INTEGER",
+          "description": "How many rows share the deviation, for a kind recorded once per distinct wording."
+        }
+      }
+    },
+    "Decision": {
+      "label": "Decision",
+      "description": "One choice made while analysing the document, such as which template skeleton its graph was built on. A Decision is the analysis's own, never the vendor's: it says what was chosen and the facts the choice rests on.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'decision', the stage and what the decision is about, joined by '|'."
+        },
+        "stage": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The stage that made it, such as '00_initialize'."
+        },
+        "about": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "What was decided, such as 'edition' or 'skeleton'."
+        },
+        "decided": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The choice made."
+        },
+        "reason": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The facts the choice rests on, in a sentence or two."
+        },
+        "made_by": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "program",
+            "model"
+          ],
+          "description": "'program' for a rule in the code. 'model' for a judgement the model made."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "description": "What the document prints that the choice was made from, where it prints something."
+        }
+      }
+    },
+    "Run": {
+      "label": "Run",
+      "description": "One run of one stage over the report. A stage run twice has two Run nodes.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'run', the stage and the run's number for that stage, joined by '|'."
+        },
+        "stage": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "Such as '00_initialize' or '01_extract'."
+        },
+        "number": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "1 for the stage's first run on this report, 2 for the second."
+        },
+        "started_at": {
+          "type": "ZONED DATETIME",
+          "must_exist": true
+        },
+        "finished_at": {
+          "type": "ZONED DATETIME",
+          "description": "Absent when the run did not reach its end, as when the program stopped part way."
+        },
+        "model": {
+          "type": "STRING",
+          "description": "The model that answered, where the controller reports one."
+        },
+        "stop_reason": {
+          "type": "STRING",
+          "description": "Why the model stopped, as the controller reports it, such as 'end_turn' or 'max_tokens'."
+        },
+        "said": {
+          "type": "STRING",
+          "description": "What the model said at the end of the run."
+        },
+        "call_count": {
+          "type": "INTEGER",
+          "description": "How many calls the run made, written when it finishes."
+        }
+      }
+    },
+    "Call": {
+      "label": "Call",
+      "description": "One call made during a run: a write function the model called, or a question a stage put to the model.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The run id, 'call' and the call's sequence number, joined by '|'."
+        },
+        "sequence": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The call's place in the run, from 1."
+        },
+        "function": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The write function called, or the name of the prompt asked."
+        },
+        "arguments": {
+          "type": "STRING",
+          "description": "The values passed, as JSON."
+        },
+        "reply": {
+          "type": "STRING",
+          "description": "What the function answered, or the model's answer as JSON."
+        },
+        "at": {
+          "type": "ZONED DATETIME",
+          "must_exist": true
+        }
+      }
+    }
+  },
+  "relationships": {
+    "INCLUDES_TABLE": {
+      "type": "INCLUDES_TABLE",
+      "description": "The edition's template holds this criteria table.",
+      "from": {
+        "node": "Edition"
+      },
+      "to": {
+        "node": "CriteriaTable"
+      }
+    },
+    "LISTS_STANDARD": {
+      "type": "LISTS_STANDARD",
+      "description": "The edition's Applicable Standards/Guidelines table offers this standard.",
+      "from": {
+        "node": "Edition"
+      },
+      "to": {
+        "node": "Standard"
+      }
+    },
+    "REPORTS_ON": {
+      "type": "REPORTS_ON",
+      "description": "The table documents conformance with this standard.",
+      "from": {
+        "node": "CriteriaTable"
+      },
+      "to": {
+        "node": "Standard"
+      }
+    },
+    "HAS_CRITERION": {
+      "type": "HAS_CRITERION",
+      "from": {
+        "node": "CriteriaTable"
+      },
+      "to": {
+        "node": "Criterion"
+      }
+    },
+    "CHILD_OF": {
+      "type": "CHILD_OF",
+      "description": "The row sits under this heading row, as 402.2.1 sits under 402.2.",
+      "from": {
+        "node": "Criterion"
+      },
+      "to": {
+        "node": "Criterion"
+      }
+    },
+    "ALSO_APPLIES_TO": {
+      "type": "ALSO_APPLIES_TO",
+      "description": "The 'Also applies to' lines of a WCAG row: the EN 301 549 clause or Section 508 provision the same answer documents.",
+      "from": {
+        "node": "Criterion"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "contexts": {
+          "type": "LIST<STRING>",
+          "description": "The parentheses after the number, such as 'Web', 'Software', 'Non-web document', 'Open Functionality Software', 'Closed Software', 'Authoring Tool', 'Support Docs', 'Product Docs'."
+        },
+        "applies": {
+          "type": "BOOLEAN",
+          "must_exist": true,
+          "description": "False where the template prints 'Does not apply'."
+        }
+      }
+    },
+    "ANSWERED_PER": {
+      "type": "ANSWERED_PER",
+      "description": "The template splits this row's answer by this component.",
+      "from": {
+        "node": "Criterion"
+      },
+      "to": {
+        "node": "Component"
+      },
+      "properties": {
+        "editions": {
+          "type": "LIST<STRING>",
+          "must_exist": true,
+          "description": "The edition codes whose template prints the component line on this row. The WCAG edition prints none."
+        }
+      }
+    },
+    "PRODUCES": {
+      "type": "PRODUCES",
+      "from": {
+        "node": "Vendor"
+      },
+      "to": {
+        "node": "Product"
+      }
+    },
+    "ISSUED_BY": {
+      "type": "ISSUED_BY",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Vendor"
+      }
+    },
+    "DESCRIBES": {
+      "type": "DESCRIBES",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Product"
+      }
+    },
+    "EXPECTS_EDITION": {
+      "type": "EXPECTS_EDITION",
+      "description": "The template the report's slots were built from. This is the skeleton's claim, never the document's.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Edition"
+      }
+    },
+    "USES_EDITION": {
+      "type": "USES_EDITION",
+      "description": "The edition the document itself names. Present only when its printed edition line and template version both match an Edition node. A difference in wording only still links, and an 'edition_line_wording' Deviation records it.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Edition"
+      }
+    },
+    "COVERS": {
+      "type": "COVERS",
+      "description": "The slot for the report's row in the Applicable Standards/Guidelines table for this standard.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Standard"
+      },
+      "properties": {
+        "page": {
+          "type": "INTEGER",
+          "description": "Present only when the document's table holds a row for this standard."
+        },
+        "included_text": {
+          "type": "STRING",
+          "description": "The 'Included In Report' cell as printed."
+        },
+        "level_a": {
+          "type": "BOOLEAN",
+          "description": "Set only when the cell prints 'Level A (Yes)' or 'Level A (No)'."
+        },
+        "level_aa": {
+          "type": "BOOLEAN",
+          "description": "Set only when the cell prints 'Level AA (Yes)' or 'Level AA (No)'."
+        },
+        "level_aaa": {
+          "type": "BOOLEAN",
+          "description": "Set only when the cell prints 'Level AAA (Yes)' or 'Level AAA (No)'."
+        },
+        "included": {
+          "type": "BOOLEAN",
+          "description": "For a standard without levels, set only when the cell prints '(Yes)' or '(No)'."
+        }
+      }
+    },
+    "HAS_TABLE": {
+      "type": "HAS_TABLE",
+      "description": "The slot for one criteria table in the report.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "CriteriaTable"
+      },
+      "properties": {
+        "page": {
+          "type": "INTEGER",
+          "description": "The page the table's heading is on. Present only when the heading was found."
+        },
+        "heading_text": {
+          "type": "STRING",
+          "description": "The heading as printed."
+        },
+        "notes_label_found": {
+          "type": "BOOLEAN",
+          "description": "True when the document prints the 'Notes:' label above the table."
+        },
+        "notes": {
+          "type": "STRING",
+          "description": "The text after that label. Absent when nothing follows it."
+        }
+      }
+    },
+    "REPORTS": {
+      "type": "REPORTS",
+      "description": "The document holds this result.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "ReportedResult"
+      }
+    },
+    "DISCLOSES": {
+      "type": "DISCLOSES",
+      "description": "The document states how the product was tested.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "TestProcess"
+      }
+    },
+    "HAS_REPORTED_RESULT": {
+      "type": "HAS_REPORTED_RESULT",
+      "description": "The result the document reports for the criterion. Whether a test was run, and how, is for the TestProcess and the review to show. A criterion with none has no reported result: the document either declares it not evaluated, through DECLARES_NOT_EVALUATED, or says nothing about it. A result with none is a row that matches no criterion of the skeleton, and a Deviation says what it printed.",
+      "from": {
+        "node": "Criterion"
+      },
+      "to": {
+        "node": "ReportedResult"
+      }
+    },
+    "DECLARES_NOT_EVALUATED": {
+      "type": "DECLARES_NOT_EVALUATED",
+      "description": "The document prints a row for the criterion that says it was not evaluated. No result exists for the criterion. The edge keeps the difference between a criterion the vendor says it did not evaluate and a criterion the document leaves out.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The Conformance Level cell as printed."
+        },
+        "page": {
+          "type": "INTEGER"
+        },
+        "reported_text": {
+          "type": "STRING",
+          "description": "The Remarks and Explanations cell as printed, when the row gives a reason."
+        }
+      }
+    },
+    "FOR_COMPONENT": {
+      "type": "FOR_COMPONENT",
+      "description": "Absent when the row is answered once for the whole product.",
+      "from": {
+        "node": "ReportedResult"
+      },
+      "to": {
+        "node": "Component"
+      }
+    },
+    "CLAIMS_CONFORMANCE": {
+      "type": "CLAIMS_CONFORMANCE",
+      "description": "The conformance level the vendor claims for the criterion on the strength of the reported result, and the only place the level is held. It is a claim, not a finding: nothing here says the claim was checked. The printed text is matched to a term without regard to letter case. Absent when the Conformance Level cell is blank.",
+      "from": {
+        "node": "ReportedResult"
+      },
+      "to": {
+        "node": "ConformanceTerm"
+      },
+      "properties": {
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The Conformance Level cell as printed."
+        }
+      }
+    },
+    "HAS_DEVIATION": {
+      "type": "HAS_DEVIATION",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Deviation"
+      }
+    },
+    "ABOUT_CRITERION": {
+      "type": "ABOUT_CRITERION",
+      "description": "The criterion the deviation concerns.",
+      "from": {
+        "node": "Deviation"
+      },
+      "to": {
+        "node": "Criterion"
+      }
+    },
+    "ABOUT_RESULT": {
+      "type": "ABOUT_RESULT",
+      "description": "The reported result the deviation concerns.",
+      "from": {
+        "node": "Deviation"
+      },
+      "to": {
+        "node": "ReportedResult"
+      }
+    },
+    "HAS_DECISION": {
+      "type": "HAS_DECISION",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Decision"
+      }
+    },
+    "HAS_RUN": {
+      "type": "HAS_RUN",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Run"
+      }
+    },
+    "HAS_CALL": {
+      "type": "HAS_CALL",
+      "from": {
+        "node": "Run"
+      },
+      "to": {
+        "node": "Call"
+      }
+    }
+  }
+}

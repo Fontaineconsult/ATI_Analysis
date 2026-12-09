@@ -1,0 +1,438 @@
+{
+  "source": "https://www.w3.org/TR/WCAG22/",
+  "criteria": {
+    "1.1.1": {
+      "name": "Non-text Content",
+      "level": "A",
+      "description": "All non-text content that is presented to the user has a text alternative that serves the equivalent purpose, except for the situations listed below.\nControls, Input: If non-text content is a control or accepts user input, then it has a name that describes its purpose. (Refer to Success Criterion 4.1.2 for additional requirements for controls and content that accepts user input.)\nTime-Based Media: If non-text content is time-based media, then text alternatives at least provide descriptive identification of the non-text content. (Refer to Guideline 1.2 for additional requirements for media.)\nTest: If non-text content is a test or exercise that would be invalid if presented in text, then text alternatives at least provide descriptive identification of the non-text content.\nSensory: If non-text content is primarily intended to create a specific sensory experience, then text alternatives at least provide descriptive identification of the non-text content.\nCAPTCHA: If the purpose of non-text content is to confirm that content is being accessed by a person rather than a computer, then text alternatives that identify and describe the purpose of the non-text content are provided, and alternative forms of CAPTCHA using output modes for different types of sensory perception are provided to accommodate different disabilities.\nDecoration, Formatting, Invisible: If non-text content is pure decoration, is used only for visual formatting, or is not presented to users, then it is implemented in a way that it can be ignored by assistive technology."
+    },
+    "1.2.1": {
+      "name": "Audio-only and Video-only (Prerecorded)",
+      "level": "A",
+      "description": "For prerecorded audio-only and prerecorded video-only media, the following are true, except when the audio or video is a media alternative for text and is clearly labeled as such:\nPrerecorded Audio-only: An alternative for time-based media is provided that presents equivalent information for prerecorded audio-only content.\nPrerecorded Video-only: Either an alternative for time-based media or an audio track is provided that presents equivalent information for prerecorded video-only content."
+    },
+    "1.2.2": {
+      "name": "Captions (Prerecorded)",
+      "level": "A",
+      "description": "Captions are provided for all prerecorded audio content in synchronized media, except when the media is a media alternative for text and is clearly labeled as such."
+    },
+    "1.2.3": {
+      "name": "Audio Description or Media Alternative (Prerecorded)",
+      "level": "A",
+      "description": "An alternative for time-based media or audio description of the prerecorded video content is provided for synchronized media, except when the media is a media alternative for text and is clearly labeled as such."
+    },
+    "1.2.4": {
+      "name": "Captions (Live)",
+      "level": "AA",
+      "description": "Captions are provided for all live audio content in synchronized media."
+    },
+    "1.2.5": {
+      "name": "Audio Description (Prerecorded)",
+      "level": "AA",
+      "description": "Audio description is provided for all prerecorded video content in synchronized media."
+    },
+    "1.2.6": {
+      "name": "Sign Language (Prerecorded)",
+      "level": "AAA",
+      "description": "Sign language interpretation is provided for all prerecorded audio content in synchronized media."
+    },
+    "1.2.7": {
+      "name": "Extended Audio Description (Prerecorded)",
+      "level": "AAA",
+      "description": "Where pauses in foreground audio are insufficient to allow audio descriptions to convey the sense of the video, extended audio description is provided for all prerecorded video content in synchronized media."
+    },
+    "1.2.8": {
+      "name": "Media Alternative (Prerecorded)",
+      "level": "AAA",
+      "description": "An alternative for time-based media is provided for all prerecorded synchronized media and for all prerecorded video-only media."
+    },
+    "1.2.9": {
+      "name": "Audio-only (Live)",
+      "level": "AAA",
+      "description": "An alternative for time-based media that presents equivalent information for live audio-only content is provided."
+    },
+    "1.3.1": {
+      "name": "Info and Relationships",
+      "level": "A",
+      "description": "Information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text."
+    },
+    "1.3.2": {
+      "name": "Meaningful Sequence",
+      "level": "A",
+      "description": "When the sequence in which content is presented affects its meaning, a correct reading sequence can be programmatically determined."
+    },
+    "1.3.3": {
+      "name": "Sensory Characteristics",
+      "level": "A",
+      "description": "Instructions provided for understanding and operating content do not rely solely on sensory characteristics of components such as shape, color, size, visual location, orientation, or sound."
+    },
+    "1.3.4": {
+      "name": "Orientation",
+      "level": "AA",
+      "description": "Content does not restrict its view and operation to a single display orientation, such as portrait or landscape, unless a specific display orientation is essential."
+    },
+    "1.3.5": {
+      "name": "Identify Input Purpose",
+      "level": "AA",
+      "description": "The purpose of each input field collecting information about the user can be programmatically determined when:\n- The input field serves a purpose identified in the Input Purposes for user interface components section; and\n- The content is implemented using technologies with support for identifying the expected meaning for form input data."
+    },
+    "1.3.6": {
+      "name": "Identify Purpose",
+      "level": "AAA",
+      "description": "In content implemented using markup languages, the purpose of user interface components, icons, and regions can be programmatically determined."
+    },
+    "1.4.1": {
+      "name": "Use of Color",
+      "level": "A",
+      "description": "Color is not used as the only visual means of conveying information, indicating an action, prompting a response, or distinguishing a visual element."
+    },
+    "1.4.2": {
+      "name": "Audio Control",
+      "level": "A",
+      "description": "If any audio on a web page plays automatically for more than 3 seconds, either a mechanism is available to pause or stop the audio, or a mechanism is available to control audio volume independently from the overall system volume level."
+    },
+    "1.4.3": {
+      "name": "Contrast (Minimum)",
+      "level": "AA",
+      "description": "The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following:\nLarge Text: Large-scale text and images of large-scale text have a contrast ratio of at least 3:1;\nIncidental: Text or images of text that are part of an inactive user interface component, that are pure decoration, that are not visible to anyone, or that are part of a picture that contains significant other visual content, have no contrast requirement.\nLogotypes: Text that is part of a logo or brand name has no contrast requirement."
+    },
+    "1.4.4": {
+      "name": "Resize Text",
+      "level": "AA",
+      "description": "Except for captions and images of text, text can be resized without assistive technology up to 200 percent without loss of content or functionality."
+    },
+    "1.4.5": {
+      "name": "Images of Text",
+      "level": "AA",
+      "description": "If the technologies being used can achieve the visual presentation, text is used to convey information rather than images of text except for the following:\nCustomizable: The image of text can be visually customized to the user's requirements;\nEssential: A particular presentation of text is essential to the information being conveyed."
+    },
+    "1.4.6": {
+      "name": "Contrast (Enhanced)",
+      "level": "AAA",
+      "description": "The visual presentation of text and images of text has a contrast ratio of at least 7:1, except for the following:\nLarge Text: Large-scale text and images of large-scale text have a contrast ratio of at least 4.5:1;\nIncidental: Text or images of text that are part of an inactive user interface component, that are pure decoration, that are not visible to anyone, or that are part of a picture that contains significant other visual content, have no contrast requirement.\nLogotypes: Text that is part of a logo or brand name has no contrast requirement."
+    },
+    "1.4.7": {
+      "name": "Low or No Background Audio",
+      "level": "AAA",
+      "description": "For prerecorded audio-only content that (1) contains primarily speech in the foreground, (2) is not an audio CAPTCHA or audio logo, and (3) is not vocalization intended to be primarily musical expression such as singing or rapping, at least one of the following is true:\nNo Background: The audio does not contain background sounds.\nTurn Off: The background sounds can be turned off.\n20 dB: The background sounds are at least 20 decibels lower than the foreground speech content, with the exception of occasional sounds that last for only one or two seconds."
+    },
+    "1.4.8": {
+      "name": "Visual Presentation",
+      "level": "AAA",
+      "description": "For the visual presentation of blocks of text, a mechanism is available to achieve the following:\n- Foreground and background colors can be selected by the user.\n- Width is no more than 80 characters or glyphs (40 if CJK).\n- Text is not justified (aligned to both the left and the right margins).\n- Line spacing (leading) is at least space-and-a-half within paragraphs, and paragraph spacing is at least 1.5 times larger than the line spacing.\n- Text can be resized without assistive technology up to 200 percent in a way that does not require the user to scroll horizontally to read a line of text on a full-screen window."
+    },
+    "1.4.9": {
+      "name": "Images of Text (No Exception)",
+      "level": "AAA",
+      "description": "Images of text are only used for pure decoration or where a particular presentation of text is essential to the information being conveyed."
+    },
+    "1.4.10": {
+      "name": "Reflow",
+      "level": "AA",
+      "description": "Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for:\n- Vertical scrolling content at a width equivalent to 320 CSS pixels;\n- Horizontal scrolling content at a height equivalent to 256 CSS pixels.\nExcept for parts of the content which require two-dimensional layout for usage or meaning."
+    },
+    "1.4.11": {
+      "name": "Non-text Contrast",
+      "level": "AA",
+      "description": "The visual presentation of the following have a contrast ratio of at least 3:1 against adjacent color(s):\nUser Interface Components: Visual information required to identify user interface components and states, except for inactive components or where the appearance of the component is determined by the user agent and not modified by the author;\nGraphical Objects: Parts of graphics required to understand the content, except when a particular presentation of graphics is essential to the information being conveyed."
+    },
+    "1.4.12": {
+      "name": "Text Spacing",
+      "level": "AA",
+      "description": "In content implemented using markup languages that support the following text style properties, no loss of content or functionality occurs by setting all of the following and by changing no other style property:\n- Line height (line spacing) to at least 1.5 times the font size;\n- Spacing following paragraphs to at least 2 times the font size;\n- Letter spacing (tracking) to at least 0.12 times the font size;\n- Word spacing to at least 0.16 times the font size.\nException: Human languages and scripts that do not make use of one or more of these text style properties in written text can conform using only the properties that exist for that combination of language and script."
+    },
+    "1.4.13": {
+      "name": "Content on Hover or Focus",
+      "level": "AA",
+      "description": "Where receiving and then removing pointer hover or keyboard focus triggers additional content to become visible and then hidden, the following are true:\nDismissible: A mechanism is available to dismiss the additional content without moving pointer hover or keyboard focus, unless the additional content communicates an input error or does not obscure or replace other content;\nHoverable: If pointer hover can trigger the additional content, then the pointer can be moved over the additional content without the additional content disappearing;\nPersistent: The additional content remains visible until the hover or focus trigger is removed, the user dismisses it, or its information is no longer valid.\nException: The visual presentation of the additional content is controlled by the user agent and is not modified by the author."
+    },
+    "2.1.1": {
+      "name": "Keyboard",
+      "level": "A",
+      "description": "All functionality of the content is operable through a keyboard interface without requiring specific timings for individual keystrokes, except where the underlying function requires input that depends on the path of the user's movement and not just the endpoints."
+    },
+    "2.1.2": {
+      "name": "No Keyboard Trap",
+      "level": "A",
+      "description": "If keyboard focus can be moved to a component of the page using a keyboard interface, then focus can be moved away from that component using only a keyboard interface, and, if it requires more than unmodified arrow or tab keys or other standard exit methods, the user is advised of the method for moving focus away."
+    },
+    "2.1.3": {
+      "name": "Keyboard (No Exception)",
+      "level": "AAA",
+      "description": "All functionality of the content is operable through a keyboard interface without requiring specific timings for individual keystrokes."
+    },
+    "2.1.4": {
+      "name": "Character Key Shortcuts",
+      "level": "A",
+      "description": "If a keyboard shortcut is implemented in content using only letter (including upper- and lower-case letters), punctuation, number, or symbol characters, then at least one of the following is true:\nTurn off: A mechanism is available to turn the shortcut off;\nRemap: A mechanism is available to remap the shortcut to include one or more non-printable keyboard keys (e.g., Ctrl, Alt);\nActive only on focus: The keyboard shortcut for a user interface component is only active when that component has focus."
+    },
+    "2.2.1": {
+      "name": "Timing Adjustable",
+      "level": "A",
+      "description": "For each time limit that is set by the content, at least one of the following is true:\nTurn off: The user is allowed to turn off the time limit before encountering it; or\nAdjust: The user is allowed to adjust the time limit before encountering it over a wide range that is at least ten times the length of the default setting; or\nExtend: The user is warned before time expires and given at least 20 seconds to extend the time limit with a simple action (for example, \"press the space bar\"), and the user is allowed to extend the time limit at least ten times; or\nReal-time Exception: The time limit is a required part of a real-time event (for example, an auction), and no alternative to the time limit is possible; or\nEssential Exception: The time limit is essential and extending it would invalidate the activity; or\n20 Hour Exception: The time limit is longer than 20 hours."
+    },
+    "2.2.2": {
+      "name": "Pause, Stop, Hide",
+      "level": "A",
+      "description": "For moving, blinking, scrolling, or auto-updating information, all of the following are true:\nMoving, blinking, scrolling: For any moving, blinking or scrolling information that (1) starts automatically, (2) lasts more than five seconds, and (3) is presented in parallel with other content, there is a mechanism for the user to pause, stop, or hide it unless the movement, blinking, or scrolling is part of an activity where it is essential; and\nAuto-updating: For any auto-updating information that (1) starts automatically and (2) is presented in parallel with other content, there is a mechanism for the user to pause, stop, or hide it or to control the frequency of the update unless the auto-updating is part of an activity where it is essential."
+    },
+    "2.2.3": {
+      "name": "No Timing",
+      "level": "AAA",
+      "description": "Timing is not an essential part of the event or activity presented by the content, except for non-interactive synchronized media and real-time events."
+    },
+    "2.2.4": {
+      "name": "Interruptions",
+      "level": "AAA",
+      "description": "Interruptions can be postponed or suppressed by the user, except interruptions involving an emergency."
+    },
+    "2.2.5": {
+      "name": "Re-authenticating",
+      "level": "AAA",
+      "description": "When an authenticated session expires, the user can continue the activity without loss of data after re-authenticating."
+    },
+    "2.2.6": {
+      "name": "Timeouts",
+      "level": "AAA",
+      "description": "Users are warned of the duration of any user inactivity that could cause data loss, unless the data is preserved for more than 20 hours when the user does not take any actions."
+    },
+    "2.3.1": {
+      "name": "Three Flashes or Below Threshold",
+      "level": "A",
+      "description": "Web pages do not contain anything that flashes more than three times in any one second period, or the flash is below the general flash and red flash thresholds."
+    },
+    "2.3.2": {
+      "name": "Three Flashes",
+      "level": "AAA",
+      "description": "Web pages do not contain anything that flashes more than three times in any one second period."
+    },
+    "2.3.3": {
+      "name": "Animation from Interactions",
+      "level": "AAA",
+      "description": "Motion animation triggered by interaction can be disabled, unless the animation is essential to the functionality or the information being conveyed."
+    },
+    "2.4.1": {
+      "name": "Bypass Blocks",
+      "level": "A",
+      "description": "A mechanism is available to bypass blocks of content that are repeated on multiple web pages."
+    },
+    "2.4.2": {
+      "name": "Page Titled",
+      "level": "A",
+      "description": "Web pages have titles that describe topic or purpose."
+    },
+    "2.4.3": {
+      "name": "Focus Order",
+      "level": "A",
+      "description": "If a web page can be navigated sequentially and the navigation sequences affect meaning or operation, focusable components receive focus in an order that preserves meaning and operability."
+    },
+    "2.4.4": {
+      "name": "Link Purpose (In Context)",
+      "level": "A",
+      "description": "The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context, except where the purpose of the link would be ambiguous to users in general."
+    },
+    "2.4.5": {
+      "name": "Multiple Ways",
+      "level": "AA",
+      "description": "More than one way is available to locate a web page within a set of web pages except where the web page is the result of, or a step in, a process."
+    },
+    "2.4.6": {
+      "name": "Headings and Labels",
+      "level": "AA",
+      "description": "Headings and labels describe topic or purpose."
+    },
+    "2.4.7": {
+      "name": "Focus Visible",
+      "level": "AA",
+      "description": "Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible."
+    },
+    "2.4.8": {
+      "name": "Location",
+      "level": "AAA",
+      "description": "Information about the user's location within a set of web pages is available."
+    },
+    "2.4.9": {
+      "name": "Link Purpose (Link Only)",
+      "level": "AAA",
+      "description": "A mechanism is available to allow the purpose of each link to be identified from link text alone, except where the purpose of the link would be ambiguous to users in general."
+    },
+    "2.4.10": {
+      "name": "Section Headings",
+      "level": "AAA",
+      "description": "Section headings are used to organize the content."
+    },
+    "2.4.11": {
+      "name": "Focus Not Obscured (Minimum)",
+      "level": "AA",
+      "description": "When a user interface component receives keyboard focus, the component is not entirely hidden due to author-created content."
+    },
+    "2.4.12": {
+      "name": "Focus Not Obscured (Enhanced)",
+      "level": "AAA",
+      "description": "When a user interface component receives keyboard focus, no part of the component is hidden by author-created content."
+    },
+    "2.4.13": {
+      "name": "Focus Appearance",
+      "level": "AAA",
+      "description": "When the keyboard focus indicator is visible, an area of the focus indicator meets all the following:\n- is at least as large as the area of a 2 CSS pixel thick perimeter of the unfocused component or sub-component, and\n- has a contrast ratio of at least 3:1 between the same pixels in the focused and unfocused states.\nExceptions:\n- The focus indicator is determined by the user agent and cannot be adjusted by the author, or\n- The focus indicator and the indicator's background color are not modified by the author."
+    },
+    "2.5.1": {
+      "name": "Pointer Gestures",
+      "level": "A",
+      "description": "All functionality that uses multipoint or path-based gestures for operation can be operated with a single pointer without a path-based gesture, unless a multipoint or path-based gesture is essential."
+    },
+    "2.5.2": {
+      "name": "Pointer Cancellation",
+      "level": "A",
+      "description": "For functionality that can be operated using a single pointer, at least one of the following is true:\nNo Down-Event: The down-event of the pointer is not used to execute any part of the function;\nAbort or Undo: Completion of the function is on the up-event, and a mechanism is available to abort the function before completion or to undo the function after completion;\nUp Reversal: The up-event reverses any outcome of the preceding down-event;\nEssential: Completing the function on the down-event is essential."
+    },
+    "2.5.3": {
+      "name": "Label in Name",
+      "level": "A",
+      "description": "For user interface components with labels that include text or images of text, the name contains the text that is presented visually."
+    },
+    "2.5.4": {
+      "name": "Motion Actuation",
+      "level": "A",
+      "description": "Functionality that can be operated by device motion or user motion can also be operated by user interface components and responding to the motion can be disabled to prevent accidental actuation, except when:\nSupported Interface: The motion is used to operate functionality through an accessibility supported interface;\nEssential: The motion is essential for the function and doing so would invalidate the activity."
+    },
+    "2.5.5": {
+      "name": "Target Size (Enhanced)",
+      "level": "AAA",
+      "description": "The size of the target for pointer inputs is at least 44 by 44 CSS pixels except when:\nEquivalent: The target is available through an equivalent link or control on the same page that is at least 44 by 44 CSS pixels;\nInline: The target is in a sentence or block of text;\nUser Agent Control: The size of the target is determined by the user agent and is not modified by the author;\nEssential: A particular presentation of the target is essential to the information being conveyed."
+    },
+    "2.5.6": {
+      "name": "Concurrent Input Mechanisms",
+      "level": "AAA",
+      "description": "Web content does not restrict use of input modalities available on a platform except where the restriction is essential, required to ensure the security of the content, or required to respect user settings."
+    },
+    "2.5.7": {
+      "name": "Dragging Movements",
+      "level": "AA",
+      "description": "All functionality that uses a dragging movement for operation can be achieved by a single pointer without dragging, unless dragging is essential or the functionality is determined by the user agent and not modified by the author."
+    },
+    "2.5.8": {
+      "name": "Target Size (Minimum)",
+      "level": "AA",
+      "description": "The size of the target for pointer inputs is at least 24 by 24 CSS pixels, except when:\nSpacing: Undersized targets (those less than 24 by 24 CSS pixels) are positioned so that if a 24 CSS pixel diameter circle is centered on the bounding box of each, the circles do not intersect another target or the circle for another undersized target;\nEquivalent: The function can be achieved through a different control on the same page that meets this criterion;\nInline: The target is in a sentence or its size is otherwise constrained by the line-height of non-target text;\nUser Agent Control: The size of the target is determined by the user agent and is not modified by the author;\nEssential: A particular presentation of the target is essential or is legally required for the information being conveyed."
+    },
+    "3.1.1": {
+      "name": "Language of Page",
+      "level": "A",
+      "description": "The default human language of each web page can be programmatically determined."
+    },
+    "3.1.2": {
+      "name": "Language of Parts",
+      "level": "AA",
+      "description": "The human language of each passage or phrase in the content can be programmatically determined except for proper names, technical terms, words of indeterminate language, and words or phrases that have become part of the vernacular of the immediately surrounding text."
+    },
+    "3.1.3": {
+      "name": "Unusual Words",
+      "level": "AAA",
+      "description": "A mechanism is available for identifying specific definitions of words or phrases used in an unusual or restricted way, including idioms and jargon."
+    },
+    "3.1.4": {
+      "name": "Abbreviations",
+      "level": "AAA",
+      "description": "A mechanism for identifying the expanded form or meaning of abbreviations is available."
+    },
+    "3.1.5": {
+      "name": "Reading Level",
+      "level": "AAA",
+      "description": "When text requires reading ability more advanced than the lower secondary education level after removal of proper names and titles, supplemental content, or a version that does not require reading ability more advanced than the lower secondary education level, is available."
+    },
+    "3.1.6": {
+      "name": "Pronunciation",
+      "level": "AAA",
+      "description": "A mechanism is available for identifying specific pronunciation of words where meaning of the words, in context, is ambiguous without knowing the pronunciation."
+    },
+    "3.2.1": {
+      "name": "On Focus",
+      "level": "A",
+      "description": "When any user interface component receives focus, it does not initiate a change of context."
+    },
+    "3.2.2": {
+      "name": "On Input",
+      "level": "A",
+      "description": "Changing the setting of any user interface component does not automatically cause a change of context unless the user has been advised of the behavior before using the component."
+    },
+    "3.2.3": {
+      "name": "Consistent Navigation",
+      "level": "AA",
+      "description": "Navigational mechanisms that are repeated on multiple web pages within a set of web pages occur in the same relative order each time they are repeated, unless a change is initiated by the user."
+    },
+    "3.2.4": {
+      "name": "Consistent Identification",
+      "level": "AA",
+      "description": "Components that have the same functionality within a set of web pages are identified consistently."
+    },
+    "3.2.5": {
+      "name": "Change on Request",
+      "level": "AAA",
+      "description": "Changes of context are initiated only by user request or a mechanism is available to turn off such changes."
+    },
+    "3.2.6": {
+      "name": "Consistent Help",
+      "level": "A",
+      "description": "If a web page contains any of the following help mechanisms, and those mechanisms are repeated on multiple web pages within a set of web pages, they occur in the same order relative to other page content, unless a change is initiated by the user:\n- Human contact details;\n- Human contact mechanism;\n- Self-help option;\n- A fully automated contact mechanism."
+    },
+    "3.3.1": {
+      "name": "Error Identification",
+      "level": "A",
+      "description": "If an input error is automatically detected, the item that is in error is identified and the error is described to the user in text."
+    },
+    "3.3.2": {
+      "name": "Labels or Instructions",
+      "level": "A",
+      "description": "Labels or instructions are provided when content requires user input."
+    },
+    "3.3.3": {
+      "name": "Error Suggestion",
+      "level": "AA",
+      "description": "If an input error is automatically detected and suggestions for correction are known, then the suggestions are provided to the user, unless it would jeopardize the security or purpose of the content."
+    },
+    "3.3.4": {
+      "name": "Error Prevention (Legal, Financial, Data)",
+      "level": "AA",
+      "description": "For web pages that cause legal commitments or financial transactions for the user to occur, that modify or delete user-controllable data in data storage systems, or that submit user test responses, at least one of the following is true:\nReversible: Submissions are reversible.\nChecked: Data entered by the user is checked for input errors and the user is provided an opportunity to correct them.\nConfirmed: A mechanism is available for reviewing, confirming, and correcting information before finalizing the submission."
+    },
+    "3.3.5": {
+      "name": "Help",
+      "level": "AAA",
+      "description": "Context-sensitive help is available."
+    },
+    "3.3.6": {
+      "name": "Error Prevention (All)",
+      "level": "AAA",
+      "description": "For web pages that require the user to submit information, at least one of the following is true:\nReversible: Submissions are reversible.\nChecked: Data entered by the user is checked for input errors and the user is provided an opportunity to correct them.\nConfirmed: A mechanism is available for reviewing, confirming, and correcting information before finalizing the submission."
+    },
+    "3.3.7": {
+      "name": "Redundant Entry",
+      "level": "A",
+      "description": "Information previously entered by or provided to the user that is required to be entered again in the same process is either:\n- auto-populated, or\n- available for the user to select.\nExcept when:\n- re-entering the information is essential,\n- the information is required to ensure the security of the content, or\n- previously entered information is no longer valid."
+    },
+    "3.3.8": {
+      "name": "Accessible Authentication (Minimum)",
+      "level": "AA",
+      "description": "A cognitive function test (such as remembering a password or solving a puzzle) is not required for any step in an authentication process unless that step provides at least one of the following:\nAlternative: Another authentication method that does not rely on a cognitive function test.\nMechanism: A mechanism is available to assist the user in completing the cognitive function test.\nObject Recognition: The cognitive function test is to recognize objects.\nPersonal Content: The cognitive function test is to identify non-text content the user provided to the website."
+    },
+    "3.3.9": {
+      "name": "Accessible Authentication (Enhanced)",
+      "level": "AAA",
+      "description": "A cognitive function test (such as remembering a password or solving a puzzle) is not required for any step in an authentication process unless that step provides at least one of the following:\nAlternative: Another authentication method that does not rely on a cognitive function test.\nMechanism: A mechanism is available to assist the user in completing the cognitive function test."
+    },
+    "4.1.1": {
+      "name": "Parsing (Obsolete and removed)"
+    },
+    "4.1.2": {
+      "name": "Name, Role, Value",
+      "level": "A",
+      "description": "For all user interface components (including but not limited to: form elements, links and components generated by scripts), the name and role can be programmatically determined; states, properties, and values that can be set by the user can be programmatically set; and notification of changes to these items is available to user agents, including assistive technologies."
+    },
+    "4.1.3": {
+      "name": "Status Messages",
+      "level": "AA",
+      "description": "In content implemented using markup languages, status messages can be programmatically determined through role or properties such that they can be presented to the user by assistive technologies without receiving focus."
+    }
+  }
+}
