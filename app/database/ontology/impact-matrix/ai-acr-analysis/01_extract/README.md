@@ -51,8 +51,16 @@ to `record_unmatched_row`.
 | `record_name_of_product_version`, `record_report_date`, `record_contact_information`, `record_notes` | One labelled front page field, and that the label was printed. |
 | `record_legal_disclaimer` | The legal disclaimer. |
 | `record_product_description` | The product's description. |
-| `record_evaluation_methods` | The test process the document discloses. |
+| `record_evaluation_methods` | The whole "Evaluation Methods Used" field as printed. |
+| `record_test_configuration` | One combination the product was tested in, split into its environment, user agent and assistive technology. |
+| `record_evaluation_item` | One other thing the document states about its evaluation, with its kind. |
 | `record_vendor_name` | The vendor's name. |
+| `record_digital_product` | One version of the product the document reports on by itself, such as "Web" or "Mobile App". |
+| `record_sample_set` | The sentence that states what was sampled. |
+| `record_view` | One page, screen, document, component or video the sample lists. |
+| `record_process`, `record_process_step` | One complete process the document names, and its steps in order. |
+| `record_term_definition` | The document's definition of one conformance term. |
+| `record_reading_note` | One note that tells the reader how to read the report, such as what the tables also cover. |
 | `record_standard` | One row of the applicable standards table. |
 | `record_criteria_heading` | One heading the document prints over criteria rows, and its notes. |
 | `record_reported_result` | One result for one criterion, with the conformance level it claims. |
@@ -81,6 +89,37 @@ Each claim carries two marks on its relationship:
 |---|---|---|
 | `standing` | `in_declared_template`, `outside_declared_template`, `no_template_declared` | Whether the template the document names asks for the criterion. |
 | `placement` | `in_category`, `out_of_category` | Whether the row is printed under a heading for the criterion's own category. |
+
+## How the evaluation is recorded
+
+The kinds follow the W3C WCAG Evaluation Methodology (WCAG-EM) 2.0, which lists
+what an evaluation report documents. None is required of a vendor. A kind with
+no item on a parsed report is a thing the document does not state, and a review
+scores that absence. `evaluation_coverage.cypher` lists the count for each kind.
+
+| Recorded as | What |
+|---|---|
+| `EvaluationMethods` | The "Evaluation Methods Used" field in full. |
+| `TestConfiguration` | One tested combination, such as "Windows 11/Google Chrome/JAWS 2023". |
+| `Environment`, `UserAgent`, `AssistiveTechnology` | The parts of a combination. Each is held once for a report and shared by the combinations that print it. |
+| `SampleSet`, `View` | The sample statement and each thing the sample lists. A view's kind is recorded only when the document says what the entry is. |
+| `Process` | A complete process the document names, with ordered steps to views. |
+| `EvaluationItem` | Anything else: evaluator, commissioner, date, methodology, scope, conformance target, user involvement, technology, tool, method. |
+
+Each part has a `name` chosen from a list in `neo4j/schema.json`, such as
+`Chrome` for "Google Chrome". A product outside the list is kept as printed
+with no name. The functions read the lists from the schema and refuse a value
+outside them, because the database does not.
+
+The model looks for these in the whole document. An evaluator named in the
+front page Notes is recorded with `found_in` set to `notes`.
+
+## The product and its versions
+
+`ProductName` is the product as the report names it. Under it sits at least one
+`DigitalProduct`: one for each version the document reports on by itself. When
+the document names no version, `finish_reading` adds one with no printed text,
+which stands for the product as a whole.
 
 ## What `finish_reading` works out
 
@@ -114,7 +153,8 @@ stage.
 
     python verify.py <hash>
 
-It runs `extract.cypher`, `decisions.cypher`, `deviations.cypher` and `runs.cypher` from `cypher_queries/`.
+It runs `extract.cypher`, `evaluation_coverage.cypher`, `test_configurations.cypher`, `evaluation_items.cypher`, `digital_products.cypher`, `sample.cypher`, `processes.cypher`, `reading_notes.cypher`, `term_definitions.cypher`,
+`decisions.cypher`, `deviations.cypher` and `runs.cypher` from `cypher_queries/`.
 `standing.cypher` lists every claim with its standing, and `unreported.cypher`
 lists the criteria the template asks for that the document makes no claim on.
 

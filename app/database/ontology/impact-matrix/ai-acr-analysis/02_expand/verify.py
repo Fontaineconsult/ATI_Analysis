@@ -1,0 +1,26 @@
+"""Verify stage 02: run the queries that show what the stage added.
+
+    python verify.py <hash>
+
+QUERIES names the files in cypher_queries/ this stage is verified with. Every
+stage folder has a verify.py of this shape, with its own list.
+"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+import queries  # noqa: E402
+
+QUERIES = ["expand", "view_mentions", "references", "section_statements", "carried_claims", "runs"]
+
+
+def verify(graph_hash):
+    """The rows each query returns for rl_files/<hash>.rl, keyed by query name."""
+    return {name: queries.read(graph_hash, name) for name in QUERIES}
+
+
+if __name__ == "__main__":
+    print(json.dumps(verify(sys.argv[1]), indent=2, ensure_ascii=False))

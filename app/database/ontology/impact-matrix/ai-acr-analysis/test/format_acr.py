@@ -105,6 +105,26 @@ def render(name):
     for label, key in FRONT_PAGE:
         out += field(label, front[key], front["labels_found"])
 
+    # 2b. How the product was evaluated: the tested combinations, then what else is stated, kind by kind.
+    configurations = read("test_configurations")
+    if configurations:
+        out += heading("Tested combinations", "-")
+        out += table([[c["printed_text"] + (f"\n[under: {c['group_text']}]" if c["group_text"] else ""),
+                       "\n".join(f"{label}: {c[key] or NOT_PRINTED}" + (f" [{c[key + '_name']}]" if c[key + "_name"] else "")
+                                 for label, key in (("Environment", "environment"), ("User agent", "user_agent"),
+                                                    ("Assistive technology", "assistive_technology")))]
+                      for c in configurations], [("As printed", 50), ("Parts", 63)])
+    items = read("evaluation_items")
+    out += heading("What the document states about its evaluation", "-")
+    for row in read("evaluation_coverage"):
+        if row["kind"] == "configuration":
+            continue
+        of_kind = [i for i in items if i["kind"] == row["kind"]]
+        out.append(f"{row['kind']}: " + ("; ".join(
+            i["printed_text"] + (f" ({i['applied_text']})" if i["applied_text"] else "")
+            + ("" if i["found_in"] == "evaluation_methods" else f" [in {i['found_in']}]") for i in of_kind[:8])
+            + (f"; and {len(of_kind) - 8} more" if len(of_kind) > 8 else "") if of_kind else "[not stated]"))
+
     # 3. The standards the document lists, then rows that name no standard of the catalog.
     out += heading("Applicable Standards/Guidelines", "-")
     rows = [[s["standard"] + ("" if s["standing"] != "outside_declared_template" else "\n[not in the template the document names]"),

@@ -8,16 +8,20 @@
 
     initialize("path/to/acr.pdf")           # stage 00 alone
     extract("path/to/acr.pdf")              # stage 01 alone
+    expand("path/to/acr.pdf")               # stage 02 alone
     verify_initialize("<hash>")             # the stage 00 queries
     verify_extract("<hash>")                # the stage 01 queries
+    verify_expand("<hash>")                 # the stage 02 queries
 
 or from a terminal:
 
     python stage_controller.py run path/to/acr.pdf
     python stage_controller.py initialize path/to/acr.pdf
     python stage_controller.py extract path/to/acr.pdf
+    python stage_controller.py expand path/to/acr.pdf
     python stage_controller.py verify_initialize <hash>
     python stage_controller.py verify_extract <hash>
+    python stage_controller.py verify_expand <hash>
 
 STAGES is the list of stages, in the order they run. The names in it are the
 names a front end shows. A new stage is one new line in that list.
@@ -48,6 +52,7 @@ import polling  # noqa: E402
 STAGES = {
     "initialize": ("00_initialize", "initialize"),
     "extract": ("01_extract", "extract"),
+    "expand": ("02_expand", "expand"),
 }
 
 
@@ -87,6 +92,15 @@ def verify_extract(graph_hash):
     return verify("extract", graph_hash)
 
 
+def expand(acr_path):
+    """Stage 02: connect what stage 01 recorded. Returns the number of each connection written."""
+    return stage("expand", acr_path)
+
+
+def verify_expand(graph_hash):
+    return verify("expand", graph_hash)
+
+
 # ---- when a stage is left out ----------------------------------------------
 
 def _skip_extract(graph_hash):
@@ -95,7 +109,13 @@ def _skip_extract(graph_hash):
     return None if status == "parsing" else f"the report's status is '{status}'"
 
 
-SKIP = {"extract": _skip_extract}   # name: a function of the hash that returns why the stage is left out, or None
+def _skip_expand(graph_hash):
+    """Stage 02 runs only on a report stage 01 has read in full. It can be run again: it replaces what it wrote."""
+    status = verify("initialize", graph_hash)["initialize"][0]["status"]
+    return None if status == "parsed" else f"the report's status is '{status}'"
+
+
+SKIP = {"extract": _skip_extract, "expand": _skip_expand}   # name: a function of the hash that returns why the stage is left out, or None
 
 
 # ---- every stage -----------------------------------------------------------
@@ -166,8 +186,8 @@ def status(graph_hash, after=0):
     return polling.read(graph_hash, after)
 
 
-COMMANDS = {"run": run, "initialize": initialize, "extract": extract,
-            "verify_initialize": verify_initialize, "verify_extract": verify_extract}
+COMMANDS = {"run": run, "initialize": initialize, "extract": extract, "expand": expand,
+            "verify_initialize": verify_initialize, "verify_extract": verify_extract, "verify_expand": verify_expand}
 
 
 if __name__ == "__main__":

@@ -117,7 +117,7 @@ def begin_report(db, report_id, source):
         SET r.id = $p.report_id, r.parse_status = 'parsing', r += $p.props
         RETURN count(r) AS n""", {"report_id": report_id, "props": props}), "a report in parse_status 'stub'")
     run(db, """
-        MATCH (r:Report {id: $p.report_id})-[:ISSUED_BY]->(v:Vendor), (r)-[:DESCRIBES]->(d:Product)
+        MATCH (r:Report {id: $p.report_id})-[:ISSUED_BY]->(v:Vendor), (r)-[:DESCRIBES]->(d:ProductName)
         SET v.id = $p.report_id + ':vendor', d.id = $p.report_id + ':product'""", {"report_id": report_id})
     return n
 
@@ -181,7 +181,7 @@ def set_product(db, report_id, fields):
     """Write the product fields the document prints: 'name' and 'description'."""
     props = present(fields, {"name", "description"})
     return _matched(run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})-[:DESCRIBES]->(d:Product)
+        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})-[:DESCRIBES]->(d:ProductName)
         SET d += $p.props RETURN count(d) AS n""", {"report_id": report_id, "props": props}), "the report's product")
 
 

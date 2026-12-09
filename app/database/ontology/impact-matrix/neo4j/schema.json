@@ -1,9 +1,9 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.11.0",
+  "version": "0.15.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
-  "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Edition is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. Vendor, Product and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose parse_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
+  "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Edition is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. Vendor, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose parse_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
   "nodes": {
     "Edition": {
       "label": "Edition",
@@ -216,7 +216,7 @@
         },
         "definition": {
           "type": "STRING",
-          "description": "The definition as the template prints it. Absent on a term outside the template."
+          "description": "The definition as the newest template prints it. Absent on a term outside the template. Each template's own wording is on its DEFINES_TERM edge, and a report's wording is on its STATES_TERM edge."
         },
         "allowed_levels": {
           "type": "LIST<STRING>",
@@ -226,6 +226,36 @@
           "type": "BOOLEAN",
           "must_exist": true,
           "description": "True for the five terms the template defines."
+        }
+      }
+    },
+    "TemplateNote": {
+      "label": "TemplateNote",
+      "description": "A note a VPAT template prints to tell the reader how to read the report, such as the paragraphs under 'WCAG 2.x Report'. It is part of the catalog. The wording differs between templates, so each wording is its own note.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "'note', the kind and a sequence number, joined by ':'."
+        },
+        "heading": {
+          "type": "STRING",
+          "description": "The heading the template prints the note under, such as 'WCAG 2.x Report'."
+        },
+        "kind": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "coverage",
+            "scope",
+            "other"
+          ],
+          "description": "'coverage': says the results under some headings also document conformance with other criteria, such as 'Tables 1 and 2 also document conformance with EN 301 549: Chapter 9 - Web'. 'scope': says how the results are scoped, such as the note that WCAG results are scoped for full pages and complete processes. 'other': any other text that tells the reader how to read the report."
+        },
+        "text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The note as the template prints it."
         }
       }
     },
@@ -243,9 +273,9 @@
         }
       }
     },
-    "Product": {
-      "label": "Product",
-      "description": "The product the report describes.",
+    "ProductName": {
+      "label": "ProductName",
+      "description": "The product as the report states it: the name a buyer procures, such as 'Pearson Revel'. What was evaluated under that name is its DigitalProduct nodes.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -258,6 +288,39 @@
         "description": {
           "type": "STRING",
           "description": "The report's 'Product Description' field."
+        }
+      }
+    },
+    "DigitalProduct": {
+      "label": "DigitalProduct",
+      "description": "One thing evaluated under the product name. WCAG-EM 2.0 defines a digital product as a 'coherent collection of one or more related views that together provide common use or functionality'. A report that answers separately for a web version and a mobile version has two. Every parsed report has at least one: when the document names no separate version, it has one DigitalProduct with no printed_text, which stands for the product as a whole.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'digital-product' and a sequence number, joined by '|'."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "description": "The version as the document names it, such as 'Web' or 'Mobile App'. Absent on the one DigitalProduct of a report that names no separate version."
+        },
+        "kind": {
+          "type": "STRING",
+          "one_of": [
+            "website",
+            "web_application",
+            "mobile_application",
+            "document",
+            "e_book",
+            "kiosk_application",
+            "software"
+          ],
+          "description": "What kind of digital product it is, from the examples WCAG-EM gives, when the document says. Absent when the document does not say: the kind is never inferred from the product's name."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "Its place in the order the document first names the versions."
         }
       }
     },
@@ -379,22 +442,376 @@
         }
       }
     },
-    "TestProcess": {
-      "label": "TestProcess",
-      "description": "The testing the document says produced its results. It exists only when the document discloses one, so a parsed report with results and no TestProcess gives results without saying how they were reached.",
+    "ReadingNote": {
+      "label": "ReadingNote",
+      "description": "Text in the document that tells the reader how to read the report: what its results also stand for, and how they are scoped. It is the vendor's statement about the report, not a result. A coverage note matters most: it is how a vendor claims a criterion without printing a row for it. A parsed report with no ReadingNote prints none.",
       "properties": {
         "id": {
           "type": "STRING",
           "key": true,
-          "description": "The report id and ':test-process'."
+          "description": "The report id, 'reading-note' and a sequence number, joined by '|'."
         },
-        "disclosed_text": {
+        "heading_text": {
+          "type": "STRING",
+          "description": "The heading the note is printed under, as printed, such as 'WCAG 2.2 Report'."
+        },
+        "kind": {
           "type": "STRING",
           "must_exist": true,
-          "description": "The 'Evaluation Methods Used' field as printed."
+          "one_of": [
+            "coverage",
+            "scope",
+            "other"
+          ],
+          "description": "'coverage': says the results under some headings also document conformance with other criteria, such as 'Tables 1 and 2 also document conformance with EN 301 549: Chapter 9 - Web'. 'scope': says how the results are scoped, such as the note that WCAG results are scoped for full pages and complete processes. 'other': any other text that tells the reader how to read the report."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The note as printed, in full, with its list kept."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "Its place in document order among the reading notes."
         },
         "page": {
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "description": "The page it is on."
+        }
+      }
+    },
+    "EvaluationMethods": {
+      "label": "EvaluationMethods",
+      "description": "What the document says about how the product was evaluated. It exists only when the document says something: an 'Evaluation Methods Used' field, or an EvaluationItem or TestConfiguration stated elsewhere. A parsed report with results and no EvaluationMethods gives results without saying how they were reached. Its items follow the W3C WCAG Evaluation Methodology (WCAG-EM) 2.0, which lists what an evaluation report documents.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id and ':evaluation-methods'."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "description": "The 'Evaluation Methods Used' field as printed, in full across its pages, with its line breaks and list marks kept. Absent when the document has no such field and states its items elsewhere."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page the field starts on."
+        },
+        "last_page": {
+          "type": "INTEGER",
+          "description": "The page the field ends on, when it runs past one page."
+        }
+      }
+    },
+    "EvaluationItem": {
+      "label": "EvaluationItem",
+      "description": "One thing the document states about its evaluation: one evaluator, one tool, one method. Each is recorded as printed and given a kind from WCAG-EM 2.0. No kind is required of a document. A kind with no item in a parsed report is a thing the document does not state, and a review scores that absence. The combinations the product was tested in are not items: each is a TestConfiguration. What was sampled is not an item either: it is the SampleSet, its View nodes and any Process.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'evaluation-item' and the item's sequence number, joined by '|'."
+        },
+        "kind": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "evaluator",
+            "commissioner",
+            "evaluation_date",
+            "methodology",
+            "scope",
+            "conformance_target",
+            "additional_requirement",
+            "user_involvement",
+            "technology",
+            "tool",
+            "method",
+            "other"
+          ],
+          "description": "'evaluator': who carried out the evaluation (WCAG-EM 5.1). 'commissioner': who commissioned it (5.1). 'evaluation_date': when the evaluation was done, as a date or a period (5.1). The report date is not an evaluation date. 'methodology': a named methodology the evaluation followed, such as WCAG-EM (5.1). 'scope': what of the product was in or out of the evaluation (1.1). 'conformance_target': the level the evaluation aimed at (1.2). 'additional_requirement': a requirement agreed beyond the methodology (1.4). 'user_involvement': that people with disabilities took part in the testing, an additional requirement WCAG-EM names and strongly recommends (1.4). 'technology': a technology the product relies on, such as HTML or PDF (2.4). 'tool': one named piece of software or hardware used to test that is not part of a tested configuration, such as a contrast checker or an emulator (5.2). 'method': one way of testing, such as keyboard-only interaction or code inspection (5.2). 'other': printed in the evaluation methods field and fits no other kind."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The item as printed: the name of the evaluator, the tool, the page, or the sentence that states it."
+        },
+        "version_text": {
+          "type": "STRING",
+          "description": "The version as printed, for a tool or a technology, such as '2023' for 'JAWS 2023'. Absent when the document prints none."
+        },
+        "applied_text": {
+          "type": "STRING",
+          "description": "How the item was applied, as printed, when the document says: what a tool was used for, or what a method was used to check. Absent when the document names the item and says nothing of its use."
+        },
+        "group_text": {
+          "type": "STRING",
+          "description": "The label the item is printed under, such as 'Desktop', 'Mobile App' or 'Videos'. Absent when it is under none."
+        },
+        "found_in": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "evaluation_methods",
+            "notes",
+            "product_description",
+            "criteria_section",
+            "elsewhere"
+          ],
+          "description": "The part of the document that states the item. An evaluator named in the front page Notes is 'notes'."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The item's place in document order."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page the item is on."
+        }
+      }
+    },
+    "TestConfiguration": {
+      "label": "TestConfiguration",
+      "description": "One combination the document says the product was tested in, such as 'Windows 11/Google Chrome/JAWS 2023'. Its parts are split out when the document is read: the environment, the user agent and the assistive technology each get a node and a named relationship. A part the line does not print has no relationship, so 'iOS Phone 17/VoiceOver' has no user agent. WCAG-EM 2.0 calls the set of such combinations the accessibility support baseline (1.3) and asks a report to name the browsers and assistive technologies used (5.2).",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'configuration' and a sequence number, joined by '|'."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The combination as printed, in one piece."
+        },
+        "group_text": {
+          "type": "STRING",
+          "description": "The label it is printed under, such as 'Desktop' or 'Mobile App'. Absent when it is under none."
+        },
+        "found_in": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "evaluation_methods",
+            "notes",
+            "product_description",
+            "criteria_section",
+            "elsewhere"
+          ],
+          "description": "The part of the document that states the configuration."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "Its place in document order among the configurations."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page it is on."
+        }
+      }
+    },
+    "Environment": {
+      "label": "Environment",
+      "description": "The operating system or device a configuration ran on. It is held once for a report: two configurations that print the same one share the node.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'environment' and a sequence number, joined by '|'."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "As printed, such as 'Windows 11'."
+        },
+        "name": {
+          "type": "STRING",
+          "one_of": [
+            "Windows",
+            "macOS",
+            "iOS",
+            "iPadOS",
+            "Android",
+            "ChromeOS",
+            "Linux"
+          ],
+          "description": "The product's common name, chosen from the list when the printed text names one of them: 'MAC OS 14' is 'macOS' and 'iOS Phone 17' is 'iOS'. Absent when the printed text names a product the list does not hold. The node is still kept, with what was printed, so a product outside the list is found by its missing name."
+        },
+        "version_text": {
+          "type": "STRING",
+          "description": "The version as printed, such as '11'. Absent when the document prints none."
+        }
+      }
+    },
+    "UserAgent": {
+      "label": "UserAgent",
+      "description": "The browser or other user agent a configuration used to present the product. It is held once for a report: two configurations that print the same one share the node.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'user-agent' and a sequence number, joined by '|'."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "As printed, such as 'Google Chrome'."
+        },
+        "name": {
+          "type": "STRING",
+          "one_of": [
+            "Chrome",
+            "Firefox",
+            "Safari",
+            "Edge",
+            "Internet Explorer",
+            "Opera",
+            "Samsung Internet",
+            "Brave"
+          ],
+          "description": "The product's common name, chosen from the list when the printed text names one of them: 'Google Chrome' is 'Chrome' and 'Microsoft Edge' is 'Edge'. Absent when the printed text names a product the list does not hold. The node is still kept, with what was printed, so a product outside the list is found by its missing name."
+        },
+        "version_text": {
+          "type": "STRING",
+          "description": "The version as printed, such as '126'. Absent when the document prints none."
+        }
+      }
+    },
+    "AssistiveTechnology": {
+      "label": "AssistiveTechnology",
+      "description": "The assistive technology a configuration used, such as a screen reader or a screen magnifier. It is held once for a report: two configurations that print the same one share the node.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'assistive-technology' and a sequence number, joined by '|'."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "As printed, such as 'JAWS 2023'."
+        },
+        "name": {
+          "type": "STRING",
+          "one_of": [
+            "JAWS",
+            "NVDA",
+            "VoiceOver",
+            "TalkBack",
+            "Narrator",
+            "ChromeVox",
+            "Orca",
+            "ZoomText",
+            "Fusion",
+            "SuperNova",
+            "Windows Magnifier",
+            "macOS Zoom",
+            "Dragon",
+            "Voice Control",
+            "Voice Access",
+            "Windows Speech Recognition",
+            "Switch Control",
+            "Switch Access",
+            "Read&Write",
+            "Kurzweil 3000"
+          ],
+          "description": "The product's common name, chosen from the list when the printed text names one of them: 'JAWS 2023' is 'JAWS' and 'Dragon NaturallySpeaking' is 'Dragon'. Absent when the printed text names a product the list does not hold. The node is still kept, with what was printed, so a product outside the list is found by its missing name."
+        },
+        "version_text": {
+          "type": "STRING",
+          "description": "The version as printed, such as '2023'. Absent when the document prints none."
+        }
+      }
+    },
+    "SampleSet": {
+      "label": "SampleSet",
+      "description": "The set of views the document says was evaluated. WCAG-EM 2.0 defines it as the 'list of samples selected for evaluations'. It exists only when the document states a sample. A parsed report with EvaluationMethods and no SampleSet does not say what was looked at.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id and ':sample-set'."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "description": "The sentence that states the sample, as printed, such as 'A representative set of 4 pages, 67 components and 3 videos'. Absent when the document lists views and states no such sentence."
+        },
+        "random_selection_text": {
+          "type": "STRING",
+          "description": "How the random samples were chosen, as printed. WCAG-EM asks for random samples of 10% of the structured sample and for the method to be recorded. Absent when the document says nothing of random selection."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page the statement is on."
+        }
+      }
+    },
+    "View": {
+      "label": "View",
+      "description": "One thing the document lists as evaluated. WCAG-EM 2.0 defines a view as 'a web page, document, software or view, or an equivalent unit of conformance'. A view is a sample when a SampleSet includes it. A document often lists pages, components and media in one list without saying which is which. Each entry is still recorded here, and its kind is left out when the document does not say, so a missing kind shows that the vendor did not state what the entry is.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'view' and a sequence number, joined by '|'."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The entry as printed, such as 'Dashboard' or 'Video: 7.2.1: Language Acquisition'."
+        },
+        "kind": {
+          "type": "STRING",
+          "one_of": [
+            "page",
+            "screen",
+            "document",
+            "software",
+            "state",
+            "component",
+            "media"
+          ],
+          "description": "What the document says the entry is. 'page', 'screen', 'document' and 'software' are views in WCAG-EM's terms. 'state' is one state of a view, such as an open dialog. 'component' and 'media' are parts of a view that the document lists as evaluated on their own: WCAG-EM has no sample unit for them. Absent when the document does not say."
+        },
+        "locator_text": {
+          "type": "STRING",
+          "description": "How the document identifies the view, as printed: a web address, a path of actions that leads to it, or a file name. Absent when it prints only a name."
+        },
+        "group_text": {
+          "type": "STRING",
+          "description": "The label the entry is printed under, such as 'Webpages/Components' or 'Videos'."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page of the document the entry is on."
+        }
+      }
+    },
+    "Process": {
+      "label": "Process",
+      "description": "One complete process the document says was evaluated, such as a checkout: a sequence of views a user goes through to do one thing. WCAG-EM 2.0 asks for the starting point, the default sequence and the critical branches. It exists only when the document names a process.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'process' and a sequence number, joined by '|'."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The process as the document names it."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "Its place in document order."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page it is on."
         }
       }
     },
@@ -437,9 +854,11 @@
             "repeated_criterion",
             "term_outside_template",
             "term_wording",
-            "edition_line_wording"
+            "edition_line_wording",
+            "term_definition_differs",
+            "reading_note_differs"
           ],
-          "description": "'criterion_cell_differs': a Criteria cell worded differently from the declared template's. 'unmatched_row': a row that fits no criterion of any standard in the catalog. 'ambiguous_row': a row whose number exists in more than one standard, where the heading it is printed under and its name do not settle which; CANDIDATE_CRITERION edges name the possibilities. 'unlisted_standard': a row of the document's standards table that names no standard of the catalog. 'repeated_criterion': a criterion printed more than once. 'term_outside_template': a conformance level outside the template's five. 'term_wording': a template term written differently, one node per distinct wording. 'edition_line_wording': the edition line names a template the catalog holds, worded differently."
+          "description": "'criterion_cell_differs': a Criteria cell worded differently from the declared template's. 'unmatched_row': a row that fits no criterion of any standard in the catalog. 'ambiguous_row': a row whose number exists in more than one standard, where the heading it is printed under and its name do not settle which; CANDIDATE_CRITERION edges name the possibilities. 'unlisted_standard': a row of the document's standards table that names no standard of the catalog. 'repeated_criterion': a criterion printed more than once. 'term_outside_template': a conformance level outside the template's five. 'term_wording': a template term written differently, one node per distinct wording. 'edition_line_wording': the edition line names a template the catalog holds, worded differently. 'term_definition_differs': the document defines a conformance term in other words than the declared template. 'reading_note_differs': a reading note worded differently from the declared template's."
         },
         "printed_text": {
           "type": "STRING",
@@ -577,6 +996,75 @@
         "at": {
           "type": "ZONED DATETIME",
           "must_exist": true
+        }
+      }
+    },
+    "SectionStatement": {
+      "label": "SectionStatement",
+      "description": "What the note under a printed heading says about every criterion of that heading at once, such as 'Not Evaluated' under the Level AAA table. Stage 02 writes it. It is how a vendor answers for a whole category without printing its rows. The criteria it covers are not unreported: the document speaks to them through the heading.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The printed section's id and '|statement'."
+        },
+        "kind": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "not_evaluated",
+            "not_applicable",
+            "not_reviewed",
+            "refers_elsewhere"
+          ],
+          "description": "'not_evaluated': the criteria were not evaluated. 'not_applicable': the criteria do not apply to the product. 'not_reviewed': the part of the product they concern was left out of the review. 'refers_elsewhere': the answers are given in another part of the report."
+        },
+        "quote": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The words of the note the statement rests on."
+        },
+        "reason": {
+          "type": "STRING",
+          "description": "Why the note was read as this kind."
+        },
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+        },
+        "made_by": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "program",
+            "model"
+          ],
+          "description": "'program' for a rule in the code and 'model' for a judgement the model made."
+        }
+      }
+    },
+    "CarriedClaim": {
+      "label": "CarriedClaim",
+      "description": "A claim on a criterion the document prints no row for, carried from a result it does print. It rests on three things, each a relationship: the result (CARRIES), the catalog's 'Also applies to' link from the criterion that result is for (THROUGH), and the document's coverage note that says its results also document the other standard (LICENSED_BY). Stage 02 writes it.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'carried', the criterion id and the result id, joined by '|'."
+        },
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
         }
       }
     }
@@ -745,7 +1233,7 @@
         "node": "Vendor"
       },
       "to": {
-        "node": "Product"
+        "node": "ProductName"
       }
     },
     "ISSUED_BY": {
@@ -763,7 +1251,27 @@
         "node": "Report"
       },
       "to": {
-        "node": "Product"
+        "node": "ProductName"
+      }
+    },
+    "HAS_DIGITAL_PRODUCT": {
+      "type": "HAS_DIGITAL_PRODUCT",
+      "description": "One thing evaluated under the product name. Every parsed report's product has at least one.",
+      "from": {
+        "node": "ProductName"
+      },
+      "to": {
+        "node": "DigitalProduct"
+      }
+    },
+    "HAS_VIEW": {
+      "type": "HAS_VIEW",
+      "description": "The view belongs to this digital product. Written only when the document says which version a view belongs to. A view with no such edge is one the document does not place.",
+      "from": {
+        "node": "DigitalProduct"
+      },
+      "to": {
+        "node": "View"
       }
     },
     "DECLARES_EDITION": {
@@ -874,17 +1382,149 @@
     },
     "DISCLOSES": {
       "type": "DISCLOSES",
-      "description": "The document states how the product was tested.",
+      "description": "The document says how the product was evaluated.",
       "from": {
         "node": "Report"
       },
       "to": {
-        "node": "TestProcess"
+        "node": "EvaluationMethods"
+      }
+    },
+    "HAS_ITEM": {
+      "type": "HAS_ITEM",
+      "description": "One thing the document states about its evaluation.",
+      "from": {
+        "node": "EvaluationMethods"
+      },
+      "to": {
+        "node": "EvaluationItem"
+      }
+    },
+    "TESTED_IN": {
+      "type": "TESTED_IN",
+      "description": "The document says the product was tested in this combination.",
+      "from": {
+        "node": "EvaluationMethods"
+      },
+      "to": {
+        "node": "TestConfiguration"
+      }
+    },
+    "RUNS_ON": {
+      "type": "RUNS_ON",
+      "description": "The operating system or device of the combination.",
+      "from": {
+        "node": "TestConfiguration"
+      },
+      "to": {
+        "node": "Environment"
+      }
+    },
+    "USES_USER_AGENT": {
+      "type": "USES_USER_AGENT",
+      "description": "The browser or other user agent of the combination.",
+      "from": {
+        "node": "TestConfiguration"
+      },
+      "to": {
+        "node": "UserAgent"
+      }
+    },
+    "USES_ASSISTIVE_TECHNOLOGY": {
+      "type": "USES_ASSISTIVE_TECHNOLOGY",
+      "description": "The assistive technology of the combination.",
+      "from": {
+        "node": "TestConfiguration"
+      },
+      "to": {
+        "node": "AssistiveTechnology"
+      }
+    },
+    "EVALUATED": {
+      "type": "EVALUATED",
+      "description": "The document states this sample.",
+      "from": {
+        "node": "EvaluationMethods"
+      },
+      "to": {
+        "node": "SampleSet"
+      }
+    },
+    "INCLUDES": {
+      "type": "INCLUDES",
+      "description": "The view is a sample: WCAG-EM 2.0 defines a sample as a 'view that is included in the sample set'.",
+      "from": {
+        "node": "SampleSet"
+      },
+      "to": {
+        "node": "View"
+      },
+      "properties": {
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The view's place in the order the document lists the sample."
+        },
+        "selection": {
+          "type": "STRING",
+          "one_of": [
+            "structured",
+            "random",
+            "process"
+          ],
+          "description": "How the view came into the sample, when the document says. 'structured': chosen to cover the product. 'random': chosen at random. 'process': a step of a complete process. Absent when the document does not say."
+        },
+        "reasons": {
+          "type": "LIST<STRING>",
+          "one_of": [
+            "common_view",
+            "essential_functionality",
+            "sample_type",
+            "technology",
+            "other_relevant"
+          ],
+          "description": "Why the view was chosen, when the document says, in WCAG-EM's terms. 'common_view': a view relevant to the whole product, such as the home page, login or help. 'essential_functionality': it carries functionality whose removal would change the product's purpose. 'sample_type': it stands for a type of content. 'technology': it uses a technology the product relies on. 'other_relevant': it matters to people with disabilities, such as an accessibility help page. Absent when the document gives no reason."
+        }
+      }
+    },
+    "INCLUDES_PROCESS": {
+      "type": "INCLUDES_PROCESS",
+      "description": "The sample holds this complete process.",
+      "from": {
+        "node": "SampleSet"
+      },
+      "to": {
+        "node": "Process"
+      }
+    },
+    "HAS_STEP": {
+      "type": "HAS_STEP",
+      "description": "One view of the process, in order.",
+      "from": {
+        "node": "Process"
+      },
+      "to": {
+        "node": "View"
+      },
+      "properties": {
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The step's place in the sequence."
+        },
+        "action_text": {
+          "type": "STRING",
+          "description": "The action that leads to this view from the one before, as printed, such as 'fill in the address and press Continue'. WCAG-EM asks for it because a web address alone does not identify a step."
+        },
+        "branch_text": {
+          "type": "STRING",
+          "description": "The branch the step belongs to, as printed, when it is not on the default sequence."
+        }
       }
     },
     "HAS_REPORTED_RESULT": {
       "type": "HAS_REPORTED_RESULT",
-      "description": "The claim: the document reports this result for the criterion. Whether a test was run, and how, is for the TestProcess and the review to show. A criterion with no such edge and no DECLARES_NOT_EVALUATED edge is unreported: the document says nothing about it. A result with no such edge is a row that fits no criterion, and a Deviation says what it printed.",
+      "description": "The claim: the document reports this result for the criterion. Whether a test was run, and how, is for the EvaluationMethods and the review to show. A criterion with no such edge and no DECLARES_NOT_EVALUATED edge is unreported: the document says nothing about it. A result with no such edge is a row that fits no criterion, and a Deviation says what it printed.",
       "from": {
         "node": "Criterion"
       },
@@ -1049,6 +1689,241 @@
       },
       "to": {
         "node": "Call"
+      }
+    },
+    "DEFINES_TERM": {
+      "type": "DEFINES_TERM",
+      "description": "The template defines this conformance term under 'Terms'.",
+      "from": {
+        "node": "Edition"
+      },
+      "to": {
+        "node": "ConformanceTerm"
+      },
+      "properties": {
+        "template_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The definition as this template prints it."
+        }
+      }
+    },
+    "INCLUDES_NOTE": {
+      "type": "INCLUDES_NOTE",
+      "description": "The template prints this note.",
+      "from": {
+        "node": "Edition"
+      },
+      "to": {
+        "node": "TemplateNote"
+      },
+      "properties": {
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The note's place in the template."
+        }
+      }
+    },
+    "STATES_TERM": {
+      "type": "STATES_TERM",
+      "description": "The document defines this conformance term. A report with results and no such edge for a term it uses does not say what the term means.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "ConformanceTerm"
+      },
+      "properties": {
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The definition as the document prints it."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page it is on."
+        }
+      }
+    },
+    "HAS_READING_NOTE": {
+      "type": "HAS_READING_NOTE",
+      "description": "The document prints this note on how to read it.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "ReadingNote"
+      }
+    },
+    "FOLLOWS_NOTE": {
+      "type": "FOLLOWS_NOTE",
+      "description": "The template note this reading note is the document's copy of. Absent when the note is the vendor's own.",
+      "from": {
+        "node": "ReadingNote"
+      },
+      "to": {
+        "node": "TemplateNote"
+      }
+    },
+    "NAMES_VIEW": {
+      "type": "NAMES_VIEW",
+      "description": "The result's remark names this view of the sample. Stage 02 writes it.",
+      "from": {
+        "node": "ReportedResult"
+      },
+      "to": {
+        "node": "View"
+      },
+      "properties": {
+        "quote": {
+          "type": "STRING",
+          "description": "The words of the document the connection rests on."
+        },
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+        }
+      }
+    },
+    "REFERS_TO": {
+      "type": "REFERS_TO",
+      "description": "The result's remark points the reader to this criterion, such as 'as disclosed in Table 1: 1.1.1'. Stage 02 writes it.",
+      "from": {
+        "node": "ReportedResult"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "quote": {
+          "type": "STRING",
+          "description": "The words of the document the connection rests on."
+        },
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+        }
+      }
+    },
+    "HAS_STATEMENT": {
+      "type": "HAS_STATEMENT",
+      "description": "The note under the heading makes this statement.",
+      "from": {
+        "node": "PrintedSection"
+      },
+      "to": {
+        "node": "SectionStatement"
+      }
+    },
+    "COVERS_CRITERION": {
+      "type": "COVERS_CRITERION",
+      "description": "The statement answers for this criterion: the template the report is measured against asks for it under the heading, and the document prints no row for it.",
+      "from": {
+        "node": "SectionStatement"
+      },
+      "to": {
+        "node": "Criterion"
+      }
+    },
+    "EXTENDS_TO_CATEGORY": {
+      "type": "EXTENDS_TO_CATEGORY",
+      "description": "The coverage note says the report's results also document this category.",
+      "from": {
+        "node": "ReadingNote"
+      },
+      "to": {
+        "node": "ConformanceCategory"
+      },
+      "properties": {
+        "quote": {
+          "type": "STRING",
+          "description": "The words of the document the connection rests on."
+        },
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+        }
+      }
+    },
+    "EXTENDS_TO_CRITERION": {
+      "type": "EXTENDS_TO_CRITERION",
+      "description": "The coverage note names this criterion as one the report's results also document.",
+      "from": {
+        "node": "ReadingNote"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "quote": {
+          "type": "STRING",
+          "description": "The words of the document the connection rests on."
+        },
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+        }
+      }
+    },
+    "HAS_CARRIED_CLAIM": {
+      "type": "HAS_CARRIED_CLAIM",
+      "description": "The criterion is claimed through a result printed for another criterion. A criterion is unreported only when it has no reported result, no not-evaluated declaration, no carried claim and no section statement.",
+      "from": {
+        "node": "Criterion"
+      },
+      "to": {
+        "node": "CarriedClaim"
+      }
+    },
+    "CARRIES": {
+      "type": "CARRIES",
+      "description": "The printed result the claim carries.",
+      "from": {
+        "node": "CarriedClaim"
+      },
+      "to": {
+        "node": "ReportedResult"
+      }
+    },
+    "THROUGH": {
+      "type": "THROUGH",
+      "description": "The criterion the result was printed for, whose 'Also applies to' line names the claimed criterion.",
+      "from": {
+        "node": "CarriedClaim"
+      },
+      "to": {
+        "node": "Criterion"
+      }
+    },
+    "LICENSED_BY": {
+      "type": "LICENSED_BY",
+      "description": "The coverage note that says the results also document the claimed criterion's standard.",
+      "from": {
+        "node": "CarriedClaim"
+      },
+      "to": {
+        "node": "ReadingNote"
       }
     }
   }

@@ -1,7 +1,7 @@
 // What stage 00 added: the report, its source file and its product, and the size of the catalog it sits on. One row per report.
 // 'claims' is 0 after stage 00: every criterion of the catalog starts unclaimed.
 MATCH (r:Report)
-OPTIONAL MATCH (r)-[:DESCRIBES]->(p:Product)
+OPTIONAL MATCH (r)-[:DESCRIBES]->(p:ProductName)
 RETURN r.id AS hash, r.source_sha256 AS source_sha256, r.parse_status AS status,
        r.source_file AS source_file, r.page_count AS page_count,
        p IS NOT NULL AS has_product, p.name AS product_name,

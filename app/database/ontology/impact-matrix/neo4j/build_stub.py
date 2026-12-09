@@ -186,16 +186,18 @@ def read_template(path, wcag):
                 definitions[term] = p[len(term) + 1:].strip()
 
     standards, categories, section, family, heading, on = [], [], None, None, None, False
+    notes, open_notes = [], False   # the paragraphs between a report heading and its first category heading
     for element in doc.element.body.iterchildren():
         if element.tag.endswith("}p"):
             text = flat(Paragraph(element, doc).text)
             if text.endswith("Accessibility Conformance Report") and "[" in text:
                 on = True
             elif on and re.match(r"^WCAG 2\.\w Report$", text):
-                section, family = text, "WCAG"
+                section, family, open_notes = text, "WCAG", True
             elif on and text in ("Revised Section 508 Report", "EN 301 549 Report"):
-                section, family = text, text[:-len(" Report")]
+                section, family, open_notes = text, text[:-len(" Report")], True
             elif on and section and HEADING.match(text):
+                open_notes = False
                 word, n, title = HEADING.match(text).groups()
                 level = re.search(r"Level (A+)$", text).group(1) if word == "Table" else None
                 # The category goes by the report section. Older templates head the EN 301 549 clauses 'Chapter', as 508 does.
@@ -204,7 +206,14 @@ def read_template(path, wcag):
                            "family": family, "kind": KIND[family], "level": level, "number": int(n), "title": title,
                            "heading": text, "report_section": section, "rows": []}
                 categories.append(heading)   # a heading with no rows under it, such as Clause 9, is still a category of the template
+            elif on and open_notes and text and text != "Notes:":
+                # 'Note: ...' is a note of its own. Any other paragraph and the list under it make up one coverage note.
+                if text.startswith("Note:") or not notes or notes[-1]["heading"] != section or notes[-1]["kind"] != "coverage":
+                    notes.append({"heading": section, "kind": "scope" if text.startswith("Note:") else "coverage", "text": text})
+                else:
+                    notes[-1]["text"] += "\n" + text
         elif element.tag.endswith("}tbl") and on:
+            open_notes = False
             rows = Table(element, doc).rows
             first = cells_of(rows[0])
             if first[0].startswith("Standard/Guideline"):
@@ -216,7 +225,7 @@ def read_template(path, wcag):
     name = paras[start + 1]
     version = re.search(r"Version\s+([\w.]+)\)", paras[start + 2]).group(1)
     return {"edition": {"id": f"{EDITIONS[name]}-{version}", "code": EDITIONS[name], "name": name, "template_version": version},
-            "terms": definitions, "standards": standards, "categories": categories}
+            "terms": definitions, "standards": standards, "categories": categories, "notes": notes}
 
 
 def category_name(category):
@@ -237,11 +246,16 @@ def catalog(folder):
         raise SystemExit(f"Two templates are the same edition and version: {sorted(i for i in ids if ids.count(i) > 1)}")
 
     c = {"editions": [], "standards": {}, "lists": [], "categories": {}, "in_category": [], "criteria": {}, "home": {},
-         "in_criterion": [], "also": {}, "terms": {}}
+         "in_criterion": [], "also": {}, "terms": {}, "defines": [], "notes": {}, "in_note": []}
     for t in templates:                      # oldest first, so a later template's wording replaces an earlier one's on a node
         edition = t["edition"]["id"]
         c["editions"].append(t["edition"])
         c["terms"].update(t["terms"])
+        c["defines"] += [{"edition": edition, "term": slug(term), "text": text} for term, text in t["terms"].items()]
+        for position, note in enumerate(t["notes"], start=1):   # a note worded the same in two templates is one node
+            held = c["notes"].setdefault((note["heading"], note["kind"], note["text"]),
+                                         {"id": f"note:{note['kind']}:{len(c['notes']) + 1}", **note})
+            c["in_note"].append({"edition": edition, "note": held["id"], "position": position})
         for row_name in t["standards"]:
             for standard in standards_of(row_name):
                 c["standards"][standard["id"]] = standard
@@ -324,6 +338,11 @@ def build(folder, db):
     each("UNWIND $p.rows AS row CREATE (t:ConformanceTerm) SET t = row",
          [{"id": slug(t), "name": t, "in_template": True, "definition": c["terms"][t],
            **({"allowed_levels": ["AAA"]} if t == "Not Evaluated" else {})} for t in TERMS if t in c["terms"]])
+    each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (t:ConformanceTerm {id: row.term})
+            CREATE (e)-[:DEFINES_TERM {template_text: row.text}]->(t)""", c["defines"])
+    each("UNWIND $p.rows AS row CREATE (n:TemplateNote) SET n = row", list(c["notes"].values()))
+    each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (n:TemplateNote {id: row.note})
+            CREATE (e)-[:INCLUDES_NOTE {position: row.position}]->(n)""", c["in_note"])
     each("UNWIND $p.rows AS row CREATE (k:Component) SET k = row", [{"id": i, "name": n} for n, i in COMPONENTS.items()])
     each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (s:Standard {id: row.standard})
             CREATE (e)-[:LISTS_STANDARD {row_name: row.row_name}]->(s)""", c["lists"])
@@ -348,7 +367,7 @@ def build(folder, db):
     run(db, """
         CREATE (r:Report {id: 'stub', parse_status: 'stub'})
         CREATE (r)-[:ISSUED_BY]->(v:Vendor {id: 'stub:vendor'})
-        CREATE (r)-[:DESCRIBES]->(d:Product {id: 'stub:product'})
+        CREATE (r)-[:DESCRIBES]->(d:ProductName {id: 'stub:product'})
         CREATE (v)-[:PRODUCES]->(d)""")
     run(db, ".checkpoint")
     counts = run(db, "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY label")

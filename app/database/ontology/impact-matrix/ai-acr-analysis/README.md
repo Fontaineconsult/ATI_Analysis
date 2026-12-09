@@ -68,6 +68,7 @@ README. More stages will be added.
 |---|---|---|---|
 | 00 | `00_initialize/` | Copies the one stub graph, ties the copy to one ACR, and reads the product name. | One call |
 | 01 | `01_extract/` | Reads the ACR and records what it prints, then works out which template it names and how each claim stands against it. | Yes |
+| 02 | `02_expand/` | Connects what stage 01 recorded: views named in remarks, references between criteria, notes that answer for a whole heading, and results carried to other standards. | One call |
 
 `stage_controller.py` holds one function per stage, one per stage check, and `run`, which does every stage in order and checks each one. `ai_controller.py` is the
 one place the stages reach a model.

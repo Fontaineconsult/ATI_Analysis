@@ -17,10 +17,11 @@ names, so a criterion from another standard is recorded against the real
 criterion. finish_reading then marks each claim with its standing against the
 template the document names.
 """
+import json
 import re
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "neo4j"))
 
@@ -34,6 +35,12 @@ NOT_EVALUATED = "not evaluated"
 UNSET = "no_template_declared"   # a claim's standing until finish_reading measures it
 REPORT = "MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'}) "
 
+# The value lists of the schema. The database does not enforce them, so the functions do.
+_NODES = json.loads((Path(__file__).resolve().parents[2] / "neo4j" / "schema.json").read_text(encoding="utf-8"))["nodes"]
+ITEM_KINDS = _NODES["EvaluationItem"]["properties"]["kind"]["one_of"]
+FOUND_IN = _NODES["EvaluationItem"]["properties"]["found_in"]["one_of"]
+PART_NAMES = {label: _NODES[label]["properties"]["name"]["one_of"] for label in ("Environment", "UserAgent", "AssistiveTechnology")}
+
 # ---- statements -----------------------------------------------------------
 
 SET_REPORT_TEXT = REPORT + "SET r += $p.props RETURN count(r) AS n"
@@ -43,11 +50,40 @@ ADD_LABEL = REPORT + """
                               ELSE coalesce(r.labels_found, []) + [$p.label] END
     RETURN count(r) AS n"""
 SET_VENDOR = REPORT + "MATCH (r)-[:ISSUED_BY]->(v:Vendor) SET v.name = $p.name RETURN count(v) AS n"
-SET_PRODUCT_DESCRIPTION = REPORT + "MATCH (r)-[:DESCRIBES]->(d:Product) SET d.description = $p.text RETURN count(d) AS n"
-SET_TEST_PROCESS = REPORT + """
-    MERGE (t:TestProcess {id: $p.report_id + ':test-process'})
-    MERGE (r)-[:DISCLOSES]->(t)
-    SET t += $p.props RETURN count(t) AS n"""
+SET_PRODUCT_DESCRIPTION = REPORT + "MATCH (r)-[:DESCRIBES]->(d:ProductName) SET d.description = $p.text RETURN count(d) AS n"
+
+# Evaluation methods
+METHODS = REPORT + """
+    MERGE (m:EvaluationMethods {id: $p.report_id + ':evaluation-methods'})
+    MERGE (r)-[:DISCLOSES]->(m) """
+SET_EVALUATION_METHODS = METHODS + "SET m += $p.props RETURN count(m) AS n"
+FIND_ITEM = REPORT + """
+    MATCH (r)-[:DISCLOSES]->(:EvaluationMethods)-[:HAS_ITEM]->(i:EvaluationItem {kind: $p.kind})
+    WHERE toLower(i.printed_text) = toLower($p.printed_text) RETURN i.id AS id"""
+ADD_ITEM = METHODS + """
+    WITH m, COUNT { (m)-[:HAS_ITEM]->(:EvaluationItem) } AS held
+    CREATE (m)-[:HAS_ITEM]->(i:EvaluationItem {id: $p.report_id + '|evaluation-item|' + toString(held + 1), position: held + 1})
+    SET i += $p.props RETURN i.position AS n"""
+FIND_CONFIGURATION = REPORT + """
+    MATCH (r)-[:DISCLOSES]->(:EvaluationMethods)-[:TESTED_IN]->(c:TestConfiguration)
+    WHERE toLower(c.printed_text) = toLower($p.printed_text) AND coalesce(c.group_text, '') = $p.group_text RETURN c.id AS id"""
+ADD_CONFIGURATION = METHODS + """
+    WITH m, COUNT { (m)-[:TESTED_IN]->(:TestConfiguration) } AS held
+    CREATE (m)-[:TESTED_IN]->(c:TestConfiguration {id: $p.report_id + '|configuration|' + toString(held + 1), position: held + 1})
+    SET c += $p.props RETURN c.id AS id"""
+# One part of a configuration: (label, the relationship to it, the word in its id). A part is held once for a report.
+PARTS = {"environment": ("Environment", "RUNS_ON", "environment"),
+         "user agent": ("UserAgent", "USES_USER_AGENT", "user-agent"),
+         "assistive technology": ("AssistiveTechnology", "USES_ASSISTIVE_TECHNOLOGY", "assistive-technology")}
+FIND_PART = {part: f"""
+    MATCH (x:{label}) WHERE x.id STARTS WITH $p.report_id + '|{slug}|'
+    RETURN count(x) AS held, head([y IN collect(x) WHERE toLower(y.printed_text) = toLower($p.printed_text) | y.id]) AS id"""
+             for part, (label, _, slug) in PARTS.items()}
+ADD_PART = {part: f"""
+    MATCH (c:TestConfiguration {{id: $p.configuration_id}})
+    MERGE (x:{label} {{id: $p.id}}) ON CREATE SET x += $p.props
+    MERGE (c)-[:{rel}]->(x) RETURN count(x) AS n"""
+            for part, (label, rel, _) in PARTS.items()}
 
 # The catalog
 STANDARDS = """
@@ -314,7 +350,8 @@ def _categories_named(db, heading):
     if number and title:
         # The same number, and a title that is the template's or the start of it: 'Clause 9: Web' for 'Clause 9: Web (see WCAG 2.x section)'.
         same = [k["id"] for k in held if k["family"] != "WCAG" and any(
-            n == number and (t == title or t.startswith(title) or title.startswith(t))
+            n == number and (t == title or t.startswith(title) or title.startswith(t)
+                             or (t.split("(")[0] and t.split("(")[0] == title.split("(")[0]))   # 'Web (see WCAG 2.2 section)' for '... 2.x section)'
             for n, t in {_numbered(h) for h in k["headings"] + [k["name"]]} if t)]
         if same:
             return same
@@ -484,18 +521,153 @@ def record_product_description(db, report_id, printed_text: str) -> str:
     return "Recorded the product description."
 
 
-def record_evaluation_methods(db, report_id, printed_text: str, page: Optional[int] = None) -> str:
-    """Record the text after the "Evaluation Methods Used" label. This is the testing the vendor says produced the results.
+def record_evaluation_methods(db, report_id, printed_text: str, page: Optional[int] = None,
+                              last_page: Optional[int] = None) -> str:
+    """Record the whole text after the "Evaluation Methods Used" label, to its end, however many pages it runs.
+
+    This is the testing the vendor says produced the results. Keep the line breaks and the list marks as printed.
+    Then record what the text lists with record_test_configuration and record_evaluation_item.
 
     Args:
-        printed_text: The text after the label. Pass an empty string when the label is printed with nothing after it.
-        page: The page it is printed on.
+        printed_text: The text after the label, in full. Pass an empty string when the label is printed with nothing after it.
+        page: The page the text starts on.
+        last_page: The page the text ends on, when it runs past one page.
     """
     run(db, ADD_LABEL, {"report_id": report_id, "label": "Evaluation Methods Used"})
     if not (printed_text or "").strip():
         return "Nothing written for the evaluation methods: the text is blank. The label is noted as printed."
-    run(db, SET_TEST_PROCESS, {"report_id": report_id, "props": _present(disclosed_text=printed_text, page=page)})
-    return "Recorded the evaluation methods."
+    run(db, SET_EVALUATION_METHODS, {"report_id": report_id,
+                                     "props": _present(printed_text=printed_text.strip(), page=page, last_page=last_page)})
+    return ("Recorded the evaluation methods. Now record each tested combination with record_test_configuration "
+            "and each other thing the text states with record_evaluation_item.")
+
+
+def _found_in(found_in):
+    """Why the place is refused, or None."""
+    if found_in not in FOUND_IN:
+        return f"Nothing written: found_in must be one of {_quoted(FOUND_IN)}, and '{found_in}' is not."
+    return None
+
+
+def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_text: Optional[str] = None,
+                           applied_text: Optional[str] = None, group_text: Optional[str] = None,
+                           found_in: str = "evaluation_methods", page: Optional[int] = None) -> str:
+    """Record one thing the document states about how the product was evaluated. One call for each thing.
+
+    Look for these anywhere in the document, not only under "Evaluation Methods Used". An evaluator is often named
+    in the front page Notes. Record only what the document states. A kind the document says nothing of gets no call.
+    A combination the product was tested in, such as "Windows 11/Google Chrome/JAWS 2023", is not an item:
+    it goes to record_test_configuration. A page, view, component or video that was tested is not an item either:
+    it goes to record_view.
+
+    Args:
+        kind: One of:
+            "evaluator": who carried out the evaluation.
+            "commissioner": who commissioned it.
+            "evaluation_date": when the evaluation was done. The report date is not an evaluation date.
+            "methodology": a named methodology the evaluation followed, such as WCAG-EM.
+            "scope": what of the product was in or out of the evaluation.
+            "conformance_target": the level the evaluation aimed at.
+            "additional_requirement": a requirement agreed beyond the methodology.
+            "user_involvement": that people with disabilities took part in the testing.
+            "technology": a technology the product relies on, such as HTML or PDF.
+            "tool": one named piece of software or hardware used to test that is not part of a tested combination, such as a contrast checker or an emulator.
+            "method": one way of testing, such as keyboard-only interaction or code inspection.
+            "other": stated under "Evaluation Methods Used" and fits no other kind.
+        printed_text: The item as printed: the name of the evaluator, the tool or the page, or the sentence that states it.
+        version_text: The version as printed, for a tool or a technology. Leave out when none is printed.
+        applied_text: How the item was applied, as printed, when the document says: what a tool was used for, or what a method was used to check.
+        group_text: The label the item is printed under, such as "Webpages/Components" or "Videos".
+        found_in: Where the document states it: "evaluation_methods", "notes", "product_description", "criteria_section" or "elsewhere".
+        page: The page it is printed on.
+    """
+    if kind not in ITEM_KINDS:
+        return f"Nothing written: kind must be one of {_quoted(ITEM_KINDS)}, and '{kind}' is not."
+    if not (printed_text or "").strip():
+        return "Nothing written: printed_text is blank."
+    refused = _found_in(found_in)
+    if refused:
+        return refused
+    printed = printed_text.strip()
+    if run(db, FIND_ITEM, {"report_id": report_id, "kind": kind, "printed_text": printed}):
+        return f"Nothing written: the {kind} item '{printed}' is already recorded."
+    props = _present(kind=kind, printed_text=printed, version_text=version_text, applied_text=applied_text,
+                     group_text=group_text, found_in=found_in, page=page)
+    n = run(db, ADD_ITEM, {"report_id": report_id, "props": props})[0]["n"]
+    return f"Recorded evaluation item {n}, kind '{kind}': {printed}."
+
+
+def _part(db, report_id, configuration_id, part, text, name, version):
+    """Link one part of a configuration, creating it when the report does not hold it yet. Returns what to say."""
+    label = PARTS[part][0]
+    said = ""
+    if name and name not in PART_NAMES[label]:
+        said = f" The {part} name '{name}' is not on the list, so it is kept as printed with no name."
+        name = None
+    found = run(db, FIND_PART[part], {"report_id": report_id, "printed_text": text})[0]
+    part_id = found["id"] or f"{report_id}|{PARTS[part][2]}|{found['held'] + 1}"
+    run(db, ADD_PART[part], {"configuration_id": configuration_id, "id": part_id,
+                             "props": _present(printed_text=text, name=name, version_text=version)})
+    return f" {part.capitalize()}: {text}{' (already held)' if found['id'] else ''}." + said
+
+
+def record_test_configuration(db, report_id, printed_text: str,
+                              environment_text: Optional[str] = None, environment_name: Optional[str] = None,
+                              environment_version: Optional[str] = None,
+                              user_agent_text: Optional[str] = None, user_agent_name: Optional[str] = None,
+                              user_agent_version: Optional[str] = None,
+                              assistive_technology_text: Optional[str] = None, assistive_technology_name: Optional[str] = None,
+                              assistive_technology_version: Optional[str] = None,
+                              group_text: Optional[str] = None, found_in: str = "evaluation_methods",
+                              page: Optional[int] = None) -> str:
+    """Record one combination the document says the product was tested in, and split it into its parts.
+
+    "Windows 11/Google Chrome/JAWS 2023" is one combination with three parts: the environment "Windows 11",
+    the user agent "Google Chrome" and the assistive technology "JAWS 2023". Pass each part the line prints and
+    leave out a part it does not print: "iOS Phone 17/VoiceOver" has no user agent. A browser or an assistive
+    technology named alone as tested with is a combination with that one part.
+
+    For each part give the text as printed, and its name from the list when it is one of the listed products.
+    Leave the name out when the product is not on the list. Never pick the nearest name.
+
+    Args:
+        printed_text: The combination as printed, in one piece.
+        environment_text: The operating system or device as printed, such as "Windows 11" or "MAC OS 14".
+        environment_name: One of "Windows", "macOS", "iOS", "iPadOS", "Android", "ChromeOS", "Linux".
+        environment_version: Its version as printed, such as "11".
+        user_agent_text: The browser or other user agent as printed, such as "Google Chrome".
+        user_agent_name: One of "Chrome", "Firefox", "Safari", "Edge", "Internet Explorer", "Opera", "Samsung Internet", "Brave".
+        user_agent_version: Its version as printed.
+        assistive_technology_text: The assistive technology as printed, such as "JAWS 2023".
+        assistive_technology_name: One of "JAWS", "NVDA", "VoiceOver", "TalkBack", "Narrator", "ChromeVox", "Orca", "ZoomText", "Fusion", "SuperNova", "Windows Magnifier", "macOS Zoom", "Dragon", "Voice Control", "Voice Access", "Windows Speech Recognition", "Switch Control", "Switch Access", "Read&Write", "Kurzweil 3000".
+        assistive_technology_version: Its version as printed, such as "2023".
+        group_text: The label the combination is printed under, such as "Desktop" or "Mobile App".
+        found_in: Where the document states it: "evaluation_methods", "notes", "product_description", "criteria_section" or "elsewhere".
+        page: The page it is printed on.
+    """
+    if not (printed_text or "").strip():
+        return "Nothing written: printed_text is blank."
+    refused = _found_in(found_in)
+    if refused:
+        return refused
+    parts = [(part, text.strip(), name, version) for part, text, name, version in (
+        ("environment", environment_text, environment_name, environment_version),
+        ("user agent", user_agent_text, user_agent_name, user_agent_version),
+        ("assistive technology", assistive_technology_text, assistive_technology_name, assistive_technology_version),
+    ) if (text or "").strip()]
+    if not parts:
+        return ("Nothing written: pass at least one of environment_text, user_agent_text and assistive_technology_text. "
+                "A line with none of them is not a tested combination and goes to record_evaluation_item.")
+    printed = printed_text.strip()
+    group = (group_text or "").strip()
+    if run(db, FIND_CONFIGURATION, {"report_id": report_id, "printed_text": printed, "group_text": group}):
+        return f"Nothing written: the combination '{printed}' is already recorded."
+    props = _present(printed_text=printed, group_text=group, found_in=found_in, page=page)
+    configuration_id = run(db, ADD_CONFIGURATION, {"report_id": report_id, "props": props})[0]["id"]
+    said = f"Recorded the tested combination '{printed}'."
+    for part, text, name, version in parts:
+        said += _part(db, report_id, configuration_id, part, text, name, version)
+    return said
 
 
 def record_vendor_name(db, report_id, name: str) -> str:
@@ -697,7 +869,7 @@ def _matched(db, report_id, version_text):
                   f"{best['asked']} answers, and the document gives {best['answered']} of them.")
 
 
-def finish_reading(db, report_id) -> str:
+def _finish(db, report_id):
     """Say that the whole document has been read and recorded. Call it once, last.
 
     From then on, anything not recorded counts as something the document does not print.
@@ -743,9 +915,298 @@ def finish_reading(db, report_id) -> str:
     return said
 
 
+# ---- the product, the terms, the reading notes and the sample ---------------
+
+DIGITAL_PRODUCTS = REPORT + """
+    MATCH (r)-[:DESCRIBES]->(:ProductName)-[:HAS_DIGITAL_PRODUCT]->(d:DigitalProduct)
+    RETURN d.id AS id, d.printed_text AS printed_text ORDER BY d.position"""
+ADD_DIGITAL_PRODUCT = REPORT + """
+    MATCH (r)-[:DESCRIBES]->(n:ProductName)
+    WITH n, COUNT { (n)-[:HAS_DIGITAL_PRODUCT]->(:DigitalProduct) } AS held
+    CREATE (n)-[:HAS_DIGITAL_PRODUCT]->(d:DigitalProduct {id: $p.report_id + '|digital-product|' + toString(held + 1), position: held + 1})
+    SET d += $p.props RETURN d.id AS id"""
+TERM_TEXTS = """
+    MATCH (e:Edition)-[d:DEFINES_TERM]->(:ConformanceTerm {name: $p.name})
+    RETURN e.id AS edition, e.template_version AS version, d.template_text AS text"""
+STATE_TERM = REPORT + """
+    MATCH (t:ConformanceTerm {name: $p.name})
+    MERGE (r)-[s:STATES_TERM]->(t) SET s += $p.props RETURN count(s) AS n"""
+TEMPLATE_NOTES = """
+    MATCH (e:Edition)-[:INCLUDES_NOTE]->(n:TemplateNote {kind: $p.kind})
+    RETURN e.id AS edition, e.template_version AS version, n.id AS id, n.text AS text"""
+READING_NOTES = REPORT + "MATCH (r)-[:HAS_READING_NOTE]->(n:ReadingNote) RETURN n.id AS id, n.printed_text AS printed_text"
+ADD_READING_NOTE = REPORT + """
+    WITH r, COUNT { (r)-[:HAS_READING_NOTE]->(:ReadingNote) } AS held
+    CREATE (r)-[:HAS_READING_NOTE]->(n:ReadingNote {id: $p.report_id + '|reading-note|' + toString(held + 1), position: held + 1})
+    SET n += $p.props RETURN n.id AS id"""
+FOLLOW_NOTE = """
+    MATCH (n:ReadingNote {id: $p.id}), (t:TemplateNote {id: $p.template_id})
+    MERGE (n)-[:FOLLOWS_NOTE]->(t) RETURN count(t) AS n"""
+SAMPLE_SET = METHODS + """
+    MERGE (s:SampleSet {id: $p.report_id + ':sample-set'})
+    MERGE (m)-[:EVALUATED]->(s) """
+SET_SAMPLE_SET = SAMPLE_SET + "SET s += $p.props RETURN count(s) AS n"
+VIEWS = REPORT + """
+    MATCH (r)-[:DISCLOSES]->(:EvaluationMethods)-[:EVALUATED]->(:SampleSet)-[:INCLUDES]->(v:View)
+    RETURN v.id AS id, v.printed_text AS printed_text, v.group_text AS group_text"""
+ADD_VIEW = SAMPLE_SET + """
+    WITH s, COUNT { (s)-[:INCLUDES]->(:View) } AS held
+    CREATE (s)-[i:INCLUDES {position: held + 1}]->(v:View {id: $p.report_id + '|view|' + toString(held + 1)})
+    SET v += $p.props, i += $p.sample RETURN v.id AS id, i.position AS n"""
+PLACE_VIEW = """
+    MATCH (d:DigitalProduct {id: $p.product_id}), (v:View {id: $p.view_id})
+    MERGE (d)-[:HAS_VIEW]->(v) RETURN count(v) AS n"""
+PROCESSES = REPORT + """
+    MATCH (r)-[:DISCLOSES]->(:EvaluationMethods)-[:EVALUATED]->(:SampleSet)-[:INCLUDES_PROCESS]->(x:Process)
+    RETURN x.id AS id, x.printed_text AS printed_text"""
+ADD_PROCESS = SAMPLE_SET + """
+    WITH s, COUNT { (s)-[:INCLUDES_PROCESS]->(:Process) } AS held
+    CREATE (s)-[:INCLUDES_PROCESS]->(x:Process {id: $p.report_id + '|process|' + toString(held + 1), position: held + 1})
+    SET x += $p.props RETURN x.id AS id"""
+ADD_STEP = """
+    MATCH (x:Process {id: $p.process_id}), (v:View {id: $p.view_id})
+    WITH x, v, COUNT { (x)-[:HAS_STEP]->(:View) } AS held
+    CREATE (x)-[h:HAS_STEP {position: held + 1}]->(v) SET h += $p.props RETURN h.position AS n"""
+
+PRODUCT_KINDS = _NODES["DigitalProduct"]["properties"]["kind"]["one_of"]
+VIEW_KINDS = _NODES["View"]["properties"]["kind"]["one_of"]
+NOTE_KINDS = _NODES["ReadingNote"]["properties"]["kind"]["one_of"]
+_SAMPLE = json.loads((Path(__file__).resolve().parents[2] / "neo4j" / "schema.json").read_text(encoding="utf-8"))["relationships"]["INCLUDES"]["properties"]
+SELECTIONS = _SAMPLE["selection"]["one_of"]
+REASONS = _SAMPLE["reasons"]["one_of"]
+
+
+def _words(text):
+    """Text with everything but letters and digits taken out, for telling a difference in wording from one in list marks and spacing."""
+    return re.sub(r"[^a-z0-9]+", "", (text or "").lower())
+
+
+def _one_of(name, value, allowed):
+    """Why the value is refused, or None. No value is no refusal."""
+    if value is not None and value not in allowed:
+        return f"Nothing written: {name} must be one of {_quoted(allowed)}, and '{value}' is not. Leave it out when the document does not say."
+    return None
+
+
+def _held(rows, text):
+    """The row whose printed text is the same but for spacing and capitals, or None."""
+    return next((row for row in rows if _key(row["printed_text"]) == _key(text)), None)
+
+
+def record_digital_product(db, report_id, printed_text: str, kind: Optional[str] = None) -> str:
+    """Record one version of the product that the document reports on as a thing of its own.
+
+    A report that answers separately for "Web" and "Mobile App" has two. Call it once for each version the document
+    names. Make no call when the document names no separate version: the product as a whole is then recorded for you.
+
+    Args:
+        printed_text: The version as the document names it, such as "Web" or "Mobile App".
+        kind: What kind of product the document says it is: "website", "web_application", "mobile_application", "document", "e_book", "kiosk_application" or "software". Leave it out when the document does not say. Do not work it out from the product's name.
+    """
+    if not (printed_text or "").strip():
+        return "Nothing written: printed_text is blank."
+    refused = _one_of("kind", kind, PRODUCT_KINDS)
+    if refused:
+        return refused
+    if _held(run(db, DIGITAL_PRODUCTS, {"report_id": report_id}), printed_text):
+        return f"Nothing written: the version '{printed_text.strip()}' is already recorded."
+    run(db, ADD_DIGITAL_PRODUCT, {"report_id": report_id, "props": _present(printed_text=printed_text, kind=kind)})
+    return f"Recorded the version '{printed_text.strip()}' of the product."
+
+
+def record_term_definition(db, report_id, term: str, printed_text: str, page: Optional[int] = None) -> str:
+    """Record how the document defines one conformance term, from its "Terms" section. One call for each term defined.
+
+    Args:
+        term: The term as printed, such as "Supports" or "Partially Supports".
+        printed_text: The definition as printed, without the term and the colon before it.
+        page: The page it is printed on.
+    """
+    if not (term or "").strip() or not (printed_text or "").strip():
+        return "Nothing written: the term or its definition is blank."
+    found = run(db, FIND_TERM, {"text": term.strip()})
+    said = ""
+    if not found:
+        run(db, ADD_TERM, {"text": term.strip()})
+        name = term.strip()
+        said = f" '{name}' is not one of the template's terms, so it is added as a term of the document's own."
+    else:
+        name = found[0]["name"]
+    run(db, STATE_TERM, {"report_id": report_id, "name": name, "props": _present(printed_text=printed_text, page=page)})
+    texts = run(db, TERM_TEXTS, {"name": name})
+    declared, _ = _declared(db, report_id)
+    own = [t for t in texts if declared and t["edition"] == declared["id"]]
+    if texts and not any(_words(t["text"]) == _words(printed_text) for t in (own or texts)):
+        expected = (own or sorted(texts, key=lambda t: (t["version"], t["edition"])))[-1]
+        _deviation(db, report_id, "term_definition_differs", _key(name), page=page, printed_text=printed_text.strip(),
+                   expected_text=expected["text"])
+        said += (f" The {expected['edition']} template defines it as '{expected['text']}'. "
+                 "The difference is noted as a deviation (term_definition_differs).")
+    return f"Recorded the definition of '{name}'." + said
+
+
+def record_reading_note(db, report_id, kind: str, printed_text: str, heading_text: Optional[str] = None,
+                        page: Optional[int] = None) -> str:
+    """Record one piece of text that tells the reader how to read the report. One call for each note.
+
+    These sit outside the tables, often under a heading such as "WCAG 2.2 Report". They are not the "Notes" under a
+    criteria heading, which go with record_criteria_heading, and not the front page "Notes".
+
+    Args:
+        kind: One of:
+            "coverage": says the results under some headings also document conformance with other criteria, such as "Tables 1 and 2 also document conformance with: EN 301 549: Chapter 9 - Web ...". Record the sentence and its whole list as one note.
+            "scope": says how the results are scoped, such as "Note: When reporting on conformance with the WCAG 2.2 Success Criteria, they are scoped for full pages ...".
+            "other": any other text that tells the reader how to read the report.
+        printed_text: The note as printed, in full, with its list kept.
+        heading_text: The heading the note is printed under, as printed.
+        page: The page it is printed on.
+    """
+    refused = _one_of("kind", kind, NOTE_KINDS)
+    if refused or kind is None:
+        return refused or f"Nothing written: kind must be one of {_quoted(NOTE_KINDS)}."
+    if not (printed_text or "").strip():
+        return "Nothing written: printed_text is blank."
+    if next((n for n in run(db, READING_NOTES, {"report_id": report_id}) if _words(n["printed_text"]) == _words(printed_text)), None):
+        return "Nothing written: that note is already recorded."
+    note_id = run(db, ADD_READING_NOTE, {"report_id": report_id, "props": _present(
+        kind=kind, printed_text=printed_text, heading_text=heading_text, page=page)})[0]["id"]
+    said = f"Recorded the {kind} note."
+    templates = run(db, TEMPLATE_NOTES, {"kind": kind}) if kind != "other" else []
+    declared, _ = _declared(db, report_id)
+    own = [t for t in templates if declared and t["edition"] == declared["id"]]
+    same = next((t for t in (own or templates) if _words(t["text"]) == _words(printed_text)), None)
+    if same:
+        run(db, FOLLOW_NOTE, {"id": note_id, "template_id": same["id"]})
+        said += f" It is worded as the template's note is ({same['edition']})."
+    elif own:
+        run(db, FOLLOW_NOTE, {"id": note_id, "template_id": own[0]["id"]})
+        _deviation(db, report_id, "reading_note_differs", note_id.split("|")[-1], page=page, printed_text=printed_text.strip(),
+                   expected_text=own[0]["text"])
+        said += (f" The {declared['id']} template words its {kind} note differently. "
+                 "The difference is noted as a deviation (reading_note_differs).")
+    return said
+
+
+def record_sample_set(db, report_id, printed_text: Optional[str] = None, random_selection_text: Optional[str] = None,
+                      page: Optional[int] = None) -> str:
+    """Record the sentence that says what was sampled, such as "A representative set of 4 pages, 67 components and 3 videos".
+
+    Then record each thing the sample lists with record_view.
+
+    Args:
+        printed_text: The sentence that states the sample, as printed.
+        random_selection_text: What the document says about choosing samples at random, as printed. Leave it out when it says nothing.
+        page: The page it is printed on.
+    """
+    props = _present(printed_text=printed_text, random_selection_text=random_selection_text, page=page)
+    if not props:
+        return "Nothing written: nothing was passed."
+    run(db, SET_SAMPLE_SET, {"report_id": report_id, "props": props})
+    return "Recorded the sample statement. Now record each page, view, component or video the sample lists with record_view."
+
+
+def record_view(db, report_id, printed_text: str, kind: Optional[str] = None, locator_text: Optional[str] = None,
+                group_text: Optional[str] = None, digital_product_text: Optional[str] = None,
+                selection: Optional[str] = None, reasons: Optional[List[str]] = None, page: Optional[int] = None) -> str:
+    """Record one thing the document lists as evaluated: a page, a screen, a document, a component or a video.
+
+    One call for each entry, in the order printed. A list of 70 entries is 70 calls. Record an entry that is printed
+    twice once. Say what kind of thing an entry is only when the document says so, for instance by listing it under
+    "Videos". When pages and components are listed together with nothing to tell them apart, leave the kind out.
+
+    Args:
+        printed_text: The entry as printed, such as "Dashboard" or "Video: 7.2.1: Language Acquisition".
+        kind: What the document says the entry is: "page", "screen", "document", "software", "state" (one state of a view, such as an open dialog), "component" or "media". Leave it out when the document does not say.
+        locator_text: How the document identifies it, as printed: a web address, the path of actions that leads to it, or a file name.
+        group_text: The label the entry is printed under, such as "Webpages/Components" or "Videos".
+        digital_product_text: The version of the product the document says the entry belongs to, as you recorded it with record_digital_product. Leave it out when the document does not say.
+        selection: How it came into the sample, when the document says: "structured", "random" or "process".
+        reasons: Why it was chosen, when the document says. Any of "common_view", "essential_functionality", "sample_type", "technology", "other_relevant".
+        page: The page it is printed on.
+    """
+    if not (printed_text or "").strip():
+        return "Nothing written: printed_text is blank."
+    refused = _one_of("kind", kind, VIEW_KINDS) or _one_of("selection", selection, SELECTIONS) or next(
+        (_one_of("reasons", reason, REASONS) for reason in reasons or [] if reason not in REASONS), None)
+    if refused:
+        return refused
+    product = None
+    if (digital_product_text or "").strip():
+        product = _held(run(db, DIGITAL_PRODUCTS, {"report_id": report_id}), digital_product_text)
+        if not product:
+            return (f"Nothing written: no version '{digital_product_text.strip()}' is recorded. "
+                    "Record it with record_digital_product first, or leave digital_product_text out.")
+    group = (group_text or "").strip()
+    if next((v for v in run(db, VIEWS, {"report_id": report_id})
+             if _key(v["printed_text"]) == _key(printed_text) and (v["group_text"] or "") == group), None):
+        return f"Nothing written: '{printed_text.strip()}' is already recorded."
+    made = run(db, ADD_VIEW, {"report_id": report_id,
+                              "props": _present(printed_text=printed_text, kind=kind, locator_text=locator_text, group_text=group, page=page),
+                              "sample": {**_present(selection=selection), **({"reasons": reasons} if reasons else {})}})[0]
+    if product:
+        run(db, PLACE_VIEW, {"product_id": product["id"], "view_id": made["id"]})
+    return f"Recorded view {made['n']} of the sample: {printed_text.strip()}." + (f" It belongs to '{product['printed_text']}'." if product else "")
+
+
+def record_process(db, report_id, printed_text: str, page: Optional[int] = None) -> str:
+    """Record one complete process the document says was evaluated, such as "Checkout" or "Submitting an assignment".
+
+    Only for a process the document names. Do not make one up from a run of entries that look like steps.
+    Then record its steps, in order, with record_process_step.
+
+    Args:
+        printed_text: The process as the document names it.
+        page: The page it is printed on.
+    """
+    if not (printed_text or "").strip():
+        return "Nothing written: printed_text is blank."
+    if _held(run(db, PROCESSES, {"report_id": report_id}), printed_text):
+        return f"Nothing written: the process '{printed_text.strip()}' is already recorded."
+    run(db, ADD_PROCESS, {"report_id": report_id, "props": _present(printed_text=printed_text, page=page)})
+    return f"Recorded the process '{printed_text.strip()}'. Now record its steps in order with record_process_step."
+
+
+def record_process_step(db, report_id, process_text: str, view_text: str, action_text: Optional[str] = None,
+                        branch_text: Optional[str] = None) -> str:
+    """Record the next step of a process: the view the user reaches. Call it for each step, in order.
+
+    Args:
+        process_text: The process, as you recorded it with record_process.
+        view_text: The view of this step, as you recorded it with record_view.
+        action_text: The action that leads to this view from the one before, as printed.
+        branch_text: The branch the step belongs to, as printed, when it is not on the default sequence.
+    """
+    process = _held(run(db, PROCESSES, {"report_id": report_id}), process_text or "")
+    if not process:
+        return f"Nothing written: no process '{process_text}' is recorded. Record it with record_process first."
+    view = _held(run(db, VIEWS, {"report_id": report_id}), view_text or "")
+    if not view:
+        return f"Nothing written: no view '{view_text}' is recorded. Record it with record_view first."
+    n = run(db, ADD_STEP, {"process_id": process["id"], "view_id": view["id"],
+                           "props": _present(action_text=action_text, branch_text=branch_text)})[0]["n"]
+    return f"Recorded step {n} of '{process['printed_text']}': {view['printed_text']}."
+
+
+def finish_reading(db, report_id) -> str:
+    """Say that the whole document has been read and recorded. Call it once, last.
+
+    From then on, anything not recorded counts as something the document does not print.
+    Do not call it if any part of the document could not be read.
+    """
+    said = ""
+    if not run(db, DIGITAL_PRODUCTS, {"report_id": report_id}):
+        # Every report has at least one digital product. With no version named, one stands for the product as a whole.
+        run(db, ADD_DIGITAL_PRODUCT, {"report_id": report_id, "props": {}})
+        said = " The document names no separate version of the product, so one digital product stands for the whole."
+    return _finish(db, report_id) + said
+
+
 FUNCTIONS = [
     record_title, record_edition, record_template_version, record_name_of_product_version, record_report_date,
     record_contact_information, record_notes, record_legal_disclaimer, record_product_description,
-    record_evaluation_methods, record_vendor_name, record_standard, record_criteria_heading,
-    record_reported_result, record_not_evaluated, record_unmatched_row, finish_reading,
+    record_vendor_name, record_digital_product,
+    record_evaluation_methods, record_test_configuration, record_evaluation_item,
+    record_sample_set, record_view, record_process, record_process_step,
+    record_standard, record_term_definition, record_reading_note,
+    record_criteria_heading, record_reported_result, record_not_evaluated, record_unmatched_row, finish_reading,
 ]

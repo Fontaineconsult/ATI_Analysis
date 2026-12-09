@@ -2,8 +2,8 @@
 // and the counts of what was recorded. 'unreported' is measured against the declared template, or the best fit when none is declared.
 MATCH (r:Report)
 OPTIONAL MATCH (r)-[:ISSUED_BY]->(v:Vendor)
-OPTIONAL MATCH (r)-[:DESCRIBES]->(p:Product)
-OPTIONAL MATCH (r)-[:DISCLOSES]->(t:TestProcess)
+OPTIONAL MATCH (r)-[:DESCRIBES]->(p:ProductName)
+OPTIONAL MATCH (r)-[:DISCLOSES]->(t:EvaluationMethods)
 OPTIONAL MATCH (r)-[:DECLARES_EDITION]->(declared:Edition)
 OPTIONAL MATCH (r)-[:MATCHES_EDITION]->(matched:Edition)
 WITH r, v, p, t, declared, matched, coalesce(declared, matched) AS measured
@@ -12,7 +12,13 @@ RETURN r.parse_status AS status, r.title AS title, r.edition_text AS edition, r.
        r.name_of_product_version AS name_of_product_version, r.report_date_text AS report_date_text,
        r.report_date AS report_date, r.contact_information AS contact_information, r.notes AS notes,
        r.labels_found AS labels_found, v.name AS vendor_name, p.description AS product_description,
-       t.disclosed_text AS evaluation_methods,
+       t.printed_text AS evaluation_methods,
+       COUNT { (t)-[:TESTED_IN]->(:TestConfiguration) } AS test_configurations,
+       COUNT { (t)-[:HAS_ITEM]->(:EvaluationItem) } AS evaluation_items,
+       COUNT { (p)-[:HAS_DIGITAL_PRODUCT]->(:DigitalProduct) } AS digital_products,
+       COUNT { (t)-[:EVALUATED]->(:SampleSet)-[:INCLUDES]->(:View) } AS views_sampled,
+       COUNT { (r)-[:HAS_READING_NOTE]->(:ReadingNote) } AS reading_notes,
+       COUNT { (r)-[:STATES_TERM]->(:ConformanceTerm) } AS terms_defined,
        COUNT { (r)-[:COVERS]->(:Standard) } AS standards_listed,
        COUNT { (r)-[:HAS_SECTION]->(:PrintedSection) } AS headings_found,
        COUNT { (r)-[:REPORTS]->(:ReportedResult)<-[:HAS_REPORTED_RESULT]-(:Criterion) } AS criteria_with_result,

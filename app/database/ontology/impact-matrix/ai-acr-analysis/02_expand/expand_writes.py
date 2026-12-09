@@ -1,0 +1,67 @@
+"""The write statements of stage 02. Each one is fixed Cypher that takes rows.
+
+Stage 02 writes connections between things stage 01 recorded. Everything it
+writes carries a 'basis': 'resolved' when the document points at something and
+the stage found what it points at, 'inferred' when the stage concluded it from
+the whole. What stage 01 wrote has no basis: it is what the document states.
+
+clear() removes everything the stage wrote, so a run can be repeated.
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "neo4j"))
+
+from acr_graph import run  # noqa: E402
+
+REPORT = "MATCH (r:Report) RETURN r.id AS id, r.parse_status AS status"
+CLEAR = [
+    "MATCH (:ReportedResult)-[k:NAMES_VIEW]->(:View) DELETE k",
+    "MATCH (:ReportedResult)-[k:REFERS_TO]->(:Criterion) DELETE k",
+    "MATCH (t:SectionStatement) DETACH DELETE t",
+    "MATCH (k:CarriedClaim) DETACH DELETE k",
+    "MATCH (:ReadingNote)-[k:EXTENDS_TO_CATEGORY]->(:ConformanceCategory) DELETE k",
+    "MATCH (:ReadingNote)-[k:EXTENDS_TO_CRITERION]->(:Criterion) DELETE k",
+]
+NAMES_VIEW = """
+    UNWIND $p.rows AS row MATCH (x:ReportedResult {id: row.result_id}), (v:View {id: row.view_id})
+    MERGE (x)-[k:NAMES_VIEW]->(v) SET k.quote = row.quote, k.basis = row.basis"""
+REFERS_TO = """
+    UNWIND $p.rows AS row MATCH (x:ReportedResult {id: row.result_id}), (c:Criterion {id: row.criterion_id})
+    MERGE (x)-[k:REFERS_TO]->(c) SET k.quote = row.quote, k.basis = row.basis"""
+STATEMENT = """
+    UNWIND $p.rows AS row MATCH (s:PrintedSection {id: row.section_id})
+    CREATE (s)-[:HAS_STATEMENT]->(t:SectionStatement {id: row.section_id + '|statement'}) SET t += row.props"""
+COVERS = """
+    UNWIND $p.rows AS row MATCH (t:SectionStatement {id: row.section_id + '|statement'}), (c:Criterion {id: row.criterion_id})
+    MERGE (t)-[:COVERS_CRITERION]->(c)"""
+EXTENDS_TO_CATEGORY = """
+    UNWIND $p.rows AS row MATCH (n:ReadingNote {id: row.note_id}), (k:ConformanceCategory {id: row.category_id})
+    MERGE (n)-[e:EXTENDS_TO_CATEGORY]->(k) SET e.quote = row.quote, e.basis = 'resolved'"""
+EXTENDS_TO_CRITERION = """
+    UNWIND $p.rows AS row MATCH (n:ReadingNote {id: row.note_id}), (c:Criterion {id: row.criterion_id})
+    MERGE (n)-[e:EXTENDS_TO_CRITERION]->(c) SET e.quote = row.quote, e.basis = 'resolved'"""
+CARRIED = """
+    UNWIND $p.rows AS row
+    MATCH (t:Criterion {id: row.target_id}), (x:ReportedResult {id: row.result_id}), (w:Criterion {id: row.through_id}),
+          (n:ReadingNote {id: row.note_id})
+    CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: 'resolved'})
+    CREATE (k)-[:CARRIES]->(x) CREATE (k)-[:THROUGH]->(w) CREATE (k)-[:LICENSED_BY]->(n)"""
+CHUNK = 100
+
+
+def report(db):
+    """The one report of the graph file, as {'id', 'status'}."""
+    return run(db, REPORT)[0]
+
+
+def clear(db):
+    for statement in CLEAR:
+        run(db, statement)
+
+
+def write(db, statement, rows):
+    """Run one statement over the rows, a chunk at a time. Returns the number of rows."""
+    for at in range(0, len(rows), CHUNK):
+        run(db, statement, {"rows": rows[at:at + CHUNK]})
+    return len(rows)
