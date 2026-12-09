@@ -1,23 +1,28 @@
-"""Build a stub VPAT graph from an ITI template.
+"""Build the one stub graph from the ITI VPAT templates.
 
-The stub holds the template skeleton (edition, standards, criteria tables,
-criteria, components, conformance terms) and one empty report with a slot for
-each standard and each table, with no values. It holds no results: those are
-added to a copy of the stub when an ACR is read.
+    python build_stub.py <templates folder> <out.rl>
 
-Usage: python build_stub.py <template.docx> <out.rl>
+The stub is the catalog: every standard, conformance category and criterion
+that any template asks for, held once. Each template is an Edition, and its
+INCLUDES edges say which categories and criteria it asks for and how it words
+them. The stub also holds one empty report, attached to nothing. A graph file
+for an ACR is a copy of the stub, and the report is assembled on it from what
+the document prints.
 
-Handles all four editions: WCAG, Revised Section 508, EN 301 549 and
-International. The edition is read from the template's own edition line.
+Reads every .docx in the folder: the four editions (WCAG, Revised Section 508,
+EN 301 549, International) at each template version.
 
 Each WCAG criterion takes its description from wcag-2.2-criteria.json, which
 read_wcag.py writes from the WCAG 2.2 Recommendation. Section 508 provisions
 and EN 301 549 clauses get no description, because their standards have not
 been read in.
 
-Not read yet: the 'Also applies to' lines of a WCAG row as edges to the 508
-provisions and EN clauses they name. The lines are kept in template_text.
+The 'Also applies to' lines of a WCAG row become ALSO_APPLIES_TO edges. A
+clause such a line names that no template prints as a row of its own, such as
+the EN 301 549 Clause 9 clauses, is added to the catalog so that a document
+that reports on it can be recorded.
 """
+import glob
 import json
 import os
 import re
@@ -33,13 +38,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TERMS = ["Supports", "Partially Supports", "Does Not Support", "Not Applicable", "Not Evaluated"]
 EDITIONS = {"WCAG Edition": "WCAG", "Revised Section 508 Edition": "508",
             "EN 301 549 Edition": "EU", "International Edition": "INT"}
+VERSIONS = ["2.4", "2.4Rev", "2.5", "2.5Rev"]   # oldest first. A later template's wording wins on a catalog node.
 COMPONENTS = {"Web": "web", "Electronic Docs": "electronic-docs", "Software": "software",
               "Closed": "closed", "Authoring Tool": "authoring-tool"}
 COMPONENT_LINE = re.compile(r"^(%s):\s*(.*)$" % "|".join(COMPONENTS))
 WCAG_ROW = re.compile(r"^(\d+\.\d+\.\d+)\s+(.*?)\s+\(Level (A{1,3})(?: ([^)]*))?\)$")
 NUMBERED_ROW = re.compile(r"^(\d+(?:\.\d+)*)\s+(.*)$")
 RANGE_ROW = re.compile(r"^\d+(?:\.\d+)* through \d+(?:\.\d+)*$")
-TABLE_HEADING = re.compile(r"^(Table|Chapter|Clause) (\d+):")
+HEADING = re.compile(r"^(Table|Chapter|Clause) (\d+):\s*(.*)$")
+EN_RELEASE = re.compile(r"EN 301 549.*?V(\d+\.\d+\.\d+) \((\d{4}-\d{2})\)")
+ALSO_LINE = re.compile(r"^(\d+(?:\.\d+)*(?:\s+and\s+\d+(?:\.\d+)*)*)\s*((?:\([^()]*\)?\s*)*)(?:[–-]\s*(.+))?$")
+NO = ("does not apply", "not required")
+PREFIX = {"WCAG": "wcag", "Revised Section 508": "508", "EN 301 549": "en"}
+KIND = {"WCAG": "level", "Revised Section 508": "chapter", "EN 301 549": "clause"}
+CHUNK = 400
 
 
 def slug(text):
@@ -48,6 +60,11 @@ def slug(text):
 
 def flat(text):
     return " ".join(text.split())
+
+
+def order(number):
+    """A number as a sort key: '11.5.2.3' after '11.5.2' and before '11.10'."""
+    return [int(part) for part in re.findall(r"\d+", number.split(" through ")[0])]
 
 
 def cells_of(row):
@@ -59,28 +76,31 @@ def cells_of(row):
     return [cell.text.strip() for cell in out]
 
 
-def standard_of(name):
-    """The Standard node for one row of the Applicable Standards/Guidelines table."""
-    match = re.match(r"^Web Content Accessibility Guidelines (\d\.\d)$", name)
+def standards_of(row_name):
+    """The Standard nodes one row of the Applicable Standards/Guidelines table names. An EN 301 549 row can name two releases."""
+    match = re.match(r"^Web Content Accessibility Guidelines (\d\.\d)$", row_name)
     if match:
-        return {"id": f"wcag-{match.group(1)}", "name": name, "family": "WCAG", "version": match.group(1), "has_levels": True}
-    if name.startswith("Revised Section 508"):
-        return {"id": "section-508", "name": name, "family": "Revised Section 508", "has_levels": False}
-    if name.startswith("EN 301 549"):
-        return {"id": "en-301-549", "name": name, "family": "EN 301 549", "has_levels": False}
-    raise SystemExit(f"Unknown standard in the template: {name!r}")
+        return [{"id": f"wcag-{match.group(1)}", "name": row_name, "family": "WCAG", "version": match.group(1), "has_levels": True}]
+    if row_name.startswith("Revised Section 508"):
+        return [{"id": "section-508", "name": row_name, "family": "Revised Section 508", "has_levels": False}]
+    if row_name.startswith("EN 301 549"):
+        found = [{"id": f"en-301-549-v{m.group(1)}", "name": f"EN 301 549 V{m.group(1)} ({m.group(2)})", "family": "EN 301 549",
+                  "version": f"V{m.group(1)} ({m.group(2)})", "has_levels": False} for m in EN_RELEASE.finditer(row_name)]
+        if found:
+            return found
+    raise SystemExit(f"Unknown standard in a template: {row_name!r}")
 
 
-def wcag_versions(tag, first_cell, listed):
+def wcag_versions(tag, first_cell):
     if "obsolete and removed" in first_cell:
-        held = ["2.0", "2.1"]
-    elif tag == "2.1 and 2.2":
-        held = ["2.1", "2.2"]
-    elif tag == "2.2 only":
-        held = ["2.2"]
-    else:
-        held = ["2.0", "2.1", "2.2"]
-    return [v for v in held if v in listed]
+        return ["2.0", "2.1"]
+    if tag == "2.1 and 2.2":
+        return ["2.1", "2.2"]
+    if tag == "2.2 only":
+        return ["2.2"]
+    if tag == "2.1 only":
+        return ["2.1"]
+    return ["2.0", "2.1", "2.2"]
 
 
 def row_kind(answer):
@@ -96,49 +116,66 @@ def row_kind(answer):
     return "response"
 
 
-def read_row(cells, family, title, position, wcag, listed_wcag):
+def read_row(cells, family, heading, position, wcag):
+    """One row of a template: the criterion it is for, and what this template prints in the row."""
     lines = [flat(line) for line in cells[0].split("\n") if line.strip()]
     answer_lines = [flat(line) for line in cells[1].split("\n") if line.strip()]
     remark_lines = [flat(line) for line in cells[2].split("\n") if line.strip()]
-    components = [COMPONENT_LINE.match(line).group(1) for line in answer_lines if COMPONENT_LINE.match(line)]
+    components = [COMPONENTS[COMPONENT_LINE.match(line).group(1)] for line in answer_lines if COMPONENT_LINE.match(line)]
     answer = "\n".join(line for line in answer_lines if not COMPONENT_LINE.match(line))
     remark = "\n".join(line for line in remark_lines if not COMPONENT_LINE.match(line))
-    row = {"template_text": "\n".join(lines), "position": position, "row_kind": row_kind(answer)}
+    printed = {"template_text": "\n".join(lines), "position": position, "row_kind": row_kind(answer)}
     if family == "WCAG":
         match = WCAG_ROW.match(lines[0])
         if not match:
-            raise SystemExit(f"Unreadable row in {title}: {cells[0]!r}")
+            raise SystemExit(f"Unreadable row in {heading}: {cells[0]!r}")
         number, name, level, tag = match.groups()
         if number not in wcag:
             raise SystemExit(f"{number} is not in wcag-2.2-criteria.json")
-        row.update(id=f"wcag:{number}", number=number, name=name, level=level,
-                   wcag_versions=wcag_versions(tag, cells[0], listed_wcag))
+        criterion = {"id": f"wcag:{number}", "number": number, "name": name, "level": level,
+                     "wcag_versions": wcag_versions(tag, cells[0])}
         # The description is the standard's text, not the template's.
         if wcag[number].get("description"):
-            row["description"] = wcag[number]["description"]
-        if lines[1:]:
-            row["template_note"] = "\n".join(lines[1:])
+            criterion["description"] = wcag[number]["description"]
     else:
-        prefix = "508" if family == "Revised Section 508" else "en"
         match = NUMBERED_ROW.match(lines[0])
         if RANGE_ROW.match(lines[0]) or not match:
             number, name = lines[0], lines[0]   # a row such as '10.1.1.1 through 10.4.1.3'
         else:
             number, name = match.groups()
-        row.update(id=f"{prefix}:{number}", number=number, name=name)
-        if lines[1:]:
-            row["template_note"] = "\n".join(lines[1:])
+        criterion = {"id": f"{PREFIX[family]}:{number}", "number": number, "name": name}
+    if lines[1:]:
+        printed["template_note"] = "\n".join(lines[1:])
     # What the template itself prints in the row is the template's, never a vendor's answer.
     if answer:
-        row["instruction" if row["row_kind"] != "response" else "template_answer"] = answer
+        printed["instruction" if printed["row_kind"] != "response" else "template_answer"] = answer
     if remark:
-        row["template_remark"] = remark
-    return row, components
+        printed["template_remark"] = remark
+    if components:
+        printed["components"] = components
+    return criterion, printed
 
 
-def read_template(path):
-    with open(os.path.join(HERE, "wcag-2.2-criteria.json"), encoding="utf-8") as f:
-        wcag = json.load(f)["criteria"]
+def also_applies(note):
+    """The 'Also applies to' lines of one WCAG row, as (family, number, contexts, applies, note)."""
+    family, out = None, []
+    for line in (note or "").split("\n"):
+        if line.startswith("EN 301 549"):
+            family = "EN 301 549"
+        elif line.startswith("Revised Section 508"):
+            family = "Revised Section 508"
+        elif family and ALSO_LINE.match(line):
+            numbers, contexts, after = ALSO_LINE.match(line).groups()
+            after = (after or "").strip() or None
+            applies = not (after and after.lower() in NO)
+            for number in re.findall(r"\d+(?:\.\d+)*", numbers):
+                out.append((family, number, [c.strip() for c in re.findall(r"\(([^()]+)\)?", contexts or "")],
+                            applies, after if applies else None))
+    return out
+
+
+def read_template(path, wcag):
+    """One template: its edition, terms, standards rows, and categories with their rows."""
     doc = Document(path)
     paras = [p.text.strip() for p in doc.paragraphs]
     start = next(i for i, p in enumerate(paras) if p.endswith("Accessibility Conformance Report") and "[" in p)
@@ -148,124 +185,183 @@ def read_template(path):
             if p.startswith(term + ":"):
                 definitions[term] = p[len(term) + 1:].strip()
 
-    standards, tables, section, heading, on = [], [], None, None, False
+    standards, categories, section, family, heading, on = [], [], None, None, None, False
     for element in doc.element.body.iterchildren():
         if element.tag.endswith("}p"):
             text = flat(Paragraph(element, doc).text)
             if text.endswith("Accessibility Conformance Report") and "[" in text:
                 on = True
             elif on and re.match(r"^WCAG 2\.\w Report$", text):
-                section, family = "WCAG Report", "WCAG"
+                section, family = text, "WCAG"
             elif on and text in ("Revised Section 508 Report", "EN 301 549 Report"):
                 section, family = text, text[:-len(" Report")]
-            elif on and section and TABLE_HEADING.match(text):
-                kind, n = TABLE_HEADING.match(text).groups()
-                level = re.search(r"Level (A+)$", text).group(1) if kind == "Table" else None
-                # The id goes by the report section. Older templates head the EN 301 549 tables 'Chapter', as the 508 ones are.
-                table_id = {"WCAG": f"wcag-{(level or '').lower()}", "Revised Section 508": f"508-ch{n}",
-                            "EN 301 549": f"en-clause-{n}"}[family]
-                heading = {"id": table_id, "title": text, "report_section": section, "position": len(tables) + 1,
-                           "family": family, "rows": [], "components": {}}
-                if level:
-                    heading["level"] = level
-                tables.append(heading)   # a heading with no table under it, such as Clause 9, is still a table of the template
+            elif on and section and HEADING.match(text):
+                word, n, title = HEADING.match(text).groups()
+                level = re.search(r"Level (A+)$", text).group(1) if word == "Table" else None
+                # The category goes by the report section. Older templates head the EN 301 549 clauses 'Chapter', as 508 does.
+                heading = {"id": {"WCAG": f"wcag-{(level or '').lower()}", "Revised Section 508": f"508-ch{n}",
+                                  "EN 301 549": f"en-clause-{n}"}[family],
+                           "family": family, "kind": KIND[family], "level": level, "number": int(n), "title": title,
+                           "heading": text, "report_section": section, "rows": []}
+                categories.append(heading)   # a heading with no rows under it, such as Clause 9, is still a category of the template
         elif element.tag.endswith("}tbl") and on:
             rows = Table(element, doc).rows
             first = cells_of(rows[0])
             if first[0].startswith("Standard/Guideline"):
-                standards = [standard_of(flat(cells_of(row)[0])) for row in rows[1:]]
+                standards = [flat(cells_of(row)[0]) for row in rows[1:]]
             elif first[0] == "Criteria" and heading is not None and not heading["rows"]:
-                listed = [s["version"] for s in standards if s["family"] == "WCAG"]
-                for position, row in enumerate(rows[1:], start=1):
-                    criterion, components = read_row(cells_of(row), heading["family"], heading["title"], position, wcag, listed)
-                    heading["rows"].append(criterion)
-                    if components:
-                        heading["components"][criterion["id"]] = components
+                heading["rows"] = [read_row(cells_of(row), heading["family"], heading["heading"], position, wcag)
+                                   for position, row in enumerate(rows[1:], start=1)]
 
     name = paras[start + 1]
-    return {
-        "edition": {"id": None, "code": EDITIONS[name], "name": name,
-                    "template_version": re.search(r"Version\s+([\w.]+)\)", paras[start + 2]).group(1)},
-        "terms": [{"id": slug(t), "name": t, "in_template": True, "definition": definitions[t],
-                   **({"allowed_levels": ["AAA"]} if t == "Not Evaluated" else {})} for t in TERMS if t in definitions],
-        "standards": standards,
-        "tables": tables,
-    }
+    version = re.search(r"Version\s+([\w.]+)\)", paras[start + 2]).group(1)
+    return {"edition": {"id": f"{EDITIONS[name]}-{version}", "code": EDITIONS[name], "name": name, "template_version": version},
+            "terms": definitions, "standards": standards, "categories": categories}
 
 
-def parents(rows):
-    """Each row's heading row: the row whose number is the longest leading part of its own."""
-    held = {row["number"]: row["id"] for row in rows}
+def category_name(category):
+    if category["family"] == "WCAG":
+        return f"Level {category['level']}"
+    word = "Chapter" if category["family"] == "Revised Section 508" else "Clause"
+    return f"{word} {category['number']}: {category['title']}"
+
+
+def catalog(folder):
+    """Every template in the folder, merged: each standard, category and criterion once, and what each edition prints."""
+    with open(os.path.join(HERE, "wcag-2.2-criteria.json"), encoding="utf-8") as f:
+        wcag = json.load(f)["criteria"]
+    templates = [read_template(path, wcag) for path in sorted(glob.glob(os.path.join(folder, "*.docx")))]
+    templates.sort(key=lambda t: (VERSIONS.index(t["edition"]["template_version"]), list(EDITIONS.values()).index(t["edition"]["code"])))
+    ids = [t["edition"]["id"] for t in templates]
+    if len(set(ids)) != len(ids):
+        raise SystemExit(f"Two templates are the same edition and version: {sorted(i for i in ids if ids.count(i) > 1)}")
+
+    c = {"editions": [], "standards": {}, "lists": [], "categories": {}, "in_category": [], "criteria": {}, "home": {},
+         "in_criterion": [], "also": {}, "terms": {}}
+    for t in templates:                      # oldest first, so a later template's wording replaces an earlier one's on a node
+        edition = t["edition"]["id"]
+        c["editions"].append(t["edition"])
+        c["terms"].update(t["terms"])
+        for row_name in t["standards"]:
+            for standard in standards_of(row_name):
+                c["standards"][standard["id"]] = standard
+                c["lists"].append({"edition": edition, "standard": standard["id"], "row_name": row_name})
+        for position, category in enumerate(t["categories"], start=1):
+            held = c["categories"].setdefault(category["id"], {"id": category["id"], "kind": category["kind"], "family": category["family"]})
+            held["name"] = category_name(category)
+            if category["level"]:
+                held["level"] = category["level"]
+            c["in_category"].append({"edition": edition, "category": category["id"],
+                                     "props": {"heading": category["heading"], "report_section": category["report_section"], "position": position}})
+            for criterion, printed in category["rows"]:
+                before = c["criteria"].get(criterion["id"])
+                if before and before["name"] != criterion["name"]:
+                    raise SystemExit(f"{criterion['id']} has two names: {before['name']!r} and {criterion['name']!r}")
+                if c["home"].setdefault(criterion["id"], category["id"]) != category["id"]:
+                    raise SystemExit(f"{criterion['id']} is in two categories")
+                if before and "wcag_versions" in before:
+                    criterion["wcag_versions"] = sorted(set(before["wcag_versions"]) | set(criterion["wcag_versions"]))
+                c["criteria"][criterion["id"]] = criterion
+                c["in_criterion"].append({"edition": edition, "criterion": criterion["id"], "props": printed})
+                if category["family"] == "WCAG":
+                    for family, number, contexts, applies, note in also_applies(printed.get("template_note")):
+                        key = (criterion["id"], f"{PREFIX[family]}:{number}", tuple(contexts), applies, note)
+                        c["also"].setdefault(key, []).append(edition)
+
+    # A clause an 'Also applies to' line names that no template prints as a row goes in the catalog under its own category.
+    c["added"] = []
+    for (source, target, _, _, _) in c["also"]:
+        if target not in c["criteria"]:
+            family, number = ("Revised Section 508", target[4:]) if target.startswith("508:") else ("EN 301 549", target[3:])
+            first = int(number.split(".")[0])
+            home = f"508-ch{first // 100}" if family == "Revised Section 508" else f"en-clause-{first}"
+            if home not in c["categories"]:
+                raise SystemExit(f"No category for {target}, named by {source}")
+            # An EN 301 549 clause of this kind restates the WCAG criterion, so it takes its name. A Section 508
+            # provision named this way covers many criteria, and the templates print no name for it.
+            name = c["criteria"][source]["name"] if family == "EN 301 549" else number
+            c["criteria"][target] = {"id": target, "number": number, "name": name}
+            c["home"][target] = home
+            c["added"].append(target)
+
+    for category_id in c["categories"]:
+        rows = sorted((cid for cid, home in c["home"].items() if home == category_id), key=lambda cid: order(c["criteria"][cid]["number"]))
+        for position, cid in enumerate(rows, start=1):
+            c["criteria"][cid]["position"] = position
+    families = list(PREFIX)
+    ordered = sorted(c["categories"].values(), key=lambda k: (families.index(k["family"]), order(k["id"]), k["id"]))
+    for position, category in enumerate(ordered, start=1):
+        category["position"] = position
+    return c
+
+
+def parents(criteria):
+    """Each criterion's heading: the criterion of the same standard whose number is the longest leading part of its own."""
+    held = {(cid.split(":")[0], row["number"]): cid for cid, row in criteria.items()}
     out = []
-    for row in rows:
+    for cid, row in criteria.items():
         parts = row["number"].split(".")
         for size in range(len(parts) - 1, 0, -1):
-            parent = ".".join(parts[:size])
-            if parent in held and held[parent] != row["id"]:
-                out.append({"child": row["id"], "parent": held[parent]})
+            parent = held.get((cid.split(":")[0], ".".join(parts[:size])))
+            if parent and parent != cid:
+                out.append({"child": cid, "parent": parent})
                 break
     return out
 
 
-def build(template, db):
-    t = read_template(template)
-    t["edition"]["id"] = f"{t['edition']['code']}-{t['edition']['template_version']}"
-    ids = [row["id"] for table in t["tables"] for row in table["rows"]]
-    repeated = sorted({i for i in ids if ids.count(i) > 1})
-    if repeated:
-        raise SystemExit(f"Rows that share an id: {repeated}")
+def build(folder, db):
+    c = catalog(folder)
     with open(os.path.join(HERE, "schema.json"), encoding="utf-8") as f:
         constraints = acr_graph.set_schema(db, f.read())
-
     run = acr_graph.run
-    run(db, "CREATE (e:Edition) SET e = $p", t["edition"])
-    run(db, "UNWIND $p.rows AS row CREATE (s:Standard) SET s = row", {"rows": t["standards"]})
-    run(db, "UNWIND $p.rows AS row CREATE (c:ConformanceTerm) SET c = row", {"rows": t["terms"]})
-    run(db, "MATCH (e:Edition), (s:Standard) CREATE (e)-[:LISTS_STANDARD]->(s)")
-    used = sorted({c for table in t["tables"] for cs in table["components"].values() for c in cs}, key=list(COMPONENTS).index)
-    if used:
-        run(db, "UNWIND $p.rows AS row CREATE (c:Component) SET c = row", {"rows": [{"id": COMPONENTS[c], "name": c} for c in used]})
-    for table in t["tables"]:
-        rows, components, family = table.pop("rows"), table.pop("components"), table.pop("family")
-        run(db, """
-            MATCH (e:Edition) CREATE (e)-[:INCLUDES_TABLE]->(t:CriteriaTable) SET t = $p.table
-            WITH t MATCH (s:Standard {family: $p.family}) CREATE (t)-[:REPORTS_ON]->(s)""", {"table": table, "family": family})
-        if rows:
-            run(db, """
-                MATCH (t:CriteriaTable {id: $p.table_id}) UNWIND $p.rows AS row
-                CREATE (t)-[:HAS_CRITERION]->(c:Criterion) SET c = row""", {"table_id": table["id"], "rows": rows})
-        links = parents(rows)
-        if links:
-            run(db, """
-                UNWIND $p.rows AS row MATCH (c:Criterion {id: row.child}), (h:Criterion {id: row.parent})
-                CREATE (c)-[:CHILD_OF]->(h)""", {"rows": links})
-        split = [{"criterion": cid, "component": COMPONENTS[c]} for cid, cs in components.items() for c in cs]
-        if split:
-            run(db, """
-                UNWIND $p.rows AS row MATCH (c:Criterion {id: row.criterion}), (k:Component {id: row.component})
-                CREATE (c)-[:ANSWERED_PER {editions: [$p.edition]}]->(k)""", {"rows": split, "edition": t["edition"]["code"]})
 
-    # The empty report: one slot per standard and table, and no values.
+    def each(statement, rows, **more):
+        for at in range(0, len(rows), CHUNK):
+            run(db, statement, {"rows": rows[at:at + CHUNK], **more})
+
+    each("UNWIND $p.rows AS row CREATE (e:Edition) SET e = row", c["editions"])
+    each("UNWIND $p.rows AS row CREATE (s:Standard) SET s = row", list(c["standards"].values()))
+    each("UNWIND $p.rows AS row CREATE (t:ConformanceTerm) SET t = row",
+         [{"id": slug(t), "name": t, "in_template": True, "definition": c["terms"][t],
+           **({"allowed_levels": ["AAA"]} if t == "Not Evaluated" else {})} for t in TERMS if t in c["terms"]])
+    each("UNWIND $p.rows AS row CREATE (k:Component) SET k = row", [{"id": i, "name": n} for n, i in COMPONENTS.items()])
+    each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (s:Standard {id: row.standard})
+            CREATE (e)-[:LISTS_STANDARD {row_name: row.row_name}]->(s)""", c["lists"])
+    each("UNWIND $p.rows AS row CREATE (k:ConformanceCategory) SET k = row", list(c["categories"].values()))
+    run(db, "MATCH (k:ConformanceCategory), (s:Standard) WHERE s.family = k.family CREATE (k)-[:CATEGORY_OF]->(s)")
+    each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (k:ConformanceCategory {id: row.category})
+            CREATE (e)-[i:INCLUDES_CATEGORY]->(k) SET i = row.props""", c["in_category"])
+    each("""UNWIND $p.rows AS row MATCH (k:ConformanceCategory {id: row.home})
+            CREATE (k)-[:HAS_CRITERION]->(c:Criterion) SET c = row.props""",
+         [{"home": c["home"][cid], "props": props} for cid, props in c["criteria"].items()])
+    each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (c:Criterion {id: row.criterion})
+            CREATE (e)-[i:INCLUDES_CRITERION]->(c) SET i = row.props""", c["in_criterion"])
+    each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.child}), (h:Criterion {id: row.parent})
+            CREATE (c)-[:CHILD_OF]->(h)""", parents(c["criteria"]))
+    each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.source}), (t:Criterion {id: row.target})
+            CREATE (c)-[a:ALSO_APPLIES_TO]->(t) SET a = row.props""",
+         [{"source": source, "target": target,
+           "props": {"contexts": list(contexts), "applies": applies, "editions": editions, **({"note": note} if note else {})}}
+          for (source, target, contexts, applies, note), editions in c["also"].items()])
+
+    # The empty report. It is attached to nothing in the catalog: every criterion starts unclaimed.
     run(db, """
-        MATCH (e:Edition)
-        CREATE (r:Report {id: 'stub', parse_status: 'stub'})-[:EXPECTS_EDITION]->(e)
+        CREATE (r:Report {id: 'stub', parse_status: 'stub'})
         CREATE (r)-[:ISSUED_BY]->(v:Vendor {id: 'stub:vendor'})
         CREATE (r)-[:DESCRIBES]->(d:Product {id: 'stub:product'})
         CREATE (v)-[:PRODUCES]->(d)""")
-    run(db, "MATCH (r:Report {id: 'stub'}), (s:Standard) CREATE (r)-[:COVERS]->(s)")
-    run(db, "MATCH (r:Report {id: 'stub'}), (t:CriteriaTable) CREATE (r)-[:HAS_TABLE]->(t)")
-    # No ReportedResult nodes. A result is created only when a row is found in a document,
-    # so a criterion with no result is a criterion the document reports nothing for.
     run(db, ".checkpoint")
     counts = run(db, "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY label")
-    return constraints, counts
+    edges = run(db, "MATCH ()-[r]->() RETURN type(r) AS type, count(*) AS n ORDER BY type")
+    return constraints, counts, edges, c
 
 
 if __name__ == "__main__":
-    template, db = sys.argv[1], sys.argv[2]
+    folder, db = sys.argv[1], sys.argv[2]
     if os.path.exists(db):
         raise SystemExit(f"{db} exists. Remove it first.")
-    constraints, counts = build(template, db)
-    print(f"{db}: {constraints} constraints")
-    for row in counts:
-        print(f"  {row['label']}: {row['n']}")
+    constraints, counts, edges, c = build(folder, db)
+    print(f"{db}: {constraints} constraints, {len(c['editions'])} templates")
+    for row in counts + edges:
+        print(f"  {row.get('label') or row.get('type')}: {row['n']}")
+    print(f"  criteria no template prints as a row: {len(c['added'])}")

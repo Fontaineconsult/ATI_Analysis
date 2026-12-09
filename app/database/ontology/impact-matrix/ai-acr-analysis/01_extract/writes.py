@@ -4,16 +4,23 @@ Every function takes the graph file and the report id first, then the values
 the document prints. The model is given the functions without those first two
 arguments, so it can only write to the report it is reading.
 
-One call writes one thing: one front page field, one standards row, one table
+One call writes one thing: one front page field, one standards row, one
 heading, one reported result. A function returns a sentence saying what it
 wrote, or why it wrote nothing. The model reads that sentence.
 
 A function never takes Cypher, a label or a property name from the model. The
 statements are the constants in this file.
+
+The graph holds a catalog of every criterion any VPAT template asks for. A row
+is looked up in the whole catalog, never only in the template the document
+names, so a criterion from another standard is recorded against the real
+criterion. finish_reading then marks each claim with its standing against the
+template the document names.
 """
+import re
 import sys
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "neo4j"))
 
@@ -22,8 +29,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from acr_graph import run  # noqa: E402
 import decisions  # noqa: E402
 
+STAGE = "01_extract"
 NOT_EVALUATED = "not evaluated"
-EDITION_NAMES = ["WCAG Edition", "Revised Section 508 Edition", "EN 301 549 Edition", "International Edition"]
+UNSET = "no_template_declared"   # a claim's standing until finish_reading measures it
 REPORT = "MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'}) "
 
 # ---- statements -----------------------------------------------------------
@@ -40,32 +48,76 @@ SET_TEST_PROCESS = REPORT + """
     MERGE (t:TestProcess {id: $p.report_id + ':test-process'})
     MERGE (r)-[:DISCLOSES]->(t)
     SET t += $p.props RETURN count(t) AS n"""
-SET_STANDARD = REPORT + "MATCH (r)-[c:COVERS]->(s:Standard {name: $p.name}) SET c += $p.props RETURN count(c) AS n"
-SET_TABLE = REPORT + "MATCH (r)-[h:HAS_TABLE]->(t:CriteriaTable {title: $p.heading}) SET h += $p.props RETURN count(h) AS n"
-FIND_CRITERION = REPORT + """
-    MATCH (r)-[:HAS_TABLE]->(:CriteriaTable)-[:HAS_CRITERION]->(c:Criterion {number: $p.number})
-    OPTIONAL MATCH (r)-[:REPORTS]->(x:ReportedResult)<-[:HAS_REPORTED_RESULT]-(c)
+
+# The catalog
+STANDARDS = """
+    MATCH (s:Standard) OPTIONAL MATCH (:Edition)-[l:LISTS_STANDARD]->(s)
+    RETURN s.id AS id, s.name AS name, s.family AS family, s.version AS version, collect(DISTINCT l.row_name) AS row_names
+    ORDER BY id"""
+CATEGORIES = """
+    MATCH (k:ConformanceCategory) OPTIONAL MATCH (:Edition)-[i:INCLUDES_CATEGORY]->(k)
+    RETURN k.id AS id, k.name AS name, k.family AS family, k.level AS level, k.position AS position,
+           collect(DISTINCT i.heading) AS headings
+    ORDER BY position"""
+EDITIONS = "MATCH (e:Edition) RETURN e.id AS id, e.code AS code, e.name AS name, e.template_version AS version ORDER BY id"
+TEMPLATE_TERMS = "MATCH (t:ConformanceTerm {in_template: true}) RETURN t.name AS name"
+TEMPLATE_TEXTS = """
+    MATCH (e:Edition)-[i:INCLUDES_CRITERION]->(:Criterion {id: $p.criterion_id})
+    RETURN e.id AS edition, e.template_version AS version, i.template_text AS text"""
+FIND_CRITERIA = REPORT + """
+    MATCH (k:ConformanceCategory)-[:HAS_CRITERION]->(c:Criterion {number: $p.number})
+    OPTIONAL MATCH (c)-[:HAS_REPORTED_RESULT]->(x:ReportedResult)<-[:REPORTS]-(r)
     OPTIONAL MATCH (r)-[d:DECLARES_NOT_EVALUATED]->(c)
-    RETURN c.id AS criterion_id, c.template_text AS template_text, x.id AS result_id, d IS NOT NULL AS declared,
-           coalesce(x.page, d.page) AS recorded_page"""
+    RETURN c.id AS criterion_id, c.name AS name, k.id AS category_id, k.name AS category, k.family AS family,
+           x.id AS result_id, d IS NOT NULL AS declared, coalesce(x.page, d.page) AS recorded_page"""
+
+# Standards rows and headings
+ADD_COVERS = REPORT + """
+    MATCH (s:Standard {id: $p.standard_id})
+    MERGE (r)-[c:COVERS]->(s) ON CREATE SET c.standing = $p.standing
+    SET c += $p.props RETURN count(c) AS n"""
+REPORT_LINES = REPORT + """
+    RETURN r.edition_text AS edition, r.template_version_text AS version, COUNT { (r)-[:HAS_SECTION]->() } AS sections"""
+FIND_SECTION = REPORT + """
+    MATCH (r)-[:HAS_SECTION]->(s:PrintedSection {heading_text: $p.heading})
+    OPTIONAL MATCH (s)-[:PRESENTS]->(k:ConformanceCategory)
+    RETURN s.id AS id, s.position AS position, collect(k.id) AS categories ORDER BY position DESC"""
+ADD_SECTION = REPORT + "CREATE (r)-[:HAS_SECTION]->(s:PrintedSection {id: $p.id}) SET s += $p.props RETURN count(s) AS n"
+ADD_PRESENTS = """
+    MATCH (s:PrintedSection {id: $p.id}), (k:ConformanceCategory) WHERE k.id IN $p.categories
+    MERGE (s)-[:PRESENTS]->(k) RETURN count(k) AS n"""
+
+# Claims
 ADD_RESULT = REPORT + """
     MATCH (c:Criterion {id: $p.criterion_id})
-    MERGE (x:ReportedResult {id: $p.result_id})
-    MERGE (r)-[:REPORTS]->(x)
-    MERGE (c)-[:HAS_REPORTED_RESULT]->(x)
-    SET x += $p.props RETURN count(x) AS n"""
-COUNT_UNMATCHED = REPORT + "MATCH (r)-[:REPORTS]->(x:ReportedResult) WHERE x.id STARTS WITH $p.prefix RETURN count(x) AS n"
-ADD_UNMATCHED_RESULT = REPORT + "CREATE (r)-[:REPORTS]->(x:ReportedResult {id: $p.result_id}) SET x += $p.props RETURN count(x) AS n"
+    CREATE (r)-[:REPORTS]->(x:ReportedResult {id: $p.result_id})
+    SET x += $p.props
+    CREATE (c)-[k:HAS_REPORTED_RESULT {standing: $p.standing}]->(x)
+    SET k += $p.claim
+    WITH x
+    OPTIONAL MATCH (s:PrintedSection {id: $p.section_id})
+    FOREACH (_ IN CASE WHEN s IS NULL THEN [] ELSE [1] END | CREATE (x)-[:PRINTED_UNDER]->(s))
+    RETURN count(x) AS n"""
 ADD_NOT_EVALUATED = REPORT + """
     MATCH (c:Criterion {id: $p.criterion_id})
-    MERGE (r)-[d:DECLARES_NOT_EVALUATED]->(c)
+    CREATE (r)-[d:DECLARES_NOT_EVALUATED {standing: $p.standing, printed_text: $p.printed_text}]->(c)
     SET d += $p.props RETURN count(d) AS n"""
+COUNT_UNMATCHED = REPORT + "MATCH (r)-[:REPORTS]->(x:ReportedResult) WHERE x.id STARTS WITH $p.prefix RETURN count(x) AS n"
+ADD_UNMATCHED_RESULT = REPORT + """
+    CREATE (r)-[:REPORTS]->(x:ReportedResult {id: $p.result_id})
+    SET x += $p.props
+    WITH x
+    OPTIONAL MATCH (s:PrintedSection {id: $p.section_id})
+    FOREACH (_ IN CASE WHEN s IS NULL THEN [] ELSE [1] END | CREATE (x)-[:PRINTED_UNDER]->(s))
+    RETURN count(x) AS n"""
 FIND_TERM = "MATCH (t:ConformanceTerm) WHERE toLower(t.name) = toLower($p.text) RETURN t.name AS name, t.in_template AS in_template"
 ADD_TERM = "CREATE (t:ConformanceTerm {id: 'other:' + toLower($p.text), name: $p.text, in_template: false}) RETURN count(t) AS n"
 ADD_CLAIM = """
     MATCH (x:ReportedResult {id: $p.result_id})
     MATCH (t:ConformanceTerm) WHERE toLower(t.name) = toLower($p.text)
     MERGE (x)-[k:CLAIMS_CONFORMANCE]->(t) SET k.printed_text = $p.text RETURN count(k) AS n"""
+
+# Deviations
 ADD_DEVIATION = REPORT + """
     MERGE (d:Deviation {id: $p.id})
     MERGE (r)-[:HAS_DEVIATION]->(d)
@@ -77,15 +129,49 @@ ADD_DEVIATION = REPORT + """
     OPTIONAL MATCH (x:ReportedResult {id: $p.result_id})
     FOREACH (_ IN CASE WHEN x IS NULL THEN [] ELSE [1] END | MERGE (d)-[:ABOUT_RESULT]->(x))
     RETURN count(d) AS n"""
+ADD_CANDIDATES = """
+    MATCH (d:Deviation {id: $p.id}), (c:Criterion) WHERE c.id IN $p.criteria
+    MERGE (d)-[:CANDIDATE_CRITERION]->(c) RETURN count(c) AS n"""
 COUNT_UP_DEVIATION = "MATCH (d:Deviation {id: $p.id}) SET d.count = coalesce(d.count, 0) + 1 RETURN d.count AS n"
-FIND_EDITION = REPORT + """
-    MATCH (r)-[:EXPECTS_EDITION]->(e:Edition)
-    RETURN r.edition_text AS edition, r.template_version_text AS version, e.name AS e_edition,
-           e.template_version AS e_version, e.code AS e_code"""
-LINK_EDITION = REPORT + "MATCH (r)-[:EXPECTS_EDITION]->(e:Edition) MERGE (r)-[:USES_EDITION]->(e) RETURN count(e) AS n"
-TEMPLATE_TERMS = "MATCH (t:ConformanceTerm {in_template: true}) RETURN t.name AS name"
-TEMPLATE_STANDARDS = REPORT + "MATCH (r)-[:COVERS]->(s:Standard) RETURN s.name AS name ORDER BY s.id"
-TEMPLATE_TABLES = REPORT + "MATCH (r)-[:HAS_TABLE]->(t:CriteriaTable) RETURN t.title AS name ORDER BY t.position"
+
+# The end
+LINK_DECLARED = REPORT + "MATCH (e:Edition {id: $p.edition_id}) MERGE (r)-[:DECLARES_EDITION]->(e) RETURN count(e) AS n"
+LINK_MATCHED = REPORT + "MATCH (e:Edition {id: $p.edition_id}) MERGE (r)-[:MATCHES_EDITION]->(e) RETURN count(e) AS n"
+CLAIMED = REPORT + """
+    RETURN COUNT { (c:Criterion) WHERE EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }
+                                    OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) } } AS n"""
+FIT = REPORT + """
+    MATCH (e:Edition)
+    RETURN e.id AS id, e.code AS code, e.template_version AS version,
+           COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(:Criterion) } AS asked,
+           COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
+                   WHERE EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }
+                      OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) } } AS answered"""
+STANDING_OF_RESULTS = REPORT + """
+    MATCH (r)-[:DECLARES_EDITION]->(e:Edition)
+    MATCH (r)-[:REPORTS]->(:ReportedResult)<-[k:HAS_REPORTED_RESULT]-(c:Criterion)
+    SET k.standing = CASE WHEN EXISTS { (e)-[:INCLUDES_CRITERION]->(c) } THEN 'in_declared_template' ELSE 'outside_declared_template' END
+    RETURN count(k) AS n"""
+STANDING_OF_NOT_EVALUATED = REPORT + """
+    MATCH (r)-[:DECLARES_EDITION]->(e:Edition)
+    MATCH (r)-[k:DECLARES_NOT_EVALUATED]->(c:Criterion)
+    SET k.standing = CASE WHEN EXISTS { (e)-[:INCLUDES_CRITERION]->(c) } THEN 'in_declared_template' ELSE 'outside_declared_template' END
+    RETURN count(k) AS n"""
+STANDING_OF_STANDARDS = REPORT + """
+    MATCH (r)-[:DECLARES_EDITION]->(e:Edition)
+    MATCH (r)-[k:COVERS]->(s:Standard)
+    SET k.standing = CASE WHEN EXISTS { (e)-[:LISTS_STANDARD]->(s) } THEN 'in_declared_template' ELSE 'outside_declared_template' END
+    RETURN count(k) AS n"""
+STANDINGS = REPORT + """
+    OPTIONAL MATCH (r)-[:REPORTS]->(:ReportedResult)<-[k:HAS_REPORTED_RESULT]-(:Criterion)
+    WITH r, collect(k.standing) AS results
+    OPTIONAL MATCH (r)-[d:DECLARES_NOT_EVALUATED]->(:Criterion)
+    WITH results, collect(d.standing) AS declared
+    RETURN results + declared AS standings"""
+UNREPORTED = REPORT + """
+    MATCH (e:Edition {id: $p.edition_id})-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
+    WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) }
+    RETURN count(c) AS n"""
 FINISH = REPORT + "SET r.parse_status = 'parsed' RETURN count(r) AS n"
 
 
@@ -106,9 +192,8 @@ def _flat(text):
     return " ".join((text or "").split())
 
 
-def _names(db, statement, report_id=None):
-    """What the skeleton holds, as a quoted list for a reply."""
-    return ", ".join(f"'{row['name']}'" for row in run(db, statement, {"report_id": report_id}))
+def _quoted(names):
+    return ", ".join(f"'{name}'" for name in names)
 
 
 def _already(number, found):
@@ -144,7 +229,8 @@ def _claim(db, report_id, result_id, conformance_text, page):
     run(db, ADD_CLAIM, {"result_id": result_id, "text": text})
     if not term or not term[0]["in_template"]:
         _deviation(db, report_id, "term_outside_template", result_id, result_id=result_id, page=page, printed_text=text)
-        return (f" The conformance cell prints '{text}'. The template's levels are {_names(db, TEMPLATE_TERMS)}. "
+        levels = _quoted(row["name"] for row in run(db, TEMPLATE_TERMS))
+        return (f" The conformance cell prints '{text}'. The template's levels are {levels}. "
                 "The printed text is kept as it is and noted as a deviation (term_outside_template).")
     if term[0]["name"] != text:
         run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "term_wording", text, printed_text=text, expected_text=term[0]["name"])})
@@ -153,13 +239,157 @@ def _claim(db, report_id, result_id, conformance_text, page):
     return ""
 
 
+def _declared(db, report_id):
+    """The template the document names so far: (edition row or None, the lines it prints).
+
+    The edition line names an edition when it holds exactly one edition's name.
+    The version is the same when the two differ only in spacing or capitals.
+    """
+    lines = run(db, REPORT_LINES, {"report_id": report_id})[0]
+    editions = run(db, EDITIONS)
+    names = {e["name"] for e in editions if _key(e["name"]) in _key(lines["edition"])}
+    found = [e for e in editions if len(names) == 1 and e["name"] in names and _key(e["version"]) == _key(lines["version"])]
+    return (found[0] if found else None), lines
+
+
 def _cell_check(db, report_id, found, criterion_text, page, result_id=None):
-    if _flat(criterion_text) and found["template_text"] and _flat(criterion_text) != _flat(found["template_text"]):
-        _deviation(db, report_id, "criterion_cell_differs", found["criterion_id"], criterion_id=found["criterion_id"],
-                   result_id=result_id, page=page, printed_text=criterion_text.strip(), expected_text=found["template_text"])
-        return (f" The criteria cell prints '{_flat(criterion_text)}'. The template prints '{_flat(found['template_text'])}'. "
-                "The difference is noted as a deviation (criterion_cell_differs).")
+    """Compare the printed Criteria cell with the template's. The template is the one the document names, where it asks for the criterion."""
+    printed = _flat(criterion_text)
+    texts = run(db, TEMPLATE_TEXTS, {"criterion_id": found["criterion_id"]})
+    if not printed or not texts:
+        return ""
+    declared, _ = _declared(db, report_id)
+    own = [t for t in texts if declared and t["edition"] == declared["id"]]
+    if own:
+        expected, whose = own[0]["text"], f"The {declared['id']} template"
+    elif any(_flat(t["text"]) == printed for t in texts):
+        return ""
+    else:
+        newest = sorted(texts, key=lambda t: (t["version"], t["edition"]))[-1]
+        expected, whose = newest["text"], f"No template prints the cell that way. The {newest['edition']} template"
+    if printed == _flat(expected):
+        return ""
+    _deviation(db, report_id, "criterion_cell_differs", found["criterion_id"], criterion_id=found["criterion_id"],
+               result_id=result_id, page=page, printed_text=criterion_text.strip(), expected_text=expected)
+    return (f" The criteria cell prints '{printed}'. {whose} prints '{_flat(expected)}'. "
+            "The difference is noted as a deviation (criterion_cell_differs).")
+
+
+def _standards_named(db, name):
+    """The catalog standards a printed standards row names, and whether it names them in a template's own words."""
+    held = run(db, STANDARDS)
+    key = _key(name)
+    exact = [s for s in held if _key(s["name"]) == key or key in {_key(n) for n in s["row_names"]}]
+    if exact:
+        return exact, True
+    text = name.lower()
+    if "301 549" in text:
+        releases = re.findall(r"\d+\.\d+\.\d+", text)
+        return [s for s in held if s["family"] == "EN 301 549" and any(release in s["version"] for release in releases)], False
+    if "wcag" in text or "web content accessibility guidelines" in text:
+        versions = re.findall(r"\b\d\.\d\b", text)
+        return [s for s in held if s["family"] == "WCAG" and s["version"] in versions], False
+    if "508" in text:
+        return [s for s in held if s["family"] == "Revised Section 508"], False
+    return [], False
+
+
+HEADING_NUMBER = re.compile(r"^\s*(?:table|chapter|clause|section)\s+(\d+)\s*[:.\-–]?\s*(.*)$", re.IGNORECASE)
+
+
+def _numbered(heading):
+    """A heading as (number, title key): 'Chapter 5: Software' gives ('5', 'software'). The number is None when it prints none."""
+    match = HEADING_NUMBER.match(heading or "")
+    return (match.group(1), _key(match.group(2))) if match else (None, _key(heading))
+
+
+def _categories_named(db, heading):
+    """The ids of the catalog categories a printed heading names. Empty when it names none."""
+    held = run(db, CATEGORIES)
+    key = _key(heading)
+    exact = [k["id"] for k in held if key == _key(k["name"]) or key in {_key(h) for h in k["headings"]}]
+    if exact:
+        return exact
+    number, title = _numbered(heading)
+    if number and title:
+        # The same number, and a title that is the template's or the start of it: 'Clause 9: Web' for 'Clause 9: Web (see WCAG 2.x section)'.
+        same = [k["id"] for k in held if k["family"] != "WCAG" and any(
+            n == number and (t == title or t.startswith(title) or title.startswith(t))
+            for n, t in {_numbered(h) for h in k["headings"] + [k["name"]]} if t)]
+        if same:
+            return same
+    if title and not number:
+        same = [k["id"] for k in held if k["family"] != "WCAG" and title in {_numbered(h)[1] for h in k["headings"] + [k["name"]]}]
+        if len(same) == 1:
+            return same
+    # A WCAG heading names its levels after the word 'Level', as in 'Success Criteria, Level A and AA'.
+    after = re.split(r"\blevels?\b", heading or "", maxsplit=1, flags=re.IGNORECASE)
+    if len(after) == 2:
+        levels = set(re.findall(r"\b(AAA|AA|A)\b", after[1]))
+        return [k["id"] for k in held if k["level"] in levels]
+    return []
+
+
+def _section(db, report_id, heading_text):
+    """The recorded heading a row is printed under, as {'id', 'categories'}, or None."""
+    heading = (heading_text or "").strip()
+    found = run(db, FIND_SECTION, {"report_id": report_id, "heading": heading}) if heading else []
+    return found[0] if found else None
+
+
+def _settle(db, report_id, number, section, criterion_text):
+    """The criterion a printed number names: (the criterion, every criterion with that number).
+
+    A number alone does not settle it when two standards use it. Then the
+    heading the row is printed under decides, and after that the criterion's
+    name in the printed cell. The criterion is None when neither decides.
+    """
+    held = run(db, FIND_CRITERIA, {"report_id": report_id, "number": (number or "").strip().rstrip(".")})
+    if len(held) <= 1:
+        return (held[0] if held else None), held
+    under = [c for c in held if section and c["category_id"] in section["categories"]]
+    if len(under) == 1:
+        return under[0], held
+    named = [c for c in held if _key(c["name"]) in _key(criterion_text)]
+    return (named[0] if len(named) == 1 else None), held
+
+
+def _placement(section, found):
+    """Whether the row sits under a heading for the criterion's own category, as (the property, a note for the reply)."""
+    if not section or not section["categories"]:
+        return {}, ""
+    if found["category_id"] in section["categories"]:
+        return {"placement": "in_category"}, ""
+    return {"placement": "out_of_category"}, (f" The criterion belongs to '{found['category']}' ({found['family']}), which is not the "
+                                             "heading it is printed under. It is recorded against the real criterion and marked as printed out of its category.")
+
+
+def _no_heading(heading_text, section):
+    if (heading_text or "").strip() and not section:
+        return (f" No heading '{heading_text.strip()}' has been recorded, so the row is linked to no heading. "
+                "Call record_criteria_heading for a heading before its rows.")
     return ""
+
+
+def _unmatched_result(db, report_id, section, reported_text, page):
+    prefix = f"{report_id}|unmatched|"
+    n = run(db, COUNT_UNMATCHED, {"report_id": report_id, "prefix": prefix})[0]["n"] + 1
+    result_id = f"{prefix}{n}|all"
+    run(db, ADD_UNMATCHED_RESULT, {"report_id": report_id, "result_id": result_id, "section_id": section["id"] if section else None,
+                                   "props": _present(reported_text=reported_text, page=page)})
+    return result_id, n
+
+
+def _ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, reported_text, page):
+    """Keep a row whose number two standards use, where nothing settles which one it is."""
+    result_id, n = _unmatched_result(db, report_id, section, reported_text, page)
+    printed = (criterion_text or "").strip() or number
+    deviation = _deviation(db, report_id, "ambiguous_row", str(n), result_id=result_id, page=page, printed_text=printed)
+    run(db, ADD_CANDIDATES, {"id": deviation, "criteria": [c["criterion_id"] for c in held]})
+    where = "; ".join(f"{c['family']}, {c['category']}: {c['name']}" for c in held)
+    return (f"Recorded the row with no criterion of its own. The number '{number}' is used by more than one standard ({where}), and "
+            "neither the heading the row is printed under nor the name in its cell settles which is meant. The row is kept and noted "
+            "as a deviation (ambiguous_row) with those criteria as candidates." + _claim(db, report_id, result_id, conformance_text, page))
 
 
 # ---- front page ------------------------------------------------------------
@@ -280,7 +510,7 @@ def record_vendor_name(db, report_id, name: str) -> str:
     return "Recorded the vendor name."
 
 
-# ---- standards and tables --------------------------------------------------
+# ---- standards and headings ------------------------------------------------
 
 def record_standard(db, report_id, standard_name: str, included_text: Optional[str] = None, page: Optional[int] = None) -> str:
     """Record one row of the applicable standards table.
@@ -293,20 +523,29 @@ def record_standard(db, report_id, standard_name: str, included_text: Optional[s
     name = (standard_name or "").strip()
     if not name:
         return "Nothing written: the standard name is blank."
-    done = run(db, SET_STANDARD, {"report_id": report_id, "name": name, "props": _present(included_text=included_text, page=page)})
-    if done and done[0]["n"]:
-        return f"Recorded the row for {name}."
-    _deviation(db, report_id, "unexpected_standard", name, page=page, printed_text=f"{name} | {included_text or ''}".strip(" |"))
-    return (f"The document's standards row is '{name}'. The template's rows are {_names(db, TEMPLATE_STANDARDS, report_id)}. "
-            "None has that exact name, so the row is noted as a deviation (unexpected_standard) and no slot is filled.")
+    standards, exact = _standards_named(db, name)
+    if not standards:
+        _deviation(db, report_id, "unlisted_standard", name, page=page, printed_text=f"{name} | {included_text or ''}".strip(" |"))
+        held = _quoted(s["name"] for s in run(db, STANDARDS))
+        return (f"The document's standards row is '{name}'. The catalog holds {held}. The row names none of them, so it is kept "
+                "and noted as a deviation (unlisted_standard).")
+    for standard in standards:
+        run(db, ADD_COVERS, {"report_id": report_id, "standard_id": standard["id"], "standing": UNSET,
+                             "props": _present(included_text=included_text, page=page)})
+    said = f"Recorded the row for {_quoted(s['name'] for s in standards)}."
+    if not exact:
+        said += f" The document words the row '{name}', which no template prints that way. It was read as that standard."
+    return said
 
 
-def record_criteria_table(db, report_id, heading_text: str, page: Optional[int] = None,
-                          notes_label_printed: bool = False, notes: Optional[str] = None) -> str:
-    """Record one criteria table: its heading and the notes printed under the heading.
+def record_criteria_heading(db, report_id, heading_text: str, page: Optional[int] = None,
+                            notes_label_printed: bool = False, notes: Optional[str] = None) -> str:
+    """Record one heading the document prints over a group of criteria rows, and the notes printed under it.
+
+    Call it before the rows under the heading. The rows may be set out as a table, a list or prose.
 
     Args:
-        heading_text: The table heading as printed, such as "Table 1: Success Criteria, Level A".
+        heading_text: The heading as printed, such as "Table 1: Success Criteria, Level A" or "Chapter 5: Software".
         page: The page the heading is printed on.
         notes_label_printed: True when a "Notes" label follows the heading, with or without text after it.
         notes: The text after that "Notes" label, when there is any.
@@ -314,45 +553,60 @@ def record_criteria_table(db, report_id, heading_text: str, page: Optional[int] 
     heading = (heading_text or "").strip()
     if not heading:
         return "Nothing written: the heading is blank."
-    props = {**_present(heading_text=heading, page=page, notes=notes), "notes_label_found": bool(notes_label_printed)}
-    done = run(db, SET_TABLE, {"report_id": report_id, "heading": heading, "props": props})
-    if done and done[0]["n"]:
-        return f"Recorded the table '{heading}'."
-    _deviation(db, report_id, "unexpected_table", heading, page=page, printed_text=heading)
-    return (f"The document's table heading is '{heading}'. The template's tables are {_names(db, TEMPLATE_TABLES, report_id)}. "
-            "None has that exact heading, so the heading is noted as a deviation (unexpected_table) and no slot is filled.")
+    if _section(db, report_id, heading):
+        return f"Nothing written. The heading '{heading}' is already recorded. Pass the same heading_text with each row under it."
+    n = run(db, REPORT_LINES, {"report_id": report_id})[0]["sections"] + 1
+    section_id = f"{report_id}|section|{n}"
+    props = {**_present(heading_text=heading, page=page, notes=notes), "position": n, "notes_label_found": bool(notes_label_printed)}
+    run(db, ADD_SECTION, {"report_id": report_id, "id": section_id, "props": props})
+    categories = _categories_named(db, heading)
+    if not categories:
+        return (f"Recorded the heading '{heading}'. It names no conformance category of the catalog. Rows under it are still "
+                "looked up by their number across every standard.")
+    run(db, ADD_PRESENTS, {"id": section_id, "categories": categories})
+    held = {k["id"]: f"{k['name']} ({k['family']})" for k in run(db, CATEGORIES)}
+    return f"Recorded the heading '{heading}'. It names {_quoted(held[c] for c in categories)}."
 
 
 # ---- criteria rows ---------------------------------------------------------
 
 def record_reported_result(db, report_id, number: str, criterion_text: str, conformance_text: Optional[str] = None,
-                           reported_text: Optional[str] = None, page: Optional[int] = None) -> str:
+                           reported_text: Optional[str] = None, page: Optional[int] = None,
+                           heading_text: Optional[str] = None) -> str:
     """Record the result one criteria row reports for one criterion. One call writes one result.
 
     Args:
-        number: The criterion number the row prints, such as "1.4.3".
+        number: The criterion number the row prints, such as "1.4.3" or "302.1".
         criterion_text: The whole criteria cell as printed.
         conformance_text: The conformance level cell as printed.
         reported_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
         page: The page the row starts on.
+        heading_text: The heading the row is printed under, exactly as passed to record_criteria_heading.
     """
     if (conformance_text or "").strip().lower() == NOT_EVALUATED:
         return "Nothing written. This row says the criterion was not evaluated. Call record_not_evaluated for it."
-    found = run(db, FIND_CRITERION, {"report_id": report_id, "number": (number or "").strip()})
+    section = _section(db, report_id, heading_text)
+    found, held = _settle(db, report_id, number, section, criterion_text)
+    if not held:
+        return f"Nothing written. No standard in the catalog holds a criterion numbered '{number}'. Call record_unmatched_row for this row."
     if not found:
-        return f"Nothing written. The template holds no criterion numbered '{number}'. Call record_unmatched_row for this row."
-    found = found[0]
+        return (_ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, reported_text, page)
+                + _no_heading(heading_text, section))
     if found["result_id"] or found["declared"]:
         return _already(number, found)
     result_id = f"{report_id}|{found['criterion_id']}|all"
-    run(db, ADD_RESULT, {"report_id": report_id, "criterion_id": found["criterion_id"], "result_id": result_id,
+    claim, placed = _placement(section, found)
+    run(db, ADD_RESULT, {"report_id": report_id, "criterion_id": found["criterion_id"], "result_id": result_id, "standing": UNSET,
+                         "claim": claim, "section_id": section["id"] if section else None,
                          "props": _present(reported_text=reported_text, page=page)})
-    return (f"Recorded the result for {number}." + _claim(db, report_id, result_id, conformance_text, page)
-            + _cell_check(db, report_id, found, criterion_text, page, result_id))
+    return (f"Recorded the result for {number} ({found['family']}: {found['name']})." + placed
+            + _claim(db, report_id, result_id, conformance_text, page)
+            + _cell_check(db, report_id, found, criterion_text, page, result_id) + _no_heading(heading_text, section))
 
 
 def record_not_evaluated(db, report_id, number: str, criterion_text: str, conformance_text: str,
-                         reported_text: Optional[str] = None, page: Optional[int] = None) -> str:
+                         reported_text: Optional[str] = None, page: Optional[int] = None,
+                         heading_text: Optional[str] = None) -> str:
     """Record that one criteria row says the criterion was not evaluated. Such a row reports no result.
 
     Args:
@@ -361,31 +615,38 @@ def record_not_evaluated(db, report_id, number: str, criterion_text: str, confor
         conformance_text: The conformance level cell as printed. It must say "Not Evaluated".
         reported_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
         page: The page the row starts on.
+        heading_text: The heading the row is printed under, exactly as passed to record_criteria_heading.
     """
     text = (conformance_text or "").strip()
     if text.lower() != NOT_EVALUATED:
         return f"Nothing written. '{text}' does not say 'Not Evaluated'. Call record_reported_result for this row."
-    found = run(db, FIND_CRITERION, {"report_id": report_id, "number": (number or "").strip()})
+    section = _section(db, report_id, heading_text)
+    found, held = _settle(db, report_id, number, section, criterion_text)
+    if not held:
+        return f"Nothing written. No standard in the catalog holds a criterion numbered '{number}'. Call record_unmatched_row for this row."
     if not found:
-        return f"Nothing written. The template holds no criterion numbered '{number}'. Call record_unmatched_row for this row."
-    found = found[0]
+        return (_ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, reported_text, page)
+                + _no_heading(heading_text, section))
     if found["result_id"] or found["declared"]:
         return _already(number, found)
-    run(db, ADD_NOT_EVALUATED, {"report_id": report_id, "criterion_id": found["criterion_id"],
-                                "props": _present(printed_text=text, reported_text=reported_text, page=page)})
-    said = f"Recorded that {number} is declared not evaluated."
+    claim, placed = _placement(section, found)
+    run(db, ADD_NOT_EVALUATED, {"report_id": report_id, "criterion_id": found["criterion_id"], "standing": UNSET, "printed_text": text,
+                                "props": {**claim, **_present(reported_text=reported_text, page=page,
+                                                              heading_text=heading_text if section else None)}})
+    said = f"Recorded that {number} ({found['family']}: {found['name']}) is declared not evaluated." + placed
     if text != "Not Evaluated":
         run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "term_wording", text, printed_text=text, expected_text="Not Evaluated")})
         said += (f" The conformance cell prints '{text}'. The template writes this level 'Not Evaluated'. "
                  "The printed wording is kept and noted as a deviation (term_wording).")
-    return said + _cell_check(db, report_id, found, criterion_text, page)
+    return said + _cell_check(db, report_id, found, criterion_text, page) + _no_heading(heading_text, section)
 
 
 def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: Optional[str] = None,
-                         reported_text: Optional[str] = None, page: Optional[int] = None, number: Optional[str] = None) -> str:
-    """Record one criteria row that has no criterion of its own in the template.
+                         reported_text: Optional[str] = None, page: Optional[int] = None, number: Optional[str] = None,
+                         heading_text: Optional[str] = None) -> str:
+    """Record one criteria row that has no criterion of its own in any standard.
 
-    Use it for a row with no criterion number, a row whose number the template does not hold, and a row that
+    Use it for a row with no criterion number, a row whose number no standard holds, and a row that
     repeats a criterion already recorded. Call it only after record_reported_result or record_not_evaluated
     says to, or when the row prints no number.
 
@@ -395,26 +656,46 @@ def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: O
         reported_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
         page: The page the row starts on.
         number: The criterion number the row prints, when it prints one.
+        heading_text: The heading the row is printed under, exactly as passed to record_criteria_heading.
     """
-    prefix = f"{report_id}|unmatched|"
-    n = run(db, COUNT_UNMATCHED, {"report_id": report_id, "prefix": prefix})[0]["n"] + 1
-    result_id = f"{prefix}{n}|all"
-    run(db, ADD_UNMATCHED_RESULT, {"report_id": report_id, "result_id": result_id, "props": _present(reported_text=reported_text, page=page)})
-    found = run(db, FIND_CRITERION, {"report_id": report_id, "number": (number or "").strip()}) if (number or "").strip() else []
+    section = _section(db, report_id, heading_text)
+    found, held = _settle(db, report_id, number, section, criterion_text) if (number or "").strip() else (None, [])
+    if found and not (found["result_id"] or found["declared"]):
+        return (f"Nothing written. The catalog holds criterion {number} ({found['family']}: {found['name']}) and nothing is "
+                "recorded for it yet. Call record_reported_result or record_not_evaluated for this row.")
+    result_id, n = _unmatched_result(db, report_id, section, reported_text, page)
     printed = (criterion_text or "").strip() or (number or "").strip() or "(blank Criteria cell)"
     if found:
-        _deviation(db, report_id, "repeated_criterion", f"{found[0]['criterion_id']}|{n}", criterion_id=found[0]["criterion_id"],
+        _deviation(db, report_id, "repeated_criterion", f"{found['criterion_id']}|{n}", criterion_id=found["criterion_id"],
                    result_id=result_id, page=page, printed_text=printed)
         said = (f"Recorded the row. Criterion {number} already has a row, so this one is kept as a second row with no criterion "
                 "of its own and noted as a deviation (repeated_criterion).")
     else:
         _deviation(db, report_id, "unmatched_row", str(n), result_id=result_id, page=page, printed_text=printed)
-        said = (f"Recorded the row. The template holds no criterion for '{_flat(printed)[:120]}', so the row is kept with no "
-                "criterion of its own and noted as a deviation (unmatched_row).")
-    return said + _claim(db, report_id, result_id, conformance_text, page)
+        said = (f"Recorded the row. No standard in the catalog holds a criterion for '{_flat(printed)[:120]}', so the row is kept "
+                "with no criterion of its own and noted as a deviation (unmatched_row).")
+    return said + _claim(db, report_id, result_id, conformance_text, page) + _no_heading(heading_text, section)
 
 
 # ---- the end ---------------------------------------------------------------
+
+def _matched(db, report_id, version_text):
+    """The template whose response rows best fit the criteria the document claims: (edition row, reason). None when nothing is claimed."""
+    claimed = run(db, CLAIMED, {"report_id": report_id})[0]["n"]
+    if not claimed:
+        return None, "The document claims no criterion, so no template can be fitted to it."
+    fits = run(db, FIT, {"report_id": report_id})
+    same_version = [f for f in fits if _key(f["version"]) == _key(version_text)]
+    if same_version:
+        pool, among = same_version, f"the templates of version {same_version[0]['version']}, which the document prints"
+    else:
+        pool, among = fits, "every template, because the document prints no version the catalog holds"
+    for f in pool:
+        f["score"] = f["answered"] / (f["asked"] + claimed - f["answered"])
+    best = sorted(pool, key=lambda f: (f["score"], f["version"], f["id"]))[-1]
+    return best, (f"Of {among}, {best['id']} fits best. The document claims {claimed} criteria. That template asks for "
+                  f"{best['asked']} answers, and the document gives {best['answered']} of them.")
+
 
 def finish_reading(db, report_id) -> str:
     """Say that the whole document has been read and recorded. Call it once, last.
@@ -422,41 +703,42 @@ def finish_reading(db, report_id) -> str:
     From then on, anything not recorded counts as something the document does not print.
     Do not call it if any part of the document could not be read.
     """
-    seen = run(db, FIND_EDITION, {"report_id": report_id})[0]
-    printed = f"edition '{seen['edition'] or '(none recorded)'}', version '{seen['version'] or '(none recorded)'}'"
-    skeleton = f"edition '{seen['e_edition']}', version '{seen['e_version']}'"
-    chosen = decisions.find(db, report_id, "00_initialize", "edition")
-    # The same template can be named in other words. It is the same edition when the printed line holds the
-    # template's edition name. It is also the same when stage 00 read the document as that edition and the
-    # printed line does not hold another edition's name. It is the same version when the two differ only in
-    # spacing or capitals.
-    names_another = any(_key(name) in _key(seen["edition"]) for name in EDITION_NAMES if name != seen["e_edition"])
-    same_edition = bool(seen["edition"]) and (_key(seen["e_edition"]) in _key(seen["edition"]) or (
-        not names_another and bool(chosen and chosen["decided"] == seen["e_code"])))
-    same_version = bool(seen["version"]) and _key(seen["version"]) == _key(seen["e_version"])
+    declared, lines = _declared(db, report_id)
+    printed = f"edition '{lines['edition'] or '(none recorded)'}', version '{lines['version'] or '(none recorded)'}'"
     said = "The report is marked as read in full."
-    if not (seen["edition"] or seen["version"]):
-        said += f" No edition or version was recorded from the document. The skeleton was built from {skeleton}."
-    elif same_edition and same_version:
-        run(db, LINK_EDITION, {"report_id": report_id})
-        if seen["edition"] == seen["e_edition"] and seen["version"] == seen["e_version"]:
-            said += f" The document names {printed}, which is the template the skeleton was built from."
-        else:
+    if declared:
+        run(db, LINK_DECLARED, {"report_id": report_id, "edition_id": declared["id"]})
+        reason = f"The document prints {printed}, which names the {declared['id']} template."
+        if lines["edition"] != declared["name"] or lines["version"] != declared["version"]:
             _deviation(db, report_id, "edition_line_wording", "edition",
-                       printed_text=f"{seen['edition']}, VPAT version {seen['version']}",
-                       expected_text=f"{seen['e_edition']}, VPAT version {seen['e_version']}")
-            said += (f" The document names {printed}. The template writes it {skeleton}. It is the same template in different "
-                     "words, so the report is linked to it and the wording is noted as a deviation (edition_line_wording).")
+                       printed_text=f"{lines['edition']}, VPAT version {lines['version']}",
+                       expected_text=f"{declared['name']}, VPAT version {declared['version']}")
+            reason += " The template words it differently, and that is noted as a deviation (edition_line_wording)."
     else:
-        _deviation(db, report_id, "template_mismatch", "edition",
-                   printed_text=f"{seen['edition'] or '(no edition line)'}, VPAT version {seen['version'] or '(none printed)'}",
-                   expected_text=f"{seen['e_edition']}, VPAT version {seen['e_version']}")
-        differs = " and ".join(what for what, same in (("edition", same_edition), ("version", same_version)) if not same)
-        said += (f" The document names {printed}. The skeleton was built from {skeleton}. The {differs} is not the same, "
-                 "and that is noted as a deviation (template_mismatch).")
-        why = decisions.find(db, report_id, "00_initialize", "skeleton")
-        if why:
-            said += f" Stage 00 chose this skeleton for this reason: {why['reason']}"
+        reason = (f"The document prints {printed}. An edition line and a version that together name one template of the catalog "
+                  "are needed, so no template is declared.")
+    said += " " + reason
+    decisions.record(db, report_id, STAGE, "declared_edition", decided=declared["id"] if declared else "none", reason=reason,
+                     made_by="program", printed_text=" | ".join(t for t in (lines["edition"], lines["version"]) if t))
+
+    best, why = _matched(db, report_id, lines["version"])
+    if best:
+        run(db, LINK_MATCHED, {"report_id": report_id, "edition_id": best["id"]})
+    decisions.record(db, report_id, STAGE, "matched_edition", decided=best["id"] if best else "none", reason=why, made_by="program")
+    said += " " + why
+
+    # Each claim's standing is measured against the template the document names. With none named, it stays as written.
+    for statement in (STANDING_OF_RESULTS, STANDING_OF_NOT_EVALUATED, STANDING_OF_STANDARDS):
+        run(db, statement, {"report_id": report_id})
+    standings = run(db, STANDINGS, {"report_id": report_id})[0]["standings"]
+    if declared:
+        inside, outside = standings.count("in_declared_template"), standings.count("outside_declared_template")
+        said += f" Criteria claimed: {len(standings)}, {inside} asked for by the declared template, {outside} outside it."
+    measured = declared or best
+    if measured:
+        unreported = run(db, UNREPORTED, {"report_id": report_id, "edition_id": measured["id"]})[0]["n"]
+        said += (f" Measured against the {'declared' if declared else 'best fitting'} template {measured['id']}, "
+                 f"{unreported} criteria it asks an answer for have no claim and count as unreported.")
     run(db, FINISH, {"report_id": report_id})
     return said
 
@@ -464,6 +746,6 @@ def finish_reading(db, report_id) -> str:
 FUNCTIONS = [
     record_title, record_edition, record_template_version, record_name_of_product_version, record_report_date,
     record_contact_information, record_notes, record_legal_disclaimer, record_product_description,
-    record_evaluation_methods, record_vendor_name, record_standard, record_criteria_table,
+    record_evaluation_methods, record_vendor_name, record_standard, record_criteria_heading,
     record_reported_result, record_not_evaluated, record_unmatched_row, finish_reading,
 ]

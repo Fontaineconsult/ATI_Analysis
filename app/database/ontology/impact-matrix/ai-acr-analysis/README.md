@@ -41,6 +41,24 @@ knows about an ACR comes from the file. After stage 00 a graph file holds the
 hash, the facts of the file, and the product name when the document prints
 one. The date appears after stage 01, again only when the document prints it.
 
+**One catalog under every report.** Every graph file starts as a copy of the
+same stub. The stub holds every standard, conformance category and criterion
+that any VPAT template asks for, each once, and the sixteen templates as
+`Edition` nodes that say what each one asks for. A conformance category is a
+WCAG level, a Section 508 chapter or an EN 301 549 clause. It is a grouping of
+criteria, not a table.
+
+**A report is assembled from what its document prints.** No criterion is
+attached to a report in advance. A criterion is claimed when the document
+reports on it, whichever standard it belongs to and whichever template the
+document names. A criterion with no claim is unreported.
+
+**The review starts from the template the document names.** Each claim carries
+a `standing` on its relationship: inside the declared template, outside it, or
+no template declared. What a document reports beyond its template is kept and
+used, and it is marked. Whether the vendor did what its own template asks is
+read from the criteria that template asks for and the claims made on them.
+
 ## Stages
 
 The analysis runs in numbered stages. Each stage has its own folder and its own
@@ -48,8 +66,8 @@ README. More stages will be added.
 
 | Stage | Folder | What it does | Uses AI |
 |---|---|---|---|
-| 00 | `00_initialize/` | Reads the document's VPAT edition and version, copies the base stub graph for that template, ties the copy to one ACR, and reads the product name. | Two calls |
-| 01 | `01_extract/` | Reads the ACR and records what it prints. | Yes |
+| 00 | `00_initialize/` | Copies the one stub graph, ties the copy to one ACR, and reads the product name. | One call |
+| 01 | `01_extract/` | Reads the ACR and records what it prints, then works out which template it names and how each claim stands against it. | Yes |
 
 `stage_controller.py` holds one function per stage, one per stage check, and `run`, which does every stage in order and checks each one. `ai_controller.py` is the
 one place the stages reach a model.
@@ -71,7 +89,9 @@ made in it is a `Call` node, written as the call happens. `run_log.py` writes th
 ## Rules every stage keeps
 
 **Absence is data.** A value is written only when the document prints it.
-Nothing is defaulted and nothing is stored blank.
+Nothing is defaulted and nothing is stored blank. A criterion is unreported
+when it has no claim, and that is measured against a template, never against
+the whole catalog.
 
 **The report is the vendor's account.** Everything a stage records from the
 document is a claim. Whether a claim is true is settled by a later stage, and

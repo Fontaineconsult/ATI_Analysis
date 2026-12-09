@@ -29,12 +29,12 @@ DEVIATION_FIELDS = {"printed_text", "expected_text", "page", "count"}
 DEVIATION_KINDS = {
     "criterion_cell_differs",
     "unmatched_row",
+    "ambiguous_row",
+    "unlisted_standard",
     "repeated_criterion",
     "term_outside_template",
     "term_wording",
-    "template_mismatch",
-    "unexpected_standard",
-    "unexpected_table",
+    "edition_line_wording",
 }
 NOT_EVALUATED = "not evaluated"  # the template term that reports no result
 

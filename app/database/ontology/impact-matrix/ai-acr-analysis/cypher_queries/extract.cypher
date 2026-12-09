@@ -1,16 +1,27 @@
-// What stage 01 added, one row per report: the front page, and the counts of what was recorded.
+// What stage 01 added, one row per report: the front page, the template the document names and the one that fits best,
+// and the counts of what was recorded. 'unreported' is measured against the declared template, or the best fit when none is declared.
 MATCH (r:Report)
 OPTIONAL MATCH (r)-[:ISSUED_BY]->(v:Vendor)
 OPTIONAL MATCH (r)-[:DESCRIBES]->(p:Product)
 OPTIONAL MATCH (r)-[:DISCLOSES]->(t:TestProcess)
+OPTIONAL MATCH (r)-[:DECLARES_EDITION]->(declared:Edition)
+OPTIONAL MATCH (r)-[:MATCHES_EDITION]->(matched:Edition)
+WITH r, v, p, t, declared, matched, coalesce(declared, matched) AS measured
 RETURN r.parse_status AS status, r.title AS title, r.edition_text AS edition, r.template_version_text AS template_version,
+       declared.id AS declared_template, matched.id AS matched_template,
        r.name_of_product_version AS name_of_product_version, r.report_date_text AS report_date_text,
        r.report_date AS report_date, r.contact_information AS contact_information, r.notes AS notes,
        r.labels_found AS labels_found, v.name AS vendor_name, p.description AS product_description,
        t.disclosed_text AS evaluation_methods,
-       COUNT { (r)-[c:COVERS]->(:Standard) WHERE c.included_text IS NOT NULL } AS standards_rows,
-       COUNT { (r)-[h:HAS_TABLE]->(:CriteriaTable) WHERE h.heading_text IS NOT NULL } AS tables_found,
+       COUNT { (r)-[:COVERS]->(:Standard) } AS standards_listed,
+       COUNT { (r)-[:HAS_SECTION]->(:PrintedSection) } AS headings_found,
        COUNT { (r)-[:REPORTS]->(:ReportedResult)<-[:HAS_REPORTED_RESULT]-(:Criterion) } AS criteria_with_result,
        COUNT { (r)-[:DECLARES_NOT_EVALUATED]->(:Criterion) } AS criteria_not_evaluated,
-       COUNT { (r)-[:REPORTS]->(x:ReportedResult) WHERE NOT (x)<-[:HAS_REPORTED_RESULT]-(:Criterion) } AS unmatched_rows,
+       COUNT { (r)-[:REPORTS]->(:ReportedResult)<-[k:HAS_REPORTED_RESULT]-(:Criterion) WHERE k.standing = 'outside_declared_template' }
+         + COUNT { (r)-[k:DECLARES_NOT_EVALUATED]->(:Criterion) WHERE k.standing = 'outside_declared_template' } AS claims_outside_declared_template,
+       COUNT { (r)-[:REPORTS]->(:ReportedResult)<-[k:HAS_REPORTED_RESULT]-(:Criterion) WHERE k.placement = 'out_of_category' }
+         + COUNT { (r)-[k:DECLARES_NOT_EVALUATED]->(:Criterion) WHERE k.placement = 'out_of_category' } AS claims_printed_out_of_category,
+       COUNT { (measured)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
+               WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) } } AS unreported,
+       COUNT { (r)-[:REPORTS]->(x:ReportedResult) WHERE NOT (x)<-[:HAS_REPORTED_RESULT]-(:Criterion) } AS rows_with_no_criterion,
        COUNT { (r)-[:HAS_DEVIATION]->(:Deviation) } AS deviations

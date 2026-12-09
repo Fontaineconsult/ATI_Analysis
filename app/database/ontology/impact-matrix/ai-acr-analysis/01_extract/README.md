@@ -32,7 +32,7 @@ as it happens, with the sentence the function answered.
 The model does not write Cypher. It calls the write functions in `writes.py`.
 Each function does one action and runs fixed Cypher, kept as constants at the
 top of that file. One call writes one thing: one front page field, one
-standards row, one table heading, one reported result.
+standards row, one heading, one reported result.
 
 Each function has its own signature, and the signature is all the model can
 pass. It cannot pass a label, a property name or a statement. The graph file
@@ -41,9 +41,9 @@ and the report id are fixed by the stage before the model sees the functions.
 A function answers with a sentence. It says what was written, or why nothing
 was written and which function to call instead. When it notes a deviation, it
 states what the document prints, what the template holds in that place, and
-the kind of deviation recorded. A row whose number the
-skeleton does not hold is refused by `record_reported_result`, and the model is
-told to send it to `record_unmatched_row`.
+the kind of deviation recorded. A row whose number no standard in the catalog
+holds is refused by `record_reported_result`, and the model is told to send it
+to `record_unmatched_row`.
 
 | Function | Writes |
 |---|---|
@@ -54,11 +54,48 @@ told to send it to `record_unmatched_row`.
 | `record_evaluation_methods` | The test process the document discloses. |
 | `record_vendor_name` | The vendor's name. |
 | `record_standard` | One row of the applicable standards table. |
-| `record_criteria_table` | One criteria table heading and its notes. |
+| `record_criteria_heading` | One heading the document prints over criteria rows, and its notes. |
 | `record_reported_result` | One result for one criterion, with the conformance level it claims. |
 | `record_not_evaluated` | That one criterion is declared not evaluated. |
-| `record_unmatched_row` | One row with no criterion of its own: no number, an unknown number, or a repeat. |
-| `finish_reading` | The status `parsed`, and the link to the template edition. |
+| `record_unmatched_row` | One row with no criterion of its own: no number, a number no standard holds, or a repeat. |
+| `finish_reading` | The template the document names, the template that fits best, the standing of every claim, and the status `parsed`. |
+
+## How a row finds its criterion
+
+The graph file holds a catalog: every criterion of WCAG, Revised Section 508
+and EN 301 549 that any VPAT template asks for. No criterion is attached to the
+report in advance. A row claims a criterion when the document reports on it.
+
+A row is looked up by its number across the whole catalog, never only in the
+template the document names. A Section 508 provision in a report that names
+the WCAG edition is recorded against the real provision.
+
+A number alone is not trusted where two standards use it. Then the heading the
+row is printed under decides, and after that the criterion's name in the
+printed cell. When neither decides, the row is kept with no criterion and an
+`ambiguous_row` deviation names the candidates.
+
+Each claim carries two marks on its relationship:
+
+| Mark | Values | Meaning |
+|---|---|---|
+| `standing` | `in_declared_template`, `outside_declared_template`, `no_template_declared` | Whether the template the document names asks for the criterion. |
+| `placement` | `in_category`, `out_of_category` | Whether the row is printed under a heading for the criterion's own category. |
+
+## What `finish_reading` works out
+
+1. The declared template. The printed edition line and version must together
+   name one template of the catalog. A document that prints a version and no
+   edition declares none.
+2. The matched template. Among the templates of the printed version, or all of
+   them when no version is held, the one whose rows best fit the claims.
+3. The standing of every claim and every listed standard, against the declared
+   template.
+4. How many criteria are unreported, against the declared template, or the
+   matched one when none is declared.
+
+The first two are kept as `Decision` nodes with their reasons. A review starts
+from the declared template: whether the vendor did what that template asks.
 
 ## The prompt
 
@@ -77,7 +114,9 @@ stage.
 
     python verify.py <hash>
 
-It runs `extract.cypher` and `deviations.cypher` from `cypher_queries/`.
+It runs `extract.cypher`, `decisions.cypher`, `deviations.cypher` and `runs.cypher` from `cypher_queries/`.
+`standing.cypher` lists every claim with its standing, and `unreported.cypher`
+lists the criteria the template asks for that the document makes no claim on.
 
 ## What the functions record on their own
 
@@ -85,7 +124,7 @@ It runs `extract.cypher` and `deviations.cypher` from `cypher_queries/`.
   gets a `DECLARES_NOT_EVALUATED` edge to the criterion.
 - Each place the document departs from the template becomes a `Deviation` node.
   Examples are a criteria cell worded differently, a conformance term outside
-  the template's five, and a row that matches no criterion.
+  the template's five, and a row that fits no criterion of any standard.
 
 ## Inputs and outputs
 

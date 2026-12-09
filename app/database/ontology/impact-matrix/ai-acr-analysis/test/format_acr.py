@@ -1,13 +1,14 @@
-"""Print one ACR graph as text, laid out like the VPAT template it was read on.
+"""Print one ACR graph as text, laid out like the VPAT template its document names.
 
     python format_acr.py <name of a file in rl_files, with or without .rl>
 
     from format_acr import render
     print(render("7f1672f6..."))
 
-It first asks the graph which template the report is on (format_template.cypher),
-then picks the layout for that edition and version and fills it from the other
-format_*.cypher queries. Everything printed comes from the graph. Where the
+It first asks the graph which template the document names (format_template.cypher).
+When the document names none, the best fitting template is used. It then prints
+what that template asks for, in the template's order, and after that what the
+document reports beyond it. Everything printed comes from the graph. Where the
 document printed nothing, the text says so in square brackets.
 """
 import sys
@@ -28,14 +29,6 @@ VERSIONS = {
     "2.4Rev": {"released": "March 2022"},
     "2.5": {"released": "November 2023"},
     "2.5Rev": {"released": "April 2025"},
-}
-# What changes with the edition: the heading over each group of tables, in the order the template prints them.
-EDITIONS = {
-    "WCAG": {"WCAG Report": "WCAG 2.x Report"},
-    "508": {"WCAG Report": "WCAG 2.0 Report", "Revised Section 508 Report": "Revised Section 508 Report"},
-    "EU": {"WCAG Report": "WCAG 2.x Report", "EN 301 549 Report": "EN 301 549 Report"},
-    "INT": {"WCAG Report": "WCAG 2.x Report", "Revised Section 508 Report": "Revised Section 508 Report",
-            "EN 301 549 Report": "EN 301 549 Report"},
 }
 FRONT_PAGE = [("Name of Product/Version", "name_of_product_version"), ("Report Date", "report_date_text"),
               ("Product Description", "product_description"), ("Contact Information", "contact_information"),
@@ -73,84 +66,112 @@ def field(label, value, labels_found):
     return [f"{label}: " + ("[label printed, nothing after it]" if label in (labels_found or []) else NOT_PRINTED)]
 
 
+def criteria_cell(row):
+    """The Criteria cell as the document printed it where it differs from the template, with a mark when it is printed out of place."""
+    text = row.get("printed_cell") or row.get("template_text") or f"{row['number']} {row.get('name') or ''}".strip()
+    return text + ("\n[printed under another category's heading]" if row.get("placement") == "out_of_category" else "")
+
+
 def render(name):
     graph = name[:-3] if name.endswith(".rl") else name
-    read = lambda query: queries.read(graph, query)  # noqa: E731
+    read = lambda query, **params: queries.read(graph, query, **params)  # noqa: E731
 
-    # 1. Which template is this? The layout follows from the answer.
+    # 1. Which template is this? The one the document names, or the best fit when it names none. The layout follows from it.
     template = read("format_template")[0]
     version = VERSIONS.get(template["version"], {})
-    sections = EDITIONS[template["edition"]]
     front = read("format_front_page")[0]
     deviations = read("deviations")
 
-    out = []
-    out += ["=" * WIDTH,
-            f"Template: {template['edition_name']}, VPAT version {template['version']}"
-            + (f" ({version['released']})" if version else ""),
-            f"Source: {template['source_file']}    Status: {template['status']}"]
-    if not template["document_names_this_template"]:
-        out.append(f"The document names: edition '{template['printed_edition'] or NOT_PRINTED}', "
+    out = ["=" * WIDTH]
+    if template["declared_template"]:
+        out.append(f"Template the document names: {template['edition_name']}, VPAT version {template['version']}"
+                   + (f" ({version['released']})" if version else ""))
+    else:
+        out.append(f"The document names no template of the catalog. It prints: edition '{template['printed_edition'] or NOT_PRINTED}', "
                    f"version '{template['printed_version'] or NOT_PRINTED}'")
+        out.append(f"Laid out on the best fitting template: {template['template']}" if template["template"]
+                   else "No template fits, so the claims are listed by category.")
+    out.append(f"Source: {template['source_file']}    Status: {template['status']}")
     if template["status"] != "parsed":
         out.append("The document has not been read in full. A gap below is not yet an absence.")
     out.append("=" * WIDTH)
 
     # 2. The front page, in the template's order.
     out += heading(front["title"] or f"[Company] Accessibility Conformance Report  {NOT_PRINTED}", "=")
-    out.append(front["edition_text"] or f"{template['edition_name']}  {NOT_PRINTED}")
+    out.append(front["edition_text"] or f"[edition line]  {NOT_PRINTED}")
     out.append(f"(Based on VPAT® Version {front['template_version_text']})" if front["template_version_text"]
-               else f"(Based on VPAT® Version {template['version']})  {NOT_PRINTED}")
+               else f"(Based on VPAT® Version ...)  {NOT_PRINTED}")
     out.append("")
     for label, key in FRONT_PAGE:
         out += field(label, front[key], front["labels_found"])
 
-    # 3. Applicable standards: the template's rows, then rows only the document has.
+    # 3. The standards the document lists, then rows that name no standard of the catalog.
     out += heading("Applicable Standards/Guidelines", "-")
-    rows = [[s["standard"], s["included_text"] or NOT_PRINTED] for s in read("format_standards")]
-    rows += [[d["printed"], "[row not in the template]"] for d in deviations if d["kind"] == "unexpected_standard"]
-    out += table(rows, [("Standard/Guideline", 70), ("Included In Report", 43)])
+    rows = [[s["standard"] + ("" if s["standing"] != "outside_declared_template" else "\n[not in the template the document names]"),
+             s["included_text"] or "[blank]"] for s in read("format_standards")]
+    rows += [[d["printed"], "[names no standard of the catalog]"] for d in deviations if d["kind"] == "unlisted_standard"]
+    out += table(rows, [("Standard/Guideline", 70), ("Included In Report", 43)]) if rows else [NOT_PRINTED]
 
-    # 4. The criteria tables, grouped under the edition's section headings.
-    by_table = {}
-    for row in read("format_rows"):
-        by_table.setdefault(row["table_id"], []).append(row)
-    section = None
-    for t in read("format_tables"):
-        if t["report_section"] != section:
-            section = t["report_section"]
-            out += heading(sections.get(section, section), "=")
-        out += heading(t["heading_text"] or t["title"], "-")
-        if not t["heading_text"]:
-            out.append("[heading not in the document]")
-        if t["notes"] or t["notes_label_found"]:
-            out.append(f"Notes: {t['notes'] or ''}")
+    # 4. The headings the document prints over its criteria rows.
+    sections = read("format_sections")
+    if sections:
+        out += heading("Headings the document prints", "-")
+        for s in sections:
+            names = ", ".join(s["categories"]) or "no category of the catalog"
+            out.append(f"{s['heading_text']}" + (f" (page {s['page']})" if s["page"] else "") + f"  ->  {names}")
+            if s["notes"] or s["notes_label_found"]:
+                out.append(f"    Notes: {s['notes'] or ''}")
+
+    # 5. What the template asks for, in its order. A response row with no claim is unreported.
+    if template["template"]:
+        category, section = None, None
         cells = []
-        for row in by_table.get(t["table_id"], []):
-            criteria = row["printed_cell"] or row["template_text"]
+        for row in read("format_rows", template=template["template"]) + [None]:
+            if row is None or row["category_id"] != category:
+                if cells:
+                    out += table(cells)
+                    cells = []
+                if row is None:
+                    break
+                category = row["category_id"]
+                if row["report_section"] != section:
+                    section = row["report_section"]
+                    out += heading(section, "=")
+                out += heading(row["heading"], "-")
             if row["reported"]:
-                cells.append([criteria, row["conformance"] or "[blank]", row["remarks"] or ""])
+                cells.append([criteria_cell(row), row["conformance"] or "[blank]", row["remarks"] or ""])
             elif row["row_kind"] != "response":
-                cells.append([criteria, row["instruction"] or "", ""])
+                cells.append([criteria_cell(row), row["instruction"] or "", ""])
             else:
-                cells.append([criteria, NOT_PRINTED, ""])
-        if cells:
-            out += table(cells)
+                cells.append([criteria_cell(row), "[unreported]", ""])
 
-    # 5. What the document holds that the template has no place for.
-    extra_tables = [d["printed"] for d in deviations if d["kind"] == "unexpected_table"]
+    # 6. What the document reports beyond that template, against the real criteria.
+    outside = read("format_outside", template=template["template"])
+    if outside:
+        out += heading("Reported outside the template" if template["template"] else "Claims, by category", "=")
+        category, cells = None, []
+        for row in outside + [None]:
+            if row is None or (row["standard"], row["category"]) != category:
+                if cells:
+                    out += table(cells)
+                    cells = []
+                if row is None:
+                    break
+                category = (row["standard"], row["category"])
+                out += heading(f"{row['standard']}: {row['category']}", "-")
+            cells.append([criteria_cell(row), row["conformance"] or "[blank]", row["remarks"] or ""])
+
+    # 7. Rows that are no criterion of any standard.
     unmatched = sorted(read("format_unmatched"), key=lambda r: int(r["id"].split("|")[-2]))
-    if extra_tables or unmatched:
-        out += heading("In the document, with no place in this template", "=")
-        for title in extra_tables:
-            out.append(f"Table heading: {title}")
-        if unmatched:
-            out += table([[r["criteria"] or "", r["conformance"] or "[blank]", r["remarks"] or ""] for r in unmatched])
+    if unmatched:
+        out += heading("Rows with no criterion of their own", "=")
+        out += table([[(r["criteria"] or "") + f"\n[{r['kind']}]" + (f"\n[under: {r['printed_under']}]" if r["printed_under"] else ""),
+                       r["conformance"] or "[blank]", r["remarks"] or ""] for r in unmatched])
 
     if front["legal_disclaimer"]:
         out += heading("Legal Disclaimer", "-") + wrap(front["legal_disclaimer"], WIDTH)
 
-    # 6. How the reading went: the choices made and where the document departs from the template.
+    # 8. How the reading went: the choices made and where the document departs from the template.
     out += heading("Reading notes", "=")
     for d in read("decisions"):
         out += wrap(f"Decision ({d['stage']}, {d['about']}): {d['decided']}. {d['reason']}", WIDTH)

@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE.parent))
 
 import queries  # noqa: E402
 
-QUERIES = ["extract", "deviations", "runs"]
+QUERIES = ["extract", "decisions", "deviations", "runs"]
 
 
 def verify(graph_hash):

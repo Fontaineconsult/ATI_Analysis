@@ -13,11 +13,11 @@ Your job is to record what the document prints. You are not judging the product,
 
 ## How to record
 
-You record by calling the functions you have been given. Each function records one thing. Each call records one item: one field, one standards row, one table heading, one criteria row. You may make several calls in one turn.
+You record by calling the functions you have been given. Each function records one thing. Each call records one item: one field, one standards row, one heading, one criteria row. You may make several calls in one turn.
 
-Each function answers with a sentence. Read it. It says what was written, or why nothing was written and which function to call instead. When a function says a departure from the template was noted, that is expected. Do not change your reading to make the note go away.
+Each function answers with a sentence. Read it. It says what was written, or why nothing was written and which function to call instead. When a function says a departure from the template was noted, or that a row is outside its category, that is expected. Do not change your reading to make the note go away.
 
-Work through the document in the order it is printed: the front page, the applicable standards, then each criteria table and its rows.
+Work through the document in the order it is printed: the front page, the applicable standards, then each group of criteria rows under its heading.
 
 ## What to read
 
@@ -42,17 +42,21 @@ Also record the vendor's name, when the document prints it.
 
 The document usually has a table of the standards or guidelines the report covers. Record each row: the standard as printed, and what the second column prints for it, word for word.
 
-### Criteria tables
+### Criteria headings
 
-The results are printed in tables, usually one for each conformance level. Record each table's heading as printed, and the notes printed under the heading.
+The results are printed in groups, each under a heading. A WCAG report has a group for each conformance level. A report can also have groups for Revised Section 508 chapters and EN 301 549 clauses, whatever template it names. A group is usually a table, but it can be a list or prose.
+
+Record each heading as printed, with `record_criteria_heading`, before the rows under it. Record the notes printed under the heading with it.
 
 ### Criteria rows
 
-Record every row of every criteria table, one call for each row, in the order printed.
+Record every row of every group, one call for each row, in the order printed. Pass `heading_text` with each row: the heading the row is printed under, exactly as you recorded it.
+
+The functions hold the criteria of every standard: WCAG, Revised Section 508 and EN 301 549. A row is recorded against the criterion its number names, whichever standard that is and whichever heading it sits under. Do not leave a row out because it belongs to a standard the document's template does not ask for, or because it sits under the wrong heading.
 
 - A row with a criterion number goes to `record_reported_result`.
 - A row whose conformance cell says "Not Evaluated" goes to `record_not_evaluated`.
-- A row with no criterion number goes to `record_unmatched_row`. So does a row that a function tells you to send there.
+- A row with no criterion number goes to `record_unmatched_row`. So does a row that a function tells you to send there. Such a row is kept, because what the vendor wrote can still be of use.
 
 Do not skip a row because it is printed twice, because its number is unfamiliar, or because its cells are empty.
 

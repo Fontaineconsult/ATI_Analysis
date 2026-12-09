@@ -1,13 +1,13 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
-  "description": "The shape of a VPAT template and of an Accessibility Conformance Report (ACR) completed on it. Edition, Standard, CriteriaTable, Criterion, Component and ConformanceTerm are the skeleton, loaded once from the ITI templates. Vendor, Product and Report are the slots one ACR fills. A ReportedResult is added for each criteria row found in it, and a TestProcess when the document discloses how it was tested. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose parse_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a standard node. Each place the document departs from the template is a Deviation node, so the departures can be listed in one query. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why, so the choices can be listed in one query. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
+  "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Edition is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. Vendor, Product and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose parse_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
   "nodes": {
     "Edition": {
       "label": "Edition",
-      "description": "One edition of the VPAT template at one template version. The edition decides which standards and criteria tables a report holds.",
+      "description": "One VPAT template: one edition at one template version. Its INCLUDES edges say which standards, categories and criteria the template asks for. A report is measured against the edition its document names.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -48,17 +48,17 @@
     },
     "Standard": {
       "label": "Standard",
-      "description": "A standard or guideline a report can cover, one row of the Applicable Standards/Guidelines table.",
+      "description": "A standard or guideline a report can cover, one row of the Applicable Standards/Guidelines table. Each release a template names is its own Standard.",
       "properties": {
         "id": {
           "type": "STRING",
           "key": true,
-          "description": "Such as 'wcag-2.0', 'wcag-2.1', 'wcag-2.2', 'section-508', 'en-301-549'."
+          "description": "Such as 'wcag-2.0', 'wcag-2.1', 'wcag-2.2', 'section-508', 'en-301-549-v3.2.1'."
         },
         "name": {
           "type": "STRING",
           "must_exist": true,
-          "description": "The name as the template prints it."
+          "description": "The standard and its release, as the newest template that names it prints it."
         },
         "family": {
           "type": "STRING",
@@ -80,29 +80,38 @@
         }
       }
     },
-    "CriteriaTable": {
-      "label": "CriteriaTable",
-      "description": "One criteria table of the template, such as 'Table 1: Success Criteria, Level A', 'Chapter 5: Software' or 'Clause 11: Software'.",
+    "ConformanceCategory": {
+      "label": "ConformanceCategory",
+      "description": "A group of criteria as its standard groups them: a WCAG conformance level, a Section 508 chapter or an EN 301 549 clause. It is a category, not a layout. How a document sets a category out, as a table, a list or prose, is a fact about that document.",
       "properties": {
         "id": {
           "type": "STRING",
           "key": true,
-          "description": "Such as 'wcag-a', '508-ch5', 'en-clause-11'."
+          "description": "Such as 'wcag-a', '508-ch3', 'en-clause-11'."
         },
-        "title": {
+        "name": {
           "type": "STRING",
           "must_exist": true,
-          "description": "The heading as the template prints it."
+          "description": "The category in the standard's own words, such as 'Level A', 'Chapter 3: Functional Performance Criteria (FPC)' or 'Clause 11: Software'."
         },
-        "report_section": {
+        "kind": {
           "type": "STRING",
           "must_exist": true,
           "one_of": [
-            "WCAG Report",
-            "Revised Section 508 Report",
-            "EN 301 549 Report"
+            "level",
+            "chapter",
+            "clause"
           ],
-          "description": "The template prints the WCAG section as 'WCAG 2.0 Report' in the 508 edition and 'WCAG 2.x Report' in the others."
+          "description": "The standard's own word for the grouping."
+        },
+        "family": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "WCAG",
+            "Revised Section 508",
+            "EN 301 549"
+          ]
         },
         "level": {
           "type": "STRING",
@@ -111,23 +120,23 @@
             "AA",
             "AAA"
           ],
-          "description": "WCAG tables only."
+          "description": "WCAG categories only."
         },
         "position": {
           "type": "INTEGER",
           "must_exist": true,
-          "description": "The table's place in document order."
+          "description": "The category's place in the catalog."
         }
       }
     },
     "Criterion": {
       "label": "Criterion",
-      "description": "One row of a criteria table: a WCAG success criterion, a Section 508 provision or an EN 301 549 clause.",
+      "description": "One requirement a report can answer for: a WCAG success criterion, a Section 508 provision or an EN 301 549 clause. It is held once, whichever templates ask for it. The catalog also holds criteria no template prints as a row, such as the EN 301 549 Clause 9 clauses that restate WCAG, so that a document that reports on one can be recorded. A number alone does not name a criterion: the same number can exist in more than one standard.",
       "properties": {
         "id": {
           "type": "STRING",
           "key": true,
-          "description": "The family and the number, such as 'wcag:1.1.1', '508:502.3.1', 'en:11.5.2.5'."
+          "description": "The family and the number, such as 'wcag:1.1.1', '508:502.3.1', 'en:11.5.2.5'. Where two releases of a standard give one number to different requirements, each is its own criterion and the id adds the release."
         },
         "number": {
           "type": "STRING",
@@ -136,12 +145,8 @@
         },
         "name": {
           "type": "STRING",
-          "must_exist": true
-        },
-        "template_text": {
-          "type": "STRING",
           "must_exist": true,
-          "description": "The whole Criteria cell as the template prints it, one line per printed line. A document's cell is compared with this, and a difference becomes a Deviation."
+          "description": "The criterion's name as the standard gives it."
         },
         "description": {
           "type": "STRING",
@@ -160,38 +165,10 @@
           "type": "LIST<STRING>",
           "description": "The WCAG versions that hold the criterion, from the row's level tag: '2.0', '2.1', '2.2'."
         },
-        "row_kind": {
-          "type": "STRING",
-          "must_exist": true,
-          "one_of": [
-            "response",
-            "heading",
-            "reference",
-            "advisory",
-            "reserved"
-          ],
-          "description": "What the template asks of the row. 'response' takes a conformance level and a remark. 'heading' prints 'Heading cell - no response required'. 'reference' points at other rows, such as 'See WCAG 2.x section'. 'advisory' prints 'Advisory - no response required'. 'reserved' prints 'Reserved for future'."
-        },
-        "instruction": {
-          "type": "STRING",
-          "description": "The text the template prints in the row's Conformance Level cell, for a heading, reference, advisory or reserved row."
-        },
-        "template_note": {
-          "type": "STRING",
-          "description": "Lines the template prints in the Criteria cell under the criterion, such as the 4.1.1 note 'WCAG 2.0 and 2.1 - Always answer Supports'."
-        },
-        "template_answer": {
-          "type": "STRING",
-          "description": "The conformance level the template prints in a response row, which the vendor is told to keep. Only 4.1.1 Parsing has one."
-        },
-        "template_remark": {
-          "type": "STRING",
-          "description": "The remark the template prints with its own answer."
-        },
         "position": {
           "type": "INTEGER",
           "must_exist": true,
-          "description": "The row's place within its table."
+          "description": "The criterion's place within its category."
         }
       }
     },
@@ -303,7 +280,7 @@
             "parsing",
             "parsed"
           ],
-          "description": "'stub' before any document is read. 'parsed' once the whole document has been read, which is when a missing property counts as an absence."
+          "description": "'stub' before any document is read. 'parsed' once the whole document has been read, which is when a missing property counts as an absence and a criterion with no claim counts as unreported."
         },
         "source_file": {
           "type": "STRING",
@@ -365,6 +342,43 @@
         }
       }
     },
+    "PrintedSection": {
+      "label": "PrintedSection",
+      "description": "A heading the document prints over a group of criteria rows, kept as the vendor arranged it. A category belongs to the catalog and a printed section belongs to the document. Comparing the two shows a row printed out of place.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'section' and the section's sequence number, joined by '|'."
+        },
+        "heading_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The heading as printed."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The section's place in document order."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page the heading is on."
+        },
+        "layout": {
+          "type": "STRING",
+          "description": "How the document sets the rows out under this heading, in a sentence, such as 'a table with a conformance column for each of Web and Mobile'. It describes the layout and corrects nothing."
+        },
+        "notes_label_found": {
+          "type": "BOOLEAN",
+          "description": "True when the document prints the 'Notes:' label under the heading."
+        },
+        "notes": {
+          "type": "STRING",
+          "description": "The text after that label. Absent when nothing follows it."
+        }
+      }
+    },
     "TestProcess": {
       "label": "TestProcess",
       "description": "The testing the document says produced its results. It exists only when the document discloses one, so a parsed report with results and no TestProcess gives results without saying how they were reached.",
@@ -391,7 +405,7 @@
         "id": {
           "type": "STRING",
           "key": true,
-          "description": "The report id, the criterion id and the component id or 'all', joined by '|'. A row that matches no criterion takes 'unmatched' and its sequence number in place of the criterion id, and a Deviation says what the row printed."
+          "description": "The report id, the criterion id and the component id or 'all', joined by '|'. A row that fits no criterion takes 'unmatched' and its sequence number in place of the criterion id, and a Deviation says what the row printed."
         },
         "page": {
           "type": "INTEGER",
@@ -405,7 +419,7 @@
     },
     "Deviation": {
       "label": "Deviation",
-      "description": "One place the document departs from the template. A parsed report with no Deviation nodes follows the template in every respect the reader compares.",
+      "description": "One place the document departs from the template, with what it printed. A row no criterion accounts for is kept here, because what the vendor wrote can still be of use. A criterion reported outside the declared template is not a Deviation: the 'standing' of its claim says so.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -418,15 +432,14 @@
           "one_of": [
             "criterion_cell_differs",
             "unmatched_row",
+            "ambiguous_row",
+            "unlisted_standard",
             "repeated_criterion",
             "term_outside_template",
             "term_wording",
-            "template_mismatch",
-            "unexpected_standard",
-            "unexpected_table",
             "edition_line_wording"
           ],
-          "description": "'criterion_cell_differs': a Criteria cell worded differently from the template's. 'unmatched_row': a row that matches no criterion. 'repeated_criterion': a criterion printed more than once. 'term_outside_template': a conformance level outside the template's five. 'term_wording': a template term written differently, one node per distinct wording. 'template_mismatch': the document names an edition or version the skeleton was not built from. 'edition_line_wording': the document names the skeleton's edition and version in different words, such as 'WCAG Edition 2.1' for 'WCAG Edition'. 'unexpected_standard' and 'unexpected_table': a standards row or table heading the skeleton does not hold."
+          "description": "'criterion_cell_differs': a Criteria cell worded differently from the declared template's. 'unmatched_row': a row that fits no criterion of any standard in the catalog. 'ambiguous_row': a row whose number exists in more than one standard, where the heading it is printed under and its name do not settle which; CANDIDATE_CRITERION edges name the possibilities. 'unlisted_standard': a row of the document's standards table that names no standard of the catalog. 'repeated_criterion': a criterion printed more than once. 'term_outside_template': a conformance level outside the template's five. 'term_wording': a template term written differently, one node per distinct wording. 'edition_line_wording': the edition line names a template the catalog holds, worded differently."
         },
         "printed_text": {
           "type": "STRING",
@@ -447,7 +460,7 @@
     },
     "Decision": {
       "label": "Decision",
-      "description": "One choice made while analysing the document, such as which template skeleton its graph was built on. A Decision is the analysis's own, never the vendor's: it says what was chosen and the facts the choice rests on.",
+      "description": "One choice made while analysing the document, such as which template best fits what the document reports. A Decision is the analysis's own, never the vendor's: it says what was chosen and the facts the choice rests on.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -462,7 +475,7 @@
         "about": {
           "type": "STRING",
           "must_exist": true,
-          "description": "What was decided, such as 'edition' or 'skeleton'."
+          "description": "What was decided, such as 'declared_edition' or 'matched_edition'."
         },
         "decided": {
           "type": "STRING",
@@ -569,31 +582,108 @@
     }
   },
   "relationships": {
-    "INCLUDES_TABLE": {
-      "type": "INCLUDES_TABLE",
-      "description": "The edition's template holds this criteria table.",
+    "INCLUDES_CATEGORY": {
+      "type": "INCLUDES_CATEGORY",
+      "description": "The edition's template asks for this category. The properties are what that template prints for it.",
       "from": {
         "node": "Edition"
       },
       "to": {
-        "node": "CriteriaTable"
+        "node": "ConformanceCategory"
+      },
+      "properties": {
+        "heading": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The heading as this template prints it, such as 'Table 1: Success Criteria, Level A' or 'Chapter 5: Software'."
+        },
+        "report_section": {
+          "type": "STRING",
+          "description": "The report section this template prints the category in, such as 'WCAG 2.x Report' or 'Revised Section 508 Report'."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The category's place in this template, in document order."
+        }
+      }
+    },
+    "INCLUDES_CRITERION": {
+      "type": "INCLUDES_CRITERION",
+      "description": "The edition's template prints a row for this criterion. The properties are what that template prints in the row, so the same criterion can be worded differently by two templates. A criterion with no such edge from an edition is one that template does not ask for.",
+      "from": {
+        "node": "Edition"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "template_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The whole Criteria cell as this template prints it, one line per printed line. A cell of a document that names this template is compared with it, and a difference becomes a Deviation."
+        },
+        "row_kind": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "response",
+            "heading",
+            "reference",
+            "advisory",
+            "reserved"
+          ],
+          "description": "What the template asks of the row. 'response' takes a conformance level and a remark. 'heading' prints 'Heading cell - no response required'. 'reference' points at other rows, such as 'See WCAG 2.x section'. 'advisory' prints 'Advisory - no response required'. 'reserved' prints 'Reserved for future'."
+        },
+        "instruction": {
+          "type": "STRING",
+          "description": "The text the template prints in the row's Conformance Level cell, for a heading, reference, advisory or reserved row."
+        },
+        "template_note": {
+          "type": "STRING",
+          "description": "Lines the template prints in the Criteria cell under the criterion, such as the 4.1.1 note 'WCAG 2.0 and 2.1 - Always answer Supports'."
+        },
+        "template_answer": {
+          "type": "STRING",
+          "description": "The conformance level the template prints in a response row, which the vendor is told to keep. Only 4.1.1 Parsing has one."
+        },
+        "template_remark": {
+          "type": "STRING",
+          "description": "The remark the template prints with its own answer."
+        },
+        "components": {
+          "type": "LIST<STRING>",
+          "description": "The ids of the components this template splits the row's answer by, such as 'web' and 'software'. Absent where the template asks for one answer."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The row's place within its category in this template."
+        }
       }
     },
     "LISTS_STANDARD": {
       "type": "LISTS_STANDARD",
-      "description": "The edition's Applicable Standards/Guidelines table offers this standard.",
+      "description": "The edition's Applicable Standards/Guidelines table offers this standard. One printed row can name two releases, and then both are listed.",
       "from": {
         "node": "Edition"
       },
       "to": {
         "node": "Standard"
+      },
+      "properties": {
+        "row_name": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The whole first cell of the row as this template prints it."
+        }
       }
     },
-    "REPORTS_ON": {
-      "type": "REPORTS_ON",
-      "description": "The table documents conformance with this standard.",
+    "CATEGORY_OF": {
+      "type": "CATEGORY_OF",
+      "description": "The category belongs to this standard. A WCAG level belongs to each WCAG release that has criteria at that level.",
       "from": {
-        "node": "CriteriaTable"
+        "node": "ConformanceCategory"
       },
       "to": {
         "node": "Standard"
@@ -601,8 +691,9 @@
     },
     "HAS_CRITERION": {
       "type": "HAS_CRITERION",
+      "description": "The criterion's own category in its standard.",
       "from": {
-        "node": "CriteriaTable"
+        "node": "ConformanceCategory"
       },
       "to": {
         "node": "Criterion"
@@ -620,7 +711,7 @@
     },
     "ALSO_APPLIES_TO": {
       "type": "ALSO_APPLIES_TO",
-      "description": "The 'Also applies to' lines of a WCAG row: the EN 301 549 clause or Section 508 provision the same answer documents.",
+      "description": "The 'Also applies to' lines a template prints on a WCAG row: the EN 301 549 clause or Section 508 provision the same answer documents. This is how the EN 301 549 Clause 9, 10 and 11 clauses that restate WCAG are tied to the WCAG criteria. A report that answers one side can be read against the other without the result being stored twice.",
       "from": {
         "node": "Criterion"
       },
@@ -635,24 +726,16 @@
         "applies": {
           "type": "BOOLEAN",
           "must_exist": true,
-          "description": "False where the template prints 'Does not apply'."
-        }
-      }
-    },
-    "ANSWERED_PER": {
-      "type": "ANSWERED_PER",
-      "description": "The template splits this row's answer by this component.",
-      "from": {
-        "node": "Criterion"
-      },
-      "to": {
-        "node": "Component"
-      },
-      "properties": {
+          "description": "False where the template prints 'Does not apply' or 'Not required' and nothing more."
+        },
         "editions": {
           "type": "LIST<STRING>",
           "must_exist": true,
-          "description": "The edition codes whose template prints the component line on this row. The WCAG edition prints none."
+          "description": "The ids of the editions whose template prints the line."
+        },
+        "note": {
+          "type": "STRING",
+          "description": "What the template prints after the line's dash, such as 'Does not apply to non-web software'."
         }
       }
     },
@@ -683,9 +766,9 @@
         "node": "Product"
       }
     },
-    "EXPECTS_EDITION": {
-      "type": "EXPECTS_EDITION",
-      "description": "The template the report's slots were built from. This is the skeleton's claim, never the document's.",
+    "DECLARES_EDITION": {
+      "type": "DECLARES_EDITION",
+      "description": "The template the document itself names. Present only when its printed edition line and template version together name an Edition in the catalog. A difference in wording only still links, and an 'edition_line_wording' Deviation records it. This is the template a review starts from: whether the vendor did what the template it names asks. A criterion this edition includes that has no claim in a parsed report is one the vendor left unreported.",
       "from": {
         "node": "Report"
       },
@@ -693,9 +776,9 @@
         "node": "Edition"
       }
     },
-    "USES_EDITION": {
-      "type": "USES_EDITION",
-      "description": "The edition the document itself names. Present only when its printed edition line and template version both match an Edition node. A difference in wording only still links, and an 'edition_line_wording' Deviation records it.",
+    "MATCHES_EDITION": {
+      "type": "MATCHES_EDITION",
+      "description": "The template whose criteria best fit what the document reports. The analysis works it out, and a Decision gives the reason. It is never the vendor's statement. Where the document names no template, this is the one to measure what is unreported against.",
       "from": {
         "node": "Report"
       },
@@ -705,7 +788,7 @@
     },
     "COVERS": {
       "type": "COVERS",
-      "description": "The slot for the report's row in the Applicable Standards/Guidelines table for this standard.",
+      "description": "The document's Applicable Standards/Guidelines table holds a row for this standard. A standard with no such edge is one the document does not list.",
       "from": {
         "node": "Report"
       },
@@ -713,9 +796,19 @@
         "node": "Standard"
       },
       "properties": {
+        "standing": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "in_declared_template",
+            "outside_declared_template",
+            "no_template_declared"
+          ],
+          "description": "Where the claim stands against the template the document itself names. 'in_declared_template': that template asks for this. 'outside_declared_template': the document reports it and that template does not ask for it. 'no_template_declared': the document names no template the catalog holds, so there is nothing to measure against."
+        },
         "page": {
           "type": "INTEGER",
-          "description": "Present only when the document's table holds a row for this standard."
+          "description": "The page the row is on."
         },
         "included_text": {
           "type": "STRING",
@@ -739,32 +832,34 @@
         }
       }
     },
-    "HAS_TABLE": {
-      "type": "HAS_TABLE",
-      "description": "The slot for one criteria table in the report.",
+    "HAS_SECTION": {
+      "type": "HAS_SECTION",
+      "description": "The document prints this heading over criteria rows.",
       "from": {
         "node": "Report"
       },
       "to": {
-        "node": "CriteriaTable"
+        "node": "PrintedSection"
+      }
+    },
+    "PRESENTS": {
+      "type": "PRESENTS",
+      "description": "The category the printed heading names. A heading that covers two categories, such as Level A and AA together, has two. A heading that names no category of the catalog has none.",
+      "from": {
+        "node": "PrintedSection"
       },
-      "properties": {
-        "page": {
-          "type": "INTEGER",
-          "description": "The page the table's heading is on. Present only when the heading was found."
-        },
-        "heading_text": {
-          "type": "STRING",
-          "description": "The heading as printed."
-        },
-        "notes_label_found": {
-          "type": "BOOLEAN",
-          "description": "True when the document prints the 'Notes:' label above the table."
-        },
-        "notes": {
-          "type": "STRING",
-          "description": "The text after that label. Absent when nothing follows it."
-        }
+      "to": {
+        "node": "ConformanceCategory"
+      }
+    },
+    "PRINTED_UNDER": {
+      "type": "PRINTED_UNDER",
+      "description": "The heading the row is printed under.",
+      "from": {
+        "node": "ReportedResult"
+      },
+      "to": {
+        "node": "PrintedSection"
       }
     },
     "REPORTS": {
@@ -789,17 +884,37 @@
     },
     "HAS_REPORTED_RESULT": {
       "type": "HAS_REPORTED_RESULT",
-      "description": "The result the document reports for the criterion. Whether a test was run, and how, is for the TestProcess and the review to show. A criterion with none has no reported result: the document either declares it not evaluated, through DECLARES_NOT_EVALUATED, or says nothing about it. A result with none is a row that matches no criterion of the skeleton, and a Deviation says what it printed.",
+      "description": "The claim: the document reports this result for the criterion. Whether a test was run, and how, is for the TestProcess and the review to show. A criterion with no such edge and no DECLARES_NOT_EVALUATED edge is unreported: the document says nothing about it. A result with no such edge is a row that fits no criterion, and a Deviation says what it printed.",
       "from": {
         "node": "Criterion"
       },
       "to": {
         "node": "ReportedResult"
+      },
+      "properties": {
+        "standing": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "in_declared_template",
+            "outside_declared_template",
+            "no_template_declared"
+          ],
+          "description": "Where the claim stands against the template the document itself names. 'in_declared_template': that template asks for this. 'outside_declared_template': the document reports it and that template does not ask for it. 'no_template_declared': the document names no template the catalog holds, so there is nothing to measure against."
+        },
+        "placement": {
+          "type": "STRING",
+          "one_of": [
+            "in_category",
+            "out_of_category"
+          ],
+          "description": "Whether the row is printed under a heading for the criterion's own category. 'out_of_category': it is printed under a heading for a different category, as when a Section 508 provision is listed among the WCAG Level AA rows. Absent when the row sits under no heading, or under one that names no category."
+        }
       }
     },
     "DECLARES_NOT_EVALUATED": {
       "type": "DECLARES_NOT_EVALUATED",
-      "description": "The document prints a row for the criterion that says it was not evaluated. No result exists for the criterion. The edge keeps the difference between a criterion the vendor says it did not evaluate and a criterion the document leaves out.",
+      "description": "The claim that the criterion was not evaluated: the document prints a row for it that says so. No result exists for the criterion. The edge keeps the difference between a criterion the vendor says it did not evaluate and a criterion the document leaves out.",
       "from": {
         "node": "Report"
       },
@@ -807,6 +922,24 @@
         "node": "Criterion"
       },
       "properties": {
+        "standing": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "in_declared_template",
+            "outside_declared_template",
+            "no_template_declared"
+          ],
+          "description": "Where the claim stands against the template the document itself names. 'in_declared_template': that template asks for this. 'outside_declared_template': the document reports it and that template does not ask for it. 'no_template_declared': the document names no template the catalog holds, so there is nothing to measure against."
+        },
+        "placement": {
+          "type": "STRING",
+          "one_of": [
+            "in_category",
+            "out_of_category"
+          ],
+          "description": "Whether the row is printed under a heading for the criterion's own category. 'out_of_category': it is printed under a heading for a different category, as when a Section 508 provision is listed among the WCAG Level AA rows. Absent when the row sits under no heading, or under one that names no category."
+        },
         "printed_text": {
           "type": "STRING",
           "must_exist": true,
@@ -818,6 +951,10 @@
         "reported_text": {
           "type": "STRING",
           "description": "The Remarks and Explanations cell as printed, when the row gives a reason."
+        },
+        "heading_text": {
+          "type": "STRING",
+          "description": "The heading the row is printed under, as printed."
         }
       }
     },
@@ -859,7 +996,7 @@
     },
     "ABOUT_CRITERION": {
       "type": "ABOUT_CRITERION",
-      "description": "The criterion the deviation concerns.",
+      "description": "The criterion the deviation concerns, where the row was settled to one.",
       "from": {
         "node": "Deviation"
       },
@@ -875,6 +1012,16 @@
       },
       "to": {
         "node": "ReportedResult"
+      }
+    },
+    "CANDIDATE_CRITERION": {
+      "type": "CANDIDATE_CRITERION",
+      "description": "For an 'ambiguous_row': one of the criteria the row's number could name.",
+      "from": {
+        "node": "Deviation"
+      },
+      "to": {
+        "node": "Criterion"
       }
     },
     "HAS_DECISION": {
