@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09. Source: `acr-run-report-2026-12-09.md` in this folder. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.16.0, which is ahead of the code. See step 1A. Issue codes such as A1 and D2 refer to that report.
 
 ## How to use this plan
 
@@ -55,6 +55,50 @@ Issues A1, A2, A4, A5.
 **Decide:** whether a report with recorded omissions may still become `parsed`, or needs a third status such as `parsed_with_gaps`.
 
 **Proves it:** Cheqroom, Wiley Cochrane and Mentor Collective 2025 either finish or fail loudly. Sage cannot reach `parsed` without its 28 pages or a recorded omission.
+
+## Step 1A. Bring the code and the stub to schema 0.16.0
+
+Added 2026-12-09, after the vocabulary review. `neo4j/schema.json` is at 0.16.0 and holds the vocabulary agreed from the run. The code, the stub and the 26 graph files are still on 0.15.0 names.
+
+**Do not rebuild the stub before this step is done.** A stub built from 0.16.0 requires properties the write functions do not set yet, and stage 01 would fail on it.
+
+**One effect is live now.** The write functions read their value lists from the schema. `record_evaluation_item` therefore refuses the kind `scope` and names `scope_included` and `scope_excluded`, while its own text and the prompt still say `scope`.
+
+### Renames to carry through
+
+| Was | Is now | Where it is used |
+|---|---|---|
+| `Edition` (label) | `Template` | `neo4j/build_stub.py`, `01_extract/writes.py`, most files in `cypher_queries/` |
+| `DECLARES_EDITION`, `MATCHES_EDITION` | `DECLARES_TEMPLATE`, `MATCHES_TEMPLATE` | `writes.py`, `cypher_queries/`, `test/format_acr.py` |
+| `Vendor` (label) | `ProductOwner` | `build_stub.py`, `neo4j/acr_graph.py`, `writes.py`, three queries |
+| `Report.parse_status` | `Report.read_status` | `acr_graph.py`, `writes.py`, `02_expand/expand_writes.py`, `stage_controller.py`, queries |
+| `ReportedResult.reported_text` | `remarks_text` | `writes.py`, `cypher_queries/`, `02_expand/expand.py` |
+| Statement kind `not_reviewed` | `out_of_review_scope` | `02_expand/expand.py` and its prompt |
+| Item kind `scope` | `scope_included`, `scope_excluded` | `writes.py` function text, `extract.prompt.md` |
+
+### New vocabulary and the step that uses it
+
+| In the schema | Used in |
+|---|---|
+| `read_status` values `failed`, `unreadable`, `not_an_acr`, `parsed_with_gaps` | Step 1 |
+| Deviation kinds `instruction_not_followed`, `term_outside_allowed_level` | Step 2 |
+| `ReportedResult.criteria_cell_text`; deviation kinds `standards_cell_differs`, `placeholder_unfilled` | Step 3 |
+| `ConformanceTerm.family` | Step 4 |
+| `standing` value `template_not_in_catalog`; `placement` values `heading_spans_categories`, `no_heading` | Step 5 |
+| Statement kinds `not_included`, `table_removed`; deviation kinds `row_omitted`, `section_omitted` | Step 6 |
+| `EvaluationItem.method_type` and `tool_name`; `TestConfiguration.relation`; `AssistiveTechnology.category`; `UserAgent.kind`; the `Evaluator` node; the new `found_in` values | Step 8 |
+| View kinds `area`, `page_template`; the `RemarkPart` node | Steps 8 and 9 |
+| `Report.document_kind` and `authorship`; the `Inconsistency` node; deviation kind `template_instructions_retained`; the `Section 508 (1998)` family and the `section` and `guideline` category kinds | Step 10 |
+| `basis` value `stated` | Any step that writes a basis |
+
+### Order within this step
+
+1. Make the renames in the code, the queries, the formatter and the READMEs.
+2. Set the properties the schema now requires: `ConformanceTerm.family` in `build_stub.py` and in `_claim`, and `TestConfiguration.relation` in `record_test_configuration`.
+3. Rebuild the stub.
+4. Rerun the small test set from step 0. The old graph files cannot be read by the renamed queries.
+
+**Proves it:** the test set runs clean on a stub built from 0.16.0, and the per-document numbers match the baseline.
 
 ## Step 2. Stop treating the template's own text as a claim
 

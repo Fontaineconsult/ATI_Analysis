@@ -1,13 +1,13 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
-  "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Edition is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. Vendor, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose parse_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
+  "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Edition is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. Vendor, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
   "nodes": {
-    "Edition": {
-      "label": "Edition",
-      "description": "One VPAT template: one edition at one template version. Its INCLUDES edges say which standards, categories and criteria the template asks for. A report is measured against the edition its document names.",
+    "Template": {
+      "label": "Template",
+      "description": "One VPAT template: one edition at one template version, such as the International Edition at 2.5Rev. Its INCLUDES edges say which standards, categories and criteria the template asks for. A report is measured against the template its document names. 'code' and 'name' hold the edition.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -66,8 +66,10 @@
           "one_of": [
             "WCAG",
             "Revised Section 508",
-            "EN 301 549"
-          ]
+            "EN 301 549",
+            "Section 508 (1998)"
+          ],
+          "description": "'Section 508 (1998)' is the original standard, 36 CFR 1194, which VPAT 1.x reports answer."
         },
         "version": {
           "type": "STRING",
@@ -100,9 +102,11 @@
           "one_of": [
             "level",
             "chapter",
-            "clause"
+            "clause",
+            "section",
+            "guideline"
           ],
-          "description": "The standard's own word for the grouping."
+          "description": "The standard's own word for the grouping. 'section' is a section of the original Section 508, such as 1194.21. 'guideline' is a WCAG guideline, such as 1.3 Adaptable, for a report that answers at that level."
         },
         "family": {
           "type": "STRING",
@@ -110,8 +114,10 @@
           "one_of": [
             "WCAG",
             "Revised Section 508",
-            "EN 301 549"
-          ]
+            "EN 301 549",
+            "Section 508 (1998)"
+          ],
+          "description": "'Section 508 (1998)' is the original standard, 36 CFR 1194, which VPAT 1.x reports answer."
         },
         "level": {
           "type": "STRING",
@@ -226,6 +232,17 @@
           "type": "BOOLEAN",
           "must_exist": true,
           "description": "True for the five terms the template defines."
+        },
+        "family": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "template",
+            "variant",
+            "legacy",
+            "vendor_own"
+          ],
+          "description": "'template': one of the five terms the template defines. 'variant': a template term in other letters, such as 'N/A' or 'Does not support'. 'legacy': a term of VPAT 1.x, such as 'Supports with Exceptions' or 'Yes'. 'vendor_own': a term the vendor made, such as 'To be tested/confirmed'. The printed term is never replaced by a template term: the family only says how the two relate."
         }
       }
     },
@@ -259,9 +276,9 @@
         }
       }
     },
-    "Vendor": {
-      "label": "Vendor",
-      "description": "The company named in the report title, '[Company] Accessibility Conformance Report'.",
+    "ProductOwner": {
+      "label": "ProductOwner",
+      "description": "The organisation whose product the report is about. It is not always the party that wrote the report: a third-party auditor is an Evaluator. Some documents call their auditor 'the Vendor', which is why this node is not named that.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -335,16 +352,6 @@
           "type": "STRING",
           "key": true
         },
-        "parse_status": {
-          "type": "STRING",
-          "must_exist": true,
-          "one_of": [
-            "stub",
-            "parsing",
-            "parsed"
-          ],
-          "description": "'stub' before any document is read. 'parsed' once the whole document has been read, which is when a missing property counts as an absence and a criterion with no claim counts as unreported."
-        },
         "source_file": {
           "type": "STRING",
           "description": "The name of the file the report was read from."
@@ -402,6 +409,40 @@
         "legal_disclaimer": {
           "type": "STRING",
           "description": "The text under the 'Legal Disclaimer' heading."
+        },
+        "read_status": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "stub",
+            "parsing",
+            "parsed",
+            "parsed_with_gaps",
+            "failed",
+            "unreadable",
+            "not_an_acr"
+          ],
+          "description": "How far the reading of the document got. 'stub': no document yet. 'parsing': being read. 'parsed': read in full, so a thing not recorded is a thing the document does not print. 'parsed_with_gaps': read to the end with parts knowingly left unrecorded, so absence proves nothing for those parts. 'failed': the reading stopped before the end. 'unreadable': the file gave no text, such as a scan. 'not_an_acr': the file is not an accessibility conformance report."
+        },
+        "document_kind": {
+          "type": "STRING",
+          "one_of": [
+            "vpat_report",
+            "legacy_vpat",
+            "accessibility_statement",
+            "third_party_audit",
+            "remediation_form",
+            "fragment"
+          ],
+          "description": "What kind of document the file is. 'vpat_report': an ACR on a VPAT 2.x template. 'legacy_vpat': a VPAT 1.x report against the original Section 508. 'accessibility_statement': a statement of the kind EU rules ask for, which may hold a VPAT body. 'third_party_audit': an auditor's summary of findings. 'remediation_form': a form listing issues and fix dates. 'fragment': part of a longer document, such as one sheet or half the pages. Absent until it is worked out."
+        },
+        "authorship": {
+          "type": "STRING",
+          "one_of": [
+            "vendor",
+            "third_party"
+          ],
+          "description": "Who wrote the report. 'vendor': the product's owner. 'third_party': an outside evaluator, who is then an Evaluator node. Absent when the document does not show which."
         }
       }
     },
@@ -506,7 +547,7 @@
     },
     "EvaluationItem": {
       "label": "EvaluationItem",
-      "description": "One thing the document states about its evaluation: one evaluator, one tool, one method. Each is recorded as printed and given a kind from WCAG-EM 2.0. No kind is required of a document. A kind with no item in a parsed report is a thing the document does not state, and a review scores that absence. The combinations the product was tested in are not items: each is a TestConfiguration. What was sampled is not an item either: it is the SampleSet, its View nodes and any Process.",
+      "description": "One thing the document states about its evaluation: one evaluator, one tool, one method. Each is recorded as printed and given a kind from WCAG-EM 2.0. No kind is required of a document. A kind with no item in a parsed report is a thing the document does not state, and a review scores that absence. The combinations the product was tested in are not items: each is a TestConfiguration. What was sampled is not an item either: it is the SampleSet, its View nodes and any Process. The kinds 'methodology', 'technology' and 'additional_requirement' come from WCAG-EM and few vendors state them. An empty kind on a parsed report means not stated, never not extracted.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -521,7 +562,8 @@
             "commissioner",
             "evaluation_date",
             "methodology",
-            "scope",
+            "scope_included",
+            "scope_excluded",
             "conformance_target",
             "additional_requirement",
             "user_involvement",
@@ -530,7 +572,7 @@
             "method",
             "other"
           ],
-          "description": "'evaluator': who carried out the evaluation (WCAG-EM 5.1). 'commissioner': who commissioned it (5.1). 'evaluation_date': when the evaluation was done, as a date or a period (5.1). The report date is not an evaluation date. 'methodology': a named methodology the evaluation followed, such as WCAG-EM (5.1). 'scope': what of the product was in or out of the evaluation (1.1). 'conformance_target': the level the evaluation aimed at (1.2). 'additional_requirement': a requirement agreed beyond the methodology (1.4). 'user_involvement': that people with disabilities took part in the testing, an additional requirement WCAG-EM names and strongly recommends (1.4). 'technology': a technology the product relies on, such as HTML or PDF (2.4). 'tool': one named piece of software or hardware used to test that is not part of a tested configuration, such as a contrast checker or an emulator (5.2). 'method': one way of testing, such as keyboard-only interaction or code inspection (5.2). 'other': printed in the evaluation methods field and fits no other kind."
+          "description": "'evaluator': who carried out the evaluation (WCAG-EM 5.1). 'commissioner': who commissioned it (5.1). 'evaluation_date': when the evaluation was done, as a date or a period (5.1). The report date is not an evaluation date. 'methodology': a named methodology the evaluation followed, such as WCAG-EM (5.1). 'scope_included': what of the product the evaluation covered (WCAG-EM 1.1). 'scope_excluded': what it left out, such as an admin area, a payment step or mobile testing. 'conformance_target': the level the evaluation aimed at (1.2). 'additional_requirement': a requirement agreed beyond the methodology (1.4). 'user_involvement': that people with disabilities took part in the testing, an additional requirement WCAG-EM names and strongly recommends (1.4). 'technology': a technology the product relies on, such as HTML or PDF (2.4). 'tool': one named piece of software or hardware used to test that is not part of a tested configuration, such as a contrast checker or an emulator (5.2). 'method': one way of testing, such as keyboard-only interaction or code inspection (5.2). 'other': printed in the evaluation methods field and fits no other kind."
         },
         "printed_text": {
           "type": "STRING",
@@ -557,9 +599,16 @@
             "notes",
             "product_description",
             "criteria_section",
-            "elsewhere"
+            "elsewhere",
+            "cover_page",
+            "executive_summary",
+            "standards_table",
+            "heading_note",
+            "remark",
+            "legal_disclaimer",
+            "annex"
           ],
-          "description": "The part of the document that states the item. An evaluator named in the front page Notes is 'notes'."
+          "description": "The part of the document that states the item. An evaluator named in the front page Notes is 'notes'. 'heading_note' is the note under a criteria heading and 'remark' is a Remarks and Explanations cell; 'criteria_section' is kept for either when which one is not known."
         },
         "position": {
           "type": "INTEGER",
@@ -569,6 +618,31 @@
         "page": {
           "type": "INTEGER",
           "description": "The page the item is on."
+        },
+        "method_type": {
+          "type": "STRING",
+          "one_of": [
+            "manual_testing",
+            "automated_testing",
+            "assistive_technology_testing",
+            "code_inspection",
+            "user_testing",
+            "product_knowledge"
+          ],
+          "description": "For a 'method' item, what kind of method it is. 'product_knowledge' is a statement that the answers rest on knowing the product, not on testing it. Absent on other kinds."
+        },
+        "tool_name": {
+          "type": "STRING",
+          "one_of": [
+            "axe DevTools",
+            "WAVE",
+            "Siteimprove",
+            "Lighthouse",
+            "Pa11y",
+            "W3C Markup Validation Service",
+            "Colour Contrast Analyser"
+          ],
+          "description": "For a 'tool' item, the tool's common name from the list, when the printed text names one of them. Absent when it names a tool the list does not hold."
         }
       }
     },
@@ -598,9 +672,16 @@
             "notes",
             "product_description",
             "criteria_section",
-            "elsewhere"
+            "elsewhere",
+            "cover_page",
+            "executive_summary",
+            "standards_table",
+            "heading_note",
+            "remark",
+            "legal_disclaimer",
+            "annex"
           ],
-          "description": "The part of the document that states the configuration."
+          "description": "The part of the document that states the configuration. 'heading_note' is the note under a criteria heading and 'remark' is a Remarks and Explanations cell; 'criteria_section' is kept for either when which one is not known."
         },
         "position": {
           "type": "INTEGER",
@@ -610,6 +691,17 @@
         "page": {
           "type": "INTEGER",
           "description": "The page it is on."
+        },
+        "relation": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "tested_with",
+            "listed",
+            "recommended",
+            "designed_for"
+          ],
+          "description": "How the document relates the product to this entry. 'tested_with': a combination the document says the product was tested in. 'listed': one browser, operating system or assistive technology the document names by itself, with nothing saying what it was combined with. 'recommended': a combination the document tells users to use. 'designed_for': a combination the document says the product is built to work with. Only 'tested_with' counts as a tested combination."
         }
       }
     },
@@ -670,13 +762,23 @@
             "Internet Explorer",
             "Opera",
             "Samsung Internet",
-            "Brave"
+            "Brave",
+            "Adobe Acrobat Reader",
+            "Preview"
           ],
           "description": "The product's common name, chosen from the list when the printed text names one of them: 'Google Chrome' is 'Chrome' and 'Microsoft Edge' is 'Edge'. Absent when the printed text names a product the list does not hold. The node is still kept, with what was printed, so a product outside the list is found by its missing name."
         },
         "version_text": {
           "type": "STRING",
           "description": "The version as printed, such as '126'. Absent when the document prints none."
+        },
+        "kind": {
+          "type": "STRING",
+          "one_of": [
+            "browser",
+            "document_viewer"
+          ],
+          "description": "'browser' or 'document_viewer'. A report on documents is tested in a viewer, not a browser."
         }
       }
     },
@@ -723,6 +825,17 @@
         "version_text": {
           "type": "STRING",
           "description": "The version as printed, such as '2023'. Absent when the document prints none."
+        },
+        "category": {
+          "type": "STRING",
+          "one_of": [
+            "screen_reader",
+            "screen_magnifier",
+            "speech_recognition",
+            "switch",
+            "literacy_support"
+          ],
+          "description": "What kind of assistive technology it is. It lets 'was a screen reader used' be asked directly. Absent when the printed text names something that is not an assistive technology product, such as a browser's zoom."
         }
       }
     },
@@ -772,9 +885,11 @@
             "software",
             "state",
             "component",
-            "media"
+            "media",
+            "area",
+            "page_template"
           ],
-          "description": "What the document says the entry is. 'page', 'screen', 'document' and 'software' are views in WCAG-EM's terms. 'state' is one state of a view, such as an open dialog. 'component' and 'media' are parts of a view that the document lists as evaluated on their own: WCAG-EM has no sample unit for them. Absent when the document does not say."
+          "description": "What the document says the entry is. 'page', 'screen', 'document' and 'software' are views in WCAG-EM's terms. 'state' is one state of a view, such as an open dialog. 'component' and 'media' are parts of a view that the document lists as evaluated on their own: WCAG-EM has no sample unit for them. Absent when the document does not say. 'area' is a part of the product that spans several pages, such as 'Search' or 'Checkout'. 'page_template' is a template many pages are built from."
         },
         "locator_text": {
           "type": "STRING",
@@ -792,7 +907,7 @@
     },
     "Process": {
       "label": "Process",
-      "description": "One complete process the document says was evaluated, such as a checkout: a sequence of views a user goes through to do one thing. WCAG-EM 2.0 asks for the starting point, the default sequence and the critical branches. It exists only when the document names a process.",
+      "description": "One complete process the document says was evaluated, such as a checkout: a sequence of views a user goes through to do one thing. WCAG-EM 2.0 asks for the starting point, the default sequence and the critical branches. It exists only when the document names a process. No document of the first 26 names one. A parsed report with no Process names none.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -828,7 +943,11 @@
           "type": "INTEGER",
           "description": "The page the row starts on."
         },
-        "reported_text": {
+        "criteria_cell_text": {
+          "type": "STRING",
+          "description": "The Criteria cell as printed, whole, including any 'Also applies to' lines and anything the vendor adds to it. It is what gives a row its identity when no criterion of the catalog fits it."
+        },
+        "remarks_text": {
           "type": "STRING",
           "description": "The Remarks and Explanations cell as printed: what the vendor reports its testing of the criterion showed. Absent when the cell is blank. It is the vendor's account, not a verified result."
         }
@@ -836,7 +955,7 @@
     },
     "Deviation": {
       "label": "Deviation",
-      "description": "One place the document departs from the template, with what it printed. A row no criterion accounts for is kept here, because what the vendor wrote can still be of use. A criterion reported outside the declared template is not a Deviation: the 'standing' of its claim says so.",
+      "description": "One place the document departs from the template, with what it printed. A row no criterion accounts for is kept here, because what the vendor wrote can still be of use. A criterion reported outside the declared template is not a Deviation: the 'standing' of its claim says so. A Deviation is always measured against the template. A document that contradicts itself is an Inconsistency.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -856,9 +975,16 @@
             "term_wording",
             "edition_line_wording",
             "term_definition_differs",
-            "reading_note_differs"
+            "reading_note_differs",
+            "term_outside_allowed_level",
+            "instruction_not_followed",
+            "placeholder_unfilled",
+            "standards_cell_differs",
+            "row_omitted",
+            "section_omitted",
+            "template_instructions_retained"
           ],
-          "description": "'criterion_cell_differs': a Criteria cell worded differently from the declared template's. 'unmatched_row': a row that fits no criterion of any standard in the catalog. 'ambiguous_row': a row whose number exists in more than one standard, where the heading it is printed under and its name do not settle which; CANDIDATE_CRITERION edges name the possibilities. 'unlisted_standard': a row of the document's standards table that names no standard of the catalog. 'repeated_criterion': a criterion printed more than once. 'term_outside_template': a conformance level outside the template's five. 'term_wording': a template term written differently, one node per distinct wording. 'edition_line_wording': the edition line names a template the catalog holds, worded differently. 'term_definition_differs': the document defines a conformance term in other words than the declared template. 'reading_note_differs': a reading note worded differently from the declared template's."
+          "description": "'criterion_cell_differs': a Criteria cell worded differently from the declared template's. 'unmatched_row': a row that fits no criterion of any standard in the catalog. 'ambiguous_row': a row whose number exists in more than one standard, where the heading it is printed under and its name do not settle which; CANDIDATE_CRITERION edges name the possibilities. 'unlisted_standard': a row of the document's standards table that names no standard of the catalog. 'repeated_criterion': a criterion printed more than once. 'term_outside_template': a conformance level outside the template's five. 'term_wording': a template term written differently, one node per distinct wording. 'edition_line_wording': the edition line names a template the catalog holds, worded differently. 'term_definition_differs': the document defines a conformance term in other words than the declared template. 'reading_note_differs': a reading note worded differently from the declared template's. 'term_outside_allowed_level': a term used where the template does not allow it, such as 'Not Evaluated' on a Level AA row. 'instruction_not_followed': an answer that ignores the row's own instruction, such as 'Supports' where the row says to enter 'not applicable' when the product is not an authoring tool. 'placeholder_unfilled': template placeholder text left in place, such as 'TBD', '[Company]' or 'Include your company legal disclaimer here'. 'standards_cell_differs': a cell of the standards table worded or laid out differently from the template's. 'row_omitted': a row the declared template asks for that the document does not print, under a heading it does print. 'section_omitted': a part of the template the document does not print at all, such as the Level AAA table or the legal disclaimer. 'template_instructions_retained': the template's guidance pages left in the published document."
         },
         "printed_text": {
           "type": "STRING",
@@ -1001,7 +1127,7 @@
     },
     "SectionStatement": {
       "label": "SectionStatement",
-      "description": "What the note under a printed heading says about every criterion of that heading at once, such as 'Not Evaluated' under the Level AAA table. Stage 02 writes it. It is how a vendor answers for a whole category without printing its rows. The criteria it covers are not unreported: the document speaks to them through the heading.",
+      "description": "What the document says, in a heading's note or in its standards table, about every criterion of that heading at once, such as 'Not Evaluated' under the Level AAA table. Stage 02 writes it. It is how a vendor answers for a whole category without printing its rows. The criteria it covers are not unreported: the document speaks to them through the heading.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -1014,10 +1140,12 @@
           "one_of": [
             "not_evaluated",
             "not_applicable",
-            "not_reviewed",
+            "out_of_review_scope",
+            "not_included",
+            "table_removed",
             "refers_elsewhere"
           ],
-          "description": "'not_evaluated': the criteria were not evaluated. 'not_applicable': the criteria do not apply to the product. 'not_reviewed': the part of the product they concern was left out of the review. 'refers_elsewhere': the answers are given in another part of the report."
+          "description": "'not_evaluated': the document uses that term for the group. 'not_applicable': the criteria do not apply to the product. 'out_of_review_scope': the part of the product they concern was left out of the review. 'not_included': the document says the group is not part of the report, such as 'Level AAA (No)' in the standards table. 'table_removed': the document says it removed the group's table. 'refers_elsewhere': the answers are given in another part of the report."
         },
         "quote": {
           "type": "STRING",
@@ -1032,10 +1160,11 @@
           "type": "STRING",
           "must_exist": true,
           "one_of": [
+            "stated",
             "resolved",
             "inferred"
           ],
-          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated. 'stated': written from the printed text, which is what stage 01 writes."
         },
         "made_by": {
           "type": "STRING",
@@ -1061,10 +1190,123 @@
           "type": "STRING",
           "must_exist": true,
           "one_of": [
+            "stated",
             "resolved",
             "inferred"
           ],
-          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated. 'stated': written from the printed text, which is what stage 01 writes."
+        }
+      }
+    },
+    "Inconsistency": {
+      "label": "Inconsistency",
+      "description": "A place where the document disagrees with itself. It is not measured against the template: that is a Deviation. It records both printed statements and judges neither.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'inconsistency' and a sequence number, joined by '|'."
+        },
+        "kind": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "scope_against_content",
+            "term_against_remark",
+            "summary_against_table",
+            "front_against_body",
+            "note_against_note",
+            "other"
+          ],
+          "description": "'scope_against_content': the document says a group is not included and then answers it, or the reverse. 'term_against_remark': a conformance term and its own remark say different things, such as 'Supports' with 'only partially supported'. 'summary_against_table': a summary table, total or overall claim disagrees with the rows. 'front_against_body': the cover or front page disagrees with the body, such as two different template versions or dates. 'note_against_note': two notes of the document say opposite things about one group. 'other': any other place the document disagrees with itself."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The first statement, as printed."
+        },
+        "other_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The statement it disagrees with, as printed."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page of the first statement."
+        },
+        "other_page": {
+          "type": "INTEGER",
+          "description": "The page of the second."
+        },
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "stated",
+            "resolved",
+            "inferred"
+          ],
+          "description": "'resolved' when both statements are printed and plainly disagree. 'inferred' when the disagreement rests on a reading. 'stated': written from the printed text, which is what stage 01 writes."
+        }
+      }
+    },
+    "Evaluator": {
+      "label": "Evaluator",
+      "description": "The organisation that carried out the evaluation or wrote the report, when it is not the product's owner. The same evaluator writes reports for many vendors, so it is a node and not only an EvaluationItem.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id and ':evaluator'."
+        },
+        "name": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The evaluator's name as printed."
+        }
+      }
+    },
+    "RemarkPart": {
+      "label": "RemarkPart",
+      "description": "One part of a Remarks and Explanations cell, where the vendor sets the cell out in parts. A later stage splits a remark this way. The whole remark stays on the result as printed.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The result id, 'part' and a sequence number, joined by '|'."
+        },
+        "kind": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "support_example",
+            "exception",
+            "issue",
+            "remediation",
+            "workaround",
+            "other"
+          ],
+          "description": "'support_example': an example of what works, such as the text after 'Examples of supports:'. 'exception': a stated exception to support, such as an item under 'Exceptions include:'. 'issue': a defect the vendor reports, such as an item under 'Issues:'. 'remediation': a planned fix or its date, such as 'Remediation by end of July 2027'. 'workaround': a way round a defect that the vendor offers. 'other': any other part."
+        },
+        "printed_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The part as printed."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "Its place in the remark."
+        },
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "stated",
+            "resolved",
+            "inferred"
+          ],
+          "description": "How the part was told apart: 'resolved' when the document labels it, 'inferred' when it does not. 'stated': written from the printed text, which is what stage 01 writes."
         }
       }
     }
@@ -1074,7 +1316,7 @@
       "type": "INCLUDES_CATEGORY",
       "description": "The edition's template asks for this category. The properties are what that template prints for it.",
       "from": {
-        "node": "Edition"
+        "node": "Template"
       },
       "to": {
         "node": "ConformanceCategory"
@@ -1100,7 +1342,7 @@
       "type": "INCLUDES_CRITERION",
       "description": "The edition's template prints a row for this criterion. The properties are what that template prints in the row, so the same criterion can be worded differently by two templates. A criterion with no such edge from an edition is one that template does not ask for.",
       "from": {
-        "node": "Edition"
+        "node": "Template"
       },
       "to": {
         "node": "Criterion"
@@ -1154,7 +1396,7 @@
       "type": "LISTS_STANDARD",
       "description": "The edition's Applicable Standards/Guidelines table offers this standard. One printed row can name two releases, and then both are listed.",
       "from": {
-        "node": "Edition"
+        "node": "Template"
       },
       "to": {
         "node": "Standard"
@@ -1230,7 +1472,7 @@
     "PRODUCES": {
       "type": "PRODUCES",
       "from": {
-        "node": "Vendor"
+        "node": "ProductOwner"
       },
       "to": {
         "node": "ProductName"
@@ -1242,7 +1484,7 @@
         "node": "Report"
       },
       "to": {
-        "node": "Vendor"
+        "node": "ProductOwner"
       }
     },
     "DESCRIBES": {
@@ -1274,24 +1516,24 @@
         "node": "View"
       }
     },
-    "DECLARES_EDITION": {
-      "type": "DECLARES_EDITION",
+    "DECLARES_TEMPLATE": {
+      "type": "DECLARES_TEMPLATE",
       "description": "The template the document itself names. Present only when its printed edition line and template version together name an Edition in the catalog. A difference in wording only still links, and an 'edition_line_wording' Deviation records it. This is the template a review starts from: whether the vendor did what the template it names asks. A criterion this edition includes that has no claim in a parsed report is one the vendor left unreported.",
       "from": {
         "node": "Report"
       },
       "to": {
-        "node": "Edition"
+        "node": "Template"
       }
     },
-    "MATCHES_EDITION": {
-      "type": "MATCHES_EDITION",
+    "MATCHES_TEMPLATE": {
+      "type": "MATCHES_TEMPLATE",
       "description": "The template whose criteria best fit what the document reports. The analysis works it out, and a Decision gives the reason. It is never the vendor's statement. Where the document names no template, this is the one to measure what is unreported against.",
       "from": {
         "node": "Report"
       },
       "to": {
-        "node": "Edition"
+        "node": "Template"
       }
     },
     "COVERS": {
@@ -1310,9 +1552,10 @@
           "one_of": [
             "in_declared_template",
             "outside_declared_template",
-            "no_template_declared"
+            "no_template_declared",
+            "template_not_in_catalog"
           ],
-          "description": "Where the claim stands against the template the document itself names. 'in_declared_template': that template asks for this. 'outside_declared_template': the document reports it and that template does not ask for it. 'no_template_declared': the document names no template the catalog holds, so there is nothing to measure against."
+          "description": "Where the claim stands against the template the document itself names. 'in_declared_template': that template asks for this. 'outside_declared_template': the document reports it and that template does not ask for it. 'no_template_declared': the document names no template the catalog holds, so there is nothing to measure against. 'template_not_in_catalog': the document names a template, such as VPAT 2.3, that the catalog does not hold. That differs from naming none."
         },
         "page": {
           "type": "INTEGER",
@@ -1472,7 +1715,7 @@
             "random",
             "process"
           ],
-          "description": "How the view came into the sample, when the document says. 'structured': chosen to cover the product. 'random': chosen at random. 'process': a step of a complete process. Absent when the document does not say."
+          "description": "How the view came into the sample, when the document says. 'structured': chosen to cover the product. 'random': chosen at random. 'process': a step of a complete process. Absent when the document does not say. No document of the first 26 states this. An empty value on a parsed report means the document does not state it."
         },
         "reasons": {
           "type": "LIST<STRING>",
@@ -1483,7 +1726,7 @@
             "technology",
             "other_relevant"
           ],
-          "description": "Why the view was chosen, when the document says, in WCAG-EM's terms. 'common_view': a view relevant to the whole product, such as the home page, login or help. 'essential_functionality': it carries functionality whose removal would change the product's purpose. 'sample_type': it stands for a type of content. 'technology': it uses a technology the product relies on. 'other_relevant': it matters to people with disabilities, such as an accessibility help page. Absent when the document gives no reason."
+          "description": "Why the view was chosen, when the document says, in WCAG-EM's terms. 'common_view': a view relevant to the whole product, such as the home page, login or help. 'essential_functionality': it carries functionality whose removal would change the product's purpose. 'sample_type': it stands for a type of content. 'technology': it uses a technology the product relies on. 'other_relevant': it matters to people with disabilities, such as an accessibility help page. Absent when the document gives no reason. No document of the first 26 states this. An empty value on a parsed report means the document does not state it."
         }
       }
     },
@@ -1538,17 +1781,20 @@
           "one_of": [
             "in_declared_template",
             "outside_declared_template",
-            "no_template_declared"
+            "no_template_declared",
+            "template_not_in_catalog"
           ],
-          "description": "Where the claim stands against the template the document itself names. 'in_declared_template': that template asks for this. 'outside_declared_template': the document reports it and that template does not ask for it. 'no_template_declared': the document names no template the catalog holds, so there is nothing to measure against."
+          "description": "Where the claim stands against the template the document itself names. 'in_declared_template': that template asks for this. 'outside_declared_template': the document reports it and that template does not ask for it. 'no_template_declared': the document names no template the catalog holds, so there is nothing to measure against. 'template_not_in_catalog': the document names a template, such as VPAT 2.3, that the catalog does not hold. That differs from naming none."
         },
         "placement": {
           "type": "STRING",
           "one_of": [
             "in_category",
-            "out_of_category"
+            "out_of_category",
+            "heading_spans_categories",
+            "no_heading"
           ],
-          "description": "Whether the row is printed under a heading for the criterion's own category. 'out_of_category': it is printed under a heading for a different category, as when a Section 508 provision is listed among the WCAG Level AA rows. Absent when the row sits under no heading, or under one that names no category."
+          "description": "Whether the row is printed under a heading for the criterion's own category. 'out_of_category': it is printed under a heading for a different category, as when a Section 508 provision is listed among the WCAG Level AA rows. Absent when the row sits under no heading, or under one that names no category. 'heading_spans_categories': the heading covers more than one category, such as one table for Levels A and AA. 'no_heading': the row is printed under no heading."
         }
       }
     },
@@ -1568,17 +1814,20 @@
           "one_of": [
             "in_declared_template",
             "outside_declared_template",
-            "no_template_declared"
+            "no_template_declared",
+            "template_not_in_catalog"
           ],
-          "description": "Where the claim stands against the template the document itself names. 'in_declared_template': that template asks for this. 'outside_declared_template': the document reports it and that template does not ask for it. 'no_template_declared': the document names no template the catalog holds, so there is nothing to measure against."
+          "description": "Where the claim stands against the template the document itself names. 'in_declared_template': that template asks for this. 'outside_declared_template': the document reports it and that template does not ask for it. 'no_template_declared': the document names no template the catalog holds, so there is nothing to measure against. 'template_not_in_catalog': the document names a template, such as VPAT 2.3, that the catalog does not hold. That differs from naming none."
         },
         "placement": {
           "type": "STRING",
           "one_of": [
             "in_category",
-            "out_of_category"
+            "out_of_category",
+            "heading_spans_categories",
+            "no_heading"
           ],
-          "description": "Whether the row is printed under a heading for the criterion's own category. 'out_of_category': it is printed under a heading for a different category, as when a Section 508 provision is listed among the WCAG Level AA rows. Absent when the row sits under no heading, or under one that names no category."
+          "description": "Whether the row is printed under a heading for the criterion's own category. 'out_of_category': it is printed under a heading for a different category, as when a Section 508 provision is listed among the WCAG Level AA rows. Absent when the row sits under no heading, or under one that names no category. 'heading_spans_categories': the heading covers more than one category, such as one table for Levels A and AA. 'no_heading': the row is printed under no heading."
         },
         "printed_text": {
           "type": "STRING",
@@ -1588,7 +1837,7 @@
         "page": {
           "type": "INTEGER"
         },
-        "reported_text": {
+        "remarks_text": {
           "type": "STRING",
           "description": "The Remarks and Explanations cell as printed, when the row gives a reason."
         },
@@ -1695,7 +1944,7 @@
       "type": "DEFINES_TERM",
       "description": "The template defines this conformance term under 'Terms'.",
       "from": {
-        "node": "Edition"
+        "node": "Template"
       },
       "to": {
         "node": "ConformanceTerm"
@@ -1712,7 +1961,7 @@
       "type": "INCLUDES_NOTE",
       "description": "The template prints this note.",
       "from": {
-        "node": "Edition"
+        "node": "Template"
       },
       "to": {
         "node": "TemplateNote"
@@ -1784,10 +2033,11 @@
           "type": "STRING",
           "must_exist": true,
           "one_of": [
+            "stated",
             "resolved",
             "inferred"
           ],
-          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated. 'stated': written from the printed text, which is what stage 01 writes."
         }
       }
     },
@@ -1809,10 +2059,11 @@
           "type": "STRING",
           "must_exist": true,
           "one_of": [
+            "stated",
             "resolved",
             "inferred"
           ],
-          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated. 'stated': written from the printed text, which is what stage 01 writes."
         }
       }
     },
@@ -1854,10 +2105,11 @@
           "type": "STRING",
           "must_exist": true,
           "one_of": [
+            "stated",
             "resolved",
             "inferred"
           ],
-          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated. 'stated': written from the printed text, which is what stage 01 writes."
         }
       }
     },
@@ -1879,10 +2131,11 @@
           "type": "STRING",
           "must_exist": true,
           "one_of": [
+            "stated",
             "resolved",
             "inferred"
           ],
-          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated."
+          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated. 'stated': written from the printed text, which is what stage 01 writes."
         }
       }
     },
@@ -1924,6 +2177,36 @@
       },
       "to": {
         "node": "ReadingNote"
+      }
+    },
+    "HAS_INCONSISTENCY": {
+      "type": "HAS_INCONSISTENCY",
+      "description": "The document disagrees with itself here.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Inconsistency"
+      }
+    },
+    "EVALUATED_BY": {
+      "type": "EVALUATED_BY",
+      "description": "The organisation that evaluated the product or wrote the report, when it is not the product's owner.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Evaluator"
+      }
+    },
+    "HAS_PART": {
+      "type": "HAS_PART",
+      "description": "One part of the result's remark.",
+      "from": {
+        "node": "ReportedResult"
+      },
+      "to": {
+        "node": "RemarkPart"
       }
     }
   }
