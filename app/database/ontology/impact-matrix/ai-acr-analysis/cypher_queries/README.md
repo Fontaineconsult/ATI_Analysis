@@ -54,7 +54,8 @@ in the write functions the stages call.
 | `section_statements.cypher` | What the note under each heading says about all its criteria, and how many it answers for. |
 | `carried_claims.cypher` | Each criterion claimed through a result printed for another criterion. |
 | `expand_*.cypher` | The inputs stage 02 reads: results, views, criteria, sections, unanswered criteria, coverage notes and 'Also applies to' links. |
-| `runs.cypher` | Each run of each stage: when, which model, how many calls, why it stopped and what it said. |
+| `runs.cypher` | Each run of each stage: when, which model, how many calls, why it stopped, what it said and its token counts. |
+| `turns.cypher` | Each turn of each model loop: its seconds, the seconds spent in graph writes, its calls and its token counts. |
 | `calls.cypher` | Every call of every run, in order: the function or prompt, the values passed and the answer. |
 | `format_template.cypher` | The template the report is laid out on: the one the document names, or the best fit. |
 | `format_front_page.cypher` | The front page as recorded: heading lines, labelled fields, and which labels were printed. |

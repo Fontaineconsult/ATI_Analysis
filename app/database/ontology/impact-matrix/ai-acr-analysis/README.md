@@ -158,5 +158,5 @@ The state lists every stage in `STAGES` with its status: `pending`, `running`,
 and the rows of its verify queries. `status` reads only what was published and
 never opens the graph file.
 
-The published state lives in `polling/`, which keeps it in memory by default.
+The published state lives in `polling/`, which keeps it in memory by default. During a stage, `progress.py` adds an entry for each point worth reporting. Stage 01 adds one for each function the model calls. The fields of an entry are a placeholder until the front end's needs are settled, and `progress.py` is the one file that sets them.
 It is lost when the process stops. The graph file is the record of an analysis.

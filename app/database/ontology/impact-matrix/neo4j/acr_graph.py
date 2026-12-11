@@ -92,6 +92,8 @@ def _plain(value):
         return [_plain(item) for item in value]
     if isinstance(value, (datetime.date, datetime.time)):
         return value.isoformat()
+    if isinstance(value, relate.Temporal):
+        return value.text   # a zoned datetime, which the package returns as its own type
     return value
 
 

@@ -69,13 +69,14 @@ class Usage:
         )
         return round(total / 1e6, 6)
 
-    def as_dict(self):
+    def counts(self):
+        """The four token counts alone."""
         return {
-            "model": self.model,
-            "turns": self.turns,
             "input_tokens": self.input_tokens,
             "output_tokens": self.output_tokens,
             "cache_creation_input_tokens": self.cache_creation_input_tokens,
             "cache_read_input_tokens": self.cache_read_input_tokens,
-            "cost_usd": self.cost_usd,
         }
+
+    def as_dict(self):
+        return {"model": self.model, "turns": self.turns, **self.counts(), "cost_usd": self.cost_usd}

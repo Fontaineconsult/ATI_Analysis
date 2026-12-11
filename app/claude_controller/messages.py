@@ -25,6 +25,8 @@ class Reply:
     message: object
     usage: Usage
     request_id: str = None
+    # One dict per turn of a tool loop: seconds, stop_reason, tool_calls and the token counts. None for a single call.
+    turns: list = None
 
     @property
     def text(self):

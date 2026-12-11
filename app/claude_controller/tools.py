@@ -34,6 +34,8 @@ none of the calls still waiting, so an eager run keeps the calls made before the
 cut and a run that waits loses the whole turn. Either way the tools leave
 ``eager_input_streaming`` off, so each call's input arrives whole.
 """
+import time
+
 from anthropic import beta_async_tool as async_tool
 from anthropic import beta_tool as tool
 
@@ -70,7 +72,11 @@ def run_tools(
 
     The returned ``Reply`` carries the final message. Its ``usage`` covers every
     turn of the loop, not just the last one, because the counts are accumulated as
-    the runner yields each message.
+    the runner yields each message. Its ``turns`` lists each turn on its own: the
+    seconds from sending the request to holding the whole message, the token
+    counts, the stop reason and how many tool calls the message holds. With
+    ``run_tools_eagerly`` those seconds include the functions that ran while the
+    turn streamed.
 
     ``stream`` streams each turn, which lifts the default ceiling to the streaming
     one. ``run_tools_eagerly`` needs ``stream`` and runs each function as its call
@@ -99,14 +105,25 @@ def run_tools(
 
     usage = Usage(model=model)
     message = None
+    turn_records = []
+    started = time.perf_counter()
     for item in runner:
         # A streaming runner yields each turn as a stream. Reading it to its final
         # message is what lets an eager run call the functions.
         message = item.get_final_message() if stream else item
         usage.add(message.usage)
+        now = time.perf_counter()
+        turn_records.append({
+            "seconds": round(now - started, 3),
+            "stop_reason": message.stop_reason,
+            "tool_calls": sum(1 for block in message.content if block.type == "tool_use"),
+            **Usage.of(model, message.usage).counts(),
+        })
+        started = now
 
     return Reply(
         message=message,
         usage=usage,
         request_id=getattr(message, "_request_id", None),
+        turns=turn_records,
     )

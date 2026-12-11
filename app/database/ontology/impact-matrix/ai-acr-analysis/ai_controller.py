@@ -25,7 +25,8 @@ def structured(prompt, schema, system=None):
 def run_functions(prompt, functions, system=None, max_turns=10):
     """Let the model call plain Python functions until it stops.
 
-    Returns {'said': what it says at the end, 'stop_reason': why it stopped, 'model': which model answered}.
+    Returns {'said': what it says at the end, 'stop_reason': why it stopped, 'model': which model answered,
+    'usage': the token counts of the whole loop, 'turns': one dict per turn with its seconds and token counts}.
 
     Each function has type hints and a docstring with an Args section. That is
     all the model is told about it.
@@ -40,4 +41,5 @@ def run_functions(prompt, functions, system=None, max_turns=10):
     reply = claude.run_tools(prompt, [tool(function) for function in functions], system=system,
                              model=MODEL_SONNET, effort="medium", max_iterations=max_turns, cache_system=True,
                              stream=True, run_tools_eagerly=True)
-    return {"said": reply.text, "stop_reason": reply.stop_reason, "model": reply.model}
+    return {"said": reply.text, "stop_reason": reply.stop_reason, "model": reply.model,
+            "usage": reply.usage.counts(), "turns": reply.turns}
