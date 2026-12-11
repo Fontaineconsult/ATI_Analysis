@@ -9,18 +9,16 @@ or from a terminal:
     python queries.py <hash> <name> key=value
 
 Each query is one file, cypher_queries/<name>.cypher. A query reads its
-parameters as $p.<name>. The graph file is opened read-only, so a query in
-this folder cannot change it.
+parameters as $p.<name>. A query in this folder cannot change the graph: the file
+is opened read-only, or the statement is rolled back when a stage holds the file
+open for writing.
 
 A query that needs one of the schema's value lists reads it as a parameter
 named in SCHEMA_LISTS, such as $p.item_kinds. read() passes the list in from
 the schema, so no query file holds its own copy.
 """
-import json
-import os
-import subprocess
+import json  # noqa: F401
 import sys
-import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -41,20 +39,10 @@ def read(graph_hash, name, **params):
     for parameter, path in SCHEMA_LISTS.items():
         if f"$p.{parameter}" in statement:
             params.setdefault(parameter, terms.values(path))
-    handle, path = tempfile.mkstemp(suffix=".json")
-    with os.fdopen(handle, "w", encoding="utf-8") as f:
-        json.dump(params, f)
-    done = subprocess.run(
-        [acr_graph._relate(), "query", statement, "--database", str(RL_FILES / f"{graph_hash}.rl"),
-         "--read-only", "--json", "--max-rows", "0", "--fetch-params", f"p={path}"],
-        capture_output=True, text=True, encoding="utf-8")
-    os.unlink(path)
-    if done.returncode != 0:
-        raise RuntimeError(done.stderr.strip() or done.stdout.strip())
-    return json.loads(done.stdout)["data"]
+    return acr_graph.read(RL_FILES / f"{graph_hash}.rl", statement, params)
 
 
 if __name__ == "__main__":
-    print(read("97b564cae6e9d5801a81c6d781986a2d23107f550528e3a72a0905b85a34ec58", "initialize"))
+    print(read("2214868ff04f1f9c074e91d86eaf441ad9a7582daf264ac95d67fa2add43cb6d", "initialize"))
     # values = dict(pair.split("=", 1) for pair in sys.argv[3:])
     # print(json.dumps(read(sys.argv[1], sys.argv[2], **values), indent=2, ensure_ascii=False))

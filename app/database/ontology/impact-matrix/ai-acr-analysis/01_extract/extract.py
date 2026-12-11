@@ -32,6 +32,7 @@ for folder in (CORE, HERE):
         sys.path.insert(0, str(folder))
 
 # The one place the stages reach a model.
+import acr_graph  # noqa: E402
 import ai_controller  # noqa: E402
 # Turns a .pdf or .docx into text with a "[page N]" line before each page.
 import document  # noqa: E402
@@ -110,7 +111,7 @@ def extract(acr_path):
     # Close the Run node with a finish time, the model's last words, why it stopped and which model answered.
     run_log.finish(db, run_id, said=done["said"], stop_reason=done["stop_reason"], model=done["model"])
     # Make the database engine flush its pending writes into the graph file.
-    writes.run(db, ".checkpoint")
+    acr_graph.checkpoint(db)
     # A turn cut on the output cap ends the reading part way. The calls made before the cut are in the graph and
     # the report stays at 'parsing'. The stage fails, so stage_controller publishes the run as failed.
     if done["stop_reason"] == CUT_OFF:

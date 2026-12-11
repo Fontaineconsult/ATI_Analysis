@@ -10,3 +10,8 @@ pytest-flask>=1.3
 # exposes the curated query registry to MCP clients. Not needed in production.
 # neo4j + pyyaml are already runtime deps in app/requirements.txt.
 mcp[cli]>=1.28
+
+# ACR analysis (app/database/ontology/impact-matrix): the graph files are read and
+# written through relate-db, which runs the database inside the Python process.
+# Not needed in production.
+relate-db==1.5.0

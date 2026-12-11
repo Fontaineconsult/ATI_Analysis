@@ -46,6 +46,9 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+sys.path.insert(0, str(HERE.parent / "neo4j"))
+
+import acr_graph  # noqa: E402
 import polling  # noqa: E402
 import terms  # noqa: E402
 
@@ -169,10 +172,12 @@ def run(acr_path):
         except Exception as error:
             step.update(status="failed", error=f"{type(error).__name__}: {error}")
             publish("failed", name)
+            acr_graph.close()   # on the thread that opened the graph file, so the file is written out and released
             raise
         step.update(status="skipped" if why else "done", result=_plain(_short(out[name])),
                     data=_plain(out[f"verify_{name}"]))
         publish("running", name)
+    acr_graph.close()   # on the thread that opened the graph file, so the file is written out and released
     publish("done")
     return out
 

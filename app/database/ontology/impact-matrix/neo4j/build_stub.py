@@ -530,7 +530,7 @@ def build(folder, db):
         CREATE (r)-[:ISSUED_BY]->(v:ProductOwner {id: 'stub:vendor'})
         CREATE (r)-[:DESCRIBES]->(d:ProductName {id: 'stub:product'})
         CREATE (v)-[:PRODUCES]->(d)""")
-    run(db, ".checkpoint")
+    acr_graph.checkpoint(db)
     counts = run(db, "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY label")
     edges = run(db, "MATCH ()-[r]->() RETURN type(r) AS type, count(*) AS n ORDER BY type")
     return constraints, counts, edges, c

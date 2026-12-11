@@ -1,6 +1,7 @@
 """The only write path into an ACR graph.
 
-Each function runs one fixed statement with parameters, through the `relate` CLI.
+Each function runs one fixed statement with parameters, through the `relate-db`
+package, which runs the database inside this process.
 A caller, whether a rule-based reader or a model, chooses which function to call
 and with what values. It never writes Cypher.
 
@@ -12,11 +13,13 @@ a report whose read_status is 'parsed' then means the document did not hold it.
 Every report-side function refuses a report that is not in read_status
 'parsing', and raises when its statement matched nothing.
 """
+import atexit
+import datetime
 import json
 import os
 import shutil
-import subprocess
-import tempfile
+
+import relate
 
 FRONT_PAGE_FIELDS = {
     "title", "edition_text", "template_version_text", "name_of_product_version",
@@ -36,38 +39,95 @@ class GraphError(RuntimeError):
     pass
 
 
-def _relate():
-    found = shutil.which("relate")
-    if found:
-        return found
-    return os.path.join(os.environ["LOCALAPPDATA"], "Programs", "relate", "relate.exe")
+_OPEN = {}   # database path -> (connection, the preview features it was opened with)
+
+
+def _key(db):
+    return os.path.abspath(str(db))
+
+
+def connection(db, preview=None):
+    """The one open connection to a graph file. It is opened on first use and kept until close().
+
+    A graph file takes one writer, and nothing else can read it while that writer
+    is open. So every read and write in the process goes through this connection.
+    """
+    key = _key(db)
+    held = _OPEN.get(key)
+    if held and (preview is None or preview == held[1]):
+        return held[0]
+    if held:
+        held[0].close()
+    _OPEN[key] = (relate.connect(key, preview=preview), preview)
+    return _OPEN[key][0]
+
+
+def close(db=None):
+    """Close the connection to one graph file, or to every file when none is named. Closing writes the file out."""
+    for key in [_key(db)] if db is not None else list(_OPEN):
+        held = _OPEN.pop(key, None)
+        if held:
+            held[0].close()
+
+
+atexit.register(close)
+
+
+def checkpoint(db):
+    """Write what the connection holds out to the graph file."""
+    connection(db).flush()
+
+
+def clone(source, target):
+    """Copy a graph file. A graph file is one file, so a copy of it, once written out and closed, is a whole graph."""
+    close(source)
+    shutil.copyfile(str(source), str(target))
+
+
+def _plain(value):
+    """A returned value as the plain value JSON would hold: a date or a time as its ISO text."""
+    if isinstance(value, dict):
+        return {key: _plain(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(item) for item in value]
+    if isinstance(value, (datetime.date, datetime.time)):
+        return value.isoformat()
+    return value
 
 
 def run(db, statement, params=None, preview=None):
-    """Run one statement and return its rows as a list of dicts."""
-    command = [_relate(), "query", statement, "--database", str(db), "--json", "--max-rows", "0"]
-    env = dict(os.environ)
-    if preview:
-        env["RELATE_PREVIEW"] = preview
-    path = None
+    """Run one statement and return its rows as a list of dicts. The parameters are bound as $p."""
     try:
-        if params is not None:
-            handle, path = tempfile.mkstemp(suffix=".json")
-            with os.fdopen(handle, "w", encoding="utf-8") as f:
-                json.dump(params, f)
-            command += ["--fetch-params", f"p={path}"]
-        done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", env=env)
-    finally:
-        if path:
-            os.unlink(path)
-    lines = [line for line in done.stdout.splitlines() if line.startswith("{") or line.startswith("[")]
-    payload = json.loads(lines[-1]) if lines else None
-    if done.returncode != 0 or (isinstance(payload, dict) and "error" in payload):
-        message = payload["error"]["message"] if isinstance(payload, dict) and "error" in payload else done.stderr.strip()
-        raise GraphError(f"{message}\nstatement: {statement}")
-    if isinstance(payload, dict):
-        return payload.get("data", [])
-    return payload or []
+        cursor = connection(db, preview).execute(statement, {"p": params} if params is not None else None)
+        return [_plain(row.data()) for row in cursor]
+    except relate.Error as error:
+        raise GraphError(f"{error}\nstatement: {statement}") from error
+
+
+def read(db, statement, params=None):
+    """Run one statement that may not change the graph, and return its rows.
+
+    With no connection open, the file is opened read-only for this one statement. While the process holds the
+    writer, the statement runs on it inside a transaction that is rolled back, so a write in it is undone.
+    """
+    bound = {"p": params} if params is not None else None
+    held = _OPEN.get(_key(db))
+    try:
+        if not held:
+            reader = relate.connect(_key(db), read_only=True)
+            try:
+                return [_plain(row.data()) for row in reader.execute(statement, bound)]
+            finally:
+                reader.close()
+        writer = held[0]
+        writer.autocommit = False
+        try:
+            return [_plain(row.data()) for row in writer.execute(statement, bound)]
+        finally:
+            writer.rollback()
+            writer.autocommit = True
+    except relate.Error as error:
+        raise GraphError(f"{error}\nstatement: {statement}") from error
 
 
 def present(values, allowed):

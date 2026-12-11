@@ -1,12 +1,11 @@
 """Fill a copy of a stub graph from one ACR.
 
-Clones the stub, reads the document and passes the reading to the write
+Copies the stub, reads the document and passes the reading to the write
 functions in acr_graph.py. The stub is never changed.
 
 Usage: python load_acr.py <acr.pdf> <stub.rl> <out.rl> <report-id>
 """
 import os
-import subprocess
 import sys
 
 import acr_graph
@@ -17,7 +16,7 @@ def load(pdf, stub, out, report_id):
     if os.path.exists(out):
         raise SystemExit(f"{out} exists. Remove it first.")
     reading = read_acr_pdf.read(pdf)
-    subprocess.run([acr_graph._relate(), "clone", stub, out], check=True, capture_output=True)
+    acr_graph.clone(stub, out)
 
     g = acr_graph
     g.begin_report(out, report_id, reading["source"])
@@ -33,7 +32,7 @@ def load(pdf, stub, out, report_id):
         g.record_table(out, report_id, t["heading_text"], t["page"], t["notes_label_found"], t["notes"])
     reported, unmatched, not_evaluated, _ = g.record_results(out, report_id, reading["rows"])
     g.finish_report(out, report_id)
-    g.run(out, ".checkpoint")
+    g.checkpoint(out)
     deviations = g.run(out, "MATCH (d:Deviation) RETURN d.kind AS kind, count(*) AS n ORDER BY kind")
     return {"rows_read": len(reading["rows"]), "criteria_with_result": reported,
             "criteria_declared_not_evaluated": not_evaluated, "rows_unmatched": unmatched,

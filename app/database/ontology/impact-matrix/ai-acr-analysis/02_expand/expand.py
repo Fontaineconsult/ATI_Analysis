@@ -33,6 +33,7 @@ for folder in (CORE, HERE):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
+import acr_graph  # noqa: E402
 import ai_controller  # noqa: E402
 import prompts  # noqa: E402
 import queries  # noqa: E402
@@ -234,7 +235,7 @@ def expand_graph(graph_hash):
     out["carried_claims"] = writes.write(db, writes.CARRIED, carried(report["id"], read("expand_also_applies"), category_rows, criterion_rows, template))
 
     run_log.finish(db, run_id)
-    writes.run(db, ".checkpoint")
+    acr_graph.checkpoint(db)
     return out
 
 

@@ -13,7 +13,6 @@ document follows. That is read from the document in stage 01.
 Takes a .pdf or a .docx. The hash is the SHA-256 of the file as submitted.
 """
 import hashlib
-import subprocess
 import sys
 from pathlib import Path
 
@@ -68,7 +67,7 @@ def initialize(acr_path):
         return {"hash": sha256, "rl_file": str(db), "created": False}
 
     text, page_count = opening_text(path)
-    subprocess.run([acr_graph._relate(), "clone", str(STUB), str(db)], check=True, capture_output=True)
+    acr_graph.clone(STUB, db)
     acr_graph.begin_report(db, sha256, {"source_file": path.name, "source_sha256": sha256, "page_count": page_count})
 
     # The run and the question put to the model are kept in the graph file.
@@ -80,7 +79,7 @@ def initialize(acr_path):
     # Written only when the document names a product. An absent name stays absent.
     acr_graph.set_product(db, sha256, {"name": product_name})
     run_log.finish(db, run_id)
-    acr_graph.run(db, ".checkpoint")
+    acr_graph.checkpoint(db)
     return {"hash": sha256, "rl_file": str(db), "created": True, "source_file": path.name,
             "page_count": page_count, "product_name": product_name}
 

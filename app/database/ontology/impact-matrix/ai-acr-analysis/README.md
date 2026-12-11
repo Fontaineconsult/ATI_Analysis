@@ -20,6 +20,14 @@ adds to it. No stage keeps its results anywhere else.
 file and nothing else. It holds no second copy of the analysis in a database
 of its own. What the application shows about an ACR is what the file holds.
 
+**The database runs inside the Python process.** The `relate-db` package opens
+a graph file directly. `neo4j/acr_graph.py` is the one module that imports it.
+A graph file takes one writer, and nothing else can read it while that writer
+is open. So a process keeps one connection to a file, every read and write in
+that process goes through it, and a run closes it when it ends. A connection
+belongs to the thread that opened it, so a run opens and closes its file on
+its own thread. A new graph file is a copy of the stub file.
+
 **A graph file is named by its hash.** The file is stored as
 `rl_files/<hash>.rl`, and the application addresses it by that hash in a URI,
 such as `/acr/<hash>`. The hash is the file's identity everywhere: on disk, in
