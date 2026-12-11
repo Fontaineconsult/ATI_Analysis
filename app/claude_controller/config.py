@@ -40,8 +40,8 @@ EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
 
 # max_tokens is a ceiling, not a reservation, so only generated tokens are billed.
 # The streaming ceiling is the larger one because streaming does not run into the
-# SDK's HTTP timeout. The tool runner does not stream, which is why its loop uses
-# the smaller ceiling.
+# SDK's HTTP timeout. The tool runner uses the smaller ceiling unless it is asked
+# to stream.
 MAX_TOKENS_STREAMING = 64000
 MAX_TOKENS = 16000
 

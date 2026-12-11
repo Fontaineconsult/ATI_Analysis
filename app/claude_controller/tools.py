@@ -26,8 +26,13 @@ own checks first and returns the refusal as its result, which Claude then reads.
 Forced tool use is gone. ``tool_choice`` of ``any`` or ``tool`` returns a 400 on
 Claude Opus 5.5, so a tool that must be called is named in the prompt instead.
 
-The runner does not stream, so its token ceiling is the smaller one in
-``config.py`` and its tools leave ``eager_input_streaming`` off.
+The runner does not stream unless ``stream=True`` is passed. Without it the token
+ceiling is the smaller one in ``config.py``. With it the ceiling is the streaming
+one, and ``run_tools_eagerly=True`` runs each call as soon as the model finishes
+writing it. A turn that stops on ``max_tokens`` ends the loop and the SDK runs
+none of the calls still waiting, so an eager run keeps the calls made before the
+cut and a run that waits loses the whole turn. Either way the tools leave
+``eager_input_streaming`` off, so each call's input arrives whole.
 """
 from anthropic import beta_async_tool as async_tool
 from anthropic import beta_tool as tool
@@ -55,6 +60,8 @@ def run_tools(
     max_iterations=MAX_ITERATIONS,
     cache_system=False,
     messages=None,
+    stream=False,
+    run_tools_eagerly=False,
 ):
     """Run the loop until Claude stops asking for tools.
 
@@ -64,6 +71,10 @@ def run_tools(
     The returned ``Reply`` carries the final message. Its ``usage`` covers every
     turn of the loop, not just the last one, because the counts are accumulated as
     the runner yields each message.
+
+    ``stream`` streams each turn, which lifts the default ceiling to the streaming
+    one. ``run_tools_eagerly`` needs ``stream`` and runs each function as its call
+    finishes streaming, before the turn ends.
     """
     model = model or cfg.model()
     turns = messages if messages is not None else [{"role": "user", "content": prompt}]
@@ -74,19 +85,24 @@ def run_tools(
 
     runner = client.beta.messages.tool_runner(
         model=model,
-        max_tokens=max_tokens or cfg.MAX_TOKENS,
+        max_tokens=max_tokens or (cfg.MAX_TOKENS_STREAMING if stream else cfg.MAX_TOKENS),
         thinking=cfg.THINKING,
         output_config={"effort": effort or cfg.effort()},
         messages=turns,
         tools=tools,
         max_iterations=max_iterations,
+        stream=stream,
+        run_tools_eagerly=run_tools_eagerly,
         **kwargs,
         **cfg.fallback_kwargs(model),
     )
 
     usage = Usage(model=model)
     message = None
-    for message in runner:
+    for item in runner:
+        # A streaming runner yields each turn as a stream. Reading it to its final
+        # message is what lets an eager run call the functions.
+        message = item.get_final_message() if stream else item
         usage.add(message.usage)
 
     return Reply(

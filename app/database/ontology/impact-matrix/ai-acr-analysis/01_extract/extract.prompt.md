@@ -13,7 +13,9 @@ Your job is to record what the document prints. You are not judging the product,
 
 ## How to record
 
-You record by calling the functions you have been given. Each function records one thing. Each call records one item: one field, one standards row, one heading, one criteria row. You may make several calls in one turn.
+You record by calling the functions you have been given. Each function records one thing. Each call records one item: one field, one standards row, one heading, one criteria row.
+
+Make no more than 30 calls in one turn. Then stop, read the answers, and carry on in your next turn from where you left off. A turn has a length limit. A turn that reaches the limit is cut off, and the reading ends there with the rest of the document unrecorded.
 
 Each function answers with a sentence. Read it. It says what was written, or why nothing was written and which function to call instead. When a function says a departure from the template was noted, or that a row is outside its category, that is expected. Do not change your reading to make the note go away.
 

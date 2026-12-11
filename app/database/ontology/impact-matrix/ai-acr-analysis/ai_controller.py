@@ -29,10 +29,15 @@ def run_functions(prompt, functions, system=None, max_turns=10):
 
     Each function has type hints and a docstring with an Args section. That is
     all the model is told about it.
+
+    Each turn is streamed, and a function runs as soon as the model finishes
+    writing its call. A turn cut on the output cap therefore keeps the calls made
+    before the cut. The stop reason is then 'max_tokens'.
     """
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from app.claude_controller import MODEL_SONNET, claude, tool
     reply = claude.run_tools(prompt, [tool(function) for function in functions], system=system,
-                             model=MODEL_SONNET, effort="medium", max_iterations=max_turns, cache_system=True)
+                             model=MODEL_SONNET, effort="medium", max_iterations=max_turns, cache_system=True,
+                             stream=True, run_tools_eagerly=True)
     return {"said": reply.text, "stop_reason": reply.stop_reason, "model": reply.model}

@@ -44,6 +44,8 @@ import writes  # noqa: E402
 
 # The most request-and-answer rounds the model gets. One round can hold many calls.
 MAX_TURNS = 80
+# The stop reason of a turn that reached the output cap before the model finished writing it.
+CUT_OFF = "max_tokens"
 
 
 # Wraps one write function for the model. It runs once for each of the 26 functions.
@@ -109,7 +111,12 @@ def extract(acr_path):
     run_log.finish(db, run_id, said=done["said"], stop_reason=done["stop_reason"], model=done["model"])
     # Make the database engine flush its pending writes into the graph file.
     writes.run(db, ".checkpoint")
-    # Hand back the result. The stop reason is returned here and nothing that receives it reads it.
+    # A turn cut on the output cap ends the reading part way. The calls made before the cut are in the graph and
+    # the report stays at 'parsing'. The stage fails, so stage_controller publishes the run as failed.
+    if done["stop_reason"] == CUT_OFF:
+        raise RuntimeError(f"Stage 01 was cut off on the output cap after {len(calls)} calls. "
+                           f"The report stays at 'parsing' and the rest of {path.name} is not recorded.")
+    # Hand back the result.
     return {"hash": sha256, "run": run_id, "calls": calls, "said": done["said"], "stop_reason": done["stop_reason"]}
 
 
