@@ -5,8 +5,8 @@ Usage: python read_wcag.py <WCAG22.html> <out.json>
 The page is https://www.w3.org/TR/WCAG22/. The output maps each criterion
 number to its name, level and description. The description is the normative
 text of the criterion: its paragraphs, definition lists and bullet lists, one
-line each. Notes are informative and are left out, and so is the page's
-'New' label. A criterion the page gives
+line each. Notes are informative. They are left out of the description and kept
+apart as 'notes', one line each. The page's 'New' label is left out. A criterion the page gives
 no normative text for, such as 4.1.1 Parsing, gets no description.
 """
 import json
@@ -58,6 +58,7 @@ def read(path):
             continue
         number, name = match.groups()
         level, body = None, []
+        notes = [re.sub(r"^Note( \d+)?\s*", "", text(note)) for note in section.xpath(".//*[contains(concat(' ', @class, ' '), ' note ')]")]
         for child in section:
             kinds = classes(child)
             if "header-wrapper" in kinds or "doclinks" in kinds:
@@ -71,6 +72,8 @@ def read(path):
             entry["level"] = level
         if body:
             entry["description"] = "\n".join(body)
+        if [note for note in notes if note]:
+            entry["notes"] = "\n".join(note for note in notes if note)
         criteria[number] = entry
     return {"source": SOURCE, "criteria": criteria}
 

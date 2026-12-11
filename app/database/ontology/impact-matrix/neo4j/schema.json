@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -79,6 +79,10 @@
           "type": "BOOLEAN",
           "must_exist": true,
           "description": "True for WCAG, which is reported by Level A, AA and AAA."
+        },
+        "source": {
+          "type": "STRING",
+          "description": "Where the standard's text in the catalog was read from: the address of the published copy. Absent for a release whose text has not been read in."
         }
       }
     },
@@ -132,12 +136,24 @@
           "type": "INTEGER",
           "must_exist": true,
           "description": "The category's place in the catalog."
+        },
+        "scoping_provision": {
+          "type": "STRING",
+          "description": "The provision that says when the chapter applies, such as 'E207' for Chapter 5: Software. Section 508 chapters only."
+        },
+        "scoping_text": {
+          "type": "STRING",
+          "description": "The whole text of the scoping provision, from 36 CFR Part 1194, Appendix A, Chapter 2: when the chapter's requirements apply and what is excepted, one line for each paragraph. Section 508 chapters only."
+        },
+        "rulemaking_discussion": {
+          "type": "STRING",
+          "description": "What the preamble to the final rule, 82 FR 5790, Part IV, says of the chapter as a whole, outside its account of any one section. Section 508 chapters only."
         }
       }
     },
     "Criterion": {
       "label": "Criterion",
-      "description": "One requirement a report can answer for: a WCAG success criterion, a Section 508 provision or an EN 301 549 clause. It is held once, whichever templates ask for it. The catalog also holds criteria no template prints as a row, such as the EN 301 549 Clause 9 clauses that restate WCAG, so that a document that reports on one can be recorded. A number alone does not name a criterion: the same number can exist in more than one standard.",
+      "description": "One numbered provision of a standard that a report can answer for: a WCAG success criterion, a Section 508 provision or an EN 301 549 clause. It is held once, whichever templates ask for it. For Section 508 Chapters 3 to 6 and EN 301 549 Clauses 4 to 13 the catalog holds every numbered provision the standard prints, whether or not a template prints a row for it, each with the standard's own title and text. A provision that only groups others, such as 402 Closed Functionality, is held too, and provision_kind says so. A number alone does not name a criterion: the same number can exist in more than one standard.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -152,11 +168,65 @@
         "name": {
           "type": "STRING",
           "must_exist": true,
-          "description": "The criterion's name as the standard gives it."
+          "description": "The criterion's name as the newest template that prints a row for it gives it. A criterion no template prints takes the standard's title. standard_title holds the standard's own wording where the two differ."
         },
         "description": {
           "type": "STRING",
           "description": "The normative text of the success criterion as the standard prints it, one line per paragraph, definition or list item. WCAG criteria take it from the WCAG 2.2 Recommendation at https://www.w3.org/TR/WCAG22/, with the informative notes left out. Absent where the standard prints no normative text, as for 4.1.1 Parsing, which WCAG 2.2 removed."
+        },
+        "notes": {
+          "type": "STRING",
+          "description": "The informative notes the WCAG 2.2 Recommendation prints under the success criterion, one line each. WCAG only. The notes of a Section 508 provision or an EN 301 549 clause are part of provision_text."
+        },
+        "standard_title": {
+          "type": "STRING",
+          "description": "The provision's title as the standard prints it, such as 'Scope' for 501.1, which the template prints as 'Scope – Incorporation of WCAG 2.0 AA'. Section 508 and EN 301 549 only. Absent where the standard does not hold the number."
+        },
+        "provision_text": {
+          "type": "STRING",
+          "description": "Everything the standard prints under the provision's number up to the next number, one line for each paragraph, list item, exception, note or table row. Section 508 provisions take it from 36 CFR Part 1194, Appendix C. EN 301 549 clauses take it from V3.2.1 (2021-03), notes included. Absent for a provision that only groups others, and for WCAG, whose text is in description."
+        },
+        "provision_text_v3_1_1": {
+          "type": "STRING",
+          "description": "The clause's text in EN 301 549 V3.1.1 (2019-11), held only where it differs from the V3.2.1 text in provision_text."
+        },
+        "provision_kind": {
+          "type": "STRING",
+          "one_of": [
+            "requirement",
+            "recommendation",
+            "statement",
+            "informative",
+            "group",
+            "reserved",
+            "void",
+            "range",
+            "not_in_standard"
+          ],
+          "description": "What the standard's own text makes of the provision. It is read from the standard, not from a template: a template can print 'Heading cell - no response required' on a provision that states a requirement, as it does for 402.1. Section 508 and EN 301 549 only.",
+          "extensions": {
+            "custom": {
+              "value_descriptions": {
+                "requirement": "The text before any note says 'shall'.",
+                "recommendation": "The text before any note says 'should' and never 'shall'.",
+                "statement": "The provision has text that says neither, such as a functional performance statement of EN 301 549 Clause 4.",
+                "informative": "The standard's title marks the clause '(informative)'.",
+                "group": "The provision has a title and no text of its own. It groups the provisions numbered under it.",
+                "reserved": "Section 508 prints '[Reserved]' as the provision's text.",
+                "void": "EN 301 549 titles the clause 'Void'.",
+                "range": "A template row that stands for a run of clauses, such as '10.1.1.1 through 10.4.1.3'. It is no provision of the standard.",
+                "not_in_standard": "A template names the number and the standard does not hold it."
+              }
+            }
+          }
+        },
+        "conformance_test": {
+          "type": "STRING",
+          "description": "How conformance with the clause is determined, from EN 301 549 V3.2.1 Annex C (normative): the type of assessment, the pre-conditions, the procedure and the result, one line each. C.5.1.3.1 holds the test for clause 5.1.3.1. EN 301 549 only. Absent where Annex C gives the clause no test."
+        },
+        "rulemaking_discussion": {
+          "type": "STRING",
+          "description": "The Access Board's account of the section in the preamble to the final rule, 82 FR 5790 (January 18, 2017), Part IV: what the provision means, what commenters asked and why the Board wrote it as it did, one line for each paragraph. It is held on the section the preamble heads it with, such as 402, and covers the provisions numbered under it. Section 508 only. The preamble explains the rule and is not part of it."
         },
         "level": {
           "type": "STRING",
@@ -175,6 +245,38 @@
           "type": "INTEGER",
           "must_exist": true,
           "description": "The criterion's place within its category."
+        }
+      }
+    },
+    "DefinedTerm": {
+      "label": "DefinedTerm",
+      "description": "A term a standard defines for its own use, such as 'closed functionality' or 'operable part'. Section 508 terms come from E103.4 of 36 CFR Part 1194, Appendix A. EN 301 549 terms come from clause 3.1 of V3.2.1. The two standards define some of the same terms in different words, so each standard's term is its own node.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The family prefix and the term, such as 'term:508:closed-functionality' or 'term:en:operable-part'."
+        },
+        "term": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The term as the standard prints it, such as 'Assistive Technology (AT)'."
+        },
+        "definition": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The definition as the standard prints it. An EN 301 549 term's notes follow, one line each."
+        },
+        "family": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "WCAG",
+            "Revised Section 508",
+            "EN 301 549",
+            "Section 508 (1998)"
+          ],
+          "description": "The standard that defines the term."
         }
       }
     },
@@ -1571,12 +1673,87 @@
     },
     "CHILD_OF": {
       "type": "CHILD_OF",
-      "description": "The row sits under this heading row, as 402.2.1 sits under 402.2.",
+      "description": "The provision is numbered under this one in its standard, as 402.2.1 is under 402.2 and 402.2 under 402. The parent is the provision whose number is the longest leading part of the child's.",
       "from": {
         "node": "Criterion"
       },
       "to": {
         "node": "Criterion"
+      }
+    },
+    "SUPPORTS_STATEMENT": {
+      "type": "SUPPORTS_STATEMENT",
+      "description": "The requirement supports this functional performance statement of EN 301 549 clause 4.2, such as 4.2.1 Usage without vision. It is one cell of Table B.2 in Annex B (informative) of V3.2.1. It says which users' needs a requirement serves.",
+      "from": {
+        "node": "Criterion"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "relationship": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "primary",
+            "secondary"
+          ],
+          "description": "'primary': the requirement supports the statement. 'secondary': the requirement gives partial support, because some users may use the feature in specific situations."
+        }
+      }
+    },
+    "CORRESPONDS_TO": {
+      "type": "CORRESPONDS_TO",
+      "description": "The Section 508 provision and the EN 301 549 clause address the same subject. It runs from the Section 508 provision to the EN 301 549 clause. Neither standards body publishes a provision-level mapping, and the Access Board declined to treat conformance with EN 301 549 as compliance with Section 508. The edge says the two are about the same thing. It does not say that meeting one meets the other. The pairs are kept in section-508-en-301-549-crosswalk.json.",
+      "from": {
+        "node": "Criterion"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "closeness": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "close",
+            "related"
+          ],
+          "description": "'close': the two state the same requirement in different words. 'related': the two address the same subject and differ in scope, measure or force, and note says how."
+        },
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "stated_in_final_rule",
+            "curated"
+          ],
+          "description": "'stated_in_final_rule': the preamble to the final rule, 82 FR 5790, names the pair. 'curated': the pair was made by reading the two texts side by side and no standards body has stated it."
+        },
+        "note": {
+          "type": "STRING",
+          "description": "How the two differ, for a 'related' pair."
+        }
+      }
+    },
+    "USES_TERM": {
+      "type": "USES_TERM",
+      "description": "The provision's text uses a term its own standard defines. The edge is found by matching the term's words in provision_text, so a reader of the provision can be given the definition.",
+      "from": {
+        "node": "Criterion"
+      },
+      "to": {
+        "node": "DefinedTerm"
+      }
+    },
+    "DEFINED_IN": {
+      "type": "DEFINED_IN",
+      "description": "The standard whose text defines the term.",
+      "from": {
+        "node": "DefinedTerm"
+      },
+      "to": {
+        "node": "Standard"
       }
     },
     "ALSO_APPLIES_TO": {
