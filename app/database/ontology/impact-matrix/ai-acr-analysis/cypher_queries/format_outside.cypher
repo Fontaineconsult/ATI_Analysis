@@ -9,7 +9,7 @@ OPTIONAL MATCH (r)-[n:DECLARES_NOT_EVALUATED]->(c)
 WITH k, c, x, h, kc, n WHERE x IS NOT NULL OR n IS NOT NULL
 OPTIONAL MATCH (r:Report)-[:HAS_DEVIATION]->(d:Deviation {kind: 'criterion_cell_differs'})-[:ABOUT_CRITERION]->(c)
 RETURN k.family AS standard, k.name AS category, k.position AS category_position, c.position AS position,
-       c.number AS number, c.name AS name, d.printed_text AS printed_cell,
+       c.id AS criterion_id, c.number AS number, c.name AS name, d.printed_text AS printed_cell,
        coalesce(kc.printed_text, n.printed_text) AS conformance, coalesce(x.remarks_text, n.remarks_text) AS remarks,
        coalesce(h.standing, n.standing) AS standing, coalesce(h.placement, n.placement) AS placement
 ORDER BY category_position, position

@@ -63,5 +63,8 @@ in the write functions the stages call.
 | `format_rows.cypher` | Every row one template asks for, with what the document reports for it. Takes `template`. |
 | `format_outside.cypher` | The claims on criteria one template does not ask for, by category. Takes `template`. |
 | `format_unmatched.cypher` | Rows with no criterion of their own: in no standard, a repeat, or a number two standards share. |
+| `format_covered.cypher` | Each criterion a heading's note answers for, with the heading, the kind of statement and its basis. |
+| `format_carried.cypher` | Each criterion claimed through results printed for other criteria, with those criteria, the conformance they claim and the basis. |
+| `format_mentions.cypher` | For each result, the views of the sample its remark names and the criteria it points to. |
 
 The `format_*` queries are used by `test/format_acr.py`, which prints a graph as text.

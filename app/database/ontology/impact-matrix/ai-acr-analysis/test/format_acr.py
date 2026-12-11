@@ -10,6 +10,11 @@ When the document names none, the best fitting template is used. It then prints
 what that template asks for, in the template's order, and after that what the
 document reports beyond it. Everything printed comes from the graph. Where the
 document printed nothing, the text says so in square brackets.
+
+What stage 02 added is printed in square brackets too, with its basis. A row
+the document does not print is marked with the heading's note that answers for
+it, or the results carried to it, before it is called unreported. A remark is
+followed by the views it names and the criteria it points to.
 """
 import sys
 import textwrap
@@ -78,6 +83,36 @@ def criteria_cell(row):
     return text + ("\n[printed under another category's heading]" if row.get("placement") == "out_of_category" else "")
 
 
+def by_number(number):
+    """A criterion number as a sort key, so that 5.1.3.2 comes before 5.1.3.10."""
+    return [int(part) if part.isdigit() else 0 for part in number.split(".")]
+
+
+def carried_from(carry):
+    """The results a carried claim rests on, as 'number: conformance' pairs in number order."""
+    pairs = sorted(zip(carry["through"], carry["conformance"]), key=lambda pair: by_number(pair[0]))
+    return "; ".join(f"{number}: {term}" for number, term in pairs)
+
+
+def remarks_cell(row, mentions):
+    """The remarks as printed, then what stage 02 found in them."""
+    found = mentions.get(row["criterion_id"], {})
+    marks = [f"[names view: {view}]" for view in found.get("views", [])]
+    if found.get("refers_to"):
+        marks.append(f"[points to: {', '.join(sorted(found['refers_to'], key=by_number))}]")
+    return "\n".join([row["remarks"] or ""] + marks).strip()
+
+
+def no_row(row, covered, carried):
+    """What stands in for a row the document does not print: a heading's note, carried results, or nothing."""
+    note, carry = covered.get(row["criterion_id"]), carried.get(row["criterion_id"])
+    if note:
+        return f"[no row. The note under '{note['heading_text']}' answers for it: {note['kind']} ({note['basis']})]"
+    if carry:
+        return f"[no row. Carried ({carry['basis']}) from {carried_from(carry)}]"
+    return "[unreported]"
+
+
 def render(name):
     graph = name[:-3] if name.endswith(".rl") else name
     read = lambda query, **params: queries.read(graph, query, **params)  # noqa: E731
@@ -87,6 +122,10 @@ def render(name):
     version = VERSIONS.get(template["version"], {})
     front = read("format_front_page")[0]
     deviations = read("deviations")
+    # What stage 02 added, by criterion. All three are empty on a report stage 02 has not run on.
+    covered = {row["criterion_id"]: row for row in read("format_covered")}
+    carried = {row["criterion_id"]: row for row in read("format_carried")}
+    mentions = {row["criterion_id"]: row for row in read("format_mentions")}
 
     out = ["=" * WIDTH]
     if template["declared_template"]:
@@ -149,6 +188,7 @@ def render(name):
                 out.append(f"    Notes: {s['notes'] or ''}")
 
     # 5. What the template asks for, in its order. A response row with no claim is unreported.
+    in_template = set()   # the criteria the template prints a row for
     if template["template"]:
         category, section = None, None
         cells = []
@@ -164,12 +204,13 @@ def render(name):
                     section = row["report_section"]
                     out += heading(section, "=")
                 out += heading(row["heading"], "-")
+            in_template.add(row["criterion_id"])
             if row["reported"]:
-                cells.append([criteria_cell(row), row["conformance"] or "[blank]", row["remarks"] or ""])
+                cells.append([criteria_cell(row), row["conformance"] or "[blank]", remarks_cell(row, mentions)])
             elif row["row_kind"] != "response":
                 cells.append([criteria_cell(row), row["instruction"] or "", ""])
             else:
-                cells.append([criteria_cell(row), "[unreported]", ""])
+                cells.append([criteria_cell(row), no_row(row, covered, carried), ""])
 
     # 6. What the document reports beyond that template, against the real criteria.
     outside = read("format_outside", template=template["template"])
@@ -185,7 +226,24 @@ def render(name):
                     break
                 category = (row["standard"], row["category"])
                 out += heading(f"{row['standard']}: {row['category']}", "-")
-            cells.append([criteria_cell(row), row["conformance"] or "[blank]", row["remarks"] or ""])
+            cells.append([criteria_cell(row), row["conformance"] or "[blank]", remarks_cell(row, mentions)])
+
+    # 6b. Results carried to criteria the template prints no row for, such as the EN 301 549 Clause 9 criteria.
+    beyond = [carry for carry in carried.values() if carry["criterion_id"] not in in_template]
+    if beyond:
+        out += heading("Carried to criteria the template prints no row for", "=")
+        category, cells = None, []
+        for carry in beyond + [None]:
+            if carry is None or (carry["standard"], carry["category"]) != category:
+                if cells:
+                    out += table(cells, [("Criterion", 40), ("Carried from", 75)])
+                    cells = []
+                if carry is None:
+                    break
+                category = (carry["standard"], carry["category"])
+                out += heading(f"{carry['standard']}: {carry['category']}", "-")
+            name = carry["name"] if carry["name"] != carry["number"] else ""   # a criterion added from an 'Also applies to' line can have no name of its own
+            cells.append([f"{carry['number']} {name or ''}".strip(), f"{carried_from(carry)} ({carry['basis']})"])
 
     # 7. Rows that are no criterion of any standard.
     unmatched = sorted(read("format_unmatched"), key=lambda r: int(r["id"].split("|")[-2]))
@@ -201,13 +259,14 @@ def render(name):
     out += heading("Reading notes", "=")
     for d in read("decisions"):
         out += wrap(f"Decision ({d['stage']}, {d['about']}): {d['decided']}. {d['reason']}", WIDTH)
+    # A deviation kept once for each distinct wording carries the number of rows it stands for.
     counts = {}
     for d in deviations:
-        counts[d["kind"]] = counts.get(d["kind"], 0) + 1
-    out.append("Deviations: " + (", ".join(f"{kind} {n}" for kind, n in sorted(counts.items())) or "none"))
+        counts[d["kind"]] = counts.get(d["kind"], 0) + (d["rows"] or 1)
+    out.append("Deviations, by rows affected: " + (", ".join(f"{kind} {n}" for kind, n in sorted(counts.items())) or "none"))
     return "\n".join(out)
 
 
 if __name__ == "__main__":
-    print(render("6b1ac2ebb49059fc14797987ddfda233883ab6876e377d9db7d54aa0a019111e"))
+    print(render("056dbfe61e64a3e340959f482e3606a2ce333f7ac2f68efb6ad326eea54a3e07"))
     print(render(sys.argv[1]))
