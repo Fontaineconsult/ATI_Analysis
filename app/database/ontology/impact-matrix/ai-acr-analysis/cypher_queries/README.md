@@ -66,5 +66,7 @@ in the write functions the stages call.
 | `format_covered.cypher` | Each criterion a heading's note answers for, with the heading, the kind of statement and its basis. |
 | `format_carried.cypher` | Each criterion claimed through results printed for other criteria, with those criteria, the conformance they claim and the basis. |
 | `format_mentions.cypher` | For each result, the views of the sample its remark names and the criteria it points to. |
+| `format_referred.cypher` | For each result whose remark points to other criteria, what the document reports for each of them. |
+| `format_statement_issues.cypher` | For each functional performance row, the results short of full support on the requirements that serve that user need. Takes `terms`. |
 
 The `format_*` queries are used by `test/format_acr.py`, which prints a graph as text.

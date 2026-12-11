@@ -305,6 +305,12 @@ Issues H1 to H8.
 7. **Record test depth** when the document gives it, such as "Smoke QA".
 8. **Separate the vendor, the evaluator and the commissioner.** When the document is written by a third party, the vendor is the party whose product is reported on.
 9. **Measure repeatability.** Run one document three times and compare the evaluation items. Repeat after each prompt change until the kinds are stable.
+10. **Make each tool a node.** Added 2026-12-11, from the Mentor Collective rerun. The document names 12 tools. Stage 01 records each as an `EvaluationItem` of kind `tool`, so a tool exists only as printed text inside one report.
+    - Add a `Tool` node to the schema, held once and shared by every report, as `AssistiveTechnology` and `UserAgent` are. It has a name and a kind, such as automated checker, contrast checker, markup validator or document checker. The stub holds the common ones.
+    - Link the item to the tool it names. The item keeps the printed text, the version, the stated use ("used punctually on dubious contrasts") and where it was found. A tool the stub does not hold is created with its printed name and marked as not in the catalog.
+    - One item names one tool. "AXE e Lighthouse for Chrome" is two tools, so `record_evaluation_item` is called once for each, and the function refuses a text that names two.
+    - Tell a tool from a part of a tested combination. A screen reader in a tested combination is an `AssistiveTechnology`. The same product used only to inspect is a tool.
+    - A query can then ask which reports used a tool, and which reports state no automated tool or no manual one.
 
 **Proves it:** the two Kahoot runs agree. Sage, Euna and Wiley Online Library have their samples. Scope is found in the ten documents that print it.
 

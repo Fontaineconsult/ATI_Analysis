@@ -94,13 +94,38 @@ def carried_from(carry):
     return "; ".join(f"{number}: {term}" for number, term in pairs)
 
 
-def remarks_cell(row, mentions):
-    """The remarks as printed, then what stage 02 found in them."""
+LESS_THAN_FULL = ["partially-supports", "does-not-support"]   # the conformance terms that report an issue
+
+
+def grouped(rows):
+    """Rows by the criterion whose row they belong under, each group in number order."""
+    out = {}
+    for row in sorted(rows, key=lambda r: (r.get("family") or "", by_number(r["number"]))):
+        out.setdefault(row["criterion_id"], []).append(row)
+    return out
+
+
+def remarks_cell(row, mentions, referred, issues):
+    """The remarks as printed, then what stage 02 found in them, then what the rows they point to report."""
     found = mentions.get(row["criterion_id"], {})
     marks = [f"[names view: {view}]" for view in found.get("views", [])]
-    if found.get("refers_to"):
-        marks.append(f"[points to: {', '.join(sorted(found['refers_to'], key=by_number))}]")
+    for target in referred.get(row["criterion_id"], []):
+        said = f"{target['conformance'] or '[blank]'}. {target['remarks'] or '[no remark]'}" if target["reported"] else "[no row]"
+        marks.append(f"[points to {target['number']} {target['name']}: {said}]")
+    behind = issues.get(row["criterion_id"], []) if row["remarks"] and not found.get("refers_to") else []
+    if behind:
+        # The remark names no row. Annex B of EN 301 549 says which requirements serve this user need.
+        marks.append("[names no row. Results short of full support on the requirements EN 301 549 Annex B ties to this need:]")
+        marks += [f"[{i['family']} {i['number']} {i['name']} ({i['relationship']}): {i['conformance']}. {i['remarks'] or '[no remark]'}]"
+                  for i in behind]
     return "\n".join([row["remarks"] or ""] + marks).strip()
+
+
+def conformance_cell(row):
+    """The conformance cell as printed. A cell that keeps the template's own text for a row that takes no answer is marked."""
+    if row.get("template_row"):
+        return f"{row['template_row_text']}\n[the template's own text: {row['template_row']} row, no level claimed]"
+    return row["conformance"] or "[blank]"
 
 
 def no_row(row, covered, carried):
@@ -126,6 +151,8 @@ def render(name):
     covered = {row["criterion_id"]: row for row in read("format_covered")}
     carried = {row["criterion_id"]: row for row in read("format_carried")}
     mentions = {row["criterion_id"]: row for row in read("format_mentions")}
+    referred = grouped(read("format_referred"))
+    issues = grouped(read("format_statement_issues", terms=LESS_THAN_FULL))
 
     out = ["=" * WIDTH]
     if template["declared_template"]:
@@ -165,10 +192,13 @@ def render(name):
         if row["kind"] == "configuration":
             continue
         of_kind = [i for i in items if i["kind"] == row["kind"]]
-        out.append(f"{row['kind']}: " + ("; ".join(
-            i["printed_text"] + (f" ({i['applied_text']})" if i["applied_text"] else "")
-            + ("" if i["found_in"] == EVALUATION_METHODS else f" [in {i['found_in']}]") for i in of_kind[:8])
-            + (f"; and {len(of_kind) - 8} more" if len(of_kind) > 8 else "") if of_kind else "[not stated]"))
+        stated = [i["printed_text"] + (f" ({i['applied_text']})" if i["applied_text"] else "")
+                  + ("" if i["found_in"] == EVALUATION_METHODS else f" [in {i['found_in']}]") for i in of_kind]
+        if len(stated) > 1:
+            # Each item is its own node, so each takes its own line.
+            out += [f"{row['kind']}: {len(stated)} stated"] + [f"  - {text}" for text in stated]
+        else:
+            out.append(f"{row['kind']}: " + (stated[0] if stated else "[not stated]"))
 
     # 3. The standards the document lists, then rows that name no standard of the catalog.
     out += heading("Applicable Standards/Guidelines", "-")
@@ -205,8 +235,14 @@ def render(name):
                     out += heading(section, "=")
                 out += heading(row["heading"], "-")
             in_template.add(row["criterion_id"])
+            if row["group_name"]:
+                # The row is a provision that only groups others, so a group category starts here.
+                if cells:
+                    out += table(cells)
+                    cells = []
+                out += ["", "  " * row["group_depth"] + f">> {row['group_name']}"]
             if row["reported"]:
-                cells.append([criteria_cell(row), row["conformance"] or "[blank]", remarks_cell(row, mentions)])
+                cells.append([criteria_cell(row), conformance_cell(row), remarks_cell(row, mentions, referred, issues)])
             elif row["row_kind"] != "response":
                 cells.append([criteria_cell(row), row["instruction"] or "", ""])
             else:
@@ -226,7 +262,7 @@ def render(name):
                     break
                 category = (row["standard"], row["category"])
                 out += heading(f"{row['standard']}: {row['category']}", "-")
-            cells.append([criteria_cell(row), row["conformance"] or "[blank]", remarks_cell(row, mentions)])
+            cells.append([criteria_cell(row), conformance_cell(row), remarks_cell(row, mentions, referred, issues)])
 
     # 6b. Results carried to criteria the template prints no row for, such as the EN 301 549 Clause 9 criteria.
     beyond = [carry for carry in carried.values() if carry["criterion_id"] not in in_template]
