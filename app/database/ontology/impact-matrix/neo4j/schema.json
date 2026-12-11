@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -88,12 +88,12 @@
     },
     "ConformanceCategory": {
       "label": "ConformanceCategory",
-      "description": "A group of criteria as its standard groups them: a WCAG conformance level, a Section 508 chapter or an EN 301 549 clause. It is a category, not a layout. How a document sets a category out, as a table, a list or prose, is a fact about that document.",
+      "description": "A group of criteria as its standard groups them: a WCAG conformance level, a Section 508 chapter or an EN 301 549 clause, and under those, each provision that only groups others, such as 402 Closed Functionality or 11.5 Interoperability with assistive technology. A chapter, clause or level is a top category and holds its criteria through HAS_CRITERION. A 'group' category sits under it through SUBCATEGORY_OF and holds the criteria numbered under it through IN_SUBCATEGORY. It is a category, not a layout. How a document sets a category out, as a table, a list or prose, is a fact about that document.",
       "properties": {
         "id": {
           "type": "STRING",
           "key": true,
-          "description": "Such as 'wcag-a', '508-ch3', 'en-clause-11'."
+          "description": "Such as 'wcag-a', '508-ch3', 'en-clause-11'. A group category takes its provision's number, such as '508-402' or 'en-11.5'."
         },
         "name": {
           "type": "STRING",
@@ -108,9 +108,10 @@
             "chapter",
             "clause",
             "section",
-            "guideline"
+            "guideline",
+            "group"
           ],
-          "description": "The standard's own word for the grouping. 'section' is a section of the original Section 508, such as 1194.21. 'guideline' is a WCAG guideline, such as 1.3 Adaptable, for a report that answers at that level."
+          "description": "The standard's own word for the grouping. 'section' is a section of the original Section 508, such as 1194.21. 'guideline' is a WCAG guideline, such as 1.3 Adaptable, for a report that answers at that level. 'group' is a numbered provision of Section 508 or EN 301 549 that has a title and no text of its own, and so only groups the provisions numbered under it."
         },
         "family": {
           "type": "STRING",
@@ -1155,6 +1156,20 @@
         "remarks_text": {
           "type": "STRING",
           "description": "The Remarks and Explanations cell as printed: what the vendor reports its testing of the criterion showed. Absent when the cell is blank. It is the vendor's account, not a verified result."
+        },
+        "template_row": {
+          "type": "STRING",
+          "one_of": [
+            "heading",
+            "reference",
+            "advisory",
+            "reserved"
+          ],
+          "description": "Set when the row's Conformance Level cell prints the template's own text for a row that takes no answer, such as 'Heading cell - no response required' or 'See WCAG 2.x section'. The value is that row's kind in the template. Such a result claims no conformance level, so it has no CLAIMS_CONFORMANCE edge."
+        },
+        "template_row_text": {
+          "type": "STRING",
+          "description": "The Conformance Level cell as printed, for a row with template_row set."
         }
       }
     },
@@ -1669,6 +1684,36 @@
       },
       "to": {
         "node": "Criterion"
+      }
+    },
+    "SUBCATEGORY_OF": {
+      "type": "SUBCATEGORY_OF",
+      "description": "The group category sits under this category: the group its provision is numbered under, or the chapter or clause when there is none.",
+      "from": {
+        "node": "ConformanceCategory"
+      },
+      "to": {
+        "node": "ConformanceCategory"
+      }
+    },
+    "HEADED_BY": {
+      "type": "HEADED_BY",
+      "description": "The provision whose title names the group category. A template prints that provision as a heading row, and a document can print a row for it.",
+      "from": {
+        "node": "ConformanceCategory"
+      },
+      "to": {
+        "node": "Criterion"
+      }
+    },
+    "IN_SUBCATEGORY": {
+      "type": "IN_SUBCATEGORY",
+      "description": "The nearest group category the criterion is numbered under, as 402.2.1 is in the group 402. A criterion numbered under no group has none. The criterion's chapter or clause is still its HAS_CRITERION category.",
+      "from": {
+        "node": "Criterion"
+      },
+      "to": {
+        "node": "ConformanceCategory"
       }
     },
     "CHILD_OF": {

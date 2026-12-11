@@ -129,6 +129,10 @@ TEMPLATE_TERMS = "MATCH (t:ConformanceTerm {in_template: true}) RETURN t.name AS
 TEMPLATE_TEXTS = """
     MATCH (e:Template)-[i:INCLUDES_CRITERION]->(:Criterion {id: $p.criterion_id})
     RETURN e.id AS edition, e.template_version AS version, i.template_text AS text"""
+TEMPLATE_ROWS = f"""
+    MATCH (:Template)-[i:INCLUDES_CRITERION]->(:Criterion {{id: $p.criterion_id}})
+    WHERE i.row_kind <> '{RESPONSE_ROW}' AND i.instruction IS NOT NULL
+    RETURN DISTINCT i.row_kind AS row_kind, i.instruction AS instruction"""
 FIND_CRITERIA = REPORT + """
     MATCH (k:ConformanceCategory)-[:HAS_CRITERION]->(c:Criterion {number: $p.number})
     OPTIONAL MATCH (c)-[:HAS_REPORTED_RESULT]->(x:ReportedResult)<-[:REPORTS]-(r)
@@ -341,6 +345,22 @@ def _claim(db, report_id, result_id, conformance_text, page):
         return (f" The conformance cell prints '{text}'. The template writes this level '{term[0]['name']}'. "
                 "The printed wording is kept and noted as a deviation (term_wording).")
     return ""
+
+
+def _template_row(db, criterion_id, conformance_text):
+    """The kind of template row whose own text the conformance cell prints, such as 'heading', or None when the cell is an answer.
+
+    A template prints 'Heading cell - no response required' or 'See WCAG 2.x section' in the rows that take no answer.
+    A vendor who leaves that text in place has claimed nothing. The match is on letters only, because a dash, a
+    line break or a version number ('See WCAG 2.x section', 'See WCAG 2.2 section') can differ from the template's.
+    """
+    printed = _letters(conformance_text or "").replace("x", "")
+    if not printed:
+        return None
+    for row in run(db, TEMPLATE_ROWS, {"criterion_id": criterion_id}):
+        if printed == _letters(row["instruction"]).replace("x", ""):
+            return row["row_kind"]
+    return None
 
 
 def _declared(db, report_id):
@@ -838,9 +858,16 @@ def record_reported_result(db, report_id, number: str, criterion_text: str, conf
         return _already(number, found)
     result_id = f"{report_id}|{found['criterion_id']}|all"
     claim, placed = _placement(section, found)
+    template_row = _template_row(db, found["criterion_id"], conformance_text)
+    kept = _present(template_row=template_row, template_row_text=conformance_text.strip()) if template_row else {}
     run(db, ADD_RESULT, {"report_id": report_id, "criterion_id": found["criterion_id"], "result_id": result_id, "standing": UNSET,
                          "claim": claim, "section_id": section["id"] if section else None,
-                         "props": _present(remarks_text=remarks_text, page=page)})
+                         "props": {**_present(remarks_text=remarks_text, page=page), **kept}})
+    if template_row:
+        # The cell holds the template's own text for a row that takes no answer, so no conformance level is claimed.
+        return (f"Recorded the row for {number} ({found['family']}: {found['name']}). The conformance cell prints the template's own "
+                f"text for a {template_row} row, so no conformance level is claimed." + placed
+                + _cell_check(db, report_id, found, criterion_text, page, result_id) + _no_heading(heading_text, section))
     return (f"Recorded the result for {number} ({found['family']}: {found['name']})." + placed
             + _claim(db, report_id, result_id, conformance_text, page)
             + _cell_check(db, report_id, found, criterion_text, page, result_id) + _no_heading(heading_text, section))

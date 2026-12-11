@@ -23,7 +23,10 @@ Every numbered provision of Section 508 Chapters 3 to 6 and EN 301 549 Clauses
 takes the standard's title, its text and a provision_kind read from that text.
 A Section 508 section also takes the Access Board's account of it from the
 preamble to the final rule, and each Section 508 chapter takes its scoping
-provision. Each standard's defined terms are DefinedTerm nodes, and a provision
+provision. A provision that only groups others, such as 402 Closed Functionality, is
+also a ConformanceCategory of kind 'group', under its chapter or clause, and
+the criteria numbered under it have an IN_SUBCATEGORY edge to it.
+Each standard's defined terms are DefinedTerm nodes, and a provision
 whose text uses one has a USES_TERM edge to it. A Section 508 provision has a
 CORRESPONDS_TO edge to each EN 301 549 clause on the same subject, read from
 section-508-en-301-549-crosswalk.json. An EN 301 549 clause also takes its test from Annex C, and a SUPPORTS_STATEMENT
@@ -422,7 +425,33 @@ def catalog(folder):
     ordered = sorted(c["categories"].values(), key=lambda k: (families.index(k["family"]), order(k["id"]), k["id"]))
     for position, category in enumerate(ordered, start=1):
         category["position"] = position
+    groups, c["under"], c["headed"], c["members"] = subcategories(c)
+    by_number = sorted(groups.items(), key=lambda item: (families.index(item[1]["family"]), order(c["criteria"][item[0]]["number"])))
+    for position, (_, group) in enumerate(by_number, start=len(ordered) + 1):
+        group["position"] = position
+    c["groups"] = [group for _, group in by_number]
     return c
+
+
+def subcategories(c):
+    """A category for each provision that only groups others, under its chapter or clause, with the criteria numbered under it."""
+    parent = {row["child"]: row["parent"] for row in parents(c["criteria"])}
+    groups = {cid: {"id": f"{cid.split(':')[0]}-{row['number']}", "kind": "group", "name": f"{row['number']} {row['name']}",
+                    "family": c["categories"][c["home"][cid]]["family"]}
+              for cid, row in c["criteria"].items() if row.get("provision_kind") == "group"}
+
+    def group_above(cid):
+        while cid in parent:
+            cid = parent[cid]
+            if cid in groups:
+                return cid
+        return None
+
+    under = [{"child": group["id"], "parent": groups[group_above(cid)]["id"] if group_above(cid) else c["home"][cid]}
+             for cid, group in groups.items()]
+    headed = [{"category": group["id"], "criterion": cid} for cid, group in groups.items()]
+    members = [{"criterion": cid, "category": groups[group_above(cid)]["id"]} for cid in c["criteria"] if group_above(cid)]
+    return groups, under, headed, members
 
 
 def parents(criteria):
@@ -463,7 +492,10 @@ def build(folder, db):
     each("""UNWIND $p.rows AS row MATCH (e:Template {id: row.edition}), (s:Standard {id: row.standard})
             CREATE (e)-[:LISTS_STANDARD {row_name: row.row_name}]->(s)""", c["lists"])
     each("UNWIND $p.rows AS row CREATE (k:ConformanceCategory) SET k = row", list(c["categories"].values()))
+    each("UNWIND $p.rows AS row CREATE (k:ConformanceCategory) SET k = row", c["groups"])
     run(db, "MATCH (k:ConformanceCategory), (s:Standard) WHERE s.family = k.family CREATE (k)-[:CATEGORY_OF]->(s)")
+    each("""UNWIND $p.rows AS row MATCH (k:ConformanceCategory {id: row.child}), (p:ConformanceCategory {id: row.parent})
+            CREATE (k)-[:SUBCATEGORY_OF]->(p)""", c["under"])
     each("""UNWIND $p.rows AS row MATCH (e:Template {id: row.edition}), (k:ConformanceCategory {id: row.category})
             CREATE (e)-[i:INCLUDES_CATEGORY]->(k) SET i = row.props""", c["in_category"])
     each("""UNWIND $p.rows AS row MATCH (k:ConformanceCategory {id: row.home})
@@ -473,6 +505,10 @@ def build(folder, db):
             CREATE (e)-[i:INCLUDES_CRITERION]->(c) SET i = row.props""", c["in_criterion"])
     each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.child}), (h:Criterion {id: row.parent})
             CREATE (c)-[:CHILD_OF]->(h)""", parents(c["criteria"]))
+    each("""UNWIND $p.rows AS row MATCH (k:ConformanceCategory {id: row.category}), (c:Criterion {id: row.criterion})
+            CREATE (k)-[:HEADED_BY]->(c)""", c["headed"])
+    each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.criterion}), (k:ConformanceCategory {id: row.category})
+            CREATE (c)-[:IN_SUBCATEGORY]->(k)""", c["members"])
     each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.source}), (t:Criterion {id: row.target})
             CREATE (c)-[:SUPPORTS_STATEMENT {relationship: row.relationship}]->(t)""", c["supports"])
     each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.source}), (t:Criterion {id: row.target})
