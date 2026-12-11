@@ -165,16 +165,26 @@ All 56 rows match the PDF in term, remark and page. The front page, the standard
 | # | What the graph holds | What the PDF prints | Fixed by | Step |
 |---|---|---|---|---|
 | 1 | Configurations "Windows 10/Chrome/NVDA" and "Windows 10/Firefox/JAWS" | "Chrome & Firefox on Windows 10", then "NVDA & JAWS" in the next sentence. No pairing is stated. | Code: refuse a `printed_text` the document does not print. | 3 and 8 |
-| 2 | "N/A" has the family `variant` and a `term_outside_template` deviation | "N/A" in 11 cells | Code: `_claim` picks the deviation kind without reading the family. A `variant` is a `term_wording`. | 1A, open |
+| 2 | "N/A" has the family `variant` and a `term_outside_template` deviation | "N/A" in 11 cells | Code: `_claim` picks the deviation kind without reading the family. A `variant` is a `term_wording`. | 1A, done 2026-12-11 |
 | 3 | 31 unreported AAA criteria, no statement, no `section_omitted` deviation, `level_a` to `level_aaa` empty on `COVERS` | No Table 3. The standards table lists Level A and Level AA only. | Code: `record_standard` takes only the printed cell text. The schema already has the vocabulary. | 6 |
 | 4 | The verdict and the scope statement are only inside `Report.notes` | "The current platform is not fully WCAG 2.1 Level AA compliant", and low-usage dashboards that may not meet the criteria | Schema for the verdict: `EvaluationItem.kind` has no value for an overall claim or a roadmap. The scope statement already fits `scope_excluded` found in `notes`, and the model did not record it. | 8 |
-| 5 | Decisions with `about` set to `declared_edition` and `matched_edition` | Not applicable | Code, and the examples in the schema's description of `Decision.about`. | 1A, open |
+| 5 | Decisions with `about` set to `declared_edition` and `matched_edition` | Not applicable | Code, and the examples in the schema's description of `Decision.about`. | 1A, done 2026-12-11 |
 
 Item 1 is the only one that puts a false fact in the graph.
 
 **What a schema edit changes by itself, after the refactor:** which values a function accepts, the list in the tool definition, and the line the model reads about each value. It does not change which properties a function writes or which rule picks a value.
 
 **Decide:** whether a vendor's verdict on its own conformance is an `EvaluationItem` kind or a node of its own.
+
+### Done on 2026-12-11: items 2 and 5
+
+- `_claim` reads the term's family. A `variant` writes one `term_wording` deviation for each distinct wording, with a count and the template term it stands for. "N/A" names "Not Applicable".
+- The decisions are recorded with `about` set to `declared_template` and `matched_template`.
+- The schema's descriptions, the READMEs and two docstrings no longer use `Edition` or `Vendor` as a label. The schema stays at 0.17.0, because only description text changed.
+
+Checked without a model, on a stub built here from the edited schema (466 constraints, 16 templates): seven rows recorded through `record_reported_result`, then `finish_reading`. No document has been run.
+
+**Found:** the committed stub cannot be opened on a machine with relate 1.5.0. `relate clone` answers "unsupported snapshot version 10". The stub was built by a newer relate.
 
 ## Step 2. Stop treating the template's own text as a claim
 

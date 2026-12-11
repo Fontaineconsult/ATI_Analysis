@@ -80,7 +80,7 @@ def verify(name, graph_hash):
 
 
 def initialize(acr_path):
-    """Stage 00: create rl_files/<hash>.rl for the ACR on its edition's skeleton. Returns what was recorded."""
+    """Stage 00: create rl_files/<hash>.rl for the ACR as a copy of the stub. Returns what was recorded."""
     return stage("initialize", acr_path)
 
 

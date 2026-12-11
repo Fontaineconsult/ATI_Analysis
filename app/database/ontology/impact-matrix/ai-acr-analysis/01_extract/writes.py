@@ -56,7 +56,7 @@ VENDOR_OWN = terms.value("ConformanceTerm.family", "vendor_own")
 # The terms of the VPAT 1.x template that no 2.x template prints, with spacing, capitals and punctuation taken out.
 LEGACY_TERMS = {"supportswithexceptions", "supportsthroughequivalentfacilitation", "supportswhencombinedwithcompatibleat",
                 "notapplicablefundamentalalterationexceptionapplies"}
-VARIANT_TERMS = {"na"}   # 'N/A' and 'NA' are the template's 'Not Applicable' in other letters
+VARIANT_TERMS = {"na": "Not Applicable"}   # 'N/A' and 'NA' are the template's 'Not Applicable' in other letters
 REPORT = f"MATCH (r:Report {{id: $p.report_id, read_status: '{PARSING}'}}) "
 
 # The value lists of the schema. The database does not enforce them, so the functions do.
@@ -175,7 +175,8 @@ ADD_UNMATCHED_RESULT = REPORT + """
     OPTIONAL MATCH (s:PrintedSection {id: $p.section_id})
     FOREACH (_ IN CASE WHEN s IS NULL THEN [] ELSE [1] END | CREATE (x)-[:PRINTED_UNDER]->(s))
     RETURN count(x) AS n"""
-FIND_TERM = "MATCH (t:ConformanceTerm) WHERE toLower(t.name) = toLower($p.text) RETURN t.name AS name, t.in_template AS in_template"
+FIND_TERM = """MATCH (t:ConformanceTerm) WHERE toLower(t.name) = toLower($p.text)
+               RETURN t.name AS name, t.in_template AS in_template, t.family AS family"""
 ADD_TERM = """CREATE (t:ConformanceTerm {id: 'other:' + toLower($p.text), name: $p.text, in_template: false, family: $p.family})
               RETURN count(t) AS n"""
 ADD_CLAIM = """
@@ -291,6 +292,16 @@ def _letters(text):
     return re.sub(r"[^a-z]", "", (text or "").lower())
 
 
+def _variant_of(text, template_terms):
+    """The template term a printed term is a variant of, or None.
+
+    A variant is a template term in other punctuation, or 'N/A'. The rule reads letters only.
+    """
+    letters = _letters(text)
+    by_letters = {_letters(term): term for term in template_terms}
+    return by_letters.get(letters) or VARIANT_TERMS.get(letters)
+
+
 def _family(text, template_terms):
     """How a printed term the template does not hold relates to the template's terms.
 
@@ -298,10 +309,9 @@ def _family(text, template_terms):
     Any other term is the vendor's own. The rule reads letters only, so a reworded template term
     such as 'Supported' counts as the vendor's own until a later step sorts those.
     """
-    letters = _letters(text)
-    if letters in VARIANT_TERMS or letters in {_letters(term) for term in template_terms}:
+    if _variant_of(text, template_terms):
         return VARIANT
-    return LEGACY if letters in LEGACY_TERMS else VENDOR_OWN
+    return LEGACY if _letters(text) in LEGACY_TERMS else VENDOR_OWN
 
 
 def _claim(db, report_id, result_id, conformance_text, page):
@@ -310,12 +320,20 @@ def _claim(db, report_id, result_id, conformance_text, page):
     if not text:
         return " The conformance cell is blank, so no level is claimed."
     term = run(db, FIND_TERM, {"text": text})
+    template_terms = [row["name"] for row in run(db, TEMPLATE_TERMS)]
+    family = term[0]["family"] if term else _family(text, template_terms)
     if not term:
-        run(db, ADD_TERM, {"text": text, "family": _family(text, [row["name"] for row in run(db, TEMPLATE_TERMS)])})
+        run(db, ADD_TERM, {"text": text, "family": family})
     run(db, ADD_CLAIM, {"result_id": result_id, "text": text})
+    if family == VARIANT:
+        # A variant is the template's own level in other letters, so it is a difference of wording and not a level outside the template.
+        expected = _variant_of(text, template_terms)
+        run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "term_wording", text, printed_text=text, expected_text=expected)})
+        return (f" The conformance cell prints '{text}'. The template writes this level '{expected}'. "
+                "The printed wording is kept and noted as a deviation (term_wording).")
     if not term or not term[0]["in_template"]:
         _deviation(db, report_id, "term_outside_template", result_id, result_id=result_id, page=page, printed_text=text)
-        levels = _quoted(row["name"] for row in run(db, TEMPLATE_TERMS))
+        levels = _quoted(template_terms)
         return (f" The conformance cell prints '{text}'. The template's levels are {levels}. "
                 "The printed text is kept as it is and noted as a deviation (term_outside_template).")
     if term[0]["name"] != text:
@@ -942,13 +960,13 @@ def _finish(db, report_id):
         reason = (f"The document prints {printed}. An edition line and a version that together name one template of the catalog "
                   "are needed, so no template is declared.")
     said += " " + reason
-    decisions.record(db, report_id, STAGE, "declared_edition", decided=declared["id"] if declared else "none", reason=reason,
+    decisions.record(db, report_id, STAGE, "declared_template", decided=declared["id"] if declared else "none", reason=reason,
                      made_by=PROGRAM, printed_text=" | ".join(t for t in (lines["edition"], lines["version"]) if t))
 
     best, why = _matched(db, report_id, lines["version"])
     if best:
         run(db, LINK_MATCHED, {"report_id": report_id, "edition_id": best["id"]})
-    decisions.record(db, report_id, STAGE, "matched_edition", decided=best["id"] if best else "none", reason=why, made_by=PROGRAM)
+    decisions.record(db, report_id, STAGE, "matched_template", decided=best["id"] if best else "none", reason=why, made_by=PROGRAM)
     said += " " + why
 
     # Each claim's standing is measured against the template the document names. With none named, it stays as written.

@@ -3,7 +3,7 @@
     python build_stub.py <templates folder> <out.rl>
 
 The stub is the catalog: every standard, conformance category and criterion
-that any template asks for, held once. Each template is an Edition, and its
+that any template asks for, held once. Each template is a Template node, and its
 INCLUDES edges say which categories and criteria it asks for and how it words
 them. The stub also holds one empty report, attached to nothing. A graph file
 for an ACR is a copy of the stub, and the report is assembled on it from what

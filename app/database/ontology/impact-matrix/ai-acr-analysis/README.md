@@ -44,7 +44,7 @@ one. The date appears after stage 01, again only when the document prints it.
 **One catalog under every report.** Every graph file starts as a copy of the
 same stub. The stub holds every standard, conformance category and criterion
 that any VPAT template asks for, each once, and the sixteen templates as
-`Edition` nodes that say what each one asks for. A conformance category is a
+`Template` nodes that say what each one asks for. A conformance category is a
 WCAG level, a Section 508 chapter or an EN 301 549 clause. It is a grouping of
 criteria, not a table.
 
