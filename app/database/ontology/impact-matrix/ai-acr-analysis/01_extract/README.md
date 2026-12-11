@@ -85,10 +85,13 @@ printed cell. When neither decides, the row is kept with no criterion and an
 
 Each claim carries two marks on its relationship:
 
-| Mark | Values | Meaning |
-|---|---|---|
-| `standing` | `in_declared_template`, `outside_declared_template`, `no_template_declared` | Whether the template the document names asks for the criterion. |
-| `placement` | `in_category`, `out_of_category` | Whether the row is printed under a heading for the criterion's own category. |
+| Mark | Meaning |
+|---|---|
+| `standing` | Whether the template the document names asks for the criterion. |
+| `placement` | Whether the row is printed under a heading for the criterion's own category. |
+
+The values of each mark are defined in `neo4j/schema.json`, under
+`HAS_REPORTED_RESULT.standing` and `HAS_REPORTED_RESULT.placement`.
 
 ## How the evaluation is recorded
 
@@ -104,12 +107,14 @@ scores that absence. `evaluation_coverage.cypher` lists the count for each kind.
 | `Environment`, `UserAgent`, `AssistiveTechnology` | The parts of a combination. Each is held once for a report and shared by the combinations that print it. |
 | `SampleSet`, `View` | The sample statement and each thing the sample lists. A view's kind is recorded only when the document says what the entry is. |
 | `Process` | A complete process the document names, with ordered steps to views. |
-| `EvaluationItem` | Anything else: evaluator, commissioner, date, methodology, scope, conformance target, user involvement, technology, tool, method. |
+| `EvaluationItem` | Anything else, with its kind. The kinds are the values of `EvaluationItem.kind` in `neo4j/schema.json`. |
 
 Each part has a `name` chosen from a list in `neo4j/schema.json`, such as
 `Chrome` for "Google Chrome". A product outside the list is kept as printed
-with no name. The functions read the lists from the schema and refuse a value
-outside them, because the database does not.
+with no name. The functions read the lists from the schema through `terms.py`
+and refuse a value outside them, because the database does not. The lists and
+the text that describes each value in a function's docstring are filled in
+from the schema, so the model is told what the schema holds.
 
 The model looks for these in the whole document. An evaluator named in the
 front page Notes is recorded with `found_in` set to `notes`.

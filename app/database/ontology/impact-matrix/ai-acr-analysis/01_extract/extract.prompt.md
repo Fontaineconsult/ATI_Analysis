@@ -47,8 +47,9 @@ After the whole "Evaluation Methods Used" field is recorded, record what the doc
 - A combination the product was tested in goes to `record_test_configuration`, one call for each. Split it into its parts: the environment, which is the operating system or device, the user agent, which is the browser, and the assistive technology. "Windows 11/Google Chrome/JAWS 2023" has all three. Pass only the parts the line prints.
 - The sentence that says what was sampled goes to `record_sample_set`. Each page, screen, document, component or video the sample lists goes to `record_view`, one call for each, in the order printed. Say what kind of thing an entry is only when the document says so. When the document says which version of the product an entry belongs to, pass it.
 - A complete process goes to `record_process` and its steps to `record_process_step`, only when the document names the process. Do not make a process out of entries that look like steps.
-- Everything else goes to `record_evaluation_item` with its kind: who evaluated, who commissioned it, when, the methodology, the scope, the conformance target, that people with disabilities took part, the technologies relied on, each testing tool and each testing method.
-- A tool is named software or hardware, such as a contrast checker. A method is a way of testing, such as keyboard-only interaction. A list can mix the two. Give each entry the kind that fits it.
+- Everything else goes to `record_evaluation_item` with its kind:
+  {{bullets EvaluationItem.kind}}
+- A `{{value EvaluationItem.kind tool}}` is named software or hardware, such as a contrast checker. A `{{value EvaluationItem.kind method}}` is a way of testing, such as keyboard-only interaction. A list can mix the two. Give each entry the kind that fits it.
 - Record each entry of a list on its own. A list of 70 tested pages is 70 calls to `record_view`.
 - When the document says how a tool or a method was used, pass that as `applied_text`.
 
@@ -62,7 +63,7 @@ The document usually has a table of the standards or guidelines the report cover
 
 The template has a "Terms" section that defines each conformance level. Record each definition the document prints with `record_term_definition`, one call for each term.
 
-The template also prints text that tells the reader how to read the report, often under a heading such as "WCAG 2.2 Report". Record each such note with `record_reading_note`. A sentence that says the tables also document conformance with other standards is a `coverage` note: record the sentence and its whole list as one note. A note on how the results are scoped is a `scope` note.
+The template also prints text that tells the reader how to read the report, often under a heading such as "WCAG 2.2 Report". Record each such note with `record_reading_note`. A sentence that says the tables also document conformance with other standards is a `{{value ReadingNote.kind coverage}}` note: record the sentence and its whole list as one note. A note on how the results are scoped is a `{{value ReadingNote.kind scope}}` note.
 
 ### Criteria headings
 

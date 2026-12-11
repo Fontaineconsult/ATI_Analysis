@@ -1,8 +1,8 @@
 // The claims the document makes on criteria one template does not ask for, by category.
-// Parameter: $p.template, an Edition id, or null for every claim.
+// Parameter: $p.template, a Template id, or null for every claim.
 MATCH (r:Report)
 MATCH (k:ConformanceCategory)-[:HAS_CRITERION]->(c:Criterion)
-WHERE $p.template IS NULL OR NOT EXISTS { (:Edition {id: $p.template})-[:INCLUDES_CRITERION]->(c) }
+WHERE $p.template IS NULL OR NOT EXISTS { (:Template {id: $p.template})-[:INCLUDES_CRITERION]->(c) }
 OPTIONAL MATCH (r)-[:REPORTS]->(x:ReportedResult)<-[h:HAS_REPORTED_RESULT]-(c)
 OPTIONAL MATCH (x)-[kc:CLAIMS_CONFORMANCE]->(:ConformanceTerm)
 OPTIONAL MATCH (r)-[n:DECLARES_NOT_EVALUATED]->(c)
@@ -10,6 +10,6 @@ WITH k, c, x, h, kc, n WHERE x IS NOT NULL OR n IS NOT NULL
 OPTIONAL MATCH (r:Report)-[:HAS_DEVIATION]->(d:Deviation {kind: 'criterion_cell_differs'})-[:ABOUT_CRITERION]->(c)
 RETURN k.family AS standard, k.name AS category, k.position AS category_position, c.position AS position,
        c.number AS number, c.name AS name, d.printed_text AS printed_cell,
-       coalesce(kc.printed_text, n.printed_text) AS conformance, coalesce(x.reported_text, n.reported_text) AS remarks,
+       coalesce(kc.printed_text, n.printed_text) AS conformance, coalesce(x.remarks_text, n.remarks_text) AS remarks,
        coalesce(h.standing, n.standing) AS standing, coalesce(h.placement, n.placement) AS placement
 ORDER BY category_position, position

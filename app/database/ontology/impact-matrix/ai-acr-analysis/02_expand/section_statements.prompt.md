@@ -2,10 +2,7 @@ You are reading the notes a vendor printed under the headings of an Accessibilit
 
 For each heading, decide whether its note makes such a statement about the whole group, and which kind.
 
-- `not_evaluated`: the criteria of the group were not evaluated.
-- `not_applicable`: the criteria of the group do not apply to the product. A note that says the product is not the kind of thing the group is about says this.
-- `not_reviewed`: the part of the product the group concerns was left out of the review.
-- `refers_elsewhere`: the answers for the group are given in another part of the report.
+{{bullets SectionStatement.kind}}
 - `none`: the note makes no statement about the whole group. A note that only says what sample the rows below were tested on is `none`.
 
 Rules:

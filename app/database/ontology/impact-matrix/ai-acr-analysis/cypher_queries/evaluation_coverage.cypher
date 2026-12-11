@@ -1,8 +1,8 @@
 // What the document states about its evaluation, one row for each thing WCAG-EM 2.0 lists, with how many the document states.
 // A count of 0 on a parsed report is a thing the document does not state.
+// $p.item_kinds is the schema's list of EvaluationItem kinds. queries.py passes it in.
 MATCH (r:Report)
-UNWIND ['evaluator', 'commissioner', 'evaluation_date', 'methodology', 'scope', 'conformance_target', 'additional_requirement',
-        'user_involvement', 'technology', 'tool', 'method', 'other'] AS kind
+UNWIND $p.item_kinds AS kind
 RETURN kind, COUNT { (r)-[:DISCLOSES]->(:EvaluationMethods)-[:HAS_ITEM]->(i:EvaluationItem) WHERE i.kind = kind } AS stated
 UNION ALL
 MATCH (r:Report)

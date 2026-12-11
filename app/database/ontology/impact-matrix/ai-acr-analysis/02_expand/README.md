@@ -59,9 +59,9 @@ out.
 ### Section statements
 
 The model is given each heading with its note and the number of rows printed
-under it. It answers with one kind for each heading: `not_evaluated`,
-`not_applicable`, `not_reviewed`, `refers_elsewhere` or none. The prompt is
-`section_statements.prompt.md`.
+under it. It answers with one kind for each heading, or none. The kinds are
+the values of `SectionStatement.kind` in `neo4j/schema.json`, and the prompt,
+`section_statements.prompt.md`, is told them from there.
 
 An answer is kept only when its quote is in the note. The statement then covers
 each criterion the measured template asks for under that heading that has no

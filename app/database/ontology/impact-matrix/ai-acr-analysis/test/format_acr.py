@@ -19,6 +19,12 @@ CORE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(CORE))
 
 import queries  # noqa: E402
+import terms  # noqa: E402
+
+# The values this file compares against, checked against the schema when the file is loaded.
+EVALUATION_METHODS = terms.value("EvaluationItem.found_in", "evaluation_methods")
+OUTSIDE_TEMPLATE = terms.value("COVERS.standing", "outside_declared_template")
+UNLISTED_STANDARD = terms.value("Deviation.kind", "unlisted_standard")
 
 WIDTH = 118
 COLUMNS = [("Criteria", 40), ("Conformance Level", 24), ("Remarks and Explanations", 48)]
@@ -122,14 +128,14 @@ def render(name):
         of_kind = [i for i in items if i["kind"] == row["kind"]]
         out.append(f"{row['kind']}: " + ("; ".join(
             i["printed_text"] + (f" ({i['applied_text']})" if i["applied_text"] else "")
-            + ("" if i["found_in"] == "evaluation_methods" else f" [in {i['found_in']}]") for i in of_kind[:8])
+            + ("" if i["found_in"] == EVALUATION_METHODS else f" [in {i['found_in']}]") for i in of_kind[:8])
             + (f"; and {len(of_kind) - 8} more" if len(of_kind) > 8 else "") if of_kind else "[not stated]"))
 
     # 3. The standards the document lists, then rows that name no standard of the catalog.
     out += heading("Applicable Standards/Guidelines", "-")
-    rows = [[s["standard"] + ("" if s["standing"] != "outside_declared_template" else "\n[not in the template the document names]"),
+    rows = [[s["standard"] + ("" if s["standing"] != OUTSIDE_TEMPLATE else "\n[not in the template the document names]"),
              s["included_text"] or "[blank]"] for s in read("format_standards")]
-    rows += [[d["printed"], "[names no standard of the catalog]"] for d in deviations if d["kind"] == "unlisted_standard"]
+    rows += [[d["printed"], "[names no standard of the catalog]"] for d in deviations if d["kind"] == UNLISTED_STANDARD]
     out += table(rows, [("Standard/Guideline", 70), ("Included In Report", 43)]) if rows else [NOT_PRINTED]
 
     # 4. The headings the document prints over its criteria rows.
@@ -203,5 +209,5 @@ def render(name):
 
 
 if __name__ == "__main__":
-    print(render("3900f12beadb93f649f0599f5ed13164a135173dd6bcd3c262520d800de4b384"))
+    print(render("6b1ac2ebb49059fc14797987ddfda233883ab6876e377d9db7d54aa0a019111e"))
     print(render(sys.argv[1]))

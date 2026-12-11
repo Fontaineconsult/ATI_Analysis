@@ -7,9 +7,9 @@ and with what values. It never writes Cypher.
 Rule the functions keep: a property is written only when the caller passes a
 value for it. A value of None or an empty string is dropped before the statement
 runs, so nothing is defaulted and nothing is stored blank. A missing property on
-a report whose parse_status is 'parsed' then means the document did not hold it.
+a report whose read_status is 'parsed' then means the document did not hold it.
 
-Every report-side function refuses a report that is not in parse_status
+Every report-side function refuses a report that is not in read_status
 'parsing', and raises when its statement matched nothing.
 """
 import json
@@ -24,18 +24,11 @@ FRONT_PAGE_FIELDS = {
     "legal_disclaimer",
 }
 SOURCE_FIELDS = {"source_file", "source_sha256", "page_count", "parser"}
-RESULT_FIELDS = {"page", "reported_text"}
+RESULT_FIELDS = {"page", "remarks_text"}
 DEVIATION_FIELDS = {"printed_text", "expected_text", "page", "count"}
-DEVIATION_KINDS = {
-    "criterion_cell_differs",
-    "unmatched_row",
-    "ambiguous_row",
-    "unlisted_standard",
-    "repeated_criterion",
-    "term_outside_template",
-    "term_wording",
-    "edition_line_wording",
-}
+# The schema beside this file is where the kinds of deviation are defined.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema.json"), encoding="utf-8") as _schema:
+    DEVIATION_KINDS = set(json.load(_schema)["nodes"]["Deviation"]["properties"]["kind"]["one_of"])
 NOT_EVALUATED = "not evaluated"  # the template term that reports no result
 
 
@@ -113,11 +106,11 @@ def begin_report(db, report_id, source):
     """Claim the stub's empty report for one document and give it and its vendor and product real ids."""
     props = present(source, SOURCE_FIELDS)
     n = _matched(run(db, """
-        MATCH (r:Report {id: 'stub', parse_status: 'stub'})
-        SET r.id = $p.report_id, r.parse_status = 'parsing', r += $p.props
-        RETURN count(r) AS n""", {"report_id": report_id, "props": props}), "a report in parse_status 'stub'")
+        MATCH (r:Report {id: 'stub', read_status: 'stub'})
+        SET r.id = $p.report_id, r.read_status = 'parsing', r += $p.props
+        RETURN count(r) AS n""", {"report_id": report_id, "props": props}), "a report in read_status 'stub'")
     run(db, """
-        MATCH (r:Report {id: $p.report_id})-[:ISSUED_BY]->(v:Vendor), (r)-[:DESCRIBES]->(d:ProductName)
+        MATCH (r:Report {id: $p.report_id})-[:ISSUED_BY]->(v:ProductOwner), (r)-[:DESCRIBES]->(d:ProductName)
         SET v.id = $p.report_id + ':vendor', d.id = $p.report_id + ':product'""", {"report_id": report_id})
     return n
 
@@ -127,7 +120,7 @@ def set_front_page(db, report_id, labels_found, fields):
     props = present(fields, FRONT_PAGE_FIELDS)
     report_date = props.pop("report_date", None)
     return _matched(run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})
         SET r += $p.props, r.labels_found = $p.labels_found
         FOREACH (d IN CASE WHEN $p.report_date IS NULL THEN [] ELSE [$p.report_date] END | SET r.report_date = date(d))
         RETURN count(r) AS n""",
@@ -154,7 +147,7 @@ def record_deviations(db, report_id, items):
     if not rows:
         return 0
     run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})
         UNWIND $p.rows AS row
         MERGE (d:Deviation {id: row.id})
         MERGE (r)-[:HAS_DEVIATION]->(d)
@@ -173,7 +166,7 @@ def set_vendor_name(db, report_id, name):
     """Name the vendor from the report title."""
     props = present({"name": name}, {"name"})
     return _matched(run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})-[:ISSUED_BY]->(v:Vendor)
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})-[:ISSUED_BY]->(v:ProductOwner)
         SET v += $p.props RETURN count(v) AS n""", {"report_id": report_id, "props": props}), "the report's vendor")
 
 
@@ -181,7 +174,7 @@ def set_product(db, report_id, fields):
     """Write the product fields the document prints: 'name' and 'description'."""
     props = present(fields, {"name", "description"})
     return _matched(run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})-[:DESCRIBES]->(d:ProductName)
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})-[:DESCRIBES]->(d:ProductName)
         SET d += $p.props RETURN count(d) AS n""", {"report_id": report_id, "props": props}), "the report's product")
 
 
@@ -193,13 +186,13 @@ def link_edition(db, report_id):
     Returns 1 when linked, else 0.
     """
     rows = run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})
-        MATCH (e:Edition) WHERE e.name = r.edition_text AND e.template_version = r.template_version_text
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})
+        MATCH (e:Template) WHERE e.name = r.edition_text AND e.template_version = r.template_version_text
         MERGE (r)-[:USES_EDITION]->(e) RETURN count(e) AS n""", {"report_id": report_id})
     if rows and rows[0]["n"]:
         return 1
     seen = run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})-[:EXPECTS_EDITION]->(e:Edition)
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})-[:EXPECTS_EDITION]->(e:Template)
         RETURN r.edition_text AS edition, r.template_version_text AS version, e.name AS e_edition, e.template_version AS e_version""",
         {"report_id": report_id})
     if seen and (seen[0]["edition"] or seen[0]["version"]):
@@ -220,7 +213,7 @@ def record_standard(db, report_id, standard_name, page, included_text, flags):
     props = present({"page": page, "included_text": included_text, **flags},
                     {"page", "included_text", "level_a", "level_aa", "level_aaa", "included"})
     rows = run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})-[c:COVERS]->(s:Standard {name: $p.name})
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})-[c:COVERS]->(s:Standard {name: $p.name})
         SET c += $p.props RETURN count(c) AS n""", {"report_id": report_id, "name": standard_name, "props": props})
     if rows and rows[0]["n"]:
         return 1
@@ -238,7 +231,7 @@ def record_table(db, report_id, heading_text, page, notes_label_found, notes):
     props = present({"page": page, "heading_text": heading_text, "notes": notes}, {"page", "heading_text", "notes"})
     props["notes_label_found"] = bool(notes_label_found)
     rows = run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})-[h:HAS_TABLE]->(t:CriteriaTable {title: $p.heading})
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})-[h:HAS_TABLE]->(t:CriteriaTable {title: $p.heading})
         SET h += $p.props RETURN count(h) AS n""", {"report_id": report_id, "heading": heading_text, "props": props})
     if rows and rows[0]["n"]:
         return 1
@@ -252,7 +245,7 @@ def disclose_test_process(db, report_id, disclosed_text, page=None):
     if "disclosed_text" not in props:
         return 0
     return _matched(run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})
         MERGE (t:TestProcess {id: $p.report_id + ':test-process'})
         MERGE (r)-[:DISCLOSES]->(t)
         SET t += $p.props RETURN count(t) AS n""", {"report_id": report_id, "props": props}), f"report {report_id}")
@@ -263,7 +256,7 @@ def record_results(db, report_id, rows):
 
     Each row is a dict with 'table' (the heading it sits under), 'number' (the
     criterion number, or None), 'criterion_text' (the Criteria cell as printed),
-    'conformance_text', 'reported_text' and 'page'.
+    'conformance_text', 'remarks_text' and 'page'.
 
     A row whose table and number match a criterion of the skeleton becomes a
     result, and the criterion gets a HAS_REPORTED_RESULT edge to it. A criterion
@@ -296,8 +289,8 @@ def record_results(db, report_id, rows):
             extra.append(item)
         elif printed.lower() == NOT_EVALUATED:
             seen[key] = item
-            item["edge"] = present({"printed_text": printed, "page": row.get("page"), "reported_text": row.get("reported_text")},
-                                   {"printed_text", "page", "reported_text"})
+            item["edge"] = present({"printed_text": printed, "page": row.get("page"), "remarks_text": row.get("remarks_text")},
+                                   {"printed_text", "page", "remarks_text"})
             declared.append(item)
         else:
             seen[key] = item
@@ -321,7 +314,7 @@ def record_results(db, report_id, rows):
         return len(done)
 
     declared_n = place(declared, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})
         UNWIND range(0, size($p.rows) - 1) AS i
         WITH r, i, $p.rows[i] AS row
         MATCH (r)-[:HAS_TABLE]->(:CriteriaTable {title: row.table})-[:HAS_CRITERION]->(c:Criterion {number: row.number})
@@ -329,7 +322,7 @@ def record_results(db, report_id, rows):
         SET d += row.props
         RETURN i, c.id AS criterion_id, c.template_text AS expected""", "edge")
     reported_n = place(matched, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})
         UNWIND range(0, size($p.rows) - 1) AS i
         WITH r, i, $p.rows[i] AS row
         MATCH (r)-[:HAS_TABLE]->(:CriteriaTable {title: row.table})-[:HAS_CRITERION]->(c:Criterion {number: row.number})
@@ -352,7 +345,7 @@ def record_results(db, report_id, rows):
                                "printed_text": item["criterion_text"] or "(blank Criteria cell)"})
     if extra:
         run(db, """
-            MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})
+            MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})
             UNWIND $p.rows AS row
             CREATE (r)-[:REPORTS]->(x:ReportedResult {id: row.id})
             SET x += row.props""", {"report_id": report_id, "rows": [{"id": e["result_id"], "props": e["props"]} for e in extra]})
@@ -393,5 +386,5 @@ def record_results(db, report_id, rows):
 def finish_report(db, report_id):
     """Mark the document as read in full. From here a missing property is an absence."""
     return _matched(run(db, """
-        MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'})
-        SET r.parse_status = 'parsed' RETURN count(r) AS n""", {"report_id": report_id}), f"report {report_id} in 'parsing'")
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})
+        SET r.read_status = 'parsed' RETURN count(r) AS n""", {"report_id": report_id}), f"report {report_id} in 'parsing'")

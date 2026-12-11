@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Edition is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. Vendor, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -504,7 +504,18 @@
             "scope",
             "other"
           ],
-          "description": "'coverage': says the results under some headings also document conformance with other criteria, such as 'Tables 1 and 2 also document conformance with EN 301 549: Chapter 9 - Web'. 'scope': says how the results are scoped, such as the note that WCAG results are scoped for full pages and complete processes. 'other': any other text that tells the reader how to read the report."
+          "description": "'coverage': says the results under some headings also document conformance with other criteria, such as 'Tables 1 and 2 also document conformance with EN 301 549: Chapter 9 - Web'. 'scope': says how the results are scoped, such as the note that WCAG results are scoped for full pages and complete processes. 'other': any other text that tells the reader how to read the report.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "values": {
+                  "coverage": "says the results under some headings also document conformance with other criteria, such as \"Tables 1 and 2 also document conformance with: EN 301 549: Chapter 9 - Web ...\". Record the sentence and its whole list as one note.",
+                  "scope": "says how the results are scoped, such as \"Note: When reporting on conformance with the WCAG 2.2 Success Criteria, they are scoped for full pages ...\".",
+                  "other": "any other text that tells the reader how to read the report."
+                }
+              }
+            }
+          }
         },
         "printed_text": {
           "type": "STRING",
@@ -572,7 +583,43 @@
             "method",
             "other"
           ],
-          "description": "'evaluator': who carried out the evaluation (WCAG-EM 5.1). 'commissioner': who commissioned it (5.1). 'evaluation_date': when the evaluation was done, as a date or a period (5.1). The report date is not an evaluation date. 'methodology': a named methodology the evaluation followed, such as WCAG-EM (5.1). 'scope_included': what of the product the evaluation covered (WCAG-EM 1.1). 'scope_excluded': what it left out, such as an admin area, a payment step or mobile testing. 'conformance_target': the level the evaluation aimed at (1.2). 'additional_requirement': a requirement agreed beyond the methodology (1.4). 'user_involvement': that people with disabilities took part in the testing, an additional requirement WCAG-EM names and strongly recommends (1.4). 'technology': a technology the product relies on, such as HTML or PDF (2.4). 'tool': one named piece of software or hardware used to test that is not part of a tested configuration, such as a contrast checker or an emulator (5.2). 'method': one way of testing, such as keyboard-only interaction or code inspection (5.2). 'other': printed in the evaluation methods field and fits no other kind."
+          "description": "What the item states about the evaluation. The kinds follow WCAG-EM 2.0, and each value's text gives the section it comes from. Each value is described under extensions.custom.value_descriptions.",
+          "extensions": {
+            "custom": {
+              "value_descriptions": {
+                "evaluator": "who carried out the evaluation (WCAG-EM 5.1).",
+                "commissioner": "who commissioned it (5.1).",
+                "evaluation_date": "when the evaluation was done, as a date or a period (5.1). The report date is not an evaluation date.",
+                "methodology": "a named methodology the evaluation followed, such as WCAG-EM (5.1).",
+                "scope_included": "what of the product the evaluation covered (WCAG-EM 1.1).",
+                "scope_excluded": "what it left out, such as an admin area, a payment step or mobile testing.",
+                "conformance_target": "the level the evaluation aimed at (1.2).",
+                "additional_requirement": "a requirement agreed beyond the methodology (1.4).",
+                "user_involvement": "that people with disabilities took part in the testing, an additional requirement WCAG-EM names and strongly recommends (1.4).",
+                "technology": "a technology the product relies on, such as HTML or PDF (2.4).",
+                "tool": "one named piece of software or hardware used to test that is not part of a tested configuration, such as a contrast checker or an emulator (5.2).",
+                "method": "one way of testing, such as keyboard-only interaction or code inspection (5.2).",
+                "other": "printed in the evaluation methods field and fits no other kind."
+              },
+              "prompt": {
+                "values": {
+                  "evaluator": "who carried out the evaluation.",
+                  "commissioner": "who commissioned it.",
+                  "evaluation_date": "when the evaluation was done. The report date is not an evaluation date.",
+                  "methodology": "a named methodology the evaluation followed, such as WCAG-EM.",
+                  "scope_included": "what of the product the evaluation covered.",
+                  "scope_excluded": "what the evaluation left out, such as an admin area, a payment step or mobile testing.",
+                  "conformance_target": "the level the evaluation aimed at.",
+                  "additional_requirement": "a requirement agreed beyond the methodology.",
+                  "user_involvement": "that people with disabilities took part in the testing.",
+                  "technology": "a technology the product relies on, such as HTML or PDF.",
+                  "tool": "one named piece of software or hardware used to test that is not part of a tested combination, such as a contrast checker or an emulator.",
+                  "method": "one way of testing, such as keyboard-only interaction or code inspection.",
+                  "other": "stated under \"Evaluation Methods Used\" and fits no other kind."
+                }
+              }
+            }
+          }
         },
         "printed_text": {
           "type": "STRING",
@@ -608,7 +655,27 @@
             "legal_disclaimer",
             "annex"
           ],
-          "description": "The part of the document that states the item. An evaluator named in the front page Notes is 'notes'. 'heading_note' is the note under a criteria heading and 'remark' is a Remarks and Explanations cell; 'criteria_section' is kept for either when which one is not known."
+          "description": "The part of the document that states the item. An evaluator named in the front page Notes is 'notes'. 'heading_note' is the note under a criteria heading and 'remark' is a Remarks and Explanations cell; 'criteria_section' is kept for either when which one is not known.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "values": {
+                  "evaluation_methods": "the \"Evaluation Methods Used\" field.",
+                  "notes": "the front page \"Notes\" field.",
+                  "product_description": "the \"Product Description\" field.",
+                  "cover_page": "a cover page printed before the front page fields.",
+                  "executive_summary": "an executive summary or a summary section.",
+                  "standards_table": "the applicable standards table.",
+                  "heading_note": "the note under a criteria heading.",
+                  "remark": "a \"Remarks and Explanations\" cell.",
+                  "criteria_section": "the criteria tables, when the text is neither a heading's note nor a remark.",
+                  "legal_disclaimer": "the legal disclaimer.",
+                  "annex": "an annex or appendix after the criteria tables.",
+                  "elsewhere": "any other part of the document."
+                }
+              }
+            }
+          }
         },
         "position": {
           "type": "INTEGER",
@@ -681,7 +748,14 @@
             "legal_disclaimer",
             "annex"
           ],
-          "description": "The part of the document that states the configuration. 'heading_note' is the note under a criteria heading and 'remark' is a Remarks and Explanations cell; 'criteria_section' is kept for either when which one is not known."
+          "description": "The part of the document that states the configuration. 'heading_note' is the note under a criteria heading and 'remark' is a Remarks and Explanations cell; 'criteria_section' is kept for either when which one is not known.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "same_as": "EvaluationItem.found_in"
+              }
+            }
+          }
         },
         "position": {
           "type": "INTEGER",
@@ -701,7 +775,19 @@
             "recommended",
             "designed_for"
           ],
-          "description": "How the document relates the product to this entry. 'tested_with': a combination the document says the product was tested in. 'listed': one browser, operating system or assistive technology the document names by itself, with nothing saying what it was combined with. 'recommended': a combination the document tells users to use. 'designed_for': a combination the document says the product is built to work with. Only 'tested_with' counts as a tested combination."
+          "description": "How the document relates the product to this entry. 'tested_with': a combination the document says the product was tested in. 'listed': one browser, operating system or assistive technology the document names by itself, with nothing saying what it was combined with. 'recommended': a combination the document tells users to use. 'designed_for': a combination the document says the product is built to work with. Only 'tested_with' counts as a tested combination.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "values": {
+                  "tested_with": "a combination the document says the product was tested in.",
+                  "listed": "one browser, operating system or assistive technology the document names by itself, with nothing saying what it was combined with.",
+                  "recommended": "a combination the document tells users to use.",
+                  "designed_for": "a combination the document says the product is built to work with."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -889,7 +975,24 @@
             "area",
             "page_template"
           ],
-          "description": "What the document says the entry is. 'page', 'screen', 'document' and 'software' are views in WCAG-EM's terms. 'state' is one state of a view, such as an open dialog. 'component' and 'media' are parts of a view that the document lists as evaluated on their own: WCAG-EM has no sample unit for them. Absent when the document does not say. 'area' is a part of the product that spans several pages, such as 'Search' or 'Checkout'. 'page_template' is a template many pages are built from."
+          "description": "What the document says the entry is. 'page', 'screen', 'document' and 'software' are views in WCAG-EM's terms. 'state' is one state of a view, such as an open dialog. 'component' and 'media' are parts of a view that the document lists as evaluated on their own: WCAG-EM has no sample unit for them. Absent when the document does not say. 'area' is a part of the product that spans several pages, such as 'Search' or 'Checkout'. 'page_template' is a template many pages are built from.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "values": {
+                  "page": "a page of a website or a web application.",
+                  "screen": "a screen of a mobile or desktop application.",
+                  "document": "a document, such as a PDF.",
+                  "software": "a piece of software listed as a thing tested.",
+                  "state": "one state of a view, such as an open dialog.",
+                  "component": "a part of a view listed as evaluated on its own, such as a menu or a form.",
+                  "media": "a video or an audio recording.",
+                  "area": "a part of the product that spans several pages, such as \"Search\" or \"Checkout\".",
+                  "page_template": "a template many pages are built from."
+                }
+              }
+            }
+          }
         },
         "locator_text": {
           "type": "STRING",
@@ -984,7 +1087,30 @@
             "section_omitted",
             "template_instructions_retained"
           ],
-          "description": "'criterion_cell_differs': a Criteria cell worded differently from the declared template's. 'unmatched_row': a row that fits no criterion of any standard in the catalog. 'ambiguous_row': a row whose number exists in more than one standard, where the heading it is printed under and its name do not settle which; CANDIDATE_CRITERION edges name the possibilities. 'unlisted_standard': a row of the document's standards table that names no standard of the catalog. 'repeated_criterion': a criterion printed more than once. 'term_outside_template': a conformance level outside the template's five. 'term_wording': a template term written differently, one node per distinct wording. 'edition_line_wording': the edition line names a template the catalog holds, worded differently. 'term_definition_differs': the document defines a conformance term in other words than the declared template. 'reading_note_differs': a reading note worded differently from the declared template's. 'term_outside_allowed_level': a term used where the template does not allow it, such as 'Not Evaluated' on a Level AA row. 'instruction_not_followed': an answer that ignores the row's own instruction, such as 'Supports' where the row says to enter 'not applicable' when the product is not an authoring tool. 'placeholder_unfilled': template placeholder text left in place, such as 'TBD', '[Company]' or 'Include your company legal disclaimer here'. 'standards_cell_differs': a cell of the standards table worded or laid out differently from the template's. 'row_omitted': a row the declared template asks for that the document does not print, under a heading it does print. 'section_omitted': a part of the template the document does not print at all, such as the Level AAA table or the legal disclaimer. 'template_instructions_retained': the template's guidance pages left in the published document."
+          "description": "How the document departs from the template. Each value is described under extensions.custom.value_descriptions.",
+          "extensions": {
+            "custom": {
+              "value_descriptions": {
+                "criterion_cell_differs": "a Criteria cell worded differently from the declared template's.",
+                "unmatched_row": "a row that fits no criterion of any standard in the catalog.",
+                "ambiguous_row": "a row whose number exists in more than one standard, where the heading it is printed under and its name do not settle which; CANDIDATE_CRITERION edges name the possibilities.",
+                "unlisted_standard": "a row of the document's standards table that names no standard of the catalog.",
+                "repeated_criterion": "a criterion printed more than once.",
+                "term_outside_template": "a conformance level outside the template's five.",
+                "term_wording": "a template term written differently, one node per distinct wording.",
+                "edition_line_wording": "the edition line names a template the catalog holds, worded differently.",
+                "term_definition_differs": "the document defines a conformance term in other words than the declared template.",
+                "reading_note_differs": "a reading note worded differently from the declared template's.",
+                "term_outside_allowed_level": "a term used where the template does not allow it, such as 'Not Evaluated' on a Level AA row.",
+                "instruction_not_followed": "an answer that ignores the row's own instruction, such as 'Supports' where the row says to enter 'not applicable' when the product is not an authoring tool.",
+                "placeholder_unfilled": "template placeholder text left in place, such as 'TBD', '[Company]' or 'Include your company legal disclaimer here'.",
+                "standards_cell_differs": "a cell of the standards table worded or laid out differently from the template's.",
+                "row_omitted": "a row the declared template asks for that the document does not print, under a heading it does print.",
+                "section_omitted": "a part of the template the document does not print at all, such as the Level AAA table or the legal disclaimer.",
+                "template_instructions_retained": "the template's guidance pages left in the published document."
+              }
+            }
+          }
         },
         "printed_text": {
           "type": "STRING",
@@ -1145,7 +1271,21 @@
             "table_removed",
             "refers_elsewhere"
           ],
-          "description": "'not_evaluated': the document uses that term for the group. 'not_applicable': the criteria do not apply to the product. 'out_of_review_scope': the part of the product they concern was left out of the review. 'not_included': the document says the group is not part of the report, such as 'Level AAA (No)' in the standards table. 'table_removed': the document says it removed the group's table. 'refers_elsewhere': the answers are given in another part of the report."
+          "description": "'not_evaluated': the document uses that term for the group. 'not_applicable': the criteria do not apply to the product. 'out_of_review_scope': the part of the product they concern was left out of the review. 'not_included': the document says the group is not part of the report, such as 'Level AAA (No)' in the standards table. 'table_removed': the document says it removed the group's table. 'refers_elsewhere': the answers are given in another part of the report.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "values": {
+                  "not_evaluated": "the criteria of the group were not evaluated.",
+                  "not_applicable": "the criteria of the group do not apply to the product. A note that says the product is not the kind of thing the group is about says this.",
+                  "out_of_review_scope": "the part of the product the group concerns was left out of the review.",
+                  "not_included": "the note says the group is not part of the report.",
+                  "table_removed": "the note says the group's table was removed from the report.",
+                  "refers_elsewhere": "the answers for the group are given in another part of the report."
+                }
+              }
+            }
+          }
         },
         "quote": {
           "type": "STRING",

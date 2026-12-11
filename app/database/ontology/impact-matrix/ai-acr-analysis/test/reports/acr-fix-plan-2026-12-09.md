@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.16.0, which is ahead of the code. See step 1A. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0, which is ahead of the code in its labels and property names. See step 1A. Issue codes such as A1 and D2 refer to that report.
 
 ## How to use this plan
 
@@ -51,18 +51,59 @@ Issues A1, A2, A4, A5.
 5. **Record what the model says it left out.** Its closing statement lists omissions today and nothing reads it. Give it a function, such as `record_not_recorded(what, why, page)`, and have the prompt require a call for each thing it skips.
 6. **Say when a file has no text.** Stage 00 already sees that the opening text is empty. It should record that on the report, so a scan is distinguishable from a refusal.
 7. **Detect the same text under different bytes.** Store a hash of the extracted text on the report beside the file hash.
+8. **Read the error results of the tool loop.** Added 2026-12-10. This is not in the run report. It was found by reading the SDK's loop code. Three kinds of request never reach a write function:
+   - a request that names a function the model was not given;
+   - a request whose inputs fail the function's type hints;
+   - a request whose write function raises an exception.
+
+   The SDK answers each with an error result, which the model reads on its next turn. The run carries on. The wrapper in `01_extract/extract.py` never runs for the first two, so no `Call` node is written and nothing is printed. A run can lose calls this way and still end as `parsed`.
+   - Count the error results when the loop ends, and keep each one's function name and error text.
+   - Record the count on the `Run` node, so `runs.cypher` shows it.
+   - Treat a run with error results as a run with gaps, unless a later call for the same item succeeded.
+   - Consider sending the tool definitions in strict mode, which removes the second kind at the source.
+
+   **Where:** `app/claude_controller/tools.py` returns only the last message of the loop. The stage needs the whole conversation, or the error results taken from it. `ai_controller.run_functions` then passes them on to `extract()`.
+
+   **Schema:** `Run` has no property for an error count.
 
 **Decide:** whether a report with recorded omissions may still become `parsed`, or needs a third status such as `parsed_with_gaps`.
 
-**Proves it:** Cheqroom, Wiley Cochrane and Mentor Collective 2025 either finish or fail loudly. Sage cannot reach `parsed` without its 28 pages or a recorded omission.
+**Proves it:** Cheqroom, Wiley Cochrane and Mentor Collective 2025 either finish or fail loudly. Sage cannot reach `parsed` without its 28 pages or a recorded omission. A write function made to raise on purpose shows as an error count on its run, and the report does not reach `parsed`.
 
-## Step 1A. Bring the code and the stub to schema 0.16.0
+## Step 1A. Bring the code and the stub to schema 0.17.0
 
 Added 2026-12-09, after the vocabulary review. `neo4j/schema.json` is at 0.16.0 and holds the vocabulary agreed from the run. The code, the stub and the 26 graph files are still on 0.15.0 names.
 
 **Do not rebuild the stub before this step is done.** A stub built from 0.16.0 requires properties the write functions do not set yet, and stage 01 would fail on it.
 
-**One effect is live now.** The write functions read their value lists from the schema. `record_evaluation_item` therefore refuses the kind `scope` and names `scope_included` and `scope_excluded`, while its own text and the prompt still say `scope`.
+**One effect was live on 2026-12-09 and is now closed.** The write functions read their value lists from the schema. `record_evaluation_item` refused the kind `scope` while its own text and the prompt still said `scope`. The function text and the prompt now come from the schema too.
+
+### Done on 2026-12-10: the schema defines every term
+
+The schema is now at 0.17.0. The change from 0.16.0 is prompt text, added in the slot the ontology spec gives for user data (`extensions.custom.prompt`). No value list changed.
+
+- `terms.py` is the one place the stages read a value list from. A write function checks a value against the schema's list, and its tool definition carries the list.
+- What the model is told about each value is kept in the schema beside the list. A prompt file and a docstring name a list with a key such as `{{bullets SectionStatement.kind}}`, and the key is filled in from the schema.
+- A value the code names is looked up with `terms.value`. A value the schema no longer holds stops the stage when its file is loaded.
+- `test/test_terms.py` fails when a key does not resolve, a value has no prompt text, or a file holds its own copy of a list.
+
+This carried out two rows of the renames table below: the statement kind `out_of_review_scope` and the item kinds `scope_included` and `scope_excluded`. Both changed what the model is sent, and neither has been run against a document yet.
+
+Three things the model is now told that it was not told before:
+
+- `EvaluationItem.found_in` has 12 values with a line on each. The docstring listed 5.
+- `View.kind` has a line on each of its 9 values, including `area` and `page_template`.
+- Stage 02 may answer `not_included` and `table_removed` for a heading's note.
+
+### Found and fixed on 2026-12-10: the database refused the schema
+
+`db.ontology.set` refuses a property description over 1,024 characters. Two were over: `EvaluationItem.kind` at 1,155 and `Deviation.kind` at 1,872. Both were over in 0.16.0, so the stub could not have been rebuilt from it.
+
+Each was long because it described every value in one string. The text for each value now sits in a map, `extensions.custom.value_descriptions`, word for word, and the description is one or two sentences. `terms.described` reads the map. `db.ontology.set` accepts 0.17.0 on a copy of the stub.
+
+Two checks in `test/test_terms.py` guard this: no description is over the limit, and a map has one entry for each value of its list, in the list's order.
+
+The other value lists still describe their values inside the description. None is over the limit.
 
 ### Renames to carry through
 
@@ -73,8 +114,8 @@ Added 2026-12-09, after the vocabulary review. `neo4j/schema.json` is at 0.16.0 
 | `Vendor` (label) | `ProductOwner` | `build_stub.py`, `neo4j/acr_graph.py`, `writes.py`, three queries |
 | `Report.parse_status` | `Report.read_status` | `acr_graph.py`, `writes.py`, `02_expand/expand_writes.py`, `stage_controller.py`, queries |
 | `ReportedResult.reported_text` | `remarks_text` | `writes.py`, `cypher_queries/`, `02_expand/expand.py` |
-| Statement kind `not_reviewed` | `out_of_review_scope` | `02_expand/expand.py` and its prompt |
-| Item kind `scope` | `scope_included`, `scope_excluded` | `writes.py` function text, `extract.prompt.md` |
+| Statement kind `not_reviewed` | `out_of_review_scope` | Done 2026-12-10. The list comes from the schema. |
+| Item kind `scope` | `scope_included`, `scope_excluded` | Done 2026-12-10. The list comes from the schema. |
 
 ### New vocabulary and the step that uses it
 
@@ -91,14 +132,49 @@ Added 2026-12-09, after the vocabulary review. `neo4j/schema.json` is at 0.16.0 
 | `Report.document_kind` and `authorship`; the `Inconsistency` node; deviation kind `template_instructions_retained`; the `Section 508 (1998)` family and the `section` and `guideline` category kinds | Step 10 |
 | `basis` value `stated` | Any step that writes a basis |
 
-### Order within this step
+### Done on 2026-12-10: renames, required properties, stub rebuilt
 
-1. Make the renames in the code, the queries, the formatter and the READMEs.
-2. Set the properties the schema now requires: `ConformanceTerm.family` in `build_stub.py` and in `_claim`, and `TestConfiguration.relation` in `record_test_configuration`.
-3. Rebuild the stub.
-4. Rerun the small test set from step 0. The old graph files cannot be read by the renamed queries.
+1. The renames in the table above are made in `01_extract/writes.py`, `02_expand/`, `cypher_queries/`, `neo4j/acr_graph.py` and `neo4j/build_stub.py`. The row functions' argument `reported_text` is now `remarks_text`, so the model sees the new name.
+2. `build_stub.py` sets `ConformanceTerm.family` to `template` on the five template terms. `_claim` sets it on a term the document adds, by a rule that reads letters only: `variant` for a template term in other punctuation and for "N/A", `legacy` for a VPAT 1.x term, `vendor_own` for the rest. A reworded template term such as "Supported" is `vendor_own` under this rule.
+3. `record_test_configuration` takes `relation`, with `tested_with` as its default. The schema holds prompt text for the four values.
+4. The stub is rebuilt from 0.17.0: 466 constraints, 16 templates. Its node and relationship counts equal the old stub's.
 
-**Proves it:** the test set runs clean on a stub built from 0.16.0, and the per-document numbers match the baseline.
+Not renamed: `neo4j/acr_checks.py`, `neo4j/read_acr_pdf.py` and `neo4j/load_acr.py`, which the stages do not run. The READMEs still use the old names in places.
+
+One run on the new stub, Euromonitor Passport, against its baseline row:
+
+| | Baseline 2026-12-09 | 2026-12-10 |
+|---|---|---|
+| Status, declared, best fit | parsed, WCAG-2.5Rev, WCAG-2.5Rev | Same |
+| Calls in stage 01 | 86 | 84 |
+| Results | 56 | 56 |
+| Unreported, silent | 31, 31 | 31, 31 |
+| Deviations | 12 | 12 |
+| Test configurations | 5 | 3 |
+| Evaluation items | 3 | 3 |
+| Views, carried claims | 0, 0 | 0, 0 |
+
+No call was refused. The 11 "N/A" terms carry the family `variant`. The two fewer calls are the two fewer configurations: the baseline recorded each of the three assistive technologies as a configuration of its own, and this run recorded two combinations and the magnifier. The printed text of both combinations is still composed from a sentence. The run also paired Chrome with NVDA and Firefox with JAWS, and the document states no pairing. That is issue 2 of the Euromonitor section of the run report and belongs to step 8.
+
+**Still to prove:** the rest of the small test set from step 0 on the new stub.
+
+### Found on 2026-12-10: the Euromonitor graph read against its PDF
+
+All 56 rows match the PDF in term, remark and page. The front page, the standards table, the term definitions, the reading note and both headings match too. Five things do not.
+
+| # | What the graph holds | What the PDF prints | Fixed by | Step |
+|---|---|---|---|---|
+| 1 | Configurations "Windows 10/Chrome/NVDA" and "Windows 10/Firefox/JAWS" | "Chrome & Firefox on Windows 10", then "NVDA & JAWS" in the next sentence. No pairing is stated. | Code: refuse a `printed_text` the document does not print. | 3 and 8 |
+| 2 | "N/A" has the family `variant` and a `term_outside_template` deviation | "N/A" in 11 cells | Code: `_claim` picks the deviation kind without reading the family. A `variant` is a `term_wording`. | 1A, open |
+| 3 | 31 unreported AAA criteria, no statement, no `section_omitted` deviation, `level_a` to `level_aaa` empty on `COVERS` | No Table 3. The standards table lists Level A and Level AA only. | Code: `record_standard` takes only the printed cell text. The schema already has the vocabulary. | 6 |
+| 4 | The verdict and the scope statement are only inside `Report.notes` | "The current platform is not fully WCAG 2.1 Level AA compliant", and low-usage dashboards that may not meet the criteria | Schema for the verdict: `EvaluationItem.kind` has no value for an overall claim or a roadmap. The scope statement already fits `scope_excluded` found in `notes`, and the model did not record it. | 8 |
+| 5 | Decisions with `about` set to `declared_edition` and `matched_edition` | Not applicable | Code, and the examples in the schema's description of `Decision.about`. | 1A, open |
+
+Item 1 is the only one that puts a false fact in the graph.
+
+**What a schema edit changes by itself, after the refactor:** which values a function accepts, the list in the tool definition, and the line the model reads about each value. It does not change which properties a function writes or which rule picks a value.
+
+**Decide:** whether a vendor's verdict on its own conformance is an `EvaluationItem` kind or a node of its own.
 
 ## Step 2. Stop treating the template's own text as a claim
 

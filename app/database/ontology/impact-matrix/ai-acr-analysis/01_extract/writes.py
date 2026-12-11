@@ -17,7 +17,6 @@ names, so a criterion from another standard is recorded against the real
 criterion. finish_reading then marks each claim with its standing against the
 template the document names.
 """
-import json
 import re
 import sys
 from pathlib import Path
@@ -29,17 +28,47 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from acr_graph import run  # noqa: E402
 import decisions  # noqa: E402
+import terms  # noqa: E402
 
 STAGE = "01_extract"
 NOT_EVALUATED = "not evaluated"
-UNSET = "no_template_declared"   # a claim's standing until finish_reading measures it
-REPORT = "MATCH (r:Report {id: $p.report_id, parse_status: 'parsing'}) "
+
+# Every defined term comes from the schema, through terms. A value this file names is checked against the
+# schema when the file is loaded, so a value the schema drops or renames stops the stage before it runs.
+PARSING = terms.value("Report.read_status", "parsing")
+PARSED = terms.value("Report.read_status", "parsed")
+STANDING = "HAS_REPORTED_RESULT.standing"
+UNSET = terms.value(STANDING, "no_template_declared")   # a claim's standing until finish_reading measures it
+IN_TEMPLATE = terms.value(STANDING, "in_declared_template")
+OUTSIDE_TEMPLATE = terms.value(STANDING, "outside_declared_template")
+IN_CATEGORY = terms.value("HAS_REPORTED_RESULT.placement", "in_category")
+OUT_OF_CATEGORY = terms.value("HAS_REPORTED_RESULT.placement", "out_of_category")
+RESPONSE_ROW = terms.value("INCLUDES_CRITERION.row_kind", "response")
+PROGRAM = terms.value("Decision.made_by", "program")
+OTHER_NOTE = terms.value("ReadingNote.kind", "other")
+EVALUATION_METHODS = terms.value("EvaluationItem.found_in", "evaluation_methods")
+TESTED_WITH = terms.value("TestConfiguration.relation", "tested_with")
+RELATIONS = terms.values("TestConfiguration.relation")
+# How a printed term that is not one of the template's relates to the template's five.
+VARIANT = terms.value("ConformanceTerm.family", "variant")
+LEGACY = terms.value("ConformanceTerm.family", "legacy")
+VENDOR_OWN = terms.value("ConformanceTerm.family", "vendor_own")
+# The terms of the VPAT 1.x template that no 2.x template prints, with spacing, capitals and punctuation taken out.
+LEGACY_TERMS = {"supportswithexceptions", "supportsthroughequivalentfacilitation", "supportswhencombinedwithcompatibleat",
+                "notapplicablefundamentalalterationexceptionapplies"}
+VARIANT_TERMS = {"na"}   # 'N/A' and 'NA' are the template's 'Not Applicable' in other letters
+REPORT = f"MATCH (r:Report {{id: $p.report_id, read_status: '{PARSING}'}}) "
 
 # The value lists of the schema. The database does not enforce them, so the functions do.
-_NODES = json.loads((Path(__file__).resolve().parents[2] / "neo4j" / "schema.json").read_text(encoding="utf-8"))["nodes"]
-ITEM_KINDS = _NODES["EvaluationItem"]["properties"]["kind"]["one_of"]
-FOUND_IN = _NODES["EvaluationItem"]["properties"]["found_in"]["one_of"]
-PART_NAMES = {label: _NODES[label]["properties"]["name"]["one_of"] for label in ("Environment", "UserAgent", "AssistiveTechnology")}
+ITEM_KINDS = terms.values("EvaluationItem.kind")
+FOUND_IN = terms.values("EvaluationItem.found_in")
+PART_NAMES = {label: terms.values(f"{label}.name") for label in ("Environment", "UserAgent", "AssistiveTechnology")}
+DEVIATION_KINDS = terms.values("Deviation.kind")
+PRODUCT_KINDS = terms.values("DigitalProduct.kind")
+VIEW_KINDS = terms.values("View.kind")
+NOTE_KINDS = terms.values("ReadingNote.kind")
+SELECTIONS = terms.values("INCLUDES.selection")
+REASONS = terms.values("INCLUDES.reasons")
 
 # ---- statements -----------------------------------------------------------
 
@@ -49,7 +78,7 @@ ADD_LABEL = REPORT + """
     SET r.labels_found = CASE WHEN $p.label IN coalesce(r.labels_found, []) THEN r.labels_found
                               ELSE coalesce(r.labels_found, []) + [$p.label] END
     RETURN count(r) AS n"""
-SET_VENDOR = REPORT + "MATCH (r)-[:ISSUED_BY]->(v:Vendor) SET v.name = $p.name RETURN count(v) AS n"
+SET_VENDOR = REPORT + "MATCH (r)-[:ISSUED_BY]->(v:ProductOwner) SET v.name = $p.name RETURN count(v) AS n"
 SET_PRODUCT_DESCRIPTION = REPORT + "MATCH (r)-[:DESCRIBES]->(d:ProductName) SET d.description = $p.text RETURN count(d) AS n"
 
 # Evaluation methods
@@ -87,18 +116,18 @@ ADD_PART = {part: f"""
 
 # The catalog
 STANDARDS = """
-    MATCH (s:Standard) OPTIONAL MATCH (:Edition)-[l:LISTS_STANDARD]->(s)
+    MATCH (s:Standard) OPTIONAL MATCH (:Template)-[l:LISTS_STANDARD]->(s)
     RETURN s.id AS id, s.name AS name, s.family AS family, s.version AS version, collect(DISTINCT l.row_name) AS row_names
     ORDER BY id"""
 CATEGORIES = """
-    MATCH (k:ConformanceCategory) OPTIONAL MATCH (:Edition)-[i:INCLUDES_CATEGORY]->(k)
+    MATCH (k:ConformanceCategory) OPTIONAL MATCH (:Template)-[i:INCLUDES_CATEGORY]->(k)
     RETURN k.id AS id, k.name AS name, k.family AS family, k.level AS level, k.position AS position,
            collect(DISTINCT i.heading) AS headings
     ORDER BY position"""
-EDITIONS = "MATCH (e:Edition) RETURN e.id AS id, e.code AS code, e.name AS name, e.template_version AS version ORDER BY id"
+EDITIONS = "MATCH (e:Template) RETURN e.id AS id, e.code AS code, e.name AS name, e.template_version AS version ORDER BY id"
 TEMPLATE_TERMS = "MATCH (t:ConformanceTerm {in_template: true}) RETURN t.name AS name"
 TEMPLATE_TEXTS = """
-    MATCH (e:Edition)-[i:INCLUDES_CRITERION]->(:Criterion {id: $p.criterion_id})
+    MATCH (e:Template)-[i:INCLUDES_CRITERION]->(:Criterion {id: $p.criterion_id})
     RETURN e.id AS edition, e.template_version AS version, i.template_text AS text"""
 FIND_CRITERIA = REPORT + """
     MATCH (k:ConformanceCategory)-[:HAS_CRITERION]->(c:Criterion {number: $p.number})
@@ -147,7 +176,8 @@ ADD_UNMATCHED_RESULT = REPORT + """
     FOREACH (_ IN CASE WHEN s IS NULL THEN [] ELSE [1] END | CREATE (x)-[:PRINTED_UNDER]->(s))
     RETURN count(x) AS n"""
 FIND_TERM = "MATCH (t:ConformanceTerm) WHERE toLower(t.name) = toLower($p.text) RETURN t.name AS name, t.in_template AS in_template"
-ADD_TERM = "CREATE (t:ConformanceTerm {id: 'other:' + toLower($p.text), name: $p.text, in_template: false}) RETURN count(t) AS n"
+ADD_TERM = """CREATE (t:ConformanceTerm {id: 'other:' + toLower($p.text), name: $p.text, in_template: false, family: $p.family})
+              RETURN count(t) AS n"""
 ADD_CLAIM = """
     MATCH (x:ReportedResult {id: $p.result_id})
     MATCH (t:ConformanceTerm) WHERE toLower(t.name) = toLower($p.text)
@@ -171,32 +201,34 @@ ADD_CANDIDATES = """
 COUNT_UP_DEVIATION = "MATCH (d:Deviation {id: $p.id}) SET d.count = coalesce(d.count, 0) + 1 RETURN d.count AS n"
 
 # The end
-LINK_DECLARED = REPORT + "MATCH (e:Edition {id: $p.edition_id}) MERGE (r)-[:DECLARES_EDITION]->(e) RETURN count(e) AS n"
-LINK_MATCHED = REPORT + "MATCH (e:Edition {id: $p.edition_id}) MERGE (r)-[:MATCHES_EDITION]->(e) RETURN count(e) AS n"
+LINK_DECLARED = REPORT + "MATCH (e:Template {id: $p.edition_id}) MERGE (r)-[:DECLARES_TEMPLATE]->(e) RETURN count(e) AS n"
+LINK_MATCHED = REPORT + "MATCH (e:Template {id: $p.edition_id}) MERGE (r)-[:MATCHES_TEMPLATE]->(e) RETURN count(e) AS n"
 CLAIMED = REPORT + """
     RETURN COUNT { (c:Criterion) WHERE EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }
                                     OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) } } AS n"""
-FIT = REPORT + """
-    MATCH (e:Edition)
+FIT = REPORT + f"""
+    MATCH (e:Template)
     RETURN e.id AS id, e.code AS code, e.template_version AS version,
-           COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(:Criterion) } AS asked,
-           COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
-                   WHERE EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }
-                      OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) } } AS answered"""
+           COUNT {{ (e)-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(:Criterion) }} AS asked,
+           COUNT {{ (e)-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion)
+                   WHERE EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }}
+                      OR EXISTS {{ (r)-[:DECLARES_NOT_EVALUATED]->(c) }} }} AS answered"""
+# The standing of a claim against the declared template e: asked for by it, or outside it.
+_MEASURED = "CASE WHEN EXISTS {{ (e)-[:{asks}]->({thing}) }} THEN '" + IN_TEMPLATE + "' ELSE '" + OUTSIDE_TEMPLATE + "' END"
 STANDING_OF_RESULTS = REPORT + """
-    MATCH (r)-[:DECLARES_EDITION]->(e:Edition)
+    MATCH (r)-[:DECLARES_TEMPLATE]->(e:Template)
     MATCH (r)-[:REPORTS]->(:ReportedResult)<-[k:HAS_REPORTED_RESULT]-(c:Criterion)
-    SET k.standing = CASE WHEN EXISTS { (e)-[:INCLUDES_CRITERION]->(c) } THEN 'in_declared_template' ELSE 'outside_declared_template' END
+    SET k.standing = """ + _MEASURED.format(asks="INCLUDES_CRITERION", thing="c") + """
     RETURN count(k) AS n"""
 STANDING_OF_NOT_EVALUATED = REPORT + """
-    MATCH (r)-[:DECLARES_EDITION]->(e:Edition)
+    MATCH (r)-[:DECLARES_TEMPLATE]->(e:Template)
     MATCH (r)-[k:DECLARES_NOT_EVALUATED]->(c:Criterion)
-    SET k.standing = CASE WHEN EXISTS { (e)-[:INCLUDES_CRITERION]->(c) } THEN 'in_declared_template' ELSE 'outside_declared_template' END
+    SET k.standing = """ + _MEASURED.format(asks="INCLUDES_CRITERION", thing="c") + """
     RETURN count(k) AS n"""
 STANDING_OF_STANDARDS = REPORT + """
-    MATCH (r)-[:DECLARES_EDITION]->(e:Edition)
+    MATCH (r)-[:DECLARES_TEMPLATE]->(e:Template)
     MATCH (r)-[k:COVERS]->(s:Standard)
-    SET k.standing = CASE WHEN EXISTS { (e)-[:LISTS_STANDARD]->(s) } THEN 'in_declared_template' ELSE 'outside_declared_template' END
+    SET k.standing = """ + _MEASURED.format(asks="LISTS_STANDARD", thing="s") + """
     RETURN count(k) AS n"""
 STANDINGS = REPORT + """
     OPTIONAL MATCH (r)-[:REPORTS]->(:ReportedResult)<-[k:HAS_REPORTED_RESULT]-(:Criterion)
@@ -204,11 +236,11 @@ STANDINGS = REPORT + """
     OPTIONAL MATCH (r)-[d:DECLARES_NOT_EVALUATED]->(:Criterion)
     WITH results, collect(d.standing) AS declared
     RETURN results + declared AS standings"""
-UNREPORTED = REPORT + """
-    MATCH (e:Edition {id: $p.edition_id})-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
-    WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) }
+UNREPORTED = REPORT + f"""
+    MATCH (e:Template {{id: $p.edition_id}})-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion)
+    WHERE NOT EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }} AND NOT EXISTS {{ (r)-[:DECLARES_NOT_EVALUATED]->(c) }}
     RETURN count(c) AS n"""
-FINISH = REPORT + "SET r.parse_status = 'parsed' RETURN count(r) AS n"
+FINISH = REPORT + f"SET r.read_status = '{PARSED}' RETURN count(r) AS n"
 
 
 # ---- helpers ---------------------------------------------------------------
@@ -239,6 +271,7 @@ def _already(number, found):
 
 
 def _deviation(db, report_id, kind, key, criterion_id=None, result_id=None, **props):
+    terms.value("Deviation.kind", kind)   # a kind the schema does not hold is a fault in this file, not in the document
     run(db, ADD_DEVIATION, {"report_id": report_id, "id": f"{report_id}|deviation|{kind}|{key}",
                             "props": {"kind": kind, **_present(**props)},
                             "criterion_id": criterion_id, "result_id": result_id})
@@ -254,6 +287,23 @@ def _report_text(db, report_id, field, text, label=None):
     return f"Recorded {field}."
 
 
+def _letters(text):
+    return re.sub(r"[^a-z]", "", (text or "").lower())
+
+
+def _family(text, template_terms):
+    """How a printed term the template does not hold relates to the template's terms.
+
+    A variant is a template term in other punctuation, or 'N/A'. A legacy term is one of VPAT 1.x.
+    Any other term is the vendor's own. The rule reads letters only, so a reworded template term
+    such as 'Supported' counts as the vendor's own until a later step sorts those.
+    """
+    letters = _letters(text)
+    if letters in VARIANT_TERMS or letters in {_letters(term) for term in template_terms}:
+        return VARIANT
+    return LEGACY if letters in LEGACY_TERMS else VENDOR_OWN
+
+
 def _claim(db, report_id, result_id, conformance_text, page):
     """Link a result to the conformance level it prints. Returns notes on departures from the template."""
     text = (conformance_text or "").strip()
@@ -261,7 +311,7 @@ def _claim(db, report_id, result_id, conformance_text, page):
         return " The conformance cell is blank, so no level is claimed."
     term = run(db, FIND_TERM, {"text": text})
     if not term:
-        run(db, ADD_TERM, {"text": text})
+        run(db, ADD_TERM, {"text": text, "family": _family(text, [row["name"] for row in run(db, TEMPLATE_TERMS)])})
     run(db, ADD_CLAIM, {"result_id": result_id, "text": text})
     if not term or not term[0]["in_template"]:
         _deviation(db, report_id, "term_outside_template", result_id, result_id=result_id, page=page, printed_text=text)
@@ -396,8 +446,8 @@ def _placement(section, found):
     if not section or not section["categories"]:
         return {}, ""
     if found["category_id"] in section["categories"]:
-        return {"placement": "in_category"}, ""
-    return {"placement": "out_of_category"}, (f" The criterion belongs to '{found['category']}' ({found['family']}), which is not the "
+        return {"placement": IN_CATEGORY}, ""
+    return {"placement": OUT_OF_CATEGORY}, (f" The criterion belongs to '{found['category']}' ({found['family']}), which is not the "
                                              "heading it is printed under. It is recorded against the real criterion and marked as printed out of its category.")
 
 
@@ -408,18 +458,18 @@ def _no_heading(heading_text, section):
     return ""
 
 
-def _unmatched_result(db, report_id, section, reported_text, page):
+def _unmatched_result(db, report_id, section, remarks_text, page):
     prefix = f"{report_id}|unmatched|"
     n = run(db, COUNT_UNMATCHED, {"report_id": report_id, "prefix": prefix})[0]["n"] + 1
     result_id = f"{prefix}{n}|all"
     run(db, ADD_UNMATCHED_RESULT, {"report_id": report_id, "result_id": result_id, "section_id": section["id"] if section else None,
-                                   "props": _present(reported_text=reported_text, page=page)})
+                                   "props": _present(remarks_text=remarks_text, page=page)})
     return result_id, n
 
 
-def _ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, reported_text, page):
+def _ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, remarks_text, page):
     """Keep a row whose number two standards use, where nothing settles which one it is."""
-    result_id, n = _unmatched_result(db, report_id, section, reported_text, page)
+    result_id, n = _unmatched_result(db, report_id, section, remarks_text, page)
     printed = (criterion_text or "").strip() or number
     deviation = _deviation(db, report_id, "ambiguous_row", str(n), result_id=result_id, page=page, printed_text=printed)
     run(db, ADD_CANDIDATES, {"id": deviation, "criteria": [c["criterion_id"] for c in held]})
@@ -549,9 +599,10 @@ def _found_in(found_in):
     return None
 
 
+@terms.from_schema(kind="EvaluationItem.kind", found_in="EvaluationItem.found_in")
 def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_text: Optional[str] = None,
                            applied_text: Optional[str] = None, group_text: Optional[str] = None,
-                           found_in: str = "evaluation_methods", page: Optional[int] = None) -> str:
+                           found_in: str = EVALUATION_METHODS, page: Optional[int] = None) -> str:
     """Record one thing the document states about how the product was evaluated. One call for each thing.
 
     Look for these anywhere in the document, not only under "Evaluation Methods Used". An evaluator is often named
@@ -562,23 +613,13 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
 
     Args:
         kind: One of:
-            "evaluator": who carried out the evaluation.
-            "commissioner": who commissioned it.
-            "evaluation_date": when the evaluation was done. The report date is not an evaluation date.
-            "methodology": a named methodology the evaluation followed, such as WCAG-EM.
-            "scope": what of the product was in or out of the evaluation.
-            "conformance_target": the level the evaluation aimed at.
-            "additional_requirement": a requirement agreed beyond the methodology.
-            "user_involvement": that people with disabilities took part in the testing.
-            "technology": a technology the product relies on, such as HTML or PDF.
-            "tool": one named piece of software or hardware used to test that is not part of a tested combination, such as a contrast checker or an emulator.
-            "method": one way of testing, such as keyboard-only interaction or code inspection.
-            "other": stated under "Evaluation Methods Used" and fits no other kind.
+            {{values EvaluationItem.kind}}
         printed_text: The item as printed: the name of the evaluator, the tool or the page, or the sentence that states it.
         version_text: The version as printed, for a tool or a technology. Leave out when none is printed.
         applied_text: How the item was applied, as printed, when the document says: what a tool was used for, or what a method was used to check.
         group_text: The label the item is printed under, such as "Webpages/Components" or "Videos".
-        found_in: Where the document states it: "evaluation_methods", "notes", "product_description", "criteria_section" or "elsewhere".
+        found_in: Where the document states it. One of:
+            {{values EvaluationItem.found_in}}
         page: The page it is printed on.
     """
     if kind not in ITEM_KINDS:
@@ -611,6 +652,9 @@ def _part(db, report_id, configuration_id, part, text, name, version):
     return f" {part.capitalize()}: {text}{' (already held)' if found['id'] else ''}." + said
 
 
+@terms.from_schema(environment_name="Environment.name", user_agent_name="UserAgent.name",
+                   assistive_technology_name="AssistiveTechnology.name", found_in="TestConfiguration.found_in",
+                   relation="TestConfiguration.relation")
 def record_test_configuration(db, report_id, printed_text: str,
                               environment_text: Optional[str] = None, environment_name: Optional[str] = None,
                               environment_version: Optional[str] = None,
@@ -618,9 +662,12 @@ def record_test_configuration(db, report_id, printed_text: str,
                               user_agent_version: Optional[str] = None,
                               assistive_technology_text: Optional[str] = None, assistive_technology_name: Optional[str] = None,
                               assistive_technology_version: Optional[str] = None,
-                              group_text: Optional[str] = None, found_in: str = "evaluation_methods",
-                              page: Optional[int] = None) -> str:
-    """Record one combination the document says the product was tested in, and split it into its parts.
+                              group_text: Optional[str] = None, found_in: str = EVALUATION_METHODS,
+                              page: Optional[int] = None, relation: str = TESTED_WITH) -> str:
+    """Record one combination of operating system, browser and assistive technology the document names, and split it into its parts.
+
+    Most are combinations the document says the product was tested in. Say with relation when the document
+    names the combination some other way, such as one it recommends to users.
 
     "Windows 11/Google Chrome/JAWS 2023" is one combination with three parts: the environment "Windows 11",
     the user agent "Google Chrome" and the assistive technology "JAWS 2023". Pass each part the line prints and
@@ -633,23 +680,28 @@ def record_test_configuration(db, report_id, printed_text: str,
     Args:
         printed_text: The combination as printed, in one piece.
         environment_text: The operating system or device as printed, such as "Windows 11" or "MAC OS 14".
-        environment_name: One of "Windows", "macOS", "iOS", "iPadOS", "Android", "ChromeOS", "Linux".
+        environment_name: One of {{list Environment.name}}.
         environment_version: Its version as printed, such as "11".
         user_agent_text: The browser or other user agent as printed, such as "Google Chrome".
-        user_agent_name: One of "Chrome", "Firefox", "Safari", "Edge", "Internet Explorer", "Opera", "Samsung Internet", "Brave".
+        user_agent_name: One of {{list UserAgent.name}}.
         user_agent_version: Its version as printed.
         assistive_technology_text: The assistive technology as printed, such as "JAWS 2023".
-        assistive_technology_name: One of "JAWS", "NVDA", "VoiceOver", "TalkBack", "Narrator", "ChromeVox", "Orca", "ZoomText", "Fusion", "SuperNova", "Windows Magnifier", "macOS Zoom", "Dragon", "Voice Control", "Voice Access", "Windows Speech Recognition", "Switch Control", "Switch Access", "Read&Write", "Kurzweil 3000".
+        assistive_technology_name: One of {{list AssistiveTechnology.name}}.
         assistive_technology_version: Its version as printed, such as "2023".
         group_text: The label the combination is printed under, such as "Desktop" or "Mobile App".
-        found_in: Where the document states it: "evaluation_methods", "notes", "product_description", "criteria_section" or "elsewhere".
+        found_in: Where the document states it. One of:
+            {{values EvaluationItem.found_in}}
         page: The page it is printed on.
+        relation: How the document relates the product to the combination. One of:
+            {{values TestConfiguration.relation}}
     """
     if not (printed_text or "").strip():
         return "Nothing written: printed_text is blank."
     refused = _found_in(found_in)
     if refused:
         return refused
+    if relation not in RELATIONS:
+        return f"Nothing written: relation must be one of {_quoted(RELATIONS)}, and '{relation}' is not."
     parts = [(part, text.strip(), name, version) for part, text, name, version in (
         ("environment", environment_text, environment_name, environment_version),
         ("user agent", user_agent_text, user_agent_name, user_agent_version),
@@ -662,7 +714,7 @@ def record_test_configuration(db, report_id, printed_text: str,
     group = (group_text or "").strip()
     if run(db, FIND_CONFIGURATION, {"report_id": report_id, "printed_text": printed, "group_text": group}):
         return f"Nothing written: the combination '{printed}' is already recorded."
-    props = _present(printed_text=printed, group_text=group, found_in=found_in, page=page)
+    props = _present(printed_text=printed, group_text=group, found_in=found_in, page=page, relation=relation)
     configuration_id = run(db, ADD_CONFIGURATION, {"report_id": report_id, "props": props})[0]["id"]
     said = f"Recorded the tested combination '{printed}'."
     for part, text, name, version in parts:
@@ -743,7 +795,7 @@ def record_criteria_heading(db, report_id, heading_text: str, page: Optional[int
 # ---- criteria rows ---------------------------------------------------------
 
 def record_reported_result(db, report_id, number: str, criterion_text: str, conformance_text: Optional[str] = None,
-                           reported_text: Optional[str] = None, page: Optional[int] = None,
+                           remarks_text: Optional[str] = None, page: Optional[int] = None,
                            heading_text: Optional[str] = None) -> str:
     """Record the result one criteria row reports for one criterion. One call writes one result.
 
@@ -751,7 +803,7 @@ def record_reported_result(db, report_id, number: str, criterion_text: str, conf
         number: The criterion number the row prints, such as "1.4.3" or "302.1".
         criterion_text: The whole criteria cell as printed.
         conformance_text: The conformance level cell as printed.
-        reported_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
+        remarks_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
         page: The page the row starts on.
         heading_text: The heading the row is printed under, exactly as passed to record_criteria_heading.
     """
@@ -762,7 +814,7 @@ def record_reported_result(db, report_id, number: str, criterion_text: str, conf
     if not held:
         return f"Nothing written. No standard in the catalog holds a criterion numbered '{number}'. Call record_unmatched_row for this row."
     if not found:
-        return (_ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, reported_text, page)
+        return (_ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, remarks_text, page)
                 + _no_heading(heading_text, section))
     if found["result_id"] or found["declared"]:
         return _already(number, found)
@@ -770,14 +822,14 @@ def record_reported_result(db, report_id, number: str, criterion_text: str, conf
     claim, placed = _placement(section, found)
     run(db, ADD_RESULT, {"report_id": report_id, "criterion_id": found["criterion_id"], "result_id": result_id, "standing": UNSET,
                          "claim": claim, "section_id": section["id"] if section else None,
-                         "props": _present(reported_text=reported_text, page=page)})
+                         "props": _present(remarks_text=remarks_text, page=page)})
     return (f"Recorded the result for {number} ({found['family']}: {found['name']})." + placed
             + _claim(db, report_id, result_id, conformance_text, page)
             + _cell_check(db, report_id, found, criterion_text, page, result_id) + _no_heading(heading_text, section))
 
 
 def record_not_evaluated(db, report_id, number: str, criterion_text: str, conformance_text: str,
-                         reported_text: Optional[str] = None, page: Optional[int] = None,
+                         remarks_text: Optional[str] = None, page: Optional[int] = None,
                          heading_text: Optional[str] = None) -> str:
     """Record that one criteria row says the criterion was not evaluated. Such a row reports no result.
 
@@ -785,7 +837,7 @@ def record_not_evaluated(db, report_id, number: str, criterion_text: str, confor
         number: The criterion number the row prints, such as "1.4.3".
         criterion_text: The whole criteria cell as printed.
         conformance_text: The conformance level cell as printed. It must say "Not Evaluated".
-        reported_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
+        remarks_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
         page: The page the row starts on.
         heading_text: The heading the row is printed under, exactly as passed to record_criteria_heading.
     """
@@ -797,13 +849,13 @@ def record_not_evaluated(db, report_id, number: str, criterion_text: str, confor
     if not held:
         return f"Nothing written. No standard in the catalog holds a criterion numbered '{number}'. Call record_unmatched_row for this row."
     if not found:
-        return (_ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, reported_text, page)
+        return (_ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, remarks_text, page)
                 + _no_heading(heading_text, section))
     if found["result_id"] or found["declared"]:
         return _already(number, found)
     claim, placed = _placement(section, found)
     run(db, ADD_NOT_EVALUATED, {"report_id": report_id, "criterion_id": found["criterion_id"], "standing": UNSET, "printed_text": text,
-                                "props": {**claim, **_present(reported_text=reported_text, page=page,
+                                "props": {**claim, **_present(remarks_text=remarks_text, page=page,
                                                               heading_text=heading_text if section else None)}})
     said = f"Recorded that {number} ({found['family']}: {found['name']}) is declared not evaluated." + placed
     if text != "Not Evaluated":
@@ -814,7 +866,7 @@ def record_not_evaluated(db, report_id, number: str, criterion_text: str, confor
 
 
 def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: Optional[str] = None,
-                         reported_text: Optional[str] = None, page: Optional[int] = None, number: Optional[str] = None,
+                         remarks_text: Optional[str] = None, page: Optional[int] = None, number: Optional[str] = None,
                          heading_text: Optional[str] = None) -> str:
     """Record one criteria row that has no criterion of its own in any standard.
 
@@ -825,7 +877,7 @@ def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: O
     Args:
         criterion_text: The whole criteria cell as printed.
         conformance_text: The conformance level cell as printed.
-        reported_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
+        remarks_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
         page: The page the row starts on.
         number: The criterion number the row prints, when it prints one.
         heading_text: The heading the row is printed under, exactly as passed to record_criteria_heading.
@@ -835,7 +887,7 @@ def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: O
     if found and not (found["result_id"] or found["declared"]):
         return (f"Nothing written. The catalog holds criterion {number} ({found['family']}: {found['name']}) and nothing is "
                 "recorded for it yet. Call record_reported_result or record_not_evaluated for this row.")
-    result_id, n = _unmatched_result(db, report_id, section, reported_text, page)
+    result_id, n = _unmatched_result(db, report_id, section, remarks_text, page)
     printed = (criterion_text or "").strip() or (number or "").strip() or "(blank Criteria cell)"
     if found:
         _deviation(db, report_id, "repeated_criterion", f"{found['criterion_id']}|{n}", criterion_id=found["criterion_id"],
@@ -891,12 +943,12 @@ def _finish(db, report_id):
                   "are needed, so no template is declared.")
     said += " " + reason
     decisions.record(db, report_id, STAGE, "declared_edition", decided=declared["id"] if declared else "none", reason=reason,
-                     made_by="program", printed_text=" | ".join(t for t in (lines["edition"], lines["version"]) if t))
+                     made_by=PROGRAM, printed_text=" | ".join(t for t in (lines["edition"], lines["version"]) if t))
 
     best, why = _matched(db, report_id, lines["version"])
     if best:
         run(db, LINK_MATCHED, {"report_id": report_id, "edition_id": best["id"]})
-    decisions.record(db, report_id, STAGE, "matched_edition", decided=best["id"] if best else "none", reason=why, made_by="program")
+    decisions.record(db, report_id, STAGE, "matched_edition", decided=best["id"] if best else "none", reason=why, made_by=PROGRAM)
     said += " " + why
 
     # Each claim's standing is measured against the template the document names. With none named, it stays as written.
@@ -904,7 +956,7 @@ def _finish(db, report_id):
         run(db, statement, {"report_id": report_id})
     standings = run(db, STANDINGS, {"report_id": report_id})[0]["standings"]
     if declared:
-        inside, outside = standings.count("in_declared_template"), standings.count("outside_declared_template")
+        inside, outside = standings.count(IN_TEMPLATE), standings.count(OUTSIDE_TEMPLATE)
         said += f" Criteria claimed: {len(standings)}, {inside} asked for by the declared template, {outside} outside it."
     measured = declared or best
     if measured:
@@ -926,13 +978,13 @@ ADD_DIGITAL_PRODUCT = REPORT + """
     CREATE (n)-[:HAS_DIGITAL_PRODUCT]->(d:DigitalProduct {id: $p.report_id + '|digital-product|' + toString(held + 1), position: held + 1})
     SET d += $p.props RETURN d.id AS id"""
 TERM_TEXTS = """
-    MATCH (e:Edition)-[d:DEFINES_TERM]->(:ConformanceTerm {name: $p.name})
+    MATCH (e:Template)-[d:DEFINES_TERM]->(:ConformanceTerm {name: $p.name})
     RETURN e.id AS edition, e.template_version AS version, d.template_text AS text"""
 STATE_TERM = REPORT + """
     MATCH (t:ConformanceTerm {name: $p.name})
     MERGE (r)-[s:STATES_TERM]->(t) SET s += $p.props RETURN count(s) AS n"""
 TEMPLATE_NOTES = """
-    MATCH (e:Edition)-[:INCLUDES_NOTE]->(n:TemplateNote {kind: $p.kind})
+    MATCH (e:Template)-[:INCLUDES_NOTE]->(n:TemplateNote {kind: $p.kind})
     RETURN e.id AS edition, e.template_version AS version, n.id AS id, n.text AS text"""
 READING_NOTES = REPORT + "MATCH (r)-[:HAS_READING_NOTE]->(n:ReadingNote) RETURN n.id AS id, n.printed_text AS printed_text"
 ADD_READING_NOTE = REPORT + """
@@ -968,14 +1020,6 @@ ADD_STEP = """
     WITH x, v, COUNT { (x)-[:HAS_STEP]->(:View) } AS held
     CREATE (x)-[h:HAS_STEP {position: held + 1}]->(v) SET h += $p.props RETURN h.position AS n"""
 
-PRODUCT_KINDS = _NODES["DigitalProduct"]["properties"]["kind"]["one_of"]
-VIEW_KINDS = _NODES["View"]["properties"]["kind"]["one_of"]
-NOTE_KINDS = _NODES["ReadingNote"]["properties"]["kind"]["one_of"]
-_SAMPLE = json.loads((Path(__file__).resolve().parents[2] / "neo4j" / "schema.json").read_text(encoding="utf-8"))["relationships"]["INCLUDES"]["properties"]
-SELECTIONS = _SAMPLE["selection"]["one_of"]
-REASONS = _SAMPLE["reasons"]["one_of"]
-
-
 def _words(text):
     """Text with everything but letters and digits taken out, for telling a difference in wording from one in list marks and spacing."""
     return re.sub(r"[^a-z0-9]+", "", (text or "").lower())
@@ -993,6 +1037,7 @@ def _held(rows, text):
     return next((row for row in rows if _key(row["printed_text"]) == _key(text)), None)
 
 
+@terms.from_schema(kind="DigitalProduct.kind")
 def record_digital_product(db, report_id, printed_text: str, kind: Optional[str] = None) -> str:
     """Record one version of the product that the document reports on as a thing of its own.
 
@@ -1001,7 +1046,7 @@ def record_digital_product(db, report_id, printed_text: str, kind: Optional[str]
 
     Args:
         printed_text: The version as the document names it, such as "Web" or "Mobile App".
-        kind: What kind of product the document says it is: "website", "web_application", "mobile_application", "document", "e_book", "kiosk_application" or "software". Leave it out when the document does not say. Do not work it out from the product's name.
+        kind: What kind of product the document says it is: {{list DigitalProduct.kind}}. Leave it out when the document does not say. Do not work it out from the product's name.
     """
     if not (printed_text or "").strip():
         return "Nothing written: printed_text is blank."
@@ -1045,6 +1090,7 @@ def record_term_definition(db, report_id, term: str, printed_text: str, page: Op
     return f"Recorded the definition of '{name}'." + said
 
 
+@terms.from_schema(kind="ReadingNote.kind")
 def record_reading_note(db, report_id, kind: str, printed_text: str, heading_text: Optional[str] = None,
                         page: Optional[int] = None) -> str:
     """Record one piece of text that tells the reader how to read the report. One call for each note.
@@ -1054,9 +1100,7 @@ def record_reading_note(db, report_id, kind: str, printed_text: str, heading_tex
 
     Args:
         kind: One of:
-            "coverage": says the results under some headings also document conformance with other criteria, such as "Tables 1 and 2 also document conformance with: EN 301 549: Chapter 9 - Web ...". Record the sentence and its whole list as one note.
-            "scope": says how the results are scoped, such as "Note: When reporting on conformance with the WCAG 2.2 Success Criteria, they are scoped for full pages ...".
-            "other": any other text that tells the reader how to read the report.
+            {{values ReadingNote.kind}}
         printed_text: The note as printed, in full, with its list kept.
         heading_text: The heading the note is printed under, as printed.
         page: The page it is printed on.
@@ -1071,7 +1115,7 @@ def record_reading_note(db, report_id, kind: str, printed_text: str, heading_tex
     note_id = run(db, ADD_READING_NOTE, {"report_id": report_id, "props": _present(
         kind=kind, printed_text=printed_text, heading_text=heading_text, page=page)})[0]["id"]
     said = f"Recorded the {kind} note."
-    templates = run(db, TEMPLATE_NOTES, {"kind": kind}) if kind != "other" else []
+    templates = run(db, TEMPLATE_NOTES, {"kind": kind}) if kind != OTHER_NOTE else []
     declared, _ = _declared(db, report_id)
     own = [t for t in templates if declared and t["edition"] == declared["id"]]
     same = next((t for t in (own or templates) if _words(t["text"]) == _words(printed_text)), None)
@@ -1105,6 +1149,7 @@ def record_sample_set(db, report_id, printed_text: Optional[str] = None, random_
     return "Recorded the sample statement. Now record each page, view, component or video the sample lists with record_view."
 
 
+@terms.from_schema(kind="View.kind", selection="INCLUDES.selection", reasons="INCLUDES.reasons")
 def record_view(db, report_id, printed_text: str, kind: Optional[str] = None, locator_text: Optional[str] = None,
                 group_text: Optional[str] = None, digital_product_text: Optional[str] = None,
                 selection: Optional[str] = None, reasons: Optional[List[str]] = None, page: Optional[int] = None) -> str:
@@ -1116,12 +1161,13 @@ def record_view(db, report_id, printed_text: str, kind: Optional[str] = None, lo
 
     Args:
         printed_text: The entry as printed, such as "Dashboard" or "Video: 7.2.1: Language Acquisition".
-        kind: What the document says the entry is: "page", "screen", "document", "software", "state" (one state of a view, such as an open dialog), "component" or "media". Leave it out when the document does not say.
+        kind: What the document says the entry is. Leave it out when the document does not say. One of:
+            {{values View.kind}}
         locator_text: How the document identifies it, as printed: a web address, the path of actions that leads to it, or a file name.
         group_text: The label the entry is printed under, such as "Webpages/Components" or "Videos".
         digital_product_text: The version of the product the document says the entry belongs to, as you recorded it with record_digital_product. Leave it out when the document does not say.
-        selection: How it came into the sample, when the document says: "structured", "random" or "process".
-        reasons: Why it was chosen, when the document says. Any of "common_view", "essential_functionality", "sample_type", "technology", "other_relevant".
+        selection: How it came into the sample, when the document says: {{list INCLUDES.selection}}.
+        reasons: Why it was chosen, when the document says. Any of {{list INCLUDES.reasons}}.
         page: The page it is printed on.
     """
     if not (printed_text or "").strip():

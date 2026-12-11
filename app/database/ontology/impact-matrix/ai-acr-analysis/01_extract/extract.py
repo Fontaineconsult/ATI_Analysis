@@ -7,66 +7,115 @@ document, the prompt in extract.prompt.md and the write functions in
 writes.py. It builds the graph up one call at a time. Each call is printed as
 it happens and kept in the graph file as a Call node on the run.
 """
+# functools.wraps copies a function's name and docstring onto its wrapper.
 import functools
+# hashlib gives the SHA-256 that names the graph file.
 import hashlib
+# inspect reads a function's parameter list, so it can be shortened for the model.
 import inspect
+# sys gives the import path and the command line arguments.
 import sys
+# Path handles file paths.
 from pathlib import Path
 
+# The folder this file is in: 01_extract.
 HERE = Path(__file__).resolve().parent
+# The folder above it: ai-acr-analysis.
 CORE = HERE.parent
+# The folder that holds one graph file per ACR.
 RL_FILES = CORE / "rl_files"
+# Both folders go on the import path, because a folder name that starts with a digit cannot be imported as a package.
 for folder in (CORE, HERE):
+    # Add a folder only once.
     if str(folder) not in sys.path:
+        # Put it first, so these modules win over any others of the same name.
         sys.path.insert(0, str(folder))
 
+# The one place the stages reach a model.
 import ai_controller  # noqa: E402
+# Turns a .pdf or .docx into text with a "[page N]" line before each page.
 import document  # noqa: E402
+# Loads a <name>.prompt.md file and fills in its {{name}} values.
 import prompts  # noqa: E402
+# Writes the Run node and the Call nodes into the graph file.
 import run_log  # noqa: E402
+# The 26 functions the model records with. This is writes.py in this folder.
 import writes  # noqa: E402
 
+# The most request-and-answer rounds the model gets. One round can hold many calls.
 MAX_TURNS = 80
 
 
+# Wraps one write function for the model. It runs once for each of the 26 functions.
 def bind(function, db, report_id, run_id, calls):
     """The write function as the model sees it: without the graph file and report id, and with each call logged."""
+    # The function's full parameter list, which starts with db and report_id.
     signature = inspect.signature(function)
 
+    # Give the wrapper the original function's name and docstring, because the model is shown both.
     @functools.wraps(function)
+    # The wrapper the model calls. It takes only the values the model chooses, by name.
     def bound(**values):
+        # Run the real write function on this report's graph file. It answers with a sentence.
         said = function(db, report_id, **values)
+        # Keep the call in memory, so extract() can return every call at the end.
         calls.append({"function": function.__name__, "values": values, "said": said})
+        # Write the call into the graph file now, so a run that stops part way still leaves it behind.
         run_log.call(db, run_id, len(calls), function.__name__, values, said)   # kept in the graph as it happens
+        # Print the call and its answer to the console as it happens.
         print(f"{function.__name__}({', '.join(f'{k}={v!r}' for k, v in values.items())})\n    -> {said}", flush=True)
+        # Hand the sentence back to the model, which reads it before its next call.
         return said
 
+    # Remove the link to the original function, so the SDK reads the shortened signature below and not the full one.
     del bound.__wrapped__
+    # Drop the first two parameters, db and report_id. The model never sees or sets them.
     bound.__signature__ = signature.replace(parameters=list(signature.parameters.values())[2:])
+    # The wrapped function, ready to be given to the model.
     return bound
 
 
+# The stage itself. stage_controller calls this with the path of the ACR file.
 def extract(acr_path):
     """Run the model over one ACR. Returns the calls it made and what it said at the end."""
+    # The full path of the ACR file.
     path = Path(acr_path).resolve()
+    # The SHA-256 of the file's bytes. It is the report's id and the name of its graph file.
     sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+    # The graph file stage 00 made for this ACR.
     db = RL_FILES / f"{sha256}.rl"
+    # Without that file there is nothing to write into.
     if not db.exists():
+        # Stop here with an exception. This is the only failure this function raises itself.
         raise FileNotFoundError(f"No graph file for {path.name}. Run stage 00 on it first.")
+    # Every call the model makes is added to this list by the wrappers.
     calls = []
+    # Open a Run node on the report. It has a start time and no finish time yet.
     run_id = run_log.start(db, sha256, "01_extract")
+    # Wrap all 26 write functions for this report and this run.
     functions = [bind(function, db, sha256, run_id, calls) for function in writes.FUNCTIONS]
+    # Run the model. This line returns only when the model stops, for whatever reason.
     done = ai_controller.run_functions(
+        # The user message. The instructions are in the system prompt below.
         "Read the document and record what it prints.",
+        # The wrapped functions the model may call.
         functions,
+        # The system prompt: extract.prompt.md with the whole document text placed inside it.
         system=prompts.load(HERE, "extract", document=document.read(path)),
+        # The limit on rounds. A run that reaches it stops without an error.
         max_turns=MAX_TURNS,
     )
+    # Close the Run node with a finish time, the model's last words, why it stopped and which model answered.
     run_log.finish(db, run_id, said=done["said"], stop_reason=done["stop_reason"], model=done["model"])
+    # Make the database engine flush its pending writes into the graph file.
     writes.run(db, ".checkpoint")
+    # Hand back the result. The stop reason is returned here and nothing that receives it reads it.
     return {"hash": sha256, "run": run_id, "calls": calls, "said": done["said"], "stop_reason": done["stop_reason"]}
 
 
+# Runs only when this file is started from a terminal.
 if __name__ == "__main__":
+    # Run the stage on the file named on the command line.
     done = extract(sys.argv[1])
+    # Print the number of calls, the stop reason and the model's last words.
     print(f"\n{len(done['calls'])} calls, stopped: {done['stop_reason']}\n{done['said']}")

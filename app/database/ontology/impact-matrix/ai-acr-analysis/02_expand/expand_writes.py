@@ -12,9 +12,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "neo4j"))
 
-from acr_graph import run  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-REPORT = "MATCH (r:Report) RETURN r.id AS id, r.parse_status AS status"
+from acr_graph import run  # noqa: E402
+import terms  # noqa: E402
+
+RESOLVED = terms.value("CarriedClaim.basis", "resolved")
+
+REPORT = "MATCH (r:Report) RETURN r.id AS id, r.read_status AS status"
 CLEAR = [
     "MATCH (:ReportedResult)-[k:NAMES_VIEW]->(:View) DELETE k",
     "MATCH (:ReportedResult)-[k:REFERS_TO]->(:Criterion) DELETE k",
@@ -37,15 +42,15 @@ COVERS = """
     MERGE (t)-[:COVERS_CRITERION]->(c)"""
 EXTENDS_TO_CATEGORY = """
     UNWIND $p.rows AS row MATCH (n:ReadingNote {id: row.note_id}), (k:ConformanceCategory {id: row.category_id})
-    MERGE (n)-[e:EXTENDS_TO_CATEGORY]->(k) SET e.quote = row.quote, e.basis = 'resolved'"""
+    MERGE (n)-[e:EXTENDS_TO_CATEGORY]->(k) SET e.quote = row.quote, e.basis = '""" + RESOLVED + "'"
 EXTENDS_TO_CRITERION = """
     UNWIND $p.rows AS row MATCH (n:ReadingNote {id: row.note_id}), (c:Criterion {id: row.criterion_id})
-    MERGE (n)-[e:EXTENDS_TO_CRITERION]->(c) SET e.quote = row.quote, e.basis = 'resolved'"""
+    MERGE (n)-[e:EXTENDS_TO_CRITERION]->(c) SET e.quote = row.quote, e.basis = '""" + RESOLVED + "'"
 CARRIED = """
     UNWIND $p.rows AS row
     MATCH (t:Criterion {id: row.target_id}), (x:ReportedResult {id: row.result_id}), (w:Criterion {id: row.through_id}),
           (n:ReadingNote {id: row.note_id})
-    CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: 'resolved'})
+    CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: '""" + RESOLVED + """'})
     CREATE (k)-[:CARRIES]->(x) CREATE (k)-[:THROUGH]->(w) CREATE (k)-[:LICENSED_BY]->(n)"""
 CHUNK = 100
 

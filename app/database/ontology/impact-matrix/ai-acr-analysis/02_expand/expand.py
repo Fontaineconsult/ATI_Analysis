@@ -37,18 +37,24 @@ import ai_controller  # noqa: E402
 import prompts  # noqa: E402
 import queries  # noqa: E402
 import run_log  # noqa: E402
+import terms  # noqa: E402
 import expand_writes as writes  # noqa: E402
 
 STAGE = "02_expand"
 QUOTED = re.compile(r"[\"“”]([^\"“”]{2,160})[\"“”]")
 NUMBER = r"(?:\d+\.\d+\.\d+(?:\.\d+)*|\d{3}\.\d+(?:\.\d+)*)"       # a criterion number: 1.4.3, 11.5.2.17, 502.3.1
 RANGE = re.compile(rf"({NUMBER})\s+(?:through|to|thru)\s+({NUMBER})", re.IGNORECASE)
-STATEMENT_KINDS = ["not_evaluated", "not_applicable", "not_reviewed", "refers_elsewhere"]
+STATEMENT_KINDS = terms.values("SectionStatement.kind")   # the schema's list. The prompt is told the same list.
+NO_STATEMENT = "none"                                      # the model's answer for a note that states nothing of the group. It is not stored.
+RESOLVED = terms.value("SectionStatement.basis", "resolved")
+INFERRED = terms.value("SectionStatement.basis", "inferred")
+MODEL = terms.value("SectionStatement.made_by", "model")
+PARSED = terms.value("Report.read_status", "parsed")
 STATEMENTS_SCHEMA = {
     "type": "object",
     "properties": {"statements": {"type": "array", "items": {
         "type": "object",
-        "properties": {"heading": {"type": "string"}, "kind": {"type": "string", "enum": STATEMENT_KINDS + ["none"]},
+        "properties": {"heading": {"type": "string"}, "kind": {"type": "string", "enum": STATEMENT_KINDS + [NO_STATEMENT]},
                        "quote": {"type": "string"}, "reason": {"type": "string"}},
         "required": ["heading", "kind", "quote", "reason"], "additionalProperties": False}}},
     "required": ["statements"], "additionalProperties": False,
@@ -78,7 +84,7 @@ def view_mentions(results, views):
     """
     rows = []
     for result in results:
-        for quoted in dict.fromkeys(QUOTED.findall(result["reported_text"] or "")):
+        for quoted in dict.fromkeys(QUOTED.findall(result["remarks_text"] or "")):
             key = _words(quoted)
             same = [v for v in views if _words(v["printed_text"]) == key]
             near = [v for v in views if len(key) >= 6 and (_words(v["printed_text"]).startswith(key) or key.startswith(_words(v["printed_text"])))
@@ -86,7 +92,7 @@ def view_mentions(results, views):
             found = same[:1] or (near if len(near) == 1 else [])
             for view in found:
                 rows.append({"result_id": result["result_id"], "view_id": view["view_id"], "quote": quoted.strip(),
-                             "basis": "resolved" if same else "inferred"})
+                             "basis": RESOLVED if same else INFERRED})
     return rows
 
 
@@ -110,7 +116,7 @@ def references(results, criteria):
         by_number.setdefault(criterion["number"], []).append(criterion["criterion_id"])
     rows, seen = [], set()
     for result in results:
-        text = QUOTED.sub(" ", result["reported_text"] or "")
+        text = QUOTED.sub(" ", result["remarks_text"] or "")
         found = []
         for match in RANGE.finditer(text):
             found += [(n, _around(text, match.start(), match.end())) for n in _between(match.group(1), match.group(2), by_number)]
@@ -120,7 +126,7 @@ def references(results, criteria):
             key = (result["result_id"], ids[0] if ids else None)
             if len(ids) == 1 and ids[0] != result["criterion_id"] and key not in seen:
                 seen.add(key)
-                rows.append({"result_id": result["result_id"], "criterion_id": ids[0], "quote": quote, "basis": "resolved"})
+                rows.append({"result_id": result["result_id"], "criterion_id": ids[0], "quote": quote, "basis": RESOLVED})
     return rows
 
 
@@ -146,7 +152,7 @@ def section_statements(db, report_id, run_id, sections, unanswered):
         if not section or said["kind"] not in STATEMENT_KINDS or _words(said["quote"]) not in _words(section["notes"]) or not _words(said["quote"]):
             continue
         statements.append({"section_id": section["section_id"], "props": {
-            "kind": said["kind"], "quote": said["quote"].strip(), "reason": said["reason"].strip(), "basis": "resolved", "made_by": "model"}})
+            "kind": said["kind"], "quote": said["quote"].strip(), "reason": said["reason"].strip(), "basis": RESOLVED, "made_by": MODEL}})
         covers += [{"section_id": section["section_id"], "criterion_id": c["criterion_id"]}
                    for c in unanswered if c["category_id"] in section["categories"]]
     return statements, covers
@@ -202,7 +208,7 @@ def expand_graph(graph_hash):
     """Run the stage on rl_files/<hash>.rl. Returns the number of each connection written."""
     db = RL_FILES / f"{graph_hash}.rl"
     report = writes.report(db)
-    if report["status"] != "parsed":
+    if report["status"] != PARSED:
         raise RuntimeError(f"The report's status is '{report['status']}'. Stage 02 needs a report stage 01 has read in full.")
     read = lambda name: queries.read(graph_hash, name)  # noqa: E731
     run_id = run_log.start(db, report["id"], STAGE)

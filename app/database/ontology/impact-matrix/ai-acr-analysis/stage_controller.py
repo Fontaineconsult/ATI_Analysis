@@ -47,6 +47,11 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import polling  # noqa: E402
+import terms  # noqa: E402
+
+# The report statuses a stage is run on, checked against the schema when this file is loaded.
+PARSING = terms.value("Report.read_status", "parsing")
+PARSED = terms.value("Report.read_status", "parsed")
 
 # name: (folder, module). The module holds a function with the stage's name, and the folder holds verify.py.
 STAGES = {
@@ -106,13 +111,13 @@ def verify_expand(graph_hash):
 def _skip_extract(graph_hash):
     """Stage 01 runs only while the report's status is 'parsing'."""
     status = verify("initialize", graph_hash)["initialize"][0]["status"]
-    return None if status == "parsing" else f"the report's status is '{status}'"
+    return None if status == PARSING else f"the report's status is '{status}'"
 
 
 def _skip_expand(graph_hash):
     """Stage 02 runs only on a report stage 01 has read in full. It can be run again: it replaces what it wrote."""
     status = verify("initialize", graph_hash)["initialize"][0]["status"]
-    return None if status == "parsed" else f"the report's status is '{status}'"
+    return None if status == PARSED else f"the report's status is '{status}'"
 
 
 SKIP = {"extract": _skip_extract, "expand": _skip_expand}   # name: a function of the hash that returns why the stage is left out, or None
@@ -191,7 +196,7 @@ COMMANDS = {"run": run, "initialize": initialize, "extract": extract, "expand": 
 
 
 if __name__ == "__main__":
-    run(r"C:\Users\913678186\Downloads\Revel VPAT_ARC_2024.pdf")
+    run(r"C:\Users\Fonta\PycharmProjects\ATI_Analysis\app\database\ontology\impact-matrix\ai-acr-analysis\test\example_acrs\Euromonitor+Passport+VPAT2.5Rev_WCAG_February2025.pdf")
 
     if len(sys.argv) != 3 or sys.argv[1] not in COMMANDS:
         raise SystemExit(f"Usage: python stage_controller.py <{'|'.join(COMMANDS)}> <acr file or hash>")

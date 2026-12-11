@@ -77,6 +77,32 @@ one place the stages reach a model.
 the folder of the stage that sends it, named `<name>.prompt.md`. A value the
 program fills in is written `{{name}}`. `prompts.py` loads them.
 
+**The schema defines every term.** A term is one value of a property's
+`one_of` list in `neo4j/schema.json`, such as the evaluation item kind `tool`.
+`terms.py` is the one place the stages read those lists from. Nothing else
+holds a copy:
+
+- A write function checks a value against the schema's list, and its tool
+  definition carries that list, so the model is shown it.
+- What the model is told about each value is kept in the schema beside the
+  list, under `extensions.custom.prompt`. The property's `description` is
+  written for a reader of the schema, and the prompt text is written for the
+  model.
+- A prompt file and a write function's docstring name a list with a key, such
+  as `{{bullets SectionStatement.kind}}`. The key is filled in from the schema
+  when the prompt is loaded and when the function is defined.
+- A value the code names, such as the status `parsing`, is looked up with
+  `terms.value`. A value the schema no longer holds stops the stage when its
+  file is loaded.
+
+To add, rename or reword a value, edit `neo4j/schema.json` and nothing else.
+`test/test_terms.py` fails when a prompt key does not resolve, when a value has
+no prompt text, or when a file holds its own copy of a list.
+
+A prompt still holds the procedure by hand: the order to read in, where a
+statement tends to sit, and when to stop. The schema says what a thing is. The
+prompt says how to find it.
+
 **Read queries are kept as raw Cypher.** Each query is its own file in
 `cypher_queries/`, named `<name>.cypher`. `queries.py` runs one against a graph
 file, which it opens read-only.

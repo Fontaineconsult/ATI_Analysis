@@ -333,27 +333,27 @@ def build(folder, db):
         for at in range(0, len(rows), CHUNK):
             run(db, statement, {"rows": rows[at:at + CHUNK], **more})
 
-    each("UNWIND $p.rows AS row CREATE (e:Edition) SET e = row", c["editions"])
+    each("UNWIND $p.rows AS row CREATE (e:Template) SET e = row", c["editions"])
     each("UNWIND $p.rows AS row CREATE (s:Standard) SET s = row", list(c["standards"].values()))
     each("UNWIND $p.rows AS row CREATE (t:ConformanceTerm) SET t = row",
-         [{"id": slug(t), "name": t, "in_template": True, "definition": c["terms"][t],
+         [{"id": slug(t), "name": t, "in_template": True, "family": "template", "definition": c["terms"][t],
            **({"allowed_levels": ["AAA"]} if t == "Not Evaluated" else {})} for t in TERMS if t in c["terms"]])
-    each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (t:ConformanceTerm {id: row.term})
+    each("""UNWIND $p.rows AS row MATCH (e:Template {id: row.edition}), (t:ConformanceTerm {id: row.term})
             CREATE (e)-[:DEFINES_TERM {template_text: row.text}]->(t)""", c["defines"])
     each("UNWIND $p.rows AS row CREATE (n:TemplateNote) SET n = row", list(c["notes"].values()))
-    each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (n:TemplateNote {id: row.note})
+    each("""UNWIND $p.rows AS row MATCH (e:Template {id: row.edition}), (n:TemplateNote {id: row.note})
             CREATE (e)-[:INCLUDES_NOTE {position: row.position}]->(n)""", c["in_note"])
     each("UNWIND $p.rows AS row CREATE (k:Component) SET k = row", [{"id": i, "name": n} for n, i in COMPONENTS.items()])
-    each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (s:Standard {id: row.standard})
+    each("""UNWIND $p.rows AS row MATCH (e:Template {id: row.edition}), (s:Standard {id: row.standard})
             CREATE (e)-[:LISTS_STANDARD {row_name: row.row_name}]->(s)""", c["lists"])
     each("UNWIND $p.rows AS row CREATE (k:ConformanceCategory) SET k = row", list(c["categories"].values()))
     run(db, "MATCH (k:ConformanceCategory), (s:Standard) WHERE s.family = k.family CREATE (k)-[:CATEGORY_OF]->(s)")
-    each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (k:ConformanceCategory {id: row.category})
+    each("""UNWIND $p.rows AS row MATCH (e:Template {id: row.edition}), (k:ConformanceCategory {id: row.category})
             CREATE (e)-[i:INCLUDES_CATEGORY]->(k) SET i = row.props""", c["in_category"])
     each("""UNWIND $p.rows AS row MATCH (k:ConformanceCategory {id: row.home})
             CREATE (k)-[:HAS_CRITERION]->(c:Criterion) SET c = row.props""",
          [{"home": c["home"][cid], "props": props} for cid, props in c["criteria"].items()])
-    each("""UNWIND $p.rows AS row MATCH (e:Edition {id: row.edition}), (c:Criterion {id: row.criterion})
+    each("""UNWIND $p.rows AS row MATCH (e:Template {id: row.edition}), (c:Criterion {id: row.criterion})
             CREATE (e)-[i:INCLUDES_CRITERION]->(c) SET i = row.props""", c["in_criterion"])
     each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.child}), (h:Criterion {id: row.parent})
             CREATE (c)-[:CHILD_OF]->(h)""", parents(c["criteria"]))
@@ -365,8 +365,8 @@ def build(folder, db):
 
     # The empty report. It is attached to nothing in the catalog: every criterion starts unclaimed.
     run(db, """
-        CREATE (r:Report {id: 'stub', parse_status: 'stub'})
-        CREATE (r)-[:ISSUED_BY]->(v:Vendor {id: 'stub:vendor'})
+        CREATE (r:Report {id: 'stub', read_status: 'stub'})
+        CREATE (r)-[:ISSUED_BY]->(v:ProductOwner {id: 'stub:vendor'})
         CREATE (r)-[:DESCRIBES]->(d:ProductName {id: 'stub:product'})
         CREATE (v)-[:PRODUCES]->(d)""")
     run(db, ".checkpoint")

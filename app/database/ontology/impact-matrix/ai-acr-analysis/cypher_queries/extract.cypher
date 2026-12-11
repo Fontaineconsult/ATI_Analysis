@@ -1,13 +1,13 @@
 // What stage 01 added, one row per report: the front page, the template the document names and the one that fits best,
 // and the counts of what was recorded. 'unreported' is measured against the declared template, or the best fit when none is declared.
 MATCH (r:Report)
-OPTIONAL MATCH (r)-[:ISSUED_BY]->(v:Vendor)
+OPTIONAL MATCH (r)-[:ISSUED_BY]->(v:ProductOwner)
 OPTIONAL MATCH (r)-[:DESCRIBES]->(p:ProductName)
 OPTIONAL MATCH (r)-[:DISCLOSES]->(t:EvaluationMethods)
-OPTIONAL MATCH (r)-[:DECLARES_EDITION]->(declared:Edition)
-OPTIONAL MATCH (r)-[:MATCHES_EDITION]->(matched:Edition)
+OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
+OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
 WITH r, v, p, t, declared, matched, coalesce(declared, matched) AS measured
-RETURN r.parse_status AS status, r.title AS title, r.edition_text AS edition, r.template_version_text AS template_version,
+RETURN r.read_status AS status, r.title AS title, r.edition_text AS edition, r.template_version_text AS template_version,
        declared.id AS declared_template, matched.id AS matched_template,
        r.name_of_product_version AS name_of_product_version, r.report_date_text AS report_date_text,
        r.report_date AS report_date, r.contact_information AS contact_information, r.notes AS notes,

@@ -1,0 +1,191 @@
+"""The schema's defined terms, for the code and for the prompts.
+
+neo4j/schema.json is the one place a term is defined. A term is one value of a
+property's `one_of` list, such as the EvaluationItem kind 'tool'. This module
+is the one place the stages read those lists from.
+
+    import terms
+    terms.values("EvaluationItem.kind")              # the list, in the schema's order
+    terms.value("Report.read_status", "parsing")     # 'parsing', or an error if the schema has no such value
+    terms.render(text)                               # the text with its {{...}} keys filled in from the schema
+
+A property is named by its owner and its name, joined by a dot. The owner is a
+node label or a relationship type: "View.kind", "INCLUDES.selection".
+
+What the model is told about a value is kept in the schema beside the list, in
+the slot the ontology spec gives for user data:
+
+    "kind": {
+      "one_of": ["tool", "method"],
+      "description": "...",                           for a reader of the schema
+      "extensions": {"custom": {"prompt": {
+        "values": {"tool": "...", "method": "..."}    for the model, one entry for each value
+      }}}
+    }
+
+Two properties with the same list keep the text once. The second one points at
+the first with {"same_as": "EvaluationItem.found_in"}.
+
+The database refuses a description over 1,024 characters. A list too long to
+describe in one description keeps the reader's text for each value in the same
+slot, as {"value_descriptions": {"tool": "...", "method": "..."}}, and
+described() reads it.
+
+A prompt file and a write function's docstring refer to a list with a key:
+
+    {{list View.kind}}                  "page", "screen" or "document"
+    {{values EvaluationItem.kind}}      one line for each value:  "tool": one named piece of software ...
+    {{bullets SectionStatement.kind}}   one Markdown bullet for each value:  - `not_evaluated`: the criteria ...
+    {{value ReadingNote.kind scope}}    scope, after checking the schema holds it
+
+`values` and `bullets` follow the order of the prompt's own map, and `list`
+follows the order of `one_of`. A key that names a property or a value the
+schema does not hold raises an error when the text is rendered.
+"""
+import json
+import re
+from pathlib import Path
+from typing import List, Optional, Union, get_args, get_origin
+
+SCHEMA_FILE = Path(__file__).resolve().parent.parent / "neo4j" / "schema.json"
+SCHEMA = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
+VERSION = SCHEMA["version"]
+KEY = re.compile(r"\{\{(list|values|bullets|value) ([^{}]+?)\}\}")
+
+
+class TermError(LookupError):
+    """The code or a prompt names a property or a value the schema does not hold."""
+
+
+def _property(path):
+    """The schema's entry for one property, named 'Owner.property'."""
+    owner, _, name = path.partition(".")
+    held = SCHEMA["nodes"].get(owner) or SCHEMA["relationships"].get(owner)
+    if not held or name not in held.get("properties", {}):
+        raise TermError(f"Schema {VERSION} holds no property '{path}'.")
+    return held["properties"][name]
+
+
+def values(path):
+    """The values the property is restricted to, in the schema's order."""
+    held = _property(path).get("one_of")
+    if not held:
+        raise TermError(f"The property '{path}' has no one_of list in schema {VERSION}.")
+    return list(held)
+
+
+def value(path, name):
+    """The value itself, after checking the schema holds it. For a value the code names."""
+    if name not in values(path):
+        raise TermError(f"'{name}' is not a value of '{path}' in schema {VERSION}. Its values are {', '.join(values(path))}.")
+    return name
+
+
+def texts(path):
+    """What the model is told about each value of the property: {value: text}, in the prompt's order."""
+    prompt = _property(path).get("extensions", {}).get("custom", {}).get("prompt", {})
+    if "same_as" in prompt:
+        if values(prompt["same_as"]) != values(path):
+            raise TermError(f"'{path}' takes its prompt text from '{prompt['same_as']}', and the two lists differ.")
+        return texts(prompt["same_as"])
+    held = prompt.get("values")
+    if not held:
+        raise TermError(f"The property '{path}' has no prompt text for its values in schema {VERSION}.")
+    if set(held) != set(values(path)):
+        missing, extra = sorted(set(values(path)) - set(held)), sorted(set(held) - set(values(path)))
+        raise TermError(f"The prompt text of '{path}' does not match its one_of list. Without text: {missing}. Not in the list: {extra}.")
+    return dict(held)
+
+
+def described(path):
+    """What a reader of the schema is told about each value, for a property that keeps it apart from its description: {value: text}."""
+    held = _property(path).get("extensions", {}).get("custom", {}).get("value_descriptions")
+    if not held:
+        raise TermError(f"The property '{path}' keeps no description of its values apart from its own in schema {VERSION}.")
+    if list(held) != values(path):
+        raise TermError(f"The value descriptions of '{path}' do not match its one_of list, value for value and in its order.")
+    return dict(held)
+
+
+def listed(path):
+    """The values as one phrase: "a", "b" or "c"."""
+    quoted = [f'"{name}"' for name in values(path)]
+    return quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + " or " + quoted[-1]
+
+
+def _filled(form, argument):
+    """The lines one key stands for."""
+    if form == "list":
+        return [listed(argument.strip())]
+    if form == "values":
+        return [f'"{name}": {text}' for name, text in texts(argument.strip()).items()]
+    if form == "bullets":
+        return [f"- `{name}`: {text}" for name, text in texts(argument.strip()).items()]
+    path, _, name = argument.strip().partition(" ")
+    return [value(path, name.strip())]
+
+
+def render(text):
+    """The text with each {{list ...}}, {{values ...}}, {{bullets ...}} and {{value ...}} key filled in from the schema.
+
+    A key that stands alone on its line gives one line for each value, each
+    with the indentation the key had.
+    """
+    def fill(match):
+        lines = _filled(match.group(1), match.group(2))
+        before = text[text.rfind("\n", 0, match.start()) + 1:match.start()]
+        indent = before if not before.strip() else ""
+        return ("\n" + indent).join(lines)
+    return KEY.sub(fill, text or "")
+
+
+def keys(text):
+    """Every schema key the text holds, as (form, argument) pairs."""
+    return [(form, argument.strip()) for form, argument in KEY.findall(text or "")]
+
+
+def choice(path):
+    """The type of a function argument that takes one value of the property.
+
+    The argument stays a string, so a value outside the list still reaches the
+    function, which refuses it in a sentence the model reads and the run logs.
+    The list is added to the tool definition, so the model is shown it.
+    """
+    from typing import Annotated
+
+    from pydantic import Field
+    return Annotated[str, Field(json_schema_extra={"enum": values(path)})]
+
+
+def _typed(held, new):
+    """The annotation with str replaced by the new type: str, Optional[str] and Optional[List[str]]."""
+    if held is str:
+        return new
+    if get_origin(held) is Union:
+        return Optional[_typed(next(a for a in get_args(held) if a is not type(None)), new)]
+    if get_origin(held) in (list, List):
+        return List[_typed(get_args(held)[0], new)]
+    raise TermError(f"Cannot put a schema list on an argument of type {held}.")
+
+
+def from_schema(**arguments):
+    """Decorate a write function whose docstring or arguments use the schema.
+
+        @terms.from_schema(kind="View.kind")
+        def record_view(db, report_id, printed_text: str, kind: Optional[str] = None) -> str:
+            '''...
+            Args:
+                kind: What the document says the entry is. One of:
+                    {{values View.kind}}
+            '''
+
+    The docstring's keys are filled in, and each named argument is given the
+    property's list. The model is told about a function only through its
+    docstring and its argument types, so both come from the schema this way.
+    """
+    def apply(function):
+        function.__doc__ = render(function.__doc__)
+        for name, path in arguments.items():
+            function.__annotations__[name] = _typed(function.__annotations__[name], choice(path))
+        return function
+    return apply

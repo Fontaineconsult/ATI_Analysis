@@ -2,9 +2,9 @@
 // 'claims' is 0 after stage 00: every criterion of the catalog starts unclaimed.
 MATCH (r:Report)
 OPTIONAL MATCH (r)-[:DESCRIBES]->(p:ProductName)
-RETURN r.id AS hash, r.source_sha256 AS source_sha256, r.parse_status AS status,
+RETURN r.id AS hash, r.source_sha256 AS source_sha256, r.read_status AS status,
        r.source_file AS source_file, r.page_count AS page_count,
        p IS NOT NULL AS has_product, p.name AS product_name,
-       COUNT { (:Edition) } AS templates, COUNT { (:Standard) } AS standards,
+       COUNT { (:Template) } AS templates, COUNT { (:Standard) } AS standards,
        COUNT { (:ConformanceCategory) } AS categories, COUNT { (:Criterion) } AS criteria,
        COUNT { (:Criterion)-[:HAS_REPORTED_RESULT]->(:ReportedResult) } + COUNT { (r)-[:DECLARES_NOT_EVALUATED]->(:Criterion) } AS claims

@@ -1,6 +1,6 @@
 // The front page of the report as recorded: the heading lines, the labelled fields and which labels were printed.
 MATCH (r:Report)
-OPTIONAL MATCH (r)-[:ISSUED_BY]->(v:Vendor)
+OPTIONAL MATCH (r)-[:ISSUED_BY]->(v:ProductOwner)
 OPTIONAL MATCH (r)-[:DESCRIBES]->(p:ProductName)
 OPTIONAL MATCH (r)-[:DISCLOSES]->(t:EvaluationMethods)
 RETURN r.title AS title, r.edition_text AS edition_text, r.template_version_text AS template_version_text,

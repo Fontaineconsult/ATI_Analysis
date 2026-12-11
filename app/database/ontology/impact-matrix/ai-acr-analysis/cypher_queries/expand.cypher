@@ -1,10 +1,10 @@
 // What stage 02 added, one row per report: the connections it found, and how the unreported count breaks down after them.
 // 'silent' is what is left: criteria the measured template asks for that the document speaks to in no way.
 MATCH (r:Report)
-OPTIONAL MATCH (r)-[:DECLARES_EDITION]->(declared:Edition)
-OPTIONAL MATCH (r)-[:MATCHES_EDITION]->(matched:Edition)
+OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
+OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
 WITH r, coalesce(declared, matched) AS e
-RETURN r.parse_status AS status, e.id AS measured_template,
+RETURN r.read_status AS status, e.id AS measured_template,
        COUNT { (r)-[:REPORTS]->(:ReportedResult)-[:NAMES_VIEW]->(:View) } AS results_naming_a_view,
        COUNT { (r)-[:DISCLOSES]->(:EvaluationMethods)-[:EVALUATED]->(:SampleSet)-[:INCLUDES]->(v:View) WHERE EXISTS { (:ReportedResult)-[:NAMES_VIEW]->(v) } } AS views_named_in_a_result,
        COUNT { (r)-[:DISCLOSES]->(:EvaluationMethods)-[:EVALUATED]->(:SampleSet)-[:INCLUDES]->(:View) } AS views_sampled,
