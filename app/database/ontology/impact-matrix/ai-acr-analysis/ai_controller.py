@@ -18,7 +18,9 @@ def structured(prompt, schema, system=None):
         sys.path.insert(0, str(ROOT))
     from app.claude_controller import MODEL_HAIKU, claude
 
+    print(">>>>", system)
     reply = claude.structured(prompt, schema, system=system, model=MODEL_HAIKU, effort="low")
+    print("<<<<", reply.data)
     return reply.data
 
 
@@ -30,9 +32,11 @@ def run_functions(prompt, functions, system=None, max_turns=10):
     Each function has type hints and a docstring with an Args section. That is
     all the model is told about it.
     """
+    print(">>", functions)
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from app.claude_controller import MODEL_SONNET, claude, tool
     reply = claude.run_tools(prompt, [tool(function) for function in functions], system=system,
                              model=MODEL_SONNET, effort="medium", max_iterations=max_turns, cache_system=True)
+    print("<<", reply.text)
     return {"said": reply.text, "stop_reason": reply.stop_reason, "model": reply.model}
