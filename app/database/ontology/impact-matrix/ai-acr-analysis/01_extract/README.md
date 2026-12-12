@@ -179,6 +179,15 @@ lists the criteria the template asks for that the document makes no claim on.
 | Input | The ACR file. |
 | Output | The same file with the report filled in, at status `parsed`. |
 
+## When a turn is cut off
+
+Each turn the model writes has an output cap. The prompt tells the model to
+make no more than 30 calls in one turn, which keeps a turn well under the cap.
+Each call is written to the graph as soon as the model finishes it. A turn
+that still reaches the cap ends the run: the calls made before the cut are
+kept, the report stays at `parsing`, and `extract` raises an error, so
+`stage_controller.run` publishes the stage as failed.
+
 ## When the document cannot be read
 
 The model is told not to call `finish_reading` when it could not read the

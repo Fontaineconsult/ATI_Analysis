@@ -20,6 +20,14 @@ adds to it. No stage keeps its results anywhere else.
 file and nothing else. It holds no second copy of the analysis in a database
 of its own. What the application shows about an ACR is what the file holds.
 
+**The database runs inside the Python process.** The `relate-db` package opens
+a graph file directly. `neo4j/acr_graph.py` is the one module that imports it.
+A graph file takes one writer, and nothing else can read it while that writer
+is open. So a process keeps one connection to a file, every read and write in
+that process goes through it, and a run closes it when it ends. A connection
+belongs to the thread that opened it, so a run opens and closes its file on
+its own thread. A new graph file is a copy of the stub file.
+
 **A graph file is named by its hash.** The file is stored as
 `rl_files/<hash>.rl`, and the application addresses it by that hash in a URI,
 such as `/acr/<hash>`. The hash is the file's identity everywhere: on disk, in
@@ -44,7 +52,7 @@ one. The date appears after stage 01, again only when the document prints it.
 **One catalog under every report.** Every graph file starts as a copy of the
 same stub. The stub holds every standard, conformance category and criterion
 that any VPAT template asks for, each once, and the sixteen templates as
-`Edition` nodes that say what each one asks for. A conformance category is a
+`Template` nodes that say what each one asks for. A conformance category is a
 WCAG level, a Section 508 chapter or an EN 301 549 clause. It is a grouping of
 criteria, not a table.
 
@@ -150,5 +158,5 @@ The state lists every stage in `STAGES` with its status: `pending`, `running`,
 and the rows of its verify queries. `status` reads only what was published and
 never opens the graph file.
 
-The published state lives in `polling/`, which keeps it in memory by default.
+The published state lives in `polling/`, which keeps it in memory by default. During a stage, `progress.py` adds an entry for each point worth reporting. Stage 01 adds one for each function the model calls. The fields of an entry are a placeholder until the front end's needs are settled, and `progress.py` is the one file that sets them.
 It is lost when the process stops. The graph file is the record of an analysis.

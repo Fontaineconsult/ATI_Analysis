@@ -9,6 +9,7 @@ it happens and kept in the graph file as a Call node on the run.
 """
 # functools.wraps copies a function's name and docstring onto its wrapper.
 import functools
+import time
 # hashlib gives the SHA-256 that names the graph file.
 import hashlib
 # inspect reads a function's parameter list, so it can be shortened for the model.
@@ -32,10 +33,12 @@ for folder in (CORE, HERE):
         sys.path.insert(0, str(folder))
 
 # The one place the stages reach a model.
+import acr_graph  # noqa: E402
 import ai_controller  # noqa: E402
 # Turns a .pdf or .docx into text with a "[page N]" line before each page.
 import document  # noqa: E402
 # Loads a <name>.prompt.md file and fills in its {{name}} values.
+import progress  # noqa: E402
 import prompts  # noqa: E402
 # Writes the Run node and the Call nodes into the graph file.
 import run_log  # noqa: E402
@@ -44,6 +47,8 @@ import writes  # noqa: E402
 
 # The most request-and-answer rounds the model gets. One round can hold many calls.
 MAX_TURNS = 80
+# The stop reason of a turn that reached the output cap before the model finished writing it.
+CUT_OFF = "max_tokens"
 
 
 # Wraps one write function for the model. It runs once for each of the 26 functions.
@@ -56,12 +61,16 @@ def bind(function, db, report_id, run_id, calls):
     @functools.wraps(function)
     # The wrapper the model calls. It takes only the values the model chooses, by name.
     def bound(**values):
+        # The clock before the write, so the time this call spends in the graph can be measured.
+        began = time.perf_counter()
         # Run the real write function on this report's graph file. It answers with a sentence.
         said = function(db, report_id, **values)
-        # Keep the call in memory, so extract() can return every call at the end.
-        calls.append({"function": function.__name__, "values": values, "said": said})
         # Write the call into the graph file now, so a run that stops part way still leaves it behind.
-        run_log.call(db, run_id, len(calls), function.__name__, values, said)   # kept in the graph as it happens
+        run_log.call(db, run_id, len(calls) + 1, function.__name__, values, said)   # kept in the graph as it happens
+        # Keep the call in memory, with the seconds it took, so extract() can return every call at the end.
+        calls.append({"function": function.__name__, "values": values, "said": said, "seconds": time.perf_counter() - began})
+        # Publish the call to the poller, so a watcher sees the run move. progress.py decides what is published.
+        progress.call(report_id, "01_extract", len(calls), function.__name__, values, said)
         # Print the call and its answer to the console as it happens.
         print(f"{function.__name__}({', '.join(f'{k}={v!r}' for k, v in values.items())})\n    -> {said}", flush=True)
         # Hand the sentence back to the model, which reads it before its next call.
@@ -105,11 +114,18 @@ def extract(acr_path):
         # The limit on rounds. A run that reaches it stops without an error.
         max_turns=MAX_TURNS,
     )
-    # Close the Run node with a finish time, the model's last words, why it stopped and which model answered.
-    run_log.finish(db, run_id, said=done["said"], stop_reason=done["stop_reason"], model=done["model"])
+    # Record each turn of the loop on the run: how long it took, how much of that was graph writes, and its token counts.
+    run_log.turns(db, run_id, done["turns"], [call["seconds"] for call in calls])
+    # Close the Run node with a finish time, the model's last words, why it stopped, which model answered and the token counts.
+    run_log.finish(db, run_id, said=done["said"], stop_reason=done["stop_reason"], model=done["model"], usage=done["usage"])
     # Make the database engine flush its pending writes into the graph file.
-    writes.run(db, ".checkpoint")
-    # Hand back the result. The stop reason is returned here and nothing that receives it reads it.
+    acr_graph.checkpoint(db)
+    # A turn cut on the output cap ends the reading part way. The calls made before the cut are in the graph and
+    # the report stays at 'parsing'. The stage fails, so stage_controller publishes the run as failed.
+    if done["stop_reason"] == CUT_OFF:
+        raise RuntimeError(f"Stage 01 was cut off on the output cap after {len(calls)} calls. "
+                           f"The report stays at 'parsing' and the rest of {path.name} is not recorded.")
+    # Hand back the result.
     return {"hash": sha256, "run": run_id, "calls": calls, "said": done["said"], "stop_reason": done["stop_reason"]}
 
 

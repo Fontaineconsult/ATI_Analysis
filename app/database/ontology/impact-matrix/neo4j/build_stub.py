@@ -3,7 +3,7 @@
     python build_stub.py <templates folder> <out.rl>
 
 The stub is the catalog: every standard, conformance category and criterion
-that any template asks for, held once. Each template is an Edition, and its
+that any template asks for, held once. Each template is a Template node, and its
 INCLUDES edges say which categories and criteria it asks for and how it words
 them. The stub also holds one empty report, attached to nothing. A graph file
 for an ACR is a copy of the stub, and the report is assembled on it from what
@@ -13,14 +13,29 @@ Reads every .docx in the folder: the four editions (WCAG, Revised Section 508,
 EN 301 549, International) at each template version.
 
 Each WCAG criterion takes its description from wcag-2.2-criteria.json, which
-read_wcag.py writes from the WCAG 2.2 Recommendation. Section 508 provisions
-and EN 301 549 clauses get no description, because their standards have not
-been read in.
+read_wcag.py writes from the WCAG 2.2 Recommendation.
 
-The 'Also applies to' lines of a WCAG row become ALSO_APPLIES_TO edges. A
-clause such a line names that no template prints as a row of its own, such as
-the EN 301 549 Clause 9 clauses, is added to the catalog so that a document
-that reports on it can be recorded.
+Section 508 and EN 301 549 are read in from the standards themselves.
+read_508.py writes section-508-provisions.json from 36 CFR Part 1194, and
+read_en_301_549.py writes one clauses file for each release from the ETSI PDF.
+Every numbered provision of Section 508 Chapters 3 to 6 and EN 301 549 Clauses
+4 to 13 is a Criterion, whether or not a template prints a row for it. Each
+takes the standard's title, its text and a provision_kind read from that text.
+A Section 508 section also takes the Access Board's account of it from the
+preamble to the final rule, and each Section 508 chapter takes its scoping
+provision. A provision that only groups others, such as 402 Closed Functionality, is
+also a ConformanceCategory of kind 'group', under its chapter or clause, and
+the criteria numbered under it have an IN_SUBCATEGORY edge to it.
+Each standard's defined terms are DefinedTerm nodes, and a provision
+whose text uses one has a USES_TERM edge to it. A Section 508 provision has a
+CORRESPONDS_TO edge to each EN 301 549 clause on the same subject, read from
+section-508-en-301-549-crosswalk.json. An EN 301 549 clause also takes its test from Annex C, and a SUPPORTS_STATEMENT
+edge to each functional performance statement Annex B says it supports.
+The text is the newest release's. Where an earlier release words a clause
+differently, that wording is kept beside it. A number a template prints that
+the standard does not hold stays in the catalog and is marked not_in_standard.
+
+The 'Also applies to' lines of a WCAG row become ALSO_APPLIES_TO edges.
 """
 import glob
 import json
@@ -52,6 +67,14 @@ NO = ("does not apply", "not required")
 PREFIX = {"WCAG": "wcag", "Revised Section 508": "508", "EN 301 549": "en"}
 KIND = {"WCAG": "level", "Revised Section 508": "chapter", "EN 301 549": "clause"}
 CHUNK = 400
+# The standards read in: the family, the id prefix, the file of the newest release, the key its provisions are under,
+# the Standard that file is the text of, and each earlier release as (Standard, file, property for a differing text).
+READ_IN = [
+    ("Revised Section 508", "508", "section-508-provisions.json", "provisions", "section-508", []),
+    ("EN 301 549", "en", "en-301-549-v3.2.1-clauses.json", "clauses", "en-301-549-v3.2.1",
+     [("en-301-549-v3.1.1", "en-301-549-v3.1.1-clauses.json", "provision_text_v3_1_1")]),
+]
+NOTE_LINE = re.compile(r"^(NOTE|EXAMPLE)( \d+)?:")
 
 
 def slug(text):
@@ -116,6 +139,89 @@ def row_kind(answer):
     return "response"
 
 
+def provision_kind(title, text):
+    """What the standard's own text makes of a provision. The schema describes each value."""
+    if not text:
+        return "void" if title.strip().lower() == "void" else "group"
+    if text.startswith("[Reserved]"):
+        return "reserved"
+    if "(informative)" in title.lower():
+        return "informative"
+    own = " ".join(line for line in text.split("\n") if not NOTE_LINE.match(line))
+    if re.search(r"\bshall\b", own):
+        return "requirement"
+    if re.search(r"\bshould\b", own):
+        return "recommendation"
+    return "statement"
+
+
+def held_file(name):
+    with open(os.path.join(HERE, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def read_in(c):
+    """Lay the standards' own provisions over the catalog: add the ones no template prints, and give each its title, text and kind."""
+    c["from_standard"], c["not_in_standard"], c["supports"] = [], [], []
+    c["defined"], c["uses"] = [], []
+    for family, prefix, name, key, standard, earlier in READ_IN:
+        newest = held_file(name)
+        provisions = newest[key]
+        defined = [{"id": f"term:{prefix}:{slug(term)}", "term": term, "definition": text, "family": family, "standard": standard}
+                   for term, text in newest.get("definitions", {}).items()]
+        c["defined"] += defined
+        for chapter, row in newest.get("scoping", {}).items():
+            category = c["categories"][f"508-ch{chapter}"]
+            category["scoping_provision"], category["scoping_text"] = row["provision"], row["text"]
+            if row.get("rulemaking_discussion"):
+                category["rulemaking_discussion"] = row["rulemaking_discussion"]
+        c["standards"][standard]["source"] = newest["source"]
+        before = []
+        for earlier_standard, earlier_name, prop in earlier:
+            held = held_file(earlier_name)
+            c["standards"][earlier_standard]["source"] = held["source"]
+            before.append((held[key], prop))
+        for number, row in provisions.items():
+            if family == "EN 301 549" and "." not in number:
+                continue   # a whole clause, such as 11 Software, is the category
+            cid = f"{prefix}:{number}"
+            home = f"508-ch{row['chapter']}" if family == "Revised Section 508" else f"en-clause-{row['clause']}"
+            if home not in c["categories"]:
+                raise SystemExit(f"No category for {cid}")
+            criterion = c["criteria"].get(cid)
+            if criterion is None:
+                criterion = c["criteria"][cid] = {"id": cid, "number": number, "name": row["title"]}
+                c["home"][cid] = home
+                c["from_standard"].append(cid)
+            elif c["home"][cid] != home:
+                raise SystemExit(f"{cid} is in {c['home'][cid]} in the templates and in {home} in the standard")
+            elif criterion["name"] == number:
+                criterion["name"] = row["title"]   # named by an 'Also applies to' line only, so it had no name
+            criterion["standard_title"] = row["title"]
+            criterion["provision_kind"] = provision_kind(row["title"], row.get("text"))
+            if row.get("text"):
+                criterion["provision_text"] = row["text"]
+            for prop in ("conformance_test", "rulemaking_discussion"):
+                if row.get(prop):
+                    criterion[prop] = row[prop]
+            for statement, relationship in row.get("supports", {}).items():
+                c["supports"].append({"source": cid, "target": f"{prefix}:{statement}", "relationship": relationship})
+            for held, prop in before:
+                if number in held and held[number].get("text") and held[number]["text"] != row.get("text"):
+                    criterion[prop] = held[number]["text"]
+        # A provision uses a term when its text holds the term's words, whole, in any case, singular or plural.
+        for term in defined:
+            words = re.sub(r"\s*\([^)]*\)", "", term["term"])   # 'Assistive Technology (AT)' is matched as 'assistive technology'
+            pattern = re.compile(r"\b" + re.escape(words).replace(r"\ ", r"\s+") + r"(s|es)?\b", re.I)
+            c["uses"] += [{"source": cid, "target": term["id"]} for cid, criterion in c["criteria"].items()
+                          if cid.startswith(prefix + ":") and pattern.search(criterion.get("provision_text", ""))]
+        for cid, criterion in c["criteria"].items():
+            if cid.startswith(prefix + ":") and "provision_kind" not in criterion:
+                criterion["provision_kind"] = "range" if RANGE_ROW.match(criterion["number"]) else "not_in_standard"
+                if criterion["provision_kind"] == "not_in_standard":
+                    c["not_in_standard"].append(cid)
+
+
 def read_row(cells, family, heading, position, wcag):
     """One row of a template: the criterion it is for, and what this template prints in the row."""
     lines = [flat(line) for line in cells[0].split("\n") if line.strip()]
@@ -137,6 +243,8 @@ def read_row(cells, family, heading, position, wcag):
         # The description is the standard's text, not the template's.
         if wcag[number].get("description"):
             criterion["description"] = wcag[number]["description"]
+        if wcag[number].get("notes"):
+            criterion["notes"] = wcag[number]["notes"]
     else:
         match = NUMBERED_ROW.match(lines[0])
         if RANGE_ROW.match(lines[0]) or not match:
@@ -298,6 +406,17 @@ def catalog(folder):
             c["home"][target] = home
             c["added"].append(target)
 
+    c["standards"]["wcag-2.2"]["source"] = held_file("wcag-2.2-criteria.json")["source"]
+    read_in(c)
+    c["corresponds"] = []
+    for pair in held_file("section-508-en-301-549-crosswalk.json")["pairs"]:
+        source, target = f"508:{pair['section_508']}", f"en:{pair['en_301_549']}"
+        for cid in (source, target):
+            if cid not in c["criteria"]:
+                raise SystemExit(f"The crosswalk names {cid}, which the catalog does not hold")
+        c["corresponds"].append({"source": source, "target": target,
+                                 "props": {k: pair[k] for k in ("closeness", "basis", "note") if k in pair}})
+
     for category_id in c["categories"]:
         rows = sorted((cid for cid, home in c["home"].items() if home == category_id), key=lambda cid: order(c["criteria"][cid]["number"]))
         for position, cid in enumerate(rows, start=1):
@@ -306,7 +425,33 @@ def catalog(folder):
     ordered = sorted(c["categories"].values(), key=lambda k: (families.index(k["family"]), order(k["id"]), k["id"]))
     for position, category in enumerate(ordered, start=1):
         category["position"] = position
+    groups, c["under"], c["headed"], c["members"] = subcategories(c)
+    by_number = sorted(groups.items(), key=lambda item: (families.index(item[1]["family"]), order(c["criteria"][item[0]]["number"])))
+    for position, (_, group) in enumerate(by_number, start=len(ordered) + 1):
+        group["position"] = position
+    c["groups"] = [group for _, group in by_number]
     return c
+
+
+def subcategories(c):
+    """A category for each provision that only groups others, under its chapter or clause, with the criteria numbered under it."""
+    parent = {row["child"]: row["parent"] for row in parents(c["criteria"])}
+    groups = {cid: {"id": f"{cid.split(':')[0]}-{row['number']}", "kind": "group", "name": f"{row['number']} {row['name']}",
+                    "family": c["categories"][c["home"][cid]]["family"]}
+              for cid, row in c["criteria"].items() if row.get("provision_kind") == "group"}
+
+    def group_above(cid):
+        while cid in parent:
+            cid = parent[cid]
+            if cid in groups:
+                return cid
+        return None
+
+    under = [{"child": group["id"], "parent": groups[group_above(cid)]["id"] if group_above(cid) else c["home"][cid]}
+             for cid, group in groups.items()]
+    headed = [{"category": group["id"], "criterion": cid} for cid, group in groups.items()]
+    members = [{"criterion": cid, "category": groups[group_above(cid)]["id"]} for cid in c["criteria"] if group_above(cid)]
+    return groups, under, headed, members
 
 
 def parents(criteria):
@@ -347,7 +492,10 @@ def build(folder, db):
     each("""UNWIND $p.rows AS row MATCH (e:Template {id: row.edition}), (s:Standard {id: row.standard})
             CREATE (e)-[:LISTS_STANDARD {row_name: row.row_name}]->(s)""", c["lists"])
     each("UNWIND $p.rows AS row CREATE (k:ConformanceCategory) SET k = row", list(c["categories"].values()))
+    each("UNWIND $p.rows AS row CREATE (k:ConformanceCategory) SET k = row", c["groups"])
     run(db, "MATCH (k:ConformanceCategory), (s:Standard) WHERE s.family = k.family CREATE (k)-[:CATEGORY_OF]->(s)")
+    each("""UNWIND $p.rows AS row MATCH (k:ConformanceCategory {id: row.child}), (p:ConformanceCategory {id: row.parent})
+            CREATE (k)-[:SUBCATEGORY_OF]->(p)""", c["under"])
     each("""UNWIND $p.rows AS row MATCH (e:Template {id: row.edition}), (k:ConformanceCategory {id: row.category})
             CREATE (e)-[i:INCLUDES_CATEGORY]->(k) SET i = row.props""", c["in_category"])
     each("""UNWIND $p.rows AS row MATCH (k:ConformanceCategory {id: row.home})
@@ -357,6 +505,19 @@ def build(folder, db):
             CREATE (e)-[i:INCLUDES_CRITERION]->(c) SET i = row.props""", c["in_criterion"])
     each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.child}), (h:Criterion {id: row.parent})
             CREATE (c)-[:CHILD_OF]->(h)""", parents(c["criteria"]))
+    each("""UNWIND $p.rows AS row MATCH (k:ConformanceCategory {id: row.category}), (c:Criterion {id: row.criterion})
+            CREATE (k)-[:HEADED_BY]->(c)""", c["headed"])
+    each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.criterion}), (k:ConformanceCategory {id: row.category})
+            CREATE (c)-[:IN_SUBCATEGORY]->(k)""", c["members"])
+    each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.source}), (t:Criterion {id: row.target})
+            CREATE (c)-[:SUPPORTS_STATEMENT {relationship: row.relationship}]->(t)""", c["supports"])
+    each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.source}), (t:Criterion {id: row.target})
+            CREATE (c)-[k:CORRESPONDS_TO]->(t) SET k = row.props""", c["corresponds"])
+    each("""UNWIND $p.rows AS row MATCH (s:Standard {id: row.standard})
+            CREATE (t:DefinedTerm {id: row.id, term: row.term, definition: row.definition, family: row.family})-[:DEFINED_IN]->(s)""",
+         c["defined"])
+    each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.source}), (t:DefinedTerm {id: row.target})
+            CREATE (c)-[:USES_TERM]->(t)""", c["uses"])
     each("""UNWIND $p.rows AS row MATCH (c:Criterion {id: row.source}), (t:Criterion {id: row.target})
             CREATE (c)-[a:ALSO_APPLIES_TO]->(t) SET a = row.props""",
          [{"source": source, "target": target,
@@ -369,7 +530,7 @@ def build(folder, db):
         CREATE (r)-[:ISSUED_BY]->(v:ProductOwner {id: 'stub:vendor'})
         CREATE (r)-[:DESCRIBES]->(d:ProductName {id: 'stub:product'})
         CREATE (v)-[:PRODUCES]->(d)""")
-    run(db, ".checkpoint")
+    acr_graph.checkpoint(db)
     counts = run(db, "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY label")
     edges = run(db, "MATCH ()-[r]->() RETURN type(r) AS type, count(*) AS n ORDER BY type")
     return constraints, counts, edges, c
@@ -383,4 +544,8 @@ if __name__ == "__main__":
     print(f"{db}: {constraints} constraints, {len(c['editions'])} templates")
     for row in counts + edges:
         print(f"  {row.get('label') or row.get('type')}: {row['n']}")
-    print(f"  criteria no template prints as a row: {len(c['added'])}")
+    print(f"  criteria no template prints as a row: {len(c['added']) + len(c['from_standard'])}, "
+          f"of which {len(c['from_standard'])} come from the standards alone")
+    print(f"  numbers a template prints that the standard does not hold: {sorted(c['not_in_standard'])}")
+    kinds = acr_graph.run(db, "MATCH (c:Criterion) WHERE c.provision_kind IS NOT NULL RETURN c.provision_kind AS kind, count(*) AS n ORDER BY n DESC")
+    print("  provision kinds: " + ", ".join(f"{row['kind']} {row['n']}" for row in kinds))

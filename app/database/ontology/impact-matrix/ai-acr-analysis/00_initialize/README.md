@@ -25,7 +25,7 @@ one stub, `neo4j/rl-files/vpat-catalog.stub.rl`.
 
 The stub is a catalog. It holds every standard, conformance category and
 criterion that any VPAT template asks for, each one once. It also holds the
-sixteen templates (four editions at four versions) as `Edition` nodes, with
+sixteen templates (four editions at four versions) as `Template` nodes, with
 edges that say which categories and criteria each template asks for and how it
 words them. The ITI templates it is built from are in `vpat-templates/`.
 

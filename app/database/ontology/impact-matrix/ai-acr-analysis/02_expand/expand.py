@@ -33,6 +33,7 @@ for folder in (CORE, HERE):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
+import acr_graph  # noqa: E402
 import ai_controller  # noqa: E402
 import prompts  # noqa: E402
 import queries  # noqa: E402
@@ -109,6 +110,9 @@ def _between(first, last, by_number):
 def references(results, criteria):
     """A remark points to a criterion when it prints the criterion's number outside quotation marks.
 
+    A row that keeps the template's own pointer in its conformance cell, such as 'See 5.1.3 through 5.1.6', points
+    to those criteria too.
+
     A number that two standards use is left out, because the remark does not say which is meant.
     """
     by_number = {}
@@ -116,7 +120,7 @@ def references(results, criteria):
         by_number.setdefault(criterion["number"], []).append(criterion["criterion_id"])
     rows, seen = [], set()
     for result in results:
-        text = QUOTED.sub(" ", result["remarks_text"] or "")
+        text = QUOTED.sub(" ", " ".join(part for part in (result["remarks_text"], result.get("template_row_text")) if part))
         found = []
         for match in RANGE.finditer(text):
             found += [(n, _around(text, match.start(), match.end())) for n in _between(match.group(1), match.group(2), by_number)]
@@ -231,7 +235,7 @@ def expand_graph(graph_hash):
     out["carried_claims"] = writes.write(db, writes.CARRIED, carried(report["id"], read("expand_also_applies"), category_rows, criterion_rows, template))
 
     run_log.finish(db, run_id)
-    writes.run(db, ".checkpoint")
+    acr_graph.checkpoint(db)
     return out
 
 

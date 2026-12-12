@@ -165,16 +165,26 @@ All 56 rows match the PDF in term, remark and page. The front page, the standard
 | # | What the graph holds | What the PDF prints | Fixed by | Step |
 |---|---|---|---|---|
 | 1 | Configurations "Windows 10/Chrome/NVDA" and "Windows 10/Firefox/JAWS" | "Chrome & Firefox on Windows 10", then "NVDA & JAWS" in the next sentence. No pairing is stated. | Code: refuse a `printed_text` the document does not print. | 3 and 8 |
-| 2 | "N/A" has the family `variant` and a `term_outside_template` deviation | "N/A" in 11 cells | Code: `_claim` picks the deviation kind without reading the family. A `variant` is a `term_wording`. | 1A, open |
+| 2 | "N/A" has the family `variant` and a `term_outside_template` deviation | "N/A" in 11 cells | Code: `_claim` picks the deviation kind without reading the family. A `variant` is a `term_wording`. | 1A, done 2026-12-11 |
 | 3 | 31 unreported AAA criteria, no statement, no `section_omitted` deviation, `level_a` to `level_aaa` empty on `COVERS` | No Table 3. The standards table lists Level A and Level AA only. | Code: `record_standard` takes only the printed cell text. The schema already has the vocabulary. | 6 |
 | 4 | The verdict and the scope statement are only inside `Report.notes` | "The current platform is not fully WCAG 2.1 Level AA compliant", and low-usage dashboards that may not meet the criteria | Schema for the verdict: `EvaluationItem.kind` has no value for an overall claim or a roadmap. The scope statement already fits `scope_excluded` found in `notes`, and the model did not record it. | 8 |
-| 5 | Decisions with `about` set to `declared_edition` and `matched_edition` | Not applicable | Code, and the examples in the schema's description of `Decision.about`. | 1A, open |
+| 5 | Decisions with `about` set to `declared_edition` and `matched_edition` | Not applicable | Code, and the examples in the schema's description of `Decision.about`. | 1A, done 2026-12-11 |
 
 Item 1 is the only one that puts a false fact in the graph.
 
 **What a schema edit changes by itself, after the refactor:** which values a function accepts, the list in the tool definition, and the line the model reads about each value. It does not change which properties a function writes or which rule picks a value.
 
 **Decide:** whether a vendor's verdict on its own conformance is an `EvaluationItem` kind or a node of its own.
+
+### Done on 2026-12-11: items 2 and 5
+
+- `_claim` reads the term's family. A `variant` writes one `term_wording` deviation for each distinct wording, with a count and the template term it stands for. "N/A" names "Not Applicable".
+- The decisions are recorded with `about` set to `declared_template` and `matched_template`.
+- The schema's descriptions, the READMEs and two docstrings no longer use `Edition` or `Vendor` as a label. The schema stays at 0.17.0, because only description text changed.
+
+Checked without a model, on a stub built here from the edited schema (466 constraints, 16 templates): seven rows recorded through `record_reported_result`, then `finish_reading`. No document has been run.
+
+**Found:** the committed stub cannot be opened on a machine with relate 1.5.0. `relate clone` answers "unsupported snapshot version 10". The stub was built by a newer relate.
 
 ## Step 2. Stop treating the template's own text as a claim
 
@@ -295,6 +305,12 @@ Issues H1 to H8.
 7. **Record test depth** when the document gives it, such as "Smoke QA".
 8. **Separate the vendor, the evaluator and the commissioner.** When the document is written by a third party, the vendor is the party whose product is reported on.
 9. **Measure repeatability.** Run one document three times and compare the evaluation items. Repeat after each prompt change until the kinds are stable.
+10. **Make each tool a node.** Added 2026-12-11, from the Mentor Collective rerun. The document names 12 tools. Stage 01 records each as an `EvaluationItem` of kind `tool`, so a tool exists only as printed text inside one report.
+    - Add a `Tool` node to the schema, held once and shared by every report, as `AssistiveTechnology` and `UserAgent` are. It has a name and a kind, such as automated checker, contrast checker, markup validator or document checker. The stub holds the common ones.
+    - Link the item to the tool it names. The item keeps the printed text, the version, the stated use ("used punctually on dubious contrasts") and where it was found. A tool the stub does not hold is created with its printed name and marked as not in the catalog.
+    - One item names one tool. "AXE e Lighthouse for Chrome" is two tools, so `record_evaluation_item` is called once for each, and the function refuses a text that names two.
+    - Tell a tool from a part of a tested combination. A screen reader in a tested combination is an `AssistiveTechnology`. The same product used only to inspect is a tool.
+    - A query can then ask which reports used a tool, and which reports state no automated tool or no manual one.
 
 **Proves it:** the two Kahoot runs agree. Sage, Euna and Wiley Online Library have their samples. Scope is found in the ten documents that print it.
 
@@ -366,6 +382,28 @@ This is the design already agreed and held: code turns the file into blocks, one
 | Cell-level row errors | 3 of 1,673 | 0 |
 
 4. Review three documents by hand again, one plain, one International and one non-standard, since the reviewers in the first run were models.
+
+## Run time and cost
+
+Added 2026-12-11. This is not in the run report. It comes from timing Mentor Collective September 2025, 46 pages and 411 calls.
+
+### Done on 2026-12-11
+
+- **The database runs inside the process.** Every query started a `relate` CLI process. The `relate-db` package removed that, and the whole run went from 742 seconds to 358.
+- **Each turn is recorded.** A `Turn` node holds the turn's seconds, the seconds its calls spent writing, and its token counts. `turns.cypher` reads them.
+
+### What the timings show
+
+Stage 01 takes 351 seconds over 16 turns. Graph writes take 29 of them. The rest is the model writing 75,176 output tokens, about 183 for each call.
+
+### To do
+
+1. **Cache the conversation.** The system prompt, which holds the document, is read from the cache on every turn. The conversation is not cached. It grows to 107,920 tokens by turn 16 and is resent at the full rate each turn, 864,970 input tokens in all.
+   - Pass a top-level `cache_control` through `run_tools` in `app/claude_controller/tools.py`. The API then places a breakpoint on the last block and moves it forward each turn. The SDK's `tool_runner` accepts the parameter.
+   - Estimated effect on this document, from the controller's rate table: the run's cost falls from about $2.50 to about $1.15. It is not expected to shorten the run, because caching affects input and the time goes to output.
+   - **Proves it:** the `Turn` nodes of a rerun show `cache_read_input_tokens` growing each turn and `input_tokens` staying small.
+2. **Write fewer output tokens for each row.** The model copies the whole criteria cell and the whole remark into each call. A function that takes the row's number and reads the cell from the document text would need less. This changes the function contract, so compare a rerun against the current graph.
+3. **Read parts of the document in parallel.** One loop for each standard's table, for example. A graph file takes one writer, so the loops must take turns at the file or write to it through one thread.
 
 ## Decisions to make before starting
 

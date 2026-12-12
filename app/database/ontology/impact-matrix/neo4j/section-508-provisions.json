@@ -1,0 +1,793 @@
+{
+ "source": "https://www.ecfr.gov/current/title-36/part-1194",
+ "citation": "36 CFR Part 1194, Appendix C",
+ "discussion_source": "https://www.govinfo.gov/content/pkg/FR-2017-01-18/xml/FR-2017-01-18.xml",
+ "discussion_citation": "82 FR 5790 (January 18, 2017), preamble, Part IV",
+ "scoping": {
+  "3": {
+   "provision": "E204",
+   "title": "Functional Performance Criteria",
+   "text": "E204.1 General. Where the requirements in Chapters 4 and 5 do not address one or more functions of ICT, the functions not addressed shall conform to the Functional Performance Criteria specified in Chapter 3.",
+   "rulemaking_discussion": "Chapter 3 of the final rule contains functional performance criteria, which are outcome-based provisions that apply when applicable technical requirements ( i.e., Chapters 4 and 5) do not address one or more features of ICT. All sections of this chapter are referenced by scoping provisions in Revised 508 Chapter 2 and in Revised 255 Chapter 2. The functional performance criteria are also used to determine equivalent facilitation under both the Revised 508 Standards and the Revised 255 Guidelines (final E101.2 and C101.2).\nWe have made minor changes to Chapter 3 in response to comments to improve clarity, accuracy, and ease of use. These changes are described below. In addition, two of the provisions in the final rule, 302.2 and 302.5, have been significantly amended in response to comments and a new provision, and 302.9 has been added to the final rule. These provisions are discussed above in Section III.E. (Major Issues—Functional Performance Criteria).\nNew Functional Performance Criteria Recommended\nWe received two comments (a coalition of disability rights organizations and an academic research institution) suggesting that the Board add three new functional performance criteria (FPC) to the final rule addressing depth perception, the use of ICT without gestures, and the use of ICT without human skin contact. The purpose of these recommendations was to anticipate possible developments in technology that would require the use of functions not currently addressed in the Revised 508 Standards and 255 Guidelines. Each of these suggestions are discussed below.\nThe requested addition for a FPC addressing depth perception would require that one visual mode of operation be provided that does not require binocular perception of depth. This commenter did not indicate what functions of ICT would require binocular perception of depth, or where this criterion might apply, other than to suggest that at some point in the future binocular perception of depth might be required to access functions of some ICT.\nSimilarly, the addition of a “use of ICT without gestures” FPC was suggested by a commenter without a rationale for where the criterion might be used. The functional limitations suggested by the criterion are already addressed in the FPC for limited vision. For example, a gesture-based system would not be usable by persons with no vision, since they would be unable to perceive where their gestures were to be located or performed without vision. Therefore, providing a mode of operation that does not require user vision would address those functional needs. The commenter did not apply this suggested FPC to any existing technology or technology known to be in development.\nFinally, a commenter suggested a new FPC for the use of ICT without human skin contact. It is the Board's understanding that this suggestion is not technically feasible with modern touch screens which rely on capacitive touch. Capacitive touchscreen displays rely on the electrical properties of the human body to detect when and where on a display the user touches. Because of this, capacitive displays can be controlled with very light touches of a finger and generally cannot be used with a mechanical stylus or a gloved hand. See “What is `capacitive touchscreen'?”, http://www.mobileburn.com/definition.jsp?term=capacitive+touchscreen (last visited Aug. 3, 2016). While resistive, or pressure sensitive touch screens, are available for such functions as signing an ATM screen, they can only recognize one activation point at a time. This technical limitation precludes the use of resistive touch screens for common gestures used with personal devices (for example, pinch-to-zoom on a smart phone). See “Okay, but how do touch screens actually work?” at Science Line, the Shortest Distance Between You and Science, http://scienceline.org/2012/01/okay-but-how-do-touch-screens-actually-work/, (last visited Aug. 3, 2016). Most touch screen technology today uses capacitive touch.\nAfter consideration, the Board declines to adopt any of the suggested FPC. No specific examples of real-world applications were provided for any of the suggested FPC. The suggested FPC would not have any close correlation to technical criteria in the final rule, and the access barriers theoretically covered by the suggested FPC are substantially addressed by the other FPC in the final rule. Additionally, the suggested FPC lack the necessary research and public input to determine the need and benefit of such additional criteria. Therefore, at this time, the Board declines to adopt the commenters' suggested functional performance criteria."
+  },
+  "4": {
+   "provision": "E206",
+   "title": "Hardware",
+   "text": "E206.1 General. Where components of ICT are hardware and transmit information or have a user interface, such components shall conform to the requirements in Chapter 4.",
+   "rulemaking_discussion": "Chapter 4 contains requirements for hardware that transmits information or has a user interface. Examples of such hardware include computers, information kiosks, and multi-function copy machines. Chapter 4 in the final rule has been substantially reorganized from the proposed rule in response to comments to improve clarity, accuracy and ease of use. The changes are described below."
+  },
+  "5": {
+   "provision": "E207",
+   "title": "Software",
+   "text": "E207.1 General. Where components of ICT are software and transmit information or have a user interface, such components shall conform to E207 and the requirements in Chapter 5.\nEXCEPTION: Software that is assistive technology and that supports the accessibility services of the platform shall not be required to conform to the requirements in Chapter 5.\nE207.2 WCAG Conformance. User interface components, as well as the content of platforms and applications, shall conform to Level A and Level AA Success Criteria and Conformance Requirements in WCAG 2.0 (incorporated by reference, see 702.10.1).\nEXCEPTIONS: 1. Software that is assistive technology and that supports the accessibility services of the platform shall not be required to conform to E207.2.\n2. Non-Web software shall not be required to conform to the following four Success Criteria in WCAG 2.0: 2.4.1 Bypass Blocks; 2.4.5 Multiple Ways; 3.2.3 Consistent Navigation; and 3.2.4 Consistent Identification.\n3. Non-Web software shall not be required to conform to Conformance Requirement 3 Complete Processes in WCAG 2.0.\nE207.2.1 Word Substitution when Applying WCAG to Non-Web Software. For non-Web software, wherever the term “Web page” or “page” appears in WCAG 2.0 Level A and AA Success Criteria and Conformance Requirements, the term “software” shall be substituted for the terms “Web page” and “page”. In addition, in Success Criterion in 1.4.2, the phrase “in software” shall be substituted for the phrase “on a Web page.”\nE207.3 Complete Processes for Non-Web Software. Where non-Web software requires multiple steps to accomplish an activity, all software related to the activity to be accomplished shall conform to WCAG 2.0 as specified in E207.2.",
+   "rulemaking_discussion": "Chapter 5 contains the technical requirements for programs, procedures, rules, and computerized code that directs the use and operation of ICT, and instruct ICT to perform a given task or function. Software includes applications (including mobile apps) and operating systems, as well as processes that transform or operate on information and data. The NPRM proposed that software with a user interface, including client-side and Web applications conform to WCAG 2.0 Level AA. We have retained this requirement in the final rule. Traditional client-side software must also conform to final 502 and 503. Software, including Web applications, that are authoring tools must conform to the requirements of final 504.\nMany commenters expressed concern with the complexity of the proposed rule. They urged us to adopt WCAG 2.0, and only WCAG 2.0, as the complete and sufficient set of accessibility requirements for software. Chapter 2 of the final rule incorporates WCAG 2.0 Level AA into the software requirements, and while some of what Chapter 5 requires is parallel or redundant to WCAG 2.0 Success Criteria, Chapter 5 includes requirements that go beyond WCAG 2.0, provide additional detail, or parallels those of the existing 508 Standards. The authors of WCAG 2.0 were informed by the existing 508 Standards, but since WCAG 2.0 only addresses Web content, it has natural technical limitations with its scope. Most subject experts agree that there would be a significant accessibility gap if software were only bound to Success Criteria from WCAG 2.0, and the requirements of this chapter address that gap. Accordingly, no change was made in this approach from the proposed rule to the final rule.\nA state/local agency asked why the Board was not making additional references to technology standards, and asked specifically about WAI-ARIA, ATAG 2.0, and UAAG 2.0, and EPUB3. The Board agrees that these are all useful resources, but as discussed below, we have concluded that these additional standards are too detailed and prescriptive as compared to what is being addressed with our Revised 508 Standards and 255 Guidelines.\nWAI-ARIA 1.0 (Accessible Rich Internet Applications 1.0, Mar. 20, 2014, http://w3.org/TR/2014/REC-wai-aria-20140320 ) is a completed W3C® Recommendation but WAI-ARIA 1.1 is still under development and we cannot cite it until it is formally completed. (Accessible Rich Internet Applications 1.1 Working Draft, July 21, 2016, http://w3.org/TR/wai-aria-1.1 ). It contains specifications for Web technologies like HTML5, SVG, and Ajax (short for asynchronous JavaScript and XML). WAI-ARIA can be used to create Web applications that conform to WCAG, but is not required for WCAG conformance. WAI-ARIA is a valuable specification, but the technology it addresses is too narrow for our Standards and Guidelines to require its use at this time.\nAuthoring Tool Accessibility Guidelines (ATAG) 2.0 is a completed W3C® Recommendation. (ATAG 2.0, Sept. 24, 2015, http://w3.org/TR/ATAG20). The Board relied on ATAG 2.0 in developing the requirements for authoring tools included in Revised 508 Standards and 255 Guidelines (proposed 504; final 504). Since ATAG 2.0 applies to software, many of its requirements are redundant to our requirements in 502 and 503. ATAG 2.0 is very narrowly focused on Web content and is very prescriptive. For these reasons, and because of the limited use of ATAG 2.0 in the Federal sphere, the Board has declined to reference it. We have worked to ensure that there are not any conflicts between our requirements and ATAG 2.0. Authoring tools that provide Level AA conformance to ATAG 2.0 will conform to these Standards and Guidelines.\nUser Agent Accessibility Guidelines (UAAG) 2.0 was published as a “working group note” and there are no plans to move it forward as a W3C® Recommendation. (UAAG 2.0, Dec. 15, 2015, http://w3.org/TR/UAAG20). This last step would be necessary for it to be characterized as an industry consensus standard so it is not appropriate to reference at this time. As an accessibility metric for certain types of software ( i.e., Web browsers, media players, document readers and other applications that render Web content), UAAG 2.0 does not have any conflicts with the requirements of these Revised 508 Standards and 255 Guidelines.\nEPUB® is the distribution and interchange format standard for digital publications and documents based on open Web standards, and EPUB 3.0.1 is the current and stable version of the EPUB standard. See EPUB 3.0.1, International Digital Publishing Form, http://idpf.org/epub/301 ( last visited Aug. 23, 2016). EPUB3 is an excellent file format for electronic documents and accessibility features were integrated throughout in the development of the specification. There are several popular (and accessible) platforms for reading EPUB3 content, but the software currently available for interactively editing EPUB3 content is limited. The EPUB3 format is fundamentally accessible; however, it is possible to create content that technically is in the EPUB3 file format, but not sufficiently accessible. One example would be an EPUB3 file with poor quality alternative text associated with images. WCAG 2.0 Level AA provides an appropriate rubric for assessing the accessibility of EPUB3 documents and this rule would not gain substantively from a reference to EPUB3."
+  },
+  "6": {
+   "provision": "E208",
+   "title": "Support Documentation and Services",
+   "text": "E208.1 General. Where an agency provides support documentation or services for ICT, such documentation and services shall conform to the requirements in Chapter 6."
+  }
+ },
+ "definitions": {
+  "Agency": "Any agency or department of the United States as defined in 44 U.S.C. 3502, and the United States Postal Service.",
+  "Alteration": "A change to existing ICT that affects interoperability, the user interface, or access to information or data.",
+  "Application": "Software designed to perform, or to help the user to perform, a specific task or tasks.",
+  "Assistive Technology (AT)": "Any item, piece of equipment, or product system, whether acquired commercially, modified, or customized, that is used to increase, maintain, or improve functional capabilities of individuals with disabilities.",
+  "Audio Description": "Narration added to the soundtrack to describe important visual details that cannot be understood from the main soundtrack alone. Audio description is a means to inform individuals who are blind or who have low vision about visual content essential for comprehension. Audio description of video provides information about actions, characters, scene changes, on-screen text, and other visual content. Audio description supplements the regular audio track of a program. Audio description is usually added during existing pauses in dialogue. Audio description is also called “video description” and “descriptive narration”.",
+  "Authoring Tool": "Any software, or collection of software components, that can be used by authors, alone or collaboratively, to create or modify content for use by others, including other authors.",
+  "Closed Functionality": "Characteristics that limit functionality or prevent a user from attaching or installing assistive technology. Examples of ICT with closed functionality are self-service machines, information kiosks, set-top boxes, fax machines, calculators, and computers that are locked down so that users may not adjust settings due to a policy such as Desktop Core Configuration.",
+  "Content": "Electronic information and data, as well as the encoding that defines its structure, presentation, and interactions.",
+  "Document": "Logically distinct assembly of content (such as a file, set of files, or streamed media) that: Functions as a single entity rather than a collection; is not part of software; and does not include its own software to retrieve and present content for users. Examples of documents include, but are not limited to, letters, email messages, spreadsheets, presentations, podcasts, images, and movies.",
+  "Existing ICT": "ICT that has been procured, maintained or used on or before January 18, 2018.",
+  "Hardware": "A tangible device, equipment, or physical component of ICT, such as telephones, computers, multifunction copy machines, and keyboards.",
+  "Information Technology": "Shall have the same meaning as the term “information technology” set forth in 40 U.S.C. 11101(6).",
+  "Information and Communication Technology (ICT)": "Information technology and other equipment, systems, technologies, or processes, for which the principal function is the creation, manipulation, storage, display, receipt, or transmission of electronic data and information, as well as any associated content. Examples of ICT include, but are not limited to: Computers and peripheral equipment; information kiosks and transaction machines; telecommunications equipment; customer premises equipment; multifunction office machines; software; applications; Web sites; videos; and, electronic documents.",
+  "Keyboard": "A set of systematically arranged alphanumeric keys or a control that generates alphanumeric input by which a machine or device is operated. A keyboard includes tactilely discernible keys used in conjunction with the alphanumeric keys if their function maps to keys on the keyboard interfaces.",
+  "Label": "Text, or a component with a text alternative, that is presented to a user to identify content. A label is presented to all users, whereas a name may be hidden and only exposed by assistive technology. In many cases, the name and the label are the same.",
+  "Menu": "A set of selectable options.",
+  "Name": "Text by which software can identify a component to the user. A name may be hidden and only exposed by assistive technology, whereas a label is presented to all users. In many cases, the label and the name are the same. Name is unrelated to the name attribute in HTML.",
+  "Non-Web Document": "A document that is not: A Web page, embedded in a Web page, or used in the rendering or functioning of Web pages.",
+  "Non-Web Software": "Software that is not: A Web page, not embedded in a Web page, and not used in the rendering or functioning of Web pages.",
+  "Operable Part": "Hardware-based user controls for activating, deactivating, or adjusting ICT.",
+  "Platform Accessibility Services": "Services provided by a platform enabling interoperability with assistive technology. Examples are Application Programming Interfaces (API) and the Document Object Model (DOM).",
+  "Platform Software": "Software that interacts with hardware or provides services for other software. Platform software may run or host other software, and may isolate them from underlying software or hardware layers. A single software component may have both platform and non-platform aspects. Examples of platforms are: Desktop operating systems; embedded operating systems, including mobile systems; Web browsers; plug-ins to Web browsers that render a particular media or format; and sets of components that allow other applications to execute, such as applications which support macros or scripting.",
+  "Programmatically Determinable": "Ability to be determined by software from author-supplied data that is provided in a way that different user agents, including assistive technologies, can extract and present the information to users in different modalities.",
+  "Public Facing": "Content made available by an agency to members of the general public. Examples include, but are not limited to, an agency Web site, blog post, or social media pages.",
+  "Real-Time Text (RTT)": "Communications using the transmission of text by which characters are transmitted by a terminal as they are typed. Real-time text is used for conversational purposes. Real-time text also may be used in voicemail, interactive voice response systems, and other similar application.",
+  "Revised 508 Standards": "The standards for ICT developed, procured, maintained, or used by agencies subject to Section 508 of the Rehabilitation Act as set forth in 508 Chapters 1 and 2 (36 CFR part 1194, Appendix A), and Chapters 3 through 7 (36 CFR part 1194, Appendix C).",
+  "Software": "Programs, procedures, rules, and related data and documentation that direct the use and operation of ICT and instruct it to perform a given task or function. Software includes, but is not limited to, applications, non-Web software, and platform software.",
+  "Software Tools": "Software for which the primary function is the development of other software. Software tools usually come in the form of an Integrated Development Environment (IDE) and are a suite of related products and utilities. Examples of IDEs include Microsoft® Visual Studio®, Apple® Xcode®, and Eclipse Foundation Eclipse®.",
+  "Telecommunications": "The signal transmission, between or among points specified by the user, of information of the user's choosing, without change in the form or content of the information as sent and received.",
+  "Terminal": "Device or software with which the end user directly interacts and that provides the user interface. For some systems, the software that provides the user interface may reside on more than one device such as a telephone and a server.",
+  "Text": "A sequence of characters that can be programmatically determined and that expresses something in human language.",
+  "TTY": "Equipment that enables interactive text based communications through the transmission of frequency-shift-keying audio tones across the public switched telephone network. TTYs include devices for real-time text communications and voice and text intermixed communications. Examples of intermixed communications are voice carry over and hearing carry over. One example of a TTY is a computer with TTY emulating software and modem.",
+  "Variable Message Signs (VMS)": "Non-interactive electronic signs with scrolling, streaming, or paging-down capability. An example of a VMS is an electronic message board at a transit station that displays the gate and time information associated with the next train arrival.",
+  "Voice over Internet Protocol (VoIP)": "A technology that provides real-time voice communications. VoIP requires a broadband connection from the user's location and customer premises equipment compatible with Internet protocol.",
+  "Web page": "A non-embedded resource obtained from a single Universal Resource Identifier (URI) using HyperText Transfer Protocol (HTTP) plus any other resources that are provided for the rendering, retrieval, and presentation of content."
+ },
+ "provisions": {
+  "301": {
+   "title": "General",
+   "chapter": 3,
+   "rulemaking_discussion": "We received a number of comments from a variety of stakeholders who sought clarification from the Board on the relationship between the FPC and the technical requirements. This issue has been extensively discussed and commented on during the history of this rulemaking. In the 2010 ANPRM, the Board recommended that for ICT meeting the technical requirements, the FPC did not need to be considered at all. After numerous commenters opposed this approach as being too limiting, and likely to lead to the procurement of ICT that is not actually usable by individuals with disabilities, the Board proposed in the 2011 ANPRM that ICT must conform to the FPC, even when the technical criteria are met. In response to the 2011 ANPRM, commenters noted that required conformance to the FPC would be unduly burdensome and costly, and would greatly increase the time for accessible ICT procurement, without notably improving the likelihood that accessible ICT would be procured. Accordingly, in the NPRM, we proposed that the FPC need only be met when the features of the ICT are not addressed by the provisions in Chapters 4 or 5.\nFifteen general comments were received on Chapter 3. These comments encompassed a wide variety of responses to the proposed FPC. Four commenters from disability advocacy organizations praised the approach taken by the Board in the proposed rule of requiring compliance with the FPC when the technical requirements in Chapters 4 and 5 are not applicable. Two commenters, one from an ICT trade association, and one from coalition of disability rights organizations, suggested that we adopt an approach similar to that taken in EN 301 549, where the FPC are expressed using very broad and conditional language. Three commenters, one from an accessible ICT services provider, one from a state/local agency, and one ICT company, urged the Board to reinstate the proposed approach from the 2011 ANPRM and require the use of the FPC and the technical requirements for all ICT. One commenter who self-identified as an individual with a disability recommended that we revise the language of the FPC to focus only on functional limitations, and not use disability-specific terminology. All other commenters approved of the approach proposed in the NPRM of identifying specific functional limitations using disability-specific language and noted that this approach was understandable, usable, and important in providing context for accessible solutions. Along with this support, one commenter from an ICT trade association suggested that the Access Board change the approach of describing the FPC to necessary to ensure accessibility, rather than providing more technical requirements. In the final rule, we have retained the approach proposed in the NPRM and provide disability-specific context for the functional performance criteria.\nFinally, five commenters, two from disability rights organizations, two ICT companies, and an ICT trade association, requested further clarification on our proposed approach. The most specific comment came from an ICT trade association which expressed confusion about how to interpret and apply the FPC in Chapter 3 for individuals with low and limited vision in conjunction with the scoping requirement for access to “all ICT functionality” as required by proposed E203 and C201.3. This commenter requested clarification on how persons with limited or low vison were supposed to access functions on ICT such as copiers, for example, when checking copy output quality, or attempting to change paper trays. The comment also raised the concern that some functions, by their nature, such as visual inspection for copy quality, assume a certain level of ability. In response, in the final rule, we have revised the text of the provision for operable parts (final 407.1) to clarify that maintenance functions are separate and distinct from normal operations and are not covered by the provisions in Chapters 3 and 4. Only the functions of ICT used in normal operation must be made accessible. The discussion of 407.1 is found below in Section IV.F. (Summary of Other Comments and Responses on Other Aspects of the Proposed Rule—Chapter 4: Hardware). We also retained the proposed provision on status indicators (final 409.1), which requires that information on the status of ICT hardware, such as the need for maintenance, be provided visually, and by touch or sound. The discussion on 409.1 is found below in Section IV.F. (Summary of Comments and Responses on Other Aspects of the Proposed Rule—Chapter 4: Hardware—409).\nAfter review of all of these comments, we have decided to retain the proposed approach in the final rule of requiring the FPC where the requirements in Chapters 4 and 5 do not address one or more functions of ICT. The Board has also retained the requirement that the FPC are used when evaluating an alternative design or technology under equivalent facilitation (final E101.2 and C101.2). The approach taken in the final rule reflects the longstanding, established practice in the Federal Government of the application of the FPC when technical requirements do not sufficiently address the features of the particular ICT at issue. It also allows for balance between providing for accessible ICT while encouraging flexibility and innovation in the development of accessible ICT. We did make changes to some of the individual FPC. The major changes are discussed above in Section III.E. (Major Issues—Functional Performance Criteria); other changes are discussed below."
+  },
+  "301.1": {
+   "title": "Scope",
+   "chapter": 3,
+   "text": "The requirements of Chapter 3 shall apply to ICT where required by 508 Chapter 2 (Scoping Requirements), 255 Chapter 2 (Scoping Requirements), and where otherwise referenced in any other chapter of the Revised 508 Standards or Revised 255 Guidelines."
+  },
+  "302": {
+   "title": "Functional Performance Criteria",
+   "chapter": 3,
+   "rulemaking_discussion": "We received a number of comments from a variety of stakeholders who sought clarification from the Board on the relationship between the FPC and the technical requirements. This issue has been extensively discussed and commented on during the history of this rulemaking. In the 2010 ANPRM, the Board recommended that for ICT meeting the technical requirements, the FPC did not need to be considered at all. After numerous commenters opposed this approach as being too limiting, and likely to lead to the procurement of ICT that is not actually usable by individuals with disabilities, the Board proposed in the 2011 ANPRM that ICT must conform to the FPC, even when the technical criteria are met. In response to the 2011 ANPRM, commenters noted that required conformance to the FPC would be unduly burdensome and costly, and would greatly increase the time for accessible ICT procurement, without notably improving the likelihood that accessible ICT would be procured. Accordingly, in the NPRM, we proposed that the FPC need only be met when the features of the ICT are not addressed by the provisions in Chapters 4 or 5.\nFifteen general comments were received on Chapter 3. These comments encompassed a wide variety of responses to the proposed FPC. Four commenters from disability advocacy organizations praised the approach taken by the Board in the proposed rule of requiring compliance with the FPC when the technical requirements in Chapters 4 and 5 are not applicable. Two commenters, one from an ICT trade association, and one from coalition of disability rights organizations, suggested that we adopt an approach similar to that taken in EN 301 549, where the FPC are expressed using very broad and conditional language. Three commenters, one from an accessible ICT services provider, one from a state/local agency, and one ICT company, urged the Board to reinstate the proposed approach from the 2011 ANPRM and require the use of the FPC and the technical requirements for all ICT. One commenter who self-identified as an individual with a disability recommended that we revise the language of the FPC to focus only on functional limitations, and not use disability-specific terminology. All other commenters approved of the approach proposed in the NPRM of identifying specific functional limitations using disability-specific language and noted that this approach was understandable, usable, and important in providing context for accessible solutions. Along with this support, one commenter from an ICT trade association suggested that the Access Board change the approach of describing the FPC to necessary to ensure accessibility, rather than providing more technical requirements. In the final rule, we have retained the approach proposed in the NPRM and provide disability-specific context for the functional performance criteria.\nFinally, five commenters, two from disability rights organizations, two ICT companies, and an ICT trade association, requested further clarification on our proposed approach. The most specific comment came from an ICT trade association which expressed confusion about how to interpret and apply the FPC in Chapter 3 for individuals with low and limited vision in conjunction with the scoping requirement for access to “all ICT functionality” as required by proposed E203 and C201.3. This commenter requested clarification on how persons with limited or low vison were supposed to access functions on ICT such as copiers, for example, when checking copy output quality, or attempting to change paper trays. The comment also raised the concern that some functions, by their nature, such as visual inspection for copy quality, assume a certain level of ability. In response, in the final rule, we have revised the text of the provision for operable parts (final 407.1) to clarify that maintenance functions are separate and distinct from normal operations and are not covered by the provisions in Chapters 3 and 4. Only the functions of ICT used in normal operation must be made accessible. The discussion of 407.1 is found below in Section IV.F. (Summary of Other Comments and Responses on Other Aspects of the Proposed Rule—Chapter 4: Hardware). We also retained the proposed provision on status indicators (final 409.1), which requires that information on the status of ICT hardware, such as the need for maintenance, be provided visually, and by touch or sound. The discussion on 409.1 is found below in Section IV.F. (Summary of Comments and Responses on Other Aspects of the Proposed Rule—Chapter 4: Hardware—409).\nAfter review of all of these comments, we have decided to retain the proposed approach in the final rule of requiring the FPC where the requirements in Chapters 4 and 5 do not address one or more functions of ICT. The Board has also retained the requirement that the FPC are used when evaluating an alternative design or technology under equivalent facilitation (final E101.2 and C101.2). The approach taken in the final rule reflects the longstanding, established practice in the Federal Government of the application of the FPC when technical requirements do not sufficiently address the features of the particular ICT at issue. It also allows for balance between providing for accessible ICT while encouraging flexibility and innovation in the development of accessible ICT. We did make changes to some of the individual FPC. The major changes are discussed above in Section III.E. (Major Issues—Functional Performance Criteria); other changes are discussed below."
+  },
+  "302.1": {
+   "title": "Without Vision",
+   "chapter": 3,
+   "text": "Where a visual mode of operation is provided, ICT shall provide at least one mode of operation that does not require user vision.",
+   "rulemaking_discussion": "We received three comments on this section. One of the commenters was from a disability rights organization, one was from a coalition of disability rights organizations, and one was an individual who self-identified as having a disability. One commenter commended us on the functionality and usability of the FPC addressing the functional needs of users with no vision, and had no recommendations for change. The remaining two commenters, a self-identified individual with a disability and a disability rights organization, expressed concern that the requirement was too limited and could lead some agencies to provide only an audio solution, which would not provide access for individuals who are deaf-blind. These commenters recommended that the Board add language requiring the support of auxiliary aids, such as refreshable braille devices, in order to ensure that all potential users without vision could have access. In the final rule, we have declined to modify the criterion because mandating a specific solution such as a refreshable braille keyboard would restrict the development of other potential solutions and would be costly. The Board concluded that retaining the NPRM's open ended approach is the best way to maximize potential solutions for this population of users. In addition, the Revised 508 Standards work in tandem with customized solutions developed as appropriate to accommodate the needs of individuals under Sections 501 and 504 of the Rehabilitation Act. The Revised 508 Standards ensure that all functionality of ICT is accessible to and usable by individuals with disabilities either directly or by supporting the use of assistive technology (final E203)."
+  },
+  "302.2": {
+   "title": "With Limited Vision",
+   "chapter": 3,
+   "text": "Where a visual mode of operation is provided, ICT shall provide at least one mode of operation that enables users to make use of limited vision."
+  },
+  "302.3": {
+   "title": "Without Perception of Color",
+   "chapter": 3,
+   "text": "Where a visual mode of operation is provided, ICT shall provide at least one visual mode of operation that does not require user perception of color.",
+   "rulemaking_discussion": "We received four comments on this provision. All four commenters generally approved of the proposed provision. Three of these commenters, one from an ICT trade association and two ICT companies, requested guidance on allowable alternatives to color. In response, the Board notes that the supporting materials for the WCAG 2.0 Success Criteria contain technical assistance on the use of color. The remaining commenter, a coalition of disability rights organizations, recommended that we add the word “visual” to clarify the mode of operation. We agree with this comment and have added the word “visual” to describe the mode of operation in the final rule."
+  },
+  "302.4": {
+   "title": "Without Hearing",
+   "chapter": 3,
+   "text": "Where an audible mode of operation is provided, ICT shall provide at least one mode of operation that does not require user hearing."
+  },
+  "302.5": {
+   "title": "With Limited Hearing",
+   "chapter": 3,
+   "text": "Where an audible mode of operation is provided, ICT shall provide at least one mode of operation that enables users to make use of limited hearing."
+  },
+  "302.6": {
+   "title": "Without Speech",
+   "chapter": 3,
+   "text": "Where speech is used for input, control, or operation, ICT shall provide at least one mode of operation that does not require user speech.",
+   "rulemaking_discussion": "In response to a comment made by a coalition of disability rights organizations, the Board added the phrase where “speech is used for input, control or operation” to clarify in the final rule when this FPC is applied."
+  },
+  "302.7": {
+   "title": "With Limited Manipulation",
+   "chapter": 3,
+   "text": "Where a manual mode of operation is provided, ICT shall provide at least one mode of operation that does not require fine motor control or simultaneous manual operations.",
+   "rulemaking_discussion": "Three commenters (an accessible ICT services provider, a coalition of disability rights organizations, and an ICT company) requested changes to proposed 302.7. The accessible ICT services provider asserted that the provision was insufficient to address the needs of users with limited manipulation in a touch screen environment because it did not address motions that required more than one finger, such as a pinch zoom gesture, or a twisting motion that required only a single control, but might not work for individuals with some types of limited manipulation abilities. A provision in Chapter 4 addresses this concern by requiring at least one mode of operation operable with one hand that does not require tight grasping, pinching or twisting of the wrist (final 407.6). In addition, there is an exception for input controls for devices for personal use that have input controls that are audibly discernible without activation and operable by touch (final Exception 407.3). The ICT company recommended that we reference the FPC from EN 301 549 clause 4.2.7 “Usage with limited manipulation or strength.” We decline to adopt the recommendation to use the language in EN 301 549 because it combined the functions of limited manipulations with limited strength, which the Board has determined are distinct functions that should be treated separately. Finally, the coalition of disability rights groups recommended that we clarify the text of the provision to make it easier to understand. In response to this comment, we have added the phrase “simultaneous manual operations” to clarify the limitation on this FPC."
+  },
+  "302.8": {
+   "title": "With Limited Reach and Strength",
+   "chapter": 3,
+   "text": "Where a manual mode of operation is provided, ICT shall provide at least one mode of operation that is operable with limited reach and limited strength."
+  },
+  "302.9": {
+   "title": "With Limited Language, Cognitive, and Learning Abilities",
+   "chapter": 3,
+   "text": "ICT shall provide features making its use by individuals with limited cognitive, language, and learning abilities simpler and easier."
+  },
+  "401": {
+   "title": "General",
+   "chapter": 4,
+   "rulemaking_discussion": "An ICT trade association asserted that the Twenty-First Century Communications and Video Accessibility Act (CVAA) was the latest word from Congress, that the Board should avoid mandating technical requirements, and that the Board was exceeding its jurisdiction. As discussed above in Section I.A. (Executive Summary—Purpose and Legal Authority), both the 508 Standards and the 255 Guidelines are within the Board's purview, and the Board has not introduced any conflict with the CVAA."
+  },
+  "401.1": {
+   "title": "Scope",
+   "chapter": 4,
+   "text": "The requirements of Chapter 4 shall apply to ICT that is hardware where required by 508 Chapter 2 (Scoping Requirements), 255 Chapter 2 (Scoping Requirements), and where otherwise referenced in any other chapter of the Revised 508 Standards or Revised 255 Guidelines.\nEXCEPTION: Hardware that is assistive technology shall not be required to conform to the requirements of this chapter."
+  },
+  "402": {
+   "title": "Closed Functionality",
+   "chapter": 4,
+   "rulemaking_discussion": "ICT with closed functionality has limited functionality by design or choice, which limits or prevents a user from adding assistive technology. The NPRM proposed that ICT with closed functionality with a display screen must be capable of providing speech output (proposed 402).\nWe received numerous comments on this section. One commenter, a coalition of disability rights organizations, expressed confusion over the concept of closed functionality in software. Closed functionality as it relates to software is discussed at length in Section IV.G (Summary of Comments and Responses on Other Aspects of the Propose Rule—Chapter 5: Software) of this preamble, below, and is not addressed here. The provisions in Chapter 4 only pertain to closed functionality with regard to hardware. The same commenter also recommended that the provisions related to closed functionality be separated into a standalone chapter. The Board has not accepted this recommendation. We proposed that approach in the 2010 ANPRM and it was overwhelmingly rejected by commenters who disagreed with the approach and found it awkward to use. Therefore, in the final rule we have retained the approach from the NPRM.\nThis commenter, and many others representing disability rights organizations and ICT companies, also expressed concern with the structure and organization of the various provisions related to ICT with closed functionality. One commenter, a disability rights organization, suggested that provisions on transactional outputs (proposed 409) were in the wrong place and recommended that we combine the section for transactional outputs into the section on closed functionality as a subset of speech-output enabled ICT (final 402.2). Several commenters from industry (a trade association for information technology companies and a large manufacturer of business software and hardware) suggested edits to speech-output enabled ICT consistent with Section 707.5.2 of the 2010 ADA Standards.\nThe Board agrees that the clarity and coherence of these provisions could be improved by reorganization and has significantly revised the final rule to relocate requirements related to hardware with closed functionality to 402. We moved two exceptions that address audible output on devices with closed functionality from the proposed section on transactional outputs into the section on speech output in the final rule (proposed 409.1 Exceptions 1, 3; final 402.2 Exceptions 5, 6) and we have deleted an exception for duplicative information as unnecessary (proposed 409.1 Exception 2). Additionally, the Board has revised the provision for transactional outputs to clarify that the speech output shall be required to provide all information necessary to verify a transaction (proposed 409.1; final 402.2.2).\nWe also received numerous comments on technical requirements related to closed functionality. We received comments from copier manufacturers who suggested that a speech output requirement was not needed for any ICT with closed functionality that provides copying functions, because the needs of users with visual impairments were already addressed by provisions in the NPRM requiring magnification (proposed 302.2) and supporting the use of assistive technology (proposed E203). The Board disagrees with this suggestion as we have determined that it is too restrictive and has the potential of leading to a lack of access for users with visual limitations. Therefore, we have not made this recommended change in the final rule (final 302.2). If ICT is capable of attaching assistive technology, then by definition it is not considered to have closed functionality, and the provisions on speech-output for closed functionality do not apply (proposed E103; final E103; proposed C103; final C103). In addition, we have concluded that magnification alone may be insufficient to address the functional needs of users with disabilities, and the functional performance requirement for limited vision has been revised accordingly (proposed 302.2; final 302.2; and Section III.E.1. (Major Issues—Functional Performance Criteria—Limited Vision and Limited Hearing).\nNumerous commenters (disability advocacy organizations, individual commenters, and industry) recommended that the Board add a requirement to explicitly address the needs of individuals who are both deaf and blind. At the present time, the only technology that addresses these concerns is in the form of dynamic braille displays, which are prohibitively expensive, costing as much as $3,000 to $5,000 to produce a single line of refreshable braille, and up to $55,000 to produce a full page of refreshable braille, and require significant modifications in order to be incorporated into existing ICT. The Board has concluded that the many examples of ICT with speech output currently available with minimal hardware requirements are sufficient and appropriate to meet the needs of this population, and accordingly no language has been added on this issue.\nWe received numerous comments on user control from industry, requesting that we clarify when a particular language, such as English was required (proposed 402.2.1). We have determined it is unnecessary to address the use of languages other than English because business requirements would dictate what languages would be used for interface and speech output. If the interface of the ICT was in a language other than English, then the speech output would also be in that language. Similarly, if the interface does not support multiple languages, then the speech output would not have to support multiple languages.\nSeveral commenters (a coalition of disability rights organizations and an academic research institution), supported the requirement for stopping and resuming audio (proposed 402.2.1), stressing that such a feature is essential when audio information is lengthy. An ICT company recommended that the Board reference the provision of EN 301 549 clause 5.1.34. The Board disagrees with this recommendation because the EN provision duplicates the proposed requirement, and also includes additional notes that are confusing and could be interpreted as inconsistent with the basic requirement. The provision in the final rule is renumbered due to restructuring, but is otherwise unchanged from the proposed rule (proposed 402.2.1; final 402.2.4).\nWe received a significant number of comments on the proposed provision requiring braille instructions on hardware. Five commenters from industry, (three ICT trade associations and two ICT companies), all stated that it would be difficult for global manufacturers to use braille, and suggested that the Board follow the example in EN 301 549 and require tactile indicators instead. On the other side of the issue, three commenters (a coalition of disability rights organizations, a state/local government, and an academic research institution) all supported the proposed provision, and requested that we retain it (proposed 402.2.2; final 402.2.5).\nBased on the prior experience with requiring braille instructions under the ADA and ABA Accessibility Guidelines mentioned above, and the favorable response for tactile instructions, the Board has decided to retain the provision. The braille instructions need not be lengthy, so this is an appropriate requirement for copiers and similar types of ICT, in helping provide equal access to users with low vision. We have declined to follow the approach of providing tactile indicators as indicated in EN 301 549, clause 8.5 “Tactile indication of speech mode” in v.1.1.2 (2015-04) since the EN provision as written allowed for the use of braille, but also permits other unspecified tactile indicators. Instead, we have retained the approach from the NPRM, which specifies a known and predictable method of communicating tactile instructions (final 402.2.5).\nIndustry commenters also objected to the proposed requirement for English braille, arguing that global markets may spur the manufacture of devices for markets where English is not used as the primary language. In response to this concern, we have revised the final rule to specify the use of contracted braille instead of Grade 2 (English) braille. The Board has also modified the reference to provision 703.3.1 of the ADA and ABA Accessibility Guidelines (proposed 402.2.2; final 402.2.5). Finally, several commenters from industry (ICT trade associations and ICT companies), and a coalition of disability rights organizations asserted that personal use devices do not need braille instruction for initiating the speech mode, and noted that the physical space available on a personal use device would be insufficient to accommodate braille instructions. In response to these comments, we have added an exception from the braille requirement for personal use devices (final 402.2.5 Exception).\nThe NPRM included a provision requiring volume control for ICT that provides private listening (proposed 402.3.1). Commenters from both industry and disability advocacy organizations recommended that this provision should be consistent with the provision addressing magnetic coupling (proposed 410.3). The Board agrees that the regulatory language could be strengthened to clarify the relationship between private listening and magnetic coupling. Accordingly, we have revised the provision on magnetic coupling to clarify that the requirement to provide effective magnetic coupling applies where ICT delivers output by means of an “audio transducer held up to the ear” (proposed 410.3; final 412.3).\nNumerous industry commenters expressed concerns with the proposed requirement that, where ICT provides non-private listening, incremental volume control shall be provided with output amplification up to a level of at least 65 dB, and where ambient noise level of the environment is above 45 dB, a volume gain of at least 20 dB above the ambient level shall be user selectable (proposed 402.3.2). These commenters all criticized the proposed provision on technical grounds as being imprecise and incapable of determination. We were persuaded by these criticisms and have removed the requirement in the final rule.\nThese commenters also raised concerns with a requirement for non-private listening that requires automatic volume reset to a default level after every use, on the grounds that the proposed rule was unclear what constituted a “use” of the equipment (proposed 402.3.2). We have declined to make a change in response to this concern. Manufacturers have the ability to determine what constitutes a “use” in the context of their device. For example, a device like a walkie-talkie might reset only when turned off and on, whereas a copier machine might reset automatically after several minutes of inactivity (final 402.3.2).\nThe NPRM proposed in 402.4 to address the size, font, and contrast requirements for characters displayed on a screen. We received comments from a range of stakeholders (ICT trade associations and companies, two state/local, a coalition of disability rights organizations and an academic research institution). Commenters from industry objected to the size and contrast requirements as being vague and needing additional explanation. On the other hand, commenters from the state agencies, disability advocacy organizations, and academia supported the provision as being useful in providing criteria for a more accessible font style and size. The disability advocacy organizations wanted an additional requirement to specify a font size in at least one mode where ICT did not have a screen enlargement feature. We have declined to change the provision (final 402.4). The language of the provision is derived from 707.7.2 in the ADA and ABA Accessibility Guidelines. This language has proven over time to strike a fair balance as a minimum standard that is technically feasible for a broad range of devices. While the Board agrees that a more specific contrast requirement would be beneficial, there is not yet an industry consensus standard for measuring contrast as delivered. We considered the metric for contrast as specified by WCAG 2.0 Level AA Success Criterion 1.4.3 but determined that it is inapplicable here, since it only applies to source content and is not appropriate for displays, as addressed in this provision.\nIn the NPRM preamble we provided variable message signs (VMS) as an example of ICT with closed functionality that would be covered by Section 402 but noted that we were not aware of any VMS technology that provides audible output. We also noted that there is one voluntary consensus standard that addresses the needs of persons with low vision. In Question 18, the Board sought comment on whether it should reference the requirements for VMS in ICC A117.1-2009 Accessible and Usable Buildings and Facilities, if there were technologies that would allow blind users to receive audible messages generated by VMS, and if VMS cannot be speech output enabled, should it at least require VMS to be accessible to people with low vision. NPRM, 80 FR 10880, 10915 (Feb 27, 2015). Several commenters, with a wide variety of backgrounds, agreed that the ICC A117.1-2009 requirements are appropriate to address the needs of many users with low vision, and that we should use those requirements even if VMS cannot be speech output enabled. The few commenters responding to our questions about technologies that might generate an audible version of VMS affirmed that the commercially available products are not sufficiently mature to justify mandating their use. Consequently, in the final rule we now reference the ICC A117.1-2009 standard and have added an exception to 402.2 Speech Output Enabled for VMS (final 402.2 Exception 1). The Board has also added a new requirement for characters on variable message signs (final 402.5) that references the requirements for VMS in ICC A117.1-2009.\nTwo commenters (a coalition of disability rights organizations and an academic research institution) requested that the Board add a requirement for audio cutoff. The intention of the recommendation was to ensure privacy for users of headsets. When users plugged their audio connectors into a standard connection port of ICT that delivers output through an external speaker that broadcasts information in public, the sound from the speakers would be cut off. The Board has declined to add a requirement for audio cutoff as it has determined that it is overly prescriptive, and the objective is already addressed in the final rule by 405, which addresses privacy of input and output for all individuals.\nWe received a detailed comment from an ICT company who suggested the addition of more requirements for products with closed functionality. The commenter recommended that the Board add five provisions from EN 301 549 onto the existing requirement for closed functionality (proposed 402). Two of the EN provisions, addressing privacy and spoken language, are dependent on unspecified external conditions such as privacy policies and undefined terms such as “indeterminate language” and are unenforceable. EN 301 549 clause 5.1.3.9 and clause 5.1.3.14. Accordingly, the Board has declined to add them to the final rule. The commenter also proposed that the Board adopt a formula for minimum text size as used in EN 301 549, clause 5.1.4. The Board has determined that this is unnecessary and would be redundant of the final rule's provision addressing minimum text size (final 402.4), which we have decided is straightforward and capable of being tested. The remaining two suggested provisions also had existing parallel provisions in the final rule: a provision on audible signals (EN 301 549, clause 5.1.5) has a parallel provision in 411 of the final rule; and a provision on tactilely discernible controls and keys (EN 301 549, clause 5.1.6, clause 5.1.6.1, and clause 5.1.6.2) is addressed in the final rule provision for tactilely discernible controls and keys (final 407.3). Accordingly, we did not add any of these recommended EN provisions to the final rule."
+  },
+  "402.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "ICT with closed functionality shall be operable without requiring the user to attach or install assistive technology other than personal headsets or other audio couplers, and shall conform to 402."
+  },
+  "402.2": {
+   "title": "Speech-Output Enabled",
+   "chapter": 4,
+   "text": "ICT with a display screen shall be speech-output enabled for full and independent use by individuals with vision impairments.\nEXCEPTIONS: 1. Variable message signs conforming to 402.5 shall not be required to be speech-output enabled.\n2. Speech output shall not be required where ICT display screens only provide status indicators and those indicators conform to 409.\n3. Where speech output cannot be supported due to constraints in available memory or processor capability, ICT shall be permitted to conform to 409 in lieu of 402.2.\n4. Audible tones shall be permitted instead of speech output where the content of user input is not displayed as entered for security purposes, including, but not limited to, asterisks representing personal identification numbers.\n5. Speech output shall not be required for: The machine location; date and time of transaction; customer account number; and the machine identifier or label.\n6. Speech output shall not be required for advertisements and other similar information unless they convey information that can be used for the transaction being conducted."
+  },
+  "402.2.1": {
+   "title": "Information Displayed On-Screen",
+   "chapter": 4,
+   "text": "Speech output shall be provided for all information displayed on-screen."
+  },
+  "402.2.2": {
+   "title": "Transactional Outputs",
+   "chapter": 4,
+   "text": "Where transactional outputs are provided, the speech output shall audibly provide all information necessary to verify a transaction."
+  },
+  "402.2.3": {
+   "title": "Speech Delivery Type and Coordination",
+   "chapter": 4,
+   "text": "Speech output shall be delivered through a mechanism that is readily available to all users, including, but not limited to, an industry standard connector or a telephone handset. Speech shall be recorded or digitized human, or synthesized. Speech output shall be coordinated with information displayed on the screen."
+  },
+  "402.2.4": {
+   "title": "User Control",
+   "chapter": 4,
+   "text": "Speech output for any single function shall be automatically interrupted when a transaction is selected. Speech output shall be capable of being repeated and paused."
+  },
+  "402.2.5": {
+   "title": "Braille Instructions",
+   "chapter": 4,
+   "text": "Where speech output is required by 402.2, braille instructions for initiating the speech mode of operation shall be provided. Braille shall be contracted and shall conform to 36 CFR part 1191, Appendix D, Section 703.3.1.\nEXCEPTION: Devices for personal use shall not be required to conform to 402.2.5."
+  },
+  "402.3": {
+   "title": "Volume",
+   "chapter": 4,
+   "text": "ICT that delivers sound, including speech output required by 402.2, shall provide volume control and output amplification conforming to 402.3.\nEXCEPTION: ICT conforming to 412.2 shall not be required to conform to 402.3."
+  },
+  "402.3.1": {
+   "title": "Private Listening",
+   "chapter": 4,
+   "text": "Where ICT provides private listening, it shall provide a mode of operation for controlling the volume. Where ICT delivers output by an audio transducer typically held up to the ear, a means for effective magnetic wireless coupling to hearing technologies shall be provided."
+  },
+  "402.3.2": {
+   "title": "Non-private Listening",
+   "chapter": 4,
+   "text": "Where ICT provides non-private listening, incremental volume control shall be provided with output amplification up to a level of at least 65 dB. A function shall be provided to automatically reset the volume to the default level after every use."
+  },
+  "402.4": {
+   "title": "Characters on Display Screens",
+   "chapter": 4,
+   "text": "At least one mode of characters displayed on the screen shall be in a sans serif font. Where ICT does not provide a screen enlargement feature, characters shall be 3/16 inch (4.8 mm) high minimum based on the uppercase letter “I”. Characters shall contrast with their background with either light characters on a dark background or dark characters on a light background."
+  },
+  "402.5": {
+   "title": "Characters on Variable Message Signs",
+   "chapter": 4,
+   "text": "Characters on variable message signs shall conform to section 703.7 Variable Message Signs of ICC A117.1-2009 (incorporated by reference, see 702.6.1)."
+  },
+  "403": {
+   "title": "Biometrics",
+   "chapter": 4
+  },
+  "403.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "Where provided, biometrics shall not be the only means for user identification or control.\nEXCEPTION: Where at least two biometric options that use different biological characteristics are provided, ICT shall be permitted to use biometrics as the only means for user identification or control."
+  },
+  "404": {
+   "title": "Preservation of Information Provided for Accessibility",
+   "chapter": 4
+  },
+  "404.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "ICT that transmits or converts information or communication shall not remove non-proprietary information provided for accessibility or shall restore it upon delivery."
+  },
+  "405": {
+   "title": "Privacy",
+   "chapter": 4
+  },
+  "405.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "The same degree of privacy of input and output shall be provided to all individuals. When speech output required by 402.2 is enabled, the screen shall not blank automatically."
+  },
+  "406": {
+   "title": "Standard Connections",
+   "chapter": 4,
+   "rulemaking_discussion": "The NPRM proposed that where data connections used for input and output are provided, at least one of each type of connection shall conform to industry standard non-proprietary formats (proposed 406). Several industry commenters recommended that we use the exact wording from EN 301 549, which specifies the direct or indirect use of commercially available adapters (EN 301 549, clause 8.1.2). The proposed requirement closely corresponds to § 1194.26(d) of the existing 508 Standards and § 1193.51(a) of the existing 255 Guidelines; the intent of this requirement is to support compatibility with assistive technology hardware. Because hardware used with assistive technology may require a different adapter from a commercially available one, the Board has concluded that it is important to retain the flexibility to allow for both non-proprietary and proprietary connections. For all these reasons, we have retained the phrasing used in the proposed rule (proposed 406; final 406)."
+  },
+  "406.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "Where data connections used for input and output are provided, at least one of each type of connection shall conform to industry standard non-proprietary formats."
+  },
+  "407": {
+   "title": "Operable Parts",
+   "chapter": 4,
+   "rulemaking_discussion": "The NPRM contained a lengthy section addressing accessibility features of operable parts. We received several comments from industry (ICT trade association and an ICT company) requesting that we delete the provision requiring that keys and controls contrast visually from background surfaces, (proposed 407.2) as being imprecise and incapable of being measured. We have declined to delete this requirement because contrast on controls and keys is an important feature in providing access to the labels on the keys for persons with low vision. The language of the provision is derived from 707.7.2 in the ADA and ABA Accessibility Guidelines. The language has proven to strike a fair balance as a minimum standard and being technically feasible for a broad range of devices. While the Board would prefer to have a more specific contrast requirement, there is not yet an industry consensus standard for measuring contrast as delivered. The metric for contrast as specified by WCAG 2.0 Level AA Success Criterion 1.4.3 is inapplicable here, since it only applies to source content and is not appropriate for displays, as addressed in this provision. Accordingly, we have retained the provision without change from the proposed rule (proposed 407.2; final 407.2).\nThe NPRM proposed that at least one tactilely discernible control be provided for each function. Devices for personal use with input controls that were audibly discernible without activation and operable by touch were exempted from this requirement. Several commenters (a disability advocacy organization, two ICT trade organizations, and three ICT companies) recommended providing an exception for tactile discernibility for products that are discernable audibly or products that used other non-tactile methods to be discernable without vision. We have determined that these suggestions would make the exception overly broad. For example, tactile discernibility is essential for devices located in public spaces, such as an information transaction machine, where ambient sound may interfere with an individual's ability to perceive instructions given solely in the form of audible output. Likewise, an exception that permitted a device to rely solely on gesture controls might not be accessible to individuals who are blind or who are unable to gesture. We have retained the exception proposed in the NPRM, which is limited to personal use devices that are discernable audibly without activation (proposed 407.3; final 407.3).\nThe NPRM proposed that input controls be tactilely discernible and operable by touch and, where provided, that key surfaces outside active areas of the display screen shall be raised above the surrounding surface. A number of commenters (an ICT company, two ICT trade associations, and a disability advocacy organization), opposed the requirement. The commenter from the disability advocacy organization stated that raised keys would be difficult to use for some individuals with disabilities and potentially decrease accessibility. Industry commenters argued that requiring raised keys would add to the cost of designing and fabricating ICT. In response to these concerns, we have deleted the requirement that key surfaces be raised above their surroundings in the final rule. The provision in the final rule now simply requires input controls to be operable by touch and tactilely discernible without activation (proposed 407.3.1; final 407.3.1).\nThe proposed rule required alphabetic keys, where provided, to be arranged in a QWERTY layout, with the “f” and “j” keys tactilely distinct from the other keys. The provision further required that, where an alphabetic overlay was provided on numeric keys, the overlay must conform to the ITU-T Rec. E. 161. We received a number of comments from industry (three ICT companies and two ICT trade associations) raising concerns that some culture-dependent keyboards contained slight deviations from the strict “QWERTY” arrangement. The intent of this provision is to ensure that individuals who are blind have a point of orientation when encountering an unfamiliar device that uses alphabetic key entry. We have determined that QWERTY key arrangement, commonly used by touch typists, is the best for this purpose. However, in response to comments, we changed the reference for the required keyboard layout from “QWERTY” to “QWERTY-based” keyboards, which provides enough flexibility to be applied for settings where English is not the preferred language (proposed 407.3.2; final 407.3.2).\nThe proposed rule also included a provision on numeric keys, in addition to the provision on alphabetic keys discussed above. One commenter objected to the language of the provisions in the proposed rule and discussed the difficulty of requiring the “f” and “j” keys to be tactually discernable when a numeric keyboard is used for alphabetic key entry. We reviewed the language of the two provisions and saw that while the proposed provision had one sentence addressing use of alphabetic keys and a second sentence addressing the use of an alphabetic overlay on a numeric keyboard for alphabetic key entry, it was confusing. To clarify this distinction, in the final rule we have moved the requirement for alphabetic overlay for numeric keys from the provision on alphabetic keys to the associated provision on numeric keys (proposed 407.3.2 and 407.3.3; final 407.3.2 and 407.3.3).\nThe proposed rule had a provision requiring a fixed or adjustable key repeat rate, when a keyboard had the key repeat feature. We received several comments from industry (an ICT trade association and an ICT company), suggesting that the provision was unnecessary since a comparable key repeat requirement was also proposed for software (proposed 502.4; final 502.4). The key repeat provision for hardware is found in the existing 508 Standards § 1194.23(k)(3) and we have determined that it continues to be useful for individuals with manual dexterity issues. We disagreed with the assertion by the commenters that a hardware provision for key repeat was unnecessary and could be adequately addressed solely by a provision addressing software. Accordingly, we made no change in the final rule (proposed 407.4; final 407.4).\nThe proposed rule included a provision related to timed responses, which proposed that a user be alerted visually, as well as by touch or sound, when a timed response was required. In addition, the user was to be provided the opportunity to request an extension of time to complete their response. We received several comments from industry (an ICT trade association and an ICT company), suggesting that the provision be deleted because a similar requirement was proposed for software (WCAG 2.0 Success Criterial 2.2.1 Timing Adjustable). The requirement for hardware to give the user the ability to extend the time for a response is found in the existing 508 Standards § 1194.22(p) and we have determined that this is an important feature for a number of users, including individuals with manual dexterity issues, among others. We disagreed with the assertion by the commenters that a hardware provision for key repeat was unnecessary and could be adequately addressed solely by a provision addressing software. Accordingly, we made no change in the final rule (proposed 407.5; final 407).\nThe proposed rule had several requirements related to reach height which address how a user in a wheelchair can reach the operable parts of controls and keys of stationary ICT from a forward or side position. The NPRM was an expansion of requirements in the existing 508 Standards § 1194.25(j), which address only side approaches to stationary ICT, to include both forward and side approaches. These revisions add flexibility for users and for manufacturers and designers of ICT (proposed 407.12; final 407.8).\nA commenter addressing this reach height asked whether a paper tray on a copier could be used as a reference point for the location of any controls. A paper tray is not used as a reference point in determining either the leading edge or reference plane of stationary ICT. Access to a paper tray is considered a maintenance function, so it is not addressed by the reach requirements. We have revised the language in the final rule to clarify that the operable parts requirements apply to “operable parts used in the normal operation of ICT” (proposed 407; final 407). Normal operation, such as using keys to input data or create content or operate ICT such as a multifunction copier, is different from maintenance functions, such as changing toner on a printer. Placing paper on the surface of a copier for making copies is considered normal operation. However, replacing paper in a paper tray is considered a maintenance function, not a normal daily operation, so access to a copier paper tray is not covered under this provision.\nThe NPRM proposed requirements for display screens on stationary ICT (proposed 408). In the preamble to the NPRM, we sought comment on whether to add a requirement that the viewing angle of display screens be adjustable. 80 FR 10880, 10919 (Feb. 27, 2015), question 23. In response to this question, eight commenters (two ICT trade association, three ICT companies, an accessible ICT services provider, a state/local agency, and an ICT subject matter expert) all recommended against adding a provision for a tilted display screen, citing concerns that the provision would be too prescriptive and would introduce maintenance and cost issues to the upkeep of the ICT. In response to these comments, we have decided against adding such a provision to the final rule."
+  },
+  "407.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "Where provided, operable parts used in the normal operation of ICT shall conform to 407."
+  },
+  "407.2": {
+   "title": "Contrast",
+   "chapter": 4,
+   "text": "Where provided, keys and controls shall contrast visually from background surfaces. Characters and symbols shall contrast visually from background surfaces with either light characters or symbols on a dark background or dark characters or symbols on a light background."
+  },
+  "407.3": {
+   "title": "Input Controls",
+   "chapter": 4,
+   "text": "At least one input control conforming to 407.3 shall be provided for each function.\nEXCEPTION: Devices for personal use with input controls that are audibly discernable without activation and operable by touch shall not be required to conform to 407.3."
+  },
+  "407.3.1": {
+   "title": "Tactilely Discernible",
+   "chapter": 4,
+   "text": "Input controls shall be operable by touch and tactilely discernible without activation."
+  },
+  "407.3.2": {
+   "title": "Alphabetic Keys",
+   "chapter": 4,
+   "text": "Where provided, individual alphabetic keys shall be arranged in a QWERTY-based keyboard layout and the “F” and “J” keys shall be tactilely distinct from the other keys."
+  },
+  "407.3.3": {
+   "title": "Numeric Keys",
+   "chapter": 4,
+   "text": "Where provided, numeric keys shall be arranged in a 12-key ascending or descending keypad layout. The number five key shall be tactilely distinct from the other keys. Where the ICT provides an alphabetic overlay on numeric keys, the relationships between letters and digits shall conform to ITU-T Recommendation E.161 (incorporated by reference, see 702.7.1)."
+  },
+  "407.4": {
+   "title": "Key Repeat",
+   "chapter": 4,
+   "text": "Where a keyboard with key repeat is provided, the delay before the key repeat feature is activated shall be fixed at, or adjustable to, 2 seconds minimum."
+  },
+  "407.5": {
+   "title": "Timed Response",
+   "chapter": 4,
+   "text": "Where a timed response is required, the user shall be alerted visually, as well as by touch or sound, and shall be given the opportunity to indicate that more time is needed."
+  },
+  "407.6": {
+   "title": "Operation",
+   "chapter": 4,
+   "text": "At least one mode of operation shall be operable with one hand and shall not require tight grasping, pinching, or twisting of the wrist. The force required to activate operable parts shall be 5 pounds (22.2 N) maximum."
+  },
+  "407.7": {
+   "title": "Tickets, Fare Cards, and Keycards",
+   "chapter": 4,
+   "text": "Where tickets, fare cards, or keycards are provided, they shall have an orientation that is tactilely discernible if orientation is important to further use of the ticket, fare card, or keycard."
+  },
+  "407.8": {
+   "title": "Reach Height and Depth",
+   "chapter": 4,
+   "text": "At least one of each type of operable part of stationary ICT shall be at a height conforming to 407.8.2 or 407.8.3 according to its position established by the vertical reference plane specified in 407.8.1 for a side reach or a forward reach. Operable parts used with speech output required by 402.2 shall not be the only type of operable part complying with 407.8 unless that part is the only operable part of its type."
+  },
+  "407.8.1": {
+   "title": "Vertical Reference Plane",
+   "chapter": 4,
+   "text": "Operable parts shall be positioned for a side reach or a forward reach determined with respect to a vertical reference plane. The vertical reference plane shall be located in conformance to 407.8.2 or 407.8.3."
+  },
+  "407.8.1.1": {
+   "title": "Vertical Plane for Side Reach",
+   "chapter": 4,
+   "text": "Where a side reach is provided, the vertical reference plane shall be 48 inches (1220 mm) long minimum."
+  },
+  "407.8.1.2": {
+   "title": "Vertical Plane for Forward Reach",
+   "chapter": 4,
+   "text": "Where a forward reach is provided, the vertical reference plane shall be 30 inches (760 mm) long minimum."
+  },
+  "407.8.2": {
+   "title": "Side Reach",
+   "chapter": 4,
+   "text": "Operable parts of ICT providing a side reach shall conform to 407.8.2.1 or 407.8.2.2. The vertical reference plane shall be centered on the operable part and placed at the leading edge of the maximum protrusion of the ICT within the length of the vertical reference plane. Where a side reach requires a reach over a portion of the ICT, the height of that portion of the ICT shall be 34 inches (865 mm) maximum."
+  },
+  "407.8.2.1": {
+   "title": "Unobstructed Side Reach",
+   "chapter": 4,
+   "text": "Where the operable part is located 10 inches (255 mm) or less beyond the vertical reference plane, the operable part shall be 48 inches (1220 mm) high maximum and 15 inches (380 mm) high minimum above the floor."
+  },
+  "407.8.2.2": {
+   "title": "Obstructed Side Reach",
+   "chapter": 4,
+   "text": "Where the operable part is located more than 10 inches (255 mm), but not more than 24 inches (610 mm), beyond the vertical reference plane, the height of the operable part shall be 46 inches (1170 mm) high maximum and 15 inches (380 mm) high minimum above the floor. The operable part shall not be located more than 24 inches (610 mm) beyond the vertical reference plane."
+  },
+  "407.8.3": {
+   "title": "Forward Reach",
+   "chapter": 4,
+   "text": "Operable parts of ICT providing a forward reach shall conform to 407.8.3.1 or 407.8.3.2. The vertical reference plane shall be centered, and intersect with, the operable part. Where a forward reach allows a reach over a portion of the ICT, the height of that portion of the ICT shall be 34 inches (865 mm) maximum."
+  },
+  "407.8.3.1": {
+   "title": "Unobstructed Forward Reach",
+   "chapter": 4,
+   "text": "Where the operable part is located at the leading edge of the maximum protrusion within the length of the vertical reference plane of the ICT, the operable part shall be 48 inches (1220 mm) high maximum and 15 inches (380 mm) high minimum above the floor."
+  },
+  "407.8.3.2": {
+   "title": "Obstructed Forward Reach",
+   "chapter": 4,
+   "text": "Where the operable part is located beyond the leading edge of the maximum protrusion within the length of the vertical reference plane, the operable part shall conform to 407.8.3.2. The maximum allowable forward reach to an operable part shall be 25 inches (635 mm)."
+  },
+  "407.8.3.2.1": {
+   "title": "Operable Part Height for ICT with Obstructed Forward Reach",
+   "chapter": 4,
+   "text": "The height of the operable part shall conform to Table 407.8.3.2.1.\nTable 407.8.3.2.1—Operable Part Height for ICT With Obstructed Forward Reach\nReach depth | Operable part height\nLess than 20 inches (510 mm) | 48 inches (1220 mm) maximum.\n20 inches (510 mm) to 25 inches (635 mm) | 44 inches (1120 mm) maximum."
+  },
+  "407.8.3.2.2": {
+   "title": "Knee and Toe Space under ICT with Obstructed Forward Reach",
+   "chapter": 4,
+   "text": "Knee and toe space under ICT shall be 27 inches (685 mm) high minimum, 25 inches (635 mm) deep maximum, and 30 inches (760 mm) wide minimum and shall be clear of obstructions.\nEXCEPTIONS: 1. Toe space shall be permitted to provide a clear height of 9 inches (230 mm) minimum above the floor and a clear depth of 6 inches (150 mm) maximum from the vertical reference plane toward the leading edge of the ICT.\n2. At a depth of 6 inches (150 mm) maximum from the vertical reference plane toward the leading edge of the ICT, space between 9 inches (230 mm) and 27 inches (685 mm) minimum above the floor shall be permitted to reduce at a rate of 1 inch (25 mm) in depth for every 6 inches (150 mm) in height."
+  },
+  "408": {
+   "title": "Display Screens",
+   "chapter": 4
+  },
+  "408.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "Where provided, display screens shall conform to 408."
+  },
+  "408.2": {
+   "title": "Visibility",
+   "chapter": 4,
+   "text": "Where stationary ICT provides one or more display screens, at least one of each type of display screen shall be visible from a point located 40 inches (1015 mm) above the floor space where the display screen is viewed."
+  },
+  "408.3": {
+   "title": "Flashing",
+   "chapter": 4,
+   "text": "Where ICT emits lights in flashes, there shall be no more than three flashes in any one-second period.\nEXCEPTION: Flashes that do not exceed the general flash and red flash thresholds defined in WCAG 2.0 (incorporated by reference, see 702.10.1) are not required to conform to 408.3."
+  },
+  "409": {
+   "title": "Status Indicators",
+   "chapter": 4,
+   "rulemaking_discussion": "The NPRM proposed that all status indicators should be visually discernible and discernible by either touch or sound. The provision contained examples of the types of controls or keys that should be discernible. A commenter (ICT company) found this approach confusing and asked whether discernibility was a feature that needed to be available all the time, or whether it only needed to be discernible when a change of status occurred. In response, the Board removed the reference to examples of types of controls and keys. We did not specify a limitation on when discernibility was required, but have determined that a single notification of a change of state is sufficient (proposed 407.6; final 409)."
+  },
+  "409.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "Where provided, status indicators shall be discernible visually and by touch or sound."
+  },
+  "410": {
+   "title": "Color Coding",
+   "chapter": 4
+  },
+  "410.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "Where provided, color coding shall not be used as the only means of conveying information, indicating an action, prompting a response, or distinguishing a visual element."
+  },
+  "411": {
+   "title": "Audible Signals",
+   "chapter": 4,
+   "rulemaking_discussion": "The NPRM proposed that audio signaling shall not be used as the only means of conveying information, indicating and action, or prompting a response (proposed 407.8). We received comments from a coalition of disability rights organizations which strongly supported this provision. We also received a comment from an ICT company who expressed confusion as to the meaning of the term, “audio signaling.” In response to these comments, we have replaced the term “Audio Signaling” with “Audible Signals or Cues,” in the final rule. This section was elevated and renumbered from a sub-provision in the proposed rule"
+  },
+  "411.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "Where provided, audible signals or cues shall not be used as the only means of conveying information, indicating an action, or prompting a response."
+  },
+  "412": {
+   "title": "ICT With Two-Way Voice Communication",
+   "chapter": 4,
+   "rulemaking_discussion": "In the proposed rule, this section contained provisions for Real-Time Text Functionality (proposed 410.6). Those provisions are now reserved, pending the outcome of rulemaking by the Federal Communications Commission (FCC) as discussed in Section III.D (Major Issues—Real-Time Text). The majority of the remaining provisions in this section address features of two-way communication such as volume gain, minimized interference, and magnetic coupling. There were numerous comments on this section, resulting in the edits discussed below.\nIn the proposed rule, the Board referenced FCC regulations at 47 CFR 68.317 in anticipation of a pending rulemaking by the FCC on volume control covering all types of communication technology that provides two-way voice communication, to facilitate hearing aid compatibility (proposed 410.2). Currently 47 CFR 68.317 only addresses volume gain for analog and digital wireline telephones. As noted by several commenters from ICT trade associations, it does not address volume gain for wireless devices ( e.g., mobile phones). We have amended the provisions on volume gain to distinguish between volume gain requirements for wireline telephones and non-wireline devices. The Board will consider further updates to these requirements at such time as the FCC completes its rulemaking on this issue.\nThe proposed rule contained two separate provisions addressing magnetic coupling and minimizing interference (proposed 410.3 and 410.4). We received two comments, one from an ICT trade association and one from a coalition of disability rights organizations, urging that the two provisions be combined since they address related features of ICT with two-way voice common to wireless or wireline devices. The ICT trade association stated that the phrase “to the lowest extent possible” was too subjective and should be removed, leaving the citation to the referenced standard in the provisions. In the final rule, the requirements for magnetic coupling and minimizing interference have been combined into a single provision that clarifies that, where ICT delivers output by a handset or other audio transducer that is typically held to the ear, it shall reduce interference with hearing technologies and provide a means for effective magnetic wireless coupling (final 412.3).\nOne commenter from an ICT trade association recommended that the Board reference the European standard ETSI ES 200 381-2 in addition to ANSI C63.19-2011 to address minimized interference on wireless handsets. We have reviewed ETSI ES 200 381-2 and determined that it covers only a subset of the frequency ranges covered by ANSI C63.19-2011, because it has a smaller operating range for devices (698 MHz to 3 GHz) compared to ANSI C63.19-2011 (698 MHz to 6 GHz). If the ETSI standard were applied by this rule, manufacturers of devices currently producing products with the broader ANSI frequency ranges could potentially reduce the ranges offered by the products, thereby reducing accessibility (proposed 410.4.1; final 412.3.1).\nThe NPRM included a proposed requirement for digital encoding of speech (proposed 410.5). In response to comments from industry (ICT trade associations and an ICT company), we have updated the referenced standards cited for digital encoding of speech to the current versions, ITU-T Recommendation G.722.2 and IETF RFC 6716 (also known as the Opus Codec). In addition, we have deleted the exception because the updated standards address the technical basis for the exception, and therefore it is not needed (final 412.4)."
+  },
+  "412.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "ICT that provides two-way voice communication shall conform to 412."
+  },
+  "412.2": {
+   "title": "Volume Gain",
+   "chapter": 4,
+   "text": "ICT that provides two-way voice communication shall conform to 412.2.1 or 412.2.2."
+  },
+  "412.2.1": {
+   "title": "Volume Gain for Wireline Telephones",
+   "chapter": 4,
+   "text": "Volume gain conforming to 47 CFR 68.317 shall be provided on analog and digital wireline telephones."
+  },
+  "412.2.2": {
+   "title": "Volume Gain for Non-Wireline ICT",
+   "chapter": 4,
+   "text": "A method for increasing volume shall be provided for non-wireline ICT."
+  },
+  "412.3": {
+   "title": "Interference Reduction and Magnetic Coupling",
+   "chapter": 4,
+   "text": "Where ICT delivers output by a handset or other type of audio transducer that is typically held up to the ear, ICT shall reduce interference with hearing technologies and provide a means for effective magnetic wireless coupling in conformance with 412.3.1 or 412.3.2."
+  },
+  "412.3.1": {
+   "title": "Wireless Handsets",
+   "chapter": 4,
+   "text": "ICT in the form of wireless handsets shall conform to ANSI/IEEE C63.19-2011 (incorporated by reference, see 702.5.1)."
+  },
+  "412.3.2": {
+   "title": "Wireline Handsets",
+   "chapter": 4,
+   "text": "ICT in the form of wireline handsets, including cordless handsets, shall conform to TIA-1083-B (incorporated by reference, see 702.9.1)."
+  },
+  "412.4": {
+   "title": "Digital Encoding of Speech",
+   "chapter": 4,
+   "text": "ICT in IP-based networks shall transmit and receive speech that is digitally encoded in the manner specified by ITU-T Recommendation G.722.2 (incorporated by reference, see 702.7.2) or IETF RFC 6716 (incorporated by reference, see 702.8.1)."
+  },
+  "412.5": {
+   "title": "Real-Time Text Functionality",
+   "chapter": 4,
+   "text": "[Reserved]."
+  },
+  "412.6": {
+   "title": "Caller ID",
+   "chapter": 4,
+   "text": "Where provided, caller identification and similar telecommunications functions shall be visible and audible."
+  },
+  "412.7": {
+   "title": "Video Communication",
+   "chapter": 4,
+   "text": "Where ICT provides real-time video functionality, the quality of the video shall be sufficient to support communication using sign language."
+  },
+  "412.8": {
+   "title": "Legacy TTY Support",
+   "chapter": 4,
+   "text": "ICT equipment or systems with two-way voice communication that do not themselves provide TTY functionality shall conform to 412.8."
+  },
+  "412.8.1": {
+   "title": "TTY Connectability",
+   "chapter": 4,
+   "text": "ICT shall include a standard non-acoustic connection point for TTYs."
+  },
+  "412.8.2": {
+   "title": "Voice and Hearing Carry Over",
+   "chapter": 4,
+   "text": "ICT shall provide a microphone capable of being turned on and off to allow the user to intermix speech with TTY use."
+  },
+  "412.8.3": {
+   "title": "Signal Compatibility",
+   "chapter": 4,
+   "text": "ICT shall support all commonly used crossmanufacturer non-proprietary standard TTY signal protocols where the system interoperates with the Public Switched Telephone Network (PSTN)."
+  },
+  "412.8.4": {
+   "title": "Voice Mail and Other Messaging Systems",
+   "chapter": 4,
+   "text": "Where provided, voice mail, autoattendant, interactive voice response, and caller identification systems shall be usable with a TTY."
+  },
+  "413": {
+   "title": "Closed Caption Processing Technologies",
+   "chapter": 4
+  },
+  "413.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "Where ICT displays or processes video with synchronized audio, ICT shall provide closed caption processing technology that conforms to 413.1.1 or 413.1.2."
+  },
+  "413.1.1": {
+   "title": "Decoding and Display of Closed Captions",
+   "chapter": 4,
+   "text": "Players and displays shall decode closed caption data and support display of captions."
+  },
+  "413.1.2": {
+   "title": "Pass-Through of Closed Caption Data",
+   "chapter": 4,
+   "text": "Cabling and ancillary equipment shall pass through caption data."
+  },
+  "414": {
+   "title": "Audio Description Processing Technologies",
+   "chapter": 4,
+   "rulemaking_discussion": "In response to a comment from an ICT trade association, we have revised this provision in the final rule to clarify that the standard referenced in this section, ATSC A/53 Digital Television Standard, Part 5 (2010) only applies to ICT in the form of digital television tuners. We added a separate provision to require that ICT other than digital television tuners provide audio description processing (proposed 412; final 414)."
+  },
+  "414.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "Where ICT displays or processes video with synchronized audio, ICT shall provide audio description processing technology conforming to 414.1.1 or 414.1.2."
+  },
+  "414.1.1": {
+   "title": "Digital Television Tuners",
+   "chapter": 4,
+   "text": "Digital television tuners shall provide audio description processing that conforms to ATSC A/53 Digital Television Standard, Part 5 (2014) (incorporated by reference, see 702.2.1). Digital television tuners shall provide processing of audio description when encoded as a Visually Impaired (VI) associated audio service that is provided as a complete program mix containing audio description according to the ATSC A/53 standard."
+  },
+  "414.1.2": {
+   "title": "Other ICT",
+   "chapter": 4,
+   "text": "ICT other than digital television tuners shall provide audio description processing."
+  },
+  "415": {
+   "title": "User Controls for Captions and Audio Descriptions",
+   "chapter": 4,
+   "rulemaking_discussion": "The NPRM proposed that ICT provide user controls for the selection of captions in at least one location that is comparable in prominence to the location of user controls for volume. It further proposed that ICT provide user controls for selection of audio description in at least one location that is comparable in prominence to the location of controls for program selection. An exception was provided for devices for personal use, which were not required to comply with the proposed provision (proposed 413).\nCommenters from a coalition of disability rights organizations strongly supported this requirement but expressed concern over the exception, fearing that the language “personal use” could be interpreted so broadly as to exempt many devices from coverage. Commenters from industry objected to the language “comparable in prominence” because they found it imprecise and incapable of being tested. They asked that we either define the term or remove it. Commenters from industry also objected to the requirement to provide a physical button arguing that it would significantly impact the design of hardware devices such as remote controls.\nAfter review of the comments, we have revised the exception to make it available when captions and audio descriptions can be enabled through system-wide platform settings. We further revised the requirement for caption selection to state that where operable parts are provided for volume control, ICT shall also provide operable parts for caption selection. The requirement for selection of audio description was likewise revised to state that where ICT provides operable parts for program selection, it shall also provide operable parts for the selection of audio description. We have concluded that these changes will provide users of captions and audio description with comparable access to those controls, without being overly prescriptive of technological solutions (final 415)."
+  },
+  "415.1": {
+   "title": "General",
+   "chapter": 4,
+   "text": "Where ICT displays video with synchronized audio, ICT shall provide user controls for closed captions and audio descriptions conforming to 415.1.\nEXCEPTION: Devices for personal use shall not be required to conform to 415.1 provided that captions and audio descriptions can be enabled through system-wide platform settings."
+  },
+  "415.1.1": {
+   "title": "Caption Controls",
+   "chapter": 4,
+   "text": "Where ICT provides operable parts for volume control, ICT shall also provide operable parts for caption selection."
+  },
+  "415.1.2": {
+   "title": "Audio Description Controls",
+   "chapter": 4,
+   "text": "Where ICT provides operable parts for program selection, ICT shall also provide operable parts for the selection of audio description."
+  },
+  "501": {
+   "title": "General",
+   "chapter": 5,
+   "rulemaking_discussion": "As with the other chapters, Chapter 5 begins with a reference back to the scoping provisions. We heard from several commenters that people unfamiliar with standards might miss the incorporation by reference of WCAG 2.0 and that they, and others, prefer the formatting approach used by EN 301 549 where the WCAG 2.0 Success Criteria are restated as needed for each section. These commenters were concerned that the provisions of Chapter 5 were all that a software developer might pay attention to. The Board is preparing advisory material to this effect to help users of this rule avoid that oversight.\nAn ICT company and an ICT trade association urged the Board to modify the exception for Web applications from technical requirements in Chapter 5, which is conditional on those Web applications being fully conformant with WCAG 2.0 Level AA. These commenters urged the Board to exempt all Web applications from proposed sections 502 and 503, regardless of conformance with WCAG 2.0. They reasoned that for non-conformant Web applications, complying with these sections would not necessarily address the non-compliant aspect of the application and would introduce additional testing and compliance issues. Their position is that a conformity assessment against WCAG 2.0, perhaps using a format similar to the current Voluntary Product Accessibility Template® developed by the Information Technology Industry Council, is complete and sufficient for a Web application, so also assessing against final sections 502 and 503 would be superfluous or even onerous. One commenter gave the example of Web software missing a single text equivalent and thus being subject to the requirements of Chapter 5.\nThe Board supports having a single conformance model for accessible Web applications and agrees that WCAG 2.0 Level AA is generally sufficient for assessing the accessibility of Web applications. The value of a single unified standard for the accessibility of Web content outweighs the value of additional requirements particular only to certain kinds of Web applications.\nHowever, we have declined to extend an absolute exception from the requirements of Chapter 5 for Web applications without regard to their conformance to WCAG 2.0. The Board recognizes that in some cases, reviewing those non-conforming Web applications against 502 and 503 would not identify additional accessibility concerns. In other cases, a Web application's failing against a particular WCAG 2.0 requirement, for example Success Criteria 4.1.1 Parsing, will have accessibility issues mitigated by addressing requirements from 502 and 503. Therefore, the Board has retained the exception as only being applicable to Web applications that meet WCAG 2.0 Level AA.\nIn addition, we have narrowed the exception to Web applications that are not isolated from the operating system or the platform they run on. During its examination of this exception, the Board became concerned that certain Web applications that had access to platform accessibility services (and which conformed to WCAG 2.0) were not always compatible with certain assistive technology (such as screen reading software). We concluded that the Exception to 501.1 should be somewhat narrowed from that of the proposed rule, to exclude only Web applications that do not have access to platform accessibility services. This qualification is important because major developers are working hard to make the distinction between desktop and Web applications less apparent to the end-user. As this class of Web applications mature, it is reasonable to anticipate that they might gain the ability to use the accessibility features of the underlining platform they run on. Accordingly, the 501.1 Exception has been changed in the final rule to only be for those Web applications that conform to WCAG 2.0 Level AA and do not have access to platform accessibility services (directly or through included components).\nAn ICT company and an ICT trade association disagreed with inclusion of Exception 2 in proposed 501.1, which proposed to exempt assistive technology from the technical requirements in Chapter 5 when assistive technology supports platform accessibility services. These commenters asserted that assistive technology software should be held to the same requirements as mainstream software, and further recommended that the Board adopt an approach similar to EN 301 549, which does not distinguish between assistive technology and other software, and imposes additional requirements on assistive technology.\nThe purpose of Section 508 is to provide people with disabilities comparable access to ICT. Having additional requirements for assistive technology, or even just holding assistive technology to the same technical requirements as mainstream software, can be counter-productive to that purpose. For example, requiring an on-screen keyboard that is used by a sighted switch user to also be compatible with screen reading software could impose technical challenges that would decrease its utility or pose a barrier to product development. The Board does not want the 508 Standards to create an impediment to Federal agencies procuring assistive technology they need for their employees with disabilities. However, we are aware that in order for mainstream software to work with all assistive technology, the assistive technology must use the accessibility services of the platform. We have retained this requirement as the basis on which assistive technology can obtain the exception from the requirements of Chapter 5. The exception for assistive technology was moved from Chapter 5 to Chapter 2 (final E207.1; E207.2; C205.1; and C205.2) to better ensure that assistive technology developers would not be asked for unnecessary conformity assessment reviews."
+  },
+  "501.1": {
+   "title": "Scope",
+   "chapter": 5,
+   "text": "The requirements of Chapter 5 shall apply to software where required by 508 Chapter 2 (Scoping Requirements), 255 Chapter 2 (Scoping Requirements), and where otherwise referenced in any other chapter of the Revised 508 Standards or Revised 255 Guidelines.\nEXCEPTION: Where Web applications do not have access to platform accessibility services and do not include components that have access to platform accessibility services, they shall not be required to conform to 502 or 503 provided that they conform to Level A and Level AA Success Criteria and Conformance Requirements in WCAG 2.0 (incorporated by reference, see 702.10.1)."
+  },
+  "502": {
+   "title": "Interoperability With Assistive Technology",
+   "chapter": 5,
+   "rulemaking_discussion": "The NPRM proposed that users have control over documented accessibility features (proposed 502.2.1) and that software not disrupt documented accessibility features (proposed 5.2.2.2). An ICT company and an ICT trade association recommended adding an exception to this latter requirement for “when requested to do so by the user during the operation of the software.”\nWe have not changed the requirement from the proposed rule. The suggested edit is not necessary since if the user is changing the setting, then the accessibility feature could not be reasonably characterized as having been disrupted. User selection and control of accessibility features is not the same as disrupting the accessibility features. If an agency were to disable platform settings that provide accessibility (thereby violating 502.2.2) then the agency would have the responsibility under 508 for demonstrating equivalent facilitation. This is similar to causing software to be closed to the addition of assistive technology, changing the nature of the platform to be functionally indistinguishable from closed hardware, and the requirements of 402 would be applicable.\nThe NPRM proposed that platform developers provide accessibility services (proposed 5.2.3) and the sub-provisions listed the requirements for software running on those platforms. The Board has changed the phrasing of 502.3 in the final rule to be more consistent with other parts of the rule but the requirements are fundamentally the same as with the proposed rule. As discussed above in Section IV.A. (Summary of Comments and Responses on Other Aspects of the Proposed Rule—508 Chapter 1: Application and Administration—E103.4), in the final rule we have added a definition for “software tools” which is software used for developing software. We also made editorial changes based on input from commenters.\nThe sub-provisions of 502.3 come from the existing 508 Standards and other accessibility standards and specify details that the Board concluded are important for software accessibility. The authors of WCAG 2.0 included requirements from § 1194.21 of the existing 508 Standards where they could (for example, an explicit requirement for keyboard accessibility is in WCAG 2.0 but was not in WCAG 1.0), but some requirements are not applicable to all technologies and therefore are not explicit in WCAG 2.0. For example, the requirement for row and column headers of data tables to be programmatically determinable (final 502.3.3) is explicit in the existing 508 Standards, and is in WCAG 1.0, but not explicit in WCAG 2.0 because WCAG 2.0 is written to be technology neutral. The Board's approach in the final rule is consistent with EN 301 549 and other standards for software accessibility.\nThe numbering of sub-provisions in 502.3 of the final rule has been changed significantly from the proposed rule. Commenters requested that programmatically determinable object information, values, text, and other details be separated from the requirement to set or change that object information, values, text, and other details. The proposed rule had nine sub-provisions under proposed 502.3 whereas the final rule now has fourteen, but the requirements are substantially unchanged. Another commenter suggestion was to clarify that by “table” we meant “data table,” so the Board has made that explicit in the final rule.\nThere was a recommendation from a disability advocacy organization that the event notification provision “should be made to assure that a screen reader can retain control of the reading cursor” but did not offer a specific text change. As part of renumbering and separating the requirements, we have added a separate requirement for modification of focus cursor (final 502.3.13) which addresses this commenter's concern. An ICT company and an ICT trade association recommended adding a requirement to this section, “Execution of Available Actions.” The proposed rule contained an equivalent requirement (the second of two sentences in proposed 502.3.7) and in the final rule it is a separately numbered provision (final 502.3.11) requiring that: “Applications shall allow assistive technology to programmatically execute available actions on objects.” This provision is intended to address scenarios such as when a person is using screen reading software and encounters a button control with four options. The person should not only hear the description of the control, but also be able to select any one of those four options through the usual keystrokes used with the screen reading software.\nSection 502.4 in the final rule is unchanged from the proposed rule. It lists seven requirements from ANSI/HFES 200.2, Human Factors Engineering of Software User Interfaces. In the NPRM preamble the Board asked if the cost was excessive or if there was another authoritative standard we could use. An ICT company and an ICT trade association confirmed the resource as being unique. These two commenters and a Federal agency characterized the standard as relatively expensive and asked if the Board could instead excerpt the seven cited requirements in full. As noted in the preamble to the proposed rule, the seven cited requirements mostly predate the existing 508 Standards and are common features of operating systems. For people familiar with accessibility features, the requirements are readily apparent just from the titles cited in the final rule. Therefore, the final rule retains a reference to the ANSI/HFES 200.2 standard.\nOne ICT company recommended adding some additional requirements for assistive technology interoperability that parallel clauses 11.3.2.2 and 11.3.2.3 in EN 301 549. The Board declines to follow this recommendation as we have determined that 502.3 in the final rule already contains equivalent technical requirements for assistive technology interoperability, and is simpler and more practical to apply relative to the EN approach, without compromising accessibility."
+  },
+  "502.1": {
+   "title": "General",
+   "chapter": 5,
+   "text": "Software shall interoperate with assistive technology and shall conform to 502.\nEXCEPTION: ICT conforming to 402 shall not be required to conform to 502."
+  },
+  "502.2": {
+   "title": "Documented Accessibility Features",
+   "chapter": 5,
+   "text": "Software with platform features defined in platform documentation as accessibility features shall conform to 502.2."
+  },
+  "502.2.1": {
+   "title": "User Control of Accessibility Features",
+   "chapter": 5,
+   "text": "Platform software shall provide user control over platform features that are defined in the platform documentation as accessibility features."
+  },
+  "502.2.2": {
+   "title": "No Disruption of Accessibility Features",
+   "chapter": 5,
+   "text": "Software shall not disrupt platform features that are defined in the platform documentation as accessibility features."
+  },
+  "502.3": {
+   "title": "Accessibility Services",
+   "chapter": 5,
+   "text": "Platform software and software tools that are provided by the platform developer shall provide a documented set of accessibility services that support applications running on the platform to interoperate with assistive technology and shall conform to 502.3. Applications that are also platforms shall expose the underlying platform accessibility services or implement other documented accessibility services."
+  },
+  "502.3.1": {
+   "title": "Object Information",
+   "chapter": 5,
+   "text": "The object role, state(s), properties, boundary, name, and description shall be programmatically determinable."
+  },
+  "502.3.2": {
+   "title": "Modification of Object Information",
+   "chapter": 5,
+   "text": "States and properties that can be set by the user shall be capable of being set programmatically, including through assistive technology."
+  },
+  "502.3.3": {
+   "title": "Row, Column, and Headers",
+   "chapter": 5,
+   "text": "If an object is in a data table, the occupied rows and columns, and any headers associated with those rows or columns, shall be programmatically determinable."
+  },
+  "502.3.4": {
+   "title": "Values",
+   "chapter": 5,
+   "text": "Any current value(s), and any set or range of allowable values associated with an object, shall be programmatically determinable."
+  },
+  "502.3.5": {
+   "title": "Modification of Values",
+   "chapter": 5,
+   "text": "Values that can be set by the user shall be capable of being set programmatically, including through assistive technology."
+  },
+  "502.3.6": {
+   "title": "Label Relationships",
+   "chapter": 5,
+   "text": "Any relationship that a component has as a label for another component, or of being labeled by another component, shall be programmatically determinable."
+  },
+  "502.3.7": {
+   "title": "Hierarchical Relationships",
+   "chapter": 5,
+   "text": "Any hierarchical (parent-child) relationship that a component has as a container for, or being contained by, another component shall be programmatically determinable."
+  },
+  "502.3.8": {
+   "title": "Text",
+   "chapter": 5,
+   "text": "The content of text objects, text attributes, and the boundary of text rendered to the screen, shall be programmatically determinable."
+  },
+  "502.3.9": {
+   "title": "Modification of Text",
+   "chapter": 5,
+   "text": "Text that can be set by the user shall be capable of being set programmatically, including through assistive technology."
+  },
+  "502.3.10": {
+   "title": "List of Actions",
+   "chapter": 5,
+   "text": "A list of all actions that can be executed on an object shall be programmatically determinable."
+  },
+  "502.3.11": {
+   "title": "Actions on Objects",
+   "chapter": 5,
+   "text": "Applications shall allow assistive technology to programmatically execute available actions on objects."
+  },
+  "502.3.12": {
+   "title": "Focus Cursor",
+   "chapter": 5,
+   "text": "Applications shall expose information and mechanisms necessary to track focus, text insertion point, and selection attributes of user interface components."
+  },
+  "502.3.13": {
+   "title": "Modification of Focus Cursor",
+   "chapter": 5,
+   "text": "Focus, text insertion point, and selection attributes that can be set by the user shall be capable of being set programmatically, including through the use of assistive technology."
+  },
+  "502.3.14": {
+   "title": "Event Notification",
+   "chapter": 5,
+   "text": "Notification of events relevant to user interactions, including but not limited to, changes in the component's state(s), value, name, description, or boundary, shall be available to assistive technology."
+  },
+  "502.4": {
+   "title": "Platform Accessibility Features",
+   "chapter": 5,
+   "text": "Platforms and platform software shall conform to the requirements in ANSI/HFES 200.2, Human Factors Engineering of Software User Interfaces—Part 2: Accessibility (2008) (incorporated by reference, see 702.4.1) listed below:\nA. Section 9.3.3 Enable sequential entry of multiple (chorded) keystrokes;\nB. Section 9.3.4 Provide adjustment of delay before key acceptance;\nC. Section 9.3.5 Provide adjustment of same-key double-strike acceptance;\nD. Section 10.6.7 Allow users to choose visual alternative for audio output;\nE. Section 10.6.8 Synchronize audio equivalents for visual events;\nF. Section 10.6.9 Provide speech output services; and\nG. Section 10.7.1 Display any captions provided."
+  },
+  "503": {
+   "title": "Applications",
+   "chapter": 5,
+   "rulemaking_discussion": "The proposed rule included a general requirement that applications must permit users to set their preferences from platform settings for color, contrast, font type, and focus cursor (proposed 503.2). For example, a user with low vision might want the default windowing scheme to use yellow on black text with an 18 point sans-serif font. An exception to this provision exempts applications that are designed to be isolated from their underlying platform software (such as Web applications) from this requirement. We received several comments (from individuals, a disability advocacy organization, and an accessibility ICT services provider) concerning the scope of the exception. These commenters acknowledged that certain technologies (such as Adobe® Flash®) were properly exempted, but thought that the exception was otherwise overbroad by sweeping in other types of Web applications (which were unspecified). More generally, some of these commenters also suggested that the Board broaden 503.2 so that the requirement for pass-through of user preferences apply to Web content, as well as applications.\nWith respect to commenters' suggestion of overbreadth, the Board declines to revise the exception to apply only to certain types of Web applications. We are aware of no discernible basis for differentiating between Web applications that do and do not warrant the exception, nor did commenters offer any such criteria. It is not technically feasible to require Web applications to use platform preferences because generally the developer of a Web application has no way of knowing what font characteristics a reader will be using for text in windows of their operating system. Applications, including Web applications, which qualify for the exception to use platform settings are still subject to the other requirements of Chapter 5, including the requirements referenced by WCAG 2.0 Level AA.\nLikewise, the Board finds commenters' suggestion that the scope of proposed 502.3 be broadened to include Web content to be misplaced. Section 502.3 in the final rule, as with all of Chapter 5, addresses technical requirements for accessibility of software, not Web content. In any event, requiring Web content to meet requirements for pass-through of user preferences would face the same technical challenges as Web applications."
+  },
+  "503.1": {
+   "title": "General",
+   "chapter": 5,
+   "text": "Applications shall conform to 503."
+  },
+  "503.2": {
+   "title": "User Preferences",
+   "chapter": 5,
+   "text": "Applications shall permit user preferences from platform settings for color, contrast, font type, font size, and focus cursor.\nEXCEPTION: Applications that are designed to be isolated from their underlying platform software, including Web applications, shall not be required to conform to 503.2."
+  },
+  "503.3": {
+   "title": "Alternative User Interfaces",
+   "chapter": 5,
+   "text": "Where an application provides an alternative user interface that functions as assistive technology, the application shall use platform and other industry standard accessibility services."
+  },
+  "503.4": {
+   "title": "User Controls for Captions and Audio Description",
+   "chapter": 5,
+   "text": "Where ICT displays video with synchronized audio, ICT shall provide user controls for closed captions and audio descriptions conforming to 503.4."
+  },
+  "503.4.1": {
+   "title": "Caption Controls",
+   "chapter": 5,
+   "text": "Where user controls are provided for volume adjustment, ICT shall provide user controls for the selection of captions at the same menu level as the user controls for volume or program selection."
+  },
+  "503.4.2": {
+   "title": "Audio Description Controls",
+   "chapter": 5,
+   "text": "Where user controls are provided for program selection, ICT shall provide user controls for the selection of audio descriptions at the same menu level as the user controls for volume or program selection."
+  },
+  "504": {
+   "title": "Authoring Tools",
+   "chapter": 5,
+   "rulemaking_discussion": "This section contains additional requirements for software used to create and edit content and documents. The major substantive change from the proposed rule is the addition of a new requirement (final 504.2.2) that authoring tools capable of creating full-featured PDFs (that is, a PDF that conforms to PDF 1.7, also known as ISO 32000-1) must also support creating PDFs conforming to PDF/UA-1. PDF/UA-1 is an extension to PDF 1.7, meaning that PDF/UA-1 is only applicable to PDFs that already conform to PDF 1.7.\nBased on comments from a standards developing organization, an ICT trade association, and an ICT company, we have made some editorial changes to proposed sections 504.2, 504.3, and 504.4 for the final rule. For example, “all features and formats” in the proposed rule have been changed to “all supported features and, as applicable, to file formats” in the final rule, to clarify that the limitations of the file formats be taken into consideration.\nA disability advocacy organization commented that the accessibility features should be turned on by default, but the Board has decided that would be overly prescriptive. In addition, such a requirement could interfere with automated testing of content for accessibility features. For example, it is significantly easier to identify missing alternative text (as an error) than it is to test for overuse of placeholder or default alternative text. In response to requests from commenters, the Board also plans to incorporate examples from EN 301 549 into forthcoming technical assistance materials.\nThe NPRM proposed that authoring tools prompt authors to create content that conforms to WCAG 2.0 Level AA, and went on to specify that the tools should provide the option for prompts during initial content creation or when the content is saved (proposed 5.4.3). Based on a commenter observation that accessibility features might best be addressed in the middle of a document workflow process, the last sentence from proposed 504.3 has been deleted in the final rule. The Board agrees that prompts and conformance checks can be performed at any point, not just upon content creation or when saving a file."
+  },
+  "504.1": {
+   "title": "General",
+   "chapter": 5,
+   "text": "Where an application is an authoring tool, the application shall conform to 504 to the extent that information required for accessibility is supported by the destination format."
+  },
+  "504.2": {
+   "title": "Content Creation or Editing",
+   "chapter": 5,
+   "text": "Authoring tools shall provide a mode of operation to create or edit content that conforms to Level A and Level AA Success Criteria and Conformance Requirements in WCAG 2.0 (incorporated by reference, see 702.10.1) for all supported features and, as applicable, to file formats supported by the authoring tool. Authoring tools shall permit authors the option of overriding information required for accessibility.\nEXCEPTION: Authoring tools shall not be required to conform to 504.2 when used to directly edit plain text source code."
+  },
+  "504.2.1": {
+   "title": "Preservation of Information Provided for Accessibility in Format Conversion",
+   "chapter": 5,
+   "text": "Authoring tools shall, when converting content from one format to another or saving content in multiple formats, preserve the information required for accessibility to the extent that the information is supported by the destination format."
+  },
+  "504.2.2": {
+   "title": "PDF Export",
+   "chapter": 5,
+   "text": "Authoring tools capable of exporting PDF files that conform to ISO 32000-1:2008 (PDF 1.7) shall also be capable of exporting PDF files that conform to ANSI/AIIM/ISO 14289-1:2016 (PDF/UA-1) (incorporated by reference, see 702.3.1)."
+  },
+  "504.3": {
+   "title": "Prompts",
+   "chapter": 5,
+   "text": "Authoring tools shall provide a mode of operation that prompts authors to create content that conforms to Level A and Level AA Success Criteria and Conformance Requirements in WCAG 2.0 (incorporated by reference, see 702.10.1) for supported features and, as applicable, to file formats supported by the authoring tool."
+  },
+  "504.4": {
+   "title": "Templates",
+   "chapter": 5,
+   "text": "Where templates are provided, templates allowing content creation that conforms to Level A and Level AA Success Criteria and Conformance Requirements in WCAG 2.0 (incorporated by reference, see 702.10.1) shall be provided for a range of template uses for supported features and, as applicable, to file formats supported by the authoring tool."
+  },
+  "601": {
+   "title": "General",
+   "chapter": 6,
+   "rulemaking_discussion": "Chapter 6 contains accessibility requirements for ICT support documentation and services. This section requires support services such as help desks, call centers, training services, and automated self-service technical support systems that provide documentation addressing accessibility and compatibility features available in accessible formats. We received multiple comments on the application of the PDF/UA-1 standard to electronic support documentation under proposed 602.3. Those comments are discussed in Section III.C. (Major Issues—Incorporation by Reference of PDF/UA-1). Additionally, we received a few comments on some of the other proposed provisions of Chapter 6, which are discussed below."
+  },
+  "601.1": {
+   "title": "Scope",
+   "chapter": 6,
+   "text": "The technical requirements in Chapter 6 shall apply to ICT support documentation and services where required by 508 Chapter 2 (Scoping Requirements), 255 Chapter 2 (Scoping Requirements), and where otherwise referenced in any other chapter of the Revised 508 Standards or Revised 255 Guidelines."
+  },
+  "602": {
+   "title": "Support Documentation",
+   "chapter": 6,
+   "rulemaking_discussion": "The NPRM proposed a provision addressing alternate formats for non-electronic support documentation for people who are blind or have low vision (proposed 602.4). The Board received two comments on this provision, one from a state/local agency, and another from a disability advocacy organization. Both commenters asked that we broaden the application of proposed 602.4 to clarify that alternate formats must be provided to any requester with a disability, not just individuals who are blind or have low vision. The Board concurs with this and has amended 602.4 to require alternate formats usable by “individuals with disabilities.” The intent of this provision is to address the needs of individuals whose disability makes it difficult to use hardcopy materials. Examples of such disabilities include blindness, low vision, fine motor impairments, and limited cognitive, language and learning abilities.\nWe received an additional comment from a disability advocacy organization requesting that a notification of the availability of alternate formats be prominently displayed, and that the alternate format provided be that of the requestor's choosing. The final rule requires that support documentation be provided on request in alternate formats usable by individuals with disabilities. We do not agree that mandating a particular placement for notification of this is necessary. In addition, the Board does not find that it is reasonable to require manufacturers and government agencies to create alternate documentation in every format requested. We anticipate that most manufacturers and agencies will provide accessible softcopy to those that need it, but manufactures are also permitted the flexibility to instead provide non-electronic support documentation in formats such as large print and braille if they choose to do so. We have concluded that the language of the final rule adequately ensures that alternate formats of electronic support documentation will be made available to individuals who need them, without overburdening manufacturers and government agencies."
+  },
+  "602.1": {
+   "title": "General",
+   "chapter": 6,
+   "text": "Documentation that supports the use of ICT shall conform to 602."
+  },
+  "602.2": {
+   "title": "Accessibility and Compatibility Features",
+   "chapter": 6,
+   "text": "Documentation shall list and explain how to use the accessibility and compatibility features required by Chapters 4 and 5. Documentation shall include accessibility features that are built-in and accessibility features that provide compatibility with assistive technology."
+  },
+  "602.3": {
+   "title": "Electronic Support Documentation",
+   "chapter": 6,
+   "text": "Documentation in electronic format, including Web-based self-service support, shall conform to Level A and Level AA Success Criteria and Conformance Requirements in WCAG 2.0 (incorporated by reference, see 702.10.1)."
+  },
+  "602.4": {
+   "title": "Alternate Formats for Non-Electronic Support Documentation",
+   "chapter": 6,
+   "text": "Where support documentation is only provided in non-electronic formats, alternate formats usable by individuals with disabilities shall be provided upon request."
+  },
+  "603": {
+   "title": "Support Services",
+   "chapter": 6,
+   "rulemaking_discussion": "Three commenters discussed the proposed provision regarding support services to include information on accessibility and compatibility features of ICT (proposed 603.2). One commenter was a self-identified individual with a learning disability, one was an accessible ICT services provider, and one was a disability advocacy organization. All three commenters suggested that the Board add language to the provision mandating continuing education for personnel who staff help desks. The Board understands the concern, but declines to add the suggested language as it is overly prescriptive. We intend to provide technical assistance after the final rule has been promulgated that will address training programs as an example of a best practice in complying with this provision. Therefore, this provision is unchanged in the final rule."
+  },
+  "603.1": {
+   "title": "General",
+   "chapter": 6,
+   "text": "ICT support services including, but not limited to, help desks, call centers, training services, and automated self-service technical support, shall conform to 603."
+  },
+  "603.2": {
+   "title": "Information on Accessibility and Compatibility Features",
+   "chapter": 6,
+   "text": "ICT support services shall include information on the accessibility and compatibility features required by 602.2."
+  },
+  "603.3": {
+   "title": "Accommodation of Communication Needs",
+   "chapter": 6,
+   "text": "Support services shall be provided directly to the user or through a referral to a point of contact. Such ICT support services shall accommodate the communication needs of individuals with disabilities."
+  }
+ }
+}
