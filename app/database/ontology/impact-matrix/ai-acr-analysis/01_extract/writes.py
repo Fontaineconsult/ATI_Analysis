@@ -63,6 +63,12 @@ REPORT = f"MATCH (r:Report {{id: $p.report_id, read_status: '{PARSING}'}}) "
 ITEM_KINDS = terms.values("EvaluationItem.kind")
 FOUND_IN = terms.values("EvaluationItem.found_in")
 PART_NAMES = {label: terms.values(f"{label}.name") for label in ("Environment", "UserAgent", "AssistiveTechnology")}
+METHOD = terms.value("EvaluationItem.kind", "method")
+METHOD_TYPES = terms.values("EvaluationItem.method_type")
+AT_CATEGORIES = terms.values("AssistiveTechnology.category")
+# What a product's name on the schema's list settles about it: the category of an assistive technology, the kind of a user agent.
+PART_IMPLIES = {"assistive technology": ("category", terms.implied("AssistiveTechnology.name")[1]),
+                "user agent": ("kind", terms.implied("UserAgent.name")[1])}
 DEVIATION_KINDS = terms.values("Deviation.kind")
 PRODUCT_KINDS = terms.values("DigitalProduct.kind")
 VIEW_KINDS = terms.values("View.kind")
@@ -546,13 +552,21 @@ def record_template_version(db, report_id, printed_text: str) -> str:
     return _report_text(db, report_id, "template_version_text", printed_text)
 
 
-def record_name_of_product_version(db, report_id, printed_text: str) -> str:
-    """Record the text after the "Name of Product/Version" label.
+def record_name_of_product_version(db, report_id, printed_text: str, product_version: Optional[str] = None) -> str:
+    """Record the text after the "Name of Product/Version" label, and the version it gives.
 
     Args:
-        printed_text: The text after the label. Pass an empty string when the label is printed with nothing after it.
+        printed_text: The text after the label, whole. Pass an empty string when the label is printed with nothing after it.
+        product_version: The version part of that text, as printed, such as "4.2" in "Acme Reader 4.2". Leave it out when the text names a product and no version.
     """
-    return _report_text(db, report_id, "name_of_product_version", printed_text, "Name of Product/Version")
+    said = _report_text(db, report_id, "name_of_product_version", printed_text, "Name of Product/Version")
+    version = (product_version or "").strip()
+    if not version or not (printed_text or "").strip():
+        return said
+    if _key(version) not in _key(printed_text):
+        return said + f" The version '{version}' is not written: the text after the label does not print it."
+    run(db, SET_REPORT_TEXT, {"report_id": report_id, "props": {"product_version": version}})
+    return said + f" Recorded the product version '{version}'."
 
 
 def record_report_date(db, report_id, printed_text: str, iso_date: Optional[str] = None) -> str:
@@ -637,10 +651,11 @@ def _found_in(found_in):
     return None
 
 
-@terms.from_schema(kind="EvaluationItem.kind", found_in="EvaluationItem.found_in")
+@terms.from_schema(kind="EvaluationItem.kind", found_in="EvaluationItem.found_in", method_type="EvaluationItem.method_type")
 def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_text: Optional[str] = None,
                            applied_text: Optional[str] = None, group_text: Optional[str] = None,
-                           found_in: str = EVALUATION_METHODS, page: Optional[int] = None) -> str:
+                           found_in: str = EVALUATION_METHODS, page: Optional[int] = None,
+                           method_type: Optional[str] = None) -> str:
     """Record one thing the document states about how the product was evaluated. One call for each thing.
 
     Look for these anywhere in the document, not only under "Evaluation Methods Used". An evaluator is often named
@@ -659,6 +674,8 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
         found_in: Where the document states it. One of:
             {{values EvaluationItem.found_in}}
         page: The page it is printed on.
+        method_type: For a "{{value EvaluationItem.kind method}}" item only, what kind of method it is. Leave it out when none fits. One of:
+            {{values EvaluationItem.method_type}}
     """
     if kind not in ITEM_KINDS:
         return f"Nothing written: kind must be one of {_quoted(ITEM_KINDS)}, and '{kind}' is not."
@@ -670,29 +687,46 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
     printed = printed_text.strip()
     if run(db, FIND_ITEM, {"report_id": report_id, "kind": kind, "printed_text": printed}):
         return f"Nothing written: the {kind} item '{printed}' is already recorded."
+    refused = _one_of("method_type", method_type, METHOD_TYPES)
+    if refused:
+        return refused
+    left_out = ""
+    if method_type and kind != METHOD:
+        left_out = f" The method type is not written: it belongs to a '{METHOD}' item, and this one is '{kind}'."
+        method_type = None
     props = _present(kind=kind, printed_text=printed, version_text=version_text, applied_text=applied_text,
-                     group_text=group_text, found_in=found_in, page=page)
+                     group_text=group_text, found_in=found_in, page=page, method_type=method_type)
     n = run(db, ADD_ITEM, {"report_id": report_id, "props": props})[0]["n"]
-    return f"Recorded evaluation item {n}, kind '{kind}': {printed}."
+    return f"Recorded evaluation item {n}, kind '{kind}': {printed}." + left_out
 
 
-def _part(db, report_id, configuration_id, part, text, name, version):
-    """Link one part of a configuration, creating it when the report does not hold it yet. Returns what to say."""
+def _part(db, report_id, configuration_id, part, text, name, version, sort=None):
+    """Link one part of a configuration, creating it when the report does not hold it yet. Returns what to say.
+
+    A name on the schema's list settles the part's category or kind. `sort` is what the model gave for a part with no such name.
+    """
     label = PARTS[part][0]
     said = ""
     if name and name not in PART_NAMES[label]:
         said = f" The {part} name '{name}' is not on the list, so it is kept as printed with no name."
         name = None
+    more = {}
+    if part in PART_IMPLIES:
+        prop, by_name = PART_IMPLIES[part]
+        if name:
+            more[prop] = by_name[name]
+        elif sort:
+            more[prop] = sort
     found = run(db, FIND_PART[part], {"report_id": report_id, "printed_text": text})[0]
     part_id = found["id"] or f"{report_id}|{PARTS[part][2]}|{found['held'] + 1}"
     run(db, ADD_PART[part], {"configuration_id": configuration_id, "id": part_id,
-                             "props": _present(printed_text=text, name=name, version_text=version)})
+                             "props": _present(printed_text=text, name=name, version_text=version, **more)})
     return f" {part.capitalize()}: {text}{' (already held)' if found['id'] else ''}." + said
 
 
 @terms.from_schema(environment_name="Environment.name", user_agent_name="UserAgent.name",
                    assistive_technology_name="AssistiveTechnology.name", found_in="TestConfiguration.found_in",
-                   relation="TestConfiguration.relation")
+                   relation="TestConfiguration.relation", assistive_technology_category="AssistiveTechnology.category")
 def record_test_configuration(db, report_id, printed_text: str,
                               environment_text: Optional[str] = None, environment_name: Optional[str] = None,
                               environment_version: Optional[str] = None,
@@ -701,7 +735,8 @@ def record_test_configuration(db, report_id, printed_text: str,
                               assistive_technology_text: Optional[str] = None, assistive_technology_name: Optional[str] = None,
                               assistive_technology_version: Optional[str] = None,
                               group_text: Optional[str] = None, found_in: str = EVALUATION_METHODS,
-                              page: Optional[int] = None, relation: str = TESTED_WITH) -> str:
+                              page: Optional[int] = None, relation: str = TESTED_WITH,
+                              assistive_technology_category: Optional[str] = None) -> str:
     """Record one combination of operating system, browser and assistive technology the document names, and split it into its parts.
 
     Most are combinations the document says the product was tested in. Say with relation when the document
@@ -732,6 +767,8 @@ def record_test_configuration(db, report_id, printed_text: str,
         page: The page it is printed on.
         relation: How the document relates the product to the combination. One of:
             {{values TestConfiguration.relation}}
+        assistive_technology_category: What kind of assistive technology it is, only when its name is not on the list. A listed name settles it. One of:
+            {{values AssistiveTechnology.category}}
     """
     if not (printed_text or "").strip():
         return "Nothing written: printed_text is blank."
@@ -740,6 +777,9 @@ def record_test_configuration(db, report_id, printed_text: str,
         return refused
     if relation not in RELATIONS:
         return f"Nothing written: relation must be one of {_quoted(RELATIONS)}, and '{relation}' is not."
+    refused = _one_of("assistive_technology_category", assistive_technology_category, AT_CATEGORIES)
+    if refused:
+        return refused
     parts = [(part, text.strip(), name, version) for part, text, name, version in (
         ("environment", environment_text, environment_name, environment_version),
         ("user agent", user_agent_text, user_agent_name, user_agent_version),
@@ -756,7 +796,8 @@ def record_test_configuration(db, report_id, printed_text: str,
     configuration_id = run(db, ADD_CONFIGURATION, {"report_id": report_id, "props": props})[0]["id"]
     said = f"Recorded the tested combination '{printed}'."
     for part, text, name, version in parts:
-        said += _part(db, report_id, configuration_id, part, text, name, version)
+        sort = assistive_technology_category if part == "assistive technology" else None
+        said += _part(db, report_id, configuration_id, part, text, name, version, sort)
     return said
 
 

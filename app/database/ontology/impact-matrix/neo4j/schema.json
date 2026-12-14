@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -510,7 +510,7 @@
         },
         "product_version": {
           "type": "STRING",
-          "description": "The version half of that field. Set by a reader, never by a rule.",
+          "description": "The version half of the 'Name of Product/Version' field, as the reader splits it. It is kept only when the field's printed text holds it. Absent when the field names a product and no version.",
           "extensions": {
             "custom": {
               "review_use": {
@@ -873,7 +873,21 @@
             "user_testing",
             "product_knowledge"
           ],
-          "description": "For a 'method' item, what kind of method it is. 'product_knowledge' is a statement that the answers rest on knowing the product, not on testing it. Absent on other kinds."
+          "description": "For a 'method' item, what kind of method it is, as the reader gives it. 'product_knowledge' is a statement that the answers rest on knowing the product, not on testing it. Absent on other kinds, and on a method the reader could not place.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "values": {
+                  "manual_testing": "a person tested the product by hand, without assistive technology.",
+                  "automated_testing": "a program scanned the product.",
+                  "assistive_technology_testing": "a person tested with a screen reader or another assistive technology.",
+                  "code_inspection": "a person read the markup or the code.",
+                  "user_testing": "people with disabilities used the product.",
+                  "product_knowledge": "the answers rest on knowing the product, not on testing it."
+                }
+              }
+            }
+          }
         },
         "tool_name": {
           "type": "STRING",
@@ -1048,7 +1062,26 @@
             "Adobe Acrobat Reader",
             "Preview"
           ],
-          "description": "The product's common name, chosen from the list when the printed text names one of them: 'Google Chrome' is 'Chrome' and 'Microsoft Edge' is 'Edge'. Absent when the printed text names a product the list does not hold. The node is still kept, with what was printed, so a product outside the list is found by its missing name."
+          "description": "The product's common name, chosen from the list when the printed text names one of them: 'Google Chrome' is 'Chrome' and 'Microsoft Edge' is 'Edge'. Absent when the printed text names a product the list does not hold. The node is still kept, with what was printed, so a product outside the list is found by its missing name.",
+          "extensions": {
+            "custom": {
+              "implies": {
+                "property": "UserAgent.kind",
+                "values": {
+                  "Chrome": "browser",
+                  "Firefox": "browser",
+                  "Safari": "browser",
+                  "Edge": "browser",
+                  "Internet Explorer": "browser",
+                  "Opera": "browser",
+                  "Samsung Internet": "browser",
+                  "Brave": "browser",
+                  "Adobe Acrobat Reader": "document_viewer",
+                  "Preview": "document_viewer"
+                }
+              }
+            }
+          }
         },
         "version_text": {
           "type": "STRING",
@@ -1060,7 +1093,7 @@
             "browser",
             "document_viewer"
           ],
-          "description": "'browser' or 'document_viewer'. A report on documents is tested in a viewer, not a browser.",
+          "description": "'browser' or 'document_viewer'. A report on documents is tested in a viewer, not a browser. A product on the name list takes the kind the list gives it, under extensions.custom.implies on the name. Absent on a product off the list.",
           "extensions": {
             "custom": {
               "review_use": {
@@ -1113,7 +1146,36 @@
             "Read&Write",
             "Kurzweil 3000"
           ],
-          "description": "The product's common name, chosen from the list when the printed text names one of them: 'JAWS 2023' is 'JAWS' and 'Dragon NaturallySpeaking' is 'Dragon'. Absent when the printed text names a product the list does not hold. The node is still kept, with what was printed, so a product outside the list is found by its missing name."
+          "description": "The product's common name, chosen from the list when the printed text names one of them: 'JAWS 2023' is 'JAWS' and 'Dragon NaturallySpeaking' is 'Dragon'. Absent when the printed text names a product the list does not hold. The node is still kept, with what was printed, so a product outside the list is found by its missing name.",
+          "extensions": {
+            "custom": {
+              "implies": {
+                "property": "AssistiveTechnology.category",
+                "values": {
+                  "JAWS": "screen_reader",
+                  "NVDA": "screen_reader",
+                  "VoiceOver": "screen_reader",
+                  "TalkBack": "screen_reader",
+                  "Narrator": "screen_reader",
+                  "ChromeVox": "screen_reader",
+                  "Orca": "screen_reader",
+                  "ZoomText": "screen_magnifier",
+                  "Fusion": "screen_reader",
+                  "SuperNova": "screen_magnifier",
+                  "Windows Magnifier": "screen_magnifier",
+                  "macOS Zoom": "screen_magnifier",
+                  "Dragon": "speech_recognition",
+                  "Voice Control": "speech_recognition",
+                  "Voice Access": "speech_recognition",
+                  "Windows Speech Recognition": "speech_recognition",
+                  "Switch Control": "switch",
+                  "Switch Access": "switch",
+                  "Read&Write": "literacy_support",
+                  "Kurzweil 3000": "literacy_support"
+                }
+              }
+            }
+          }
         },
         "version_text": {
           "type": "STRING",
@@ -1128,7 +1190,7 @@
             "switch",
             "literacy_support"
           ],
-          "description": "What kind of assistive technology it is. It lets 'was a screen reader used' be asked directly. Absent when the printed text names something that is not an assistive technology product, such as a browser's zoom.",
+          "description": "What kind of assistive technology it is. It lets 'was a screen reader used' be asked directly. A product on the name list takes the category the list gives it, under extensions.custom.implies on the name. Fusion holds a screen reader and a magnifier and is counted as a screen reader. A product off the list takes the category the reader gives. Absent when the printed text names something that is not an assistive technology product, such as a browser's zoom.",
           "extensions": {
             "custom": {
               "review_use": {
@@ -1136,6 +1198,15 @@
                   "screen_reader": [
                     "single_browser_at"
                   ]
+                }
+              },
+              "prompt": {
+                "values": {
+                  "screen_reader": "speaks or brailles what is on the screen.",
+                  "screen_magnifier": "enlarges part of the screen.",
+                  "speech_recognition": "takes spoken commands and dictation.",
+                  "switch": "works the device from one or a few switches.",
+                  "literacy_support": "reads text aloud or marks it up for a reader who sees the screen."
                 }
               }
             }

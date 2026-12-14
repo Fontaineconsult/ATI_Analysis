@@ -140,6 +140,15 @@ def test_review_questions_are_the_review_matrix_s_own():
     assert used <= set(asked)
 
 
+def test_implied_values_match_their_lists():
+    """Where a list of names implies another property, it has one entry for each name, and each entry is a value of that property."""
+    implying = [path for path, prop in _all_properties() if "implies" in prop.get("extensions", {}).get("custom", {})]
+    assert implying, "no property of the schema implies another"
+    for path in implying:
+        other, held = terms.implied(path)
+        assert set(held.values()) <= set(terms.values(other))
+
+
 def _all_properties():
     """Every property of the schema, as 'Owner.property'."""
     for group in ("nodes", "relationships"):

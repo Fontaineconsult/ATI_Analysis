@@ -41,6 +41,11 @@ of them it answers in the same slot as its prompt text:
 
 A value with no entry answers no review question. It is still recorded.
 
+A list of product names can say what each name implies for another property,
+again in the same slot. implied() reads it:
+
+    "implies": {"property": "AssistiveTechnology.category", "values": {"JAWS": "screen_reader"}}
+
 A prompt file and a write function's docstring refer to a list with a key:
 
     {{list View.kind}}                  "page", "screen" or "document"
@@ -143,6 +148,19 @@ def reviewed(path):
     """The values of the property that answer a review question, in the schema's order."""
     use = review_use(path)
     return [name for name in values(path) if None in use or name in use]
+
+
+def implied(path):
+    """What each value of the property implies for another property: (the other property, {value: its value})."""
+    held = _property(path).get("extensions", {}).get("custom", {}).get("implies")
+    if not held:
+        raise TermError(f"The property '{path}' implies no other property in schema {VERSION}.")
+    if list(held["values"]) != values(path):
+        raise TermError(f"What '{path}' implies does not match its one_of list, value for value and in its order.")
+    outside = sorted(set(held["values"].values()) - set(values(held["property"])))
+    if outside:
+        raise TermError(f"'{path}' implies values '{held['property']}' does not hold: {outside}.")
+    return held["property"], dict(held["values"])
 
 
 def _phrase(names, last="or"):
