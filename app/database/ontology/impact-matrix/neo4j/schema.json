@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -73,7 +73,16 @@
         },
         "version": {
           "type": "STRING",
-          "description": "Such as '2.1', or 'V3.2.1 (2021-03)'."
+          "description": "Such as '2.1', or 'V3.2.1 (2021-03)'.",
+          "extensions": {
+            "custom": {
+              "review_use": {
+                "questions": [
+                  "wrong_edition"
+                ]
+              }
+            }
+          }
         },
         "has_levels": {
           "type": "BOOLEAN",
@@ -435,7 +444,16 @@
             "kiosk_application",
             "software"
           ],
-          "description": "What kind of digital product it is, from the examples WCAG-EM gives, when the document says. Absent when the document does not say: the kind is never inferred from the product's name."
+          "description": "What kind of digital product it is, from the examples WCAG-EM gives, when the document says. Absent when the document does not say: the kind is never inferred from the product's name.",
+          "extensions": {
+            "custom": {
+              "review_use": {
+                "questions": [
+                  "missing_interface"
+                ]
+              }
+            }
+          }
         },
         "position": {
           "type": "INTEGER",
@@ -492,7 +510,16 @@
         },
         "product_version": {
           "type": "STRING",
-          "description": "The version half of that field. Set by a reader, never by a rule."
+          "description": "The version half of that field. Set by a reader, never by a rule.",
+          "extensions": {
+            "custom": {
+              "review_use": {
+                "questions": [
+                  "no_date_or_version"
+                ]
+              }
+            }
+          }
         },
         "report_date_text": {
           "type": "STRING",
@@ -500,7 +527,18 @@
         },
         "report_date": {
           "type": "DATE",
-          "description": "The report date as a date. Set only when the printed text gives a day, month and year without doubt."
+          "description": "The report date as a date. Set only when the printed text gives a day, month and year without doubt.",
+          "extensions": {
+            "custom": {
+              "review_use": {
+                "questions": [
+                  "no_date_or_version",
+                  "age",
+                  "stale"
+                ]
+              }
+            }
+          }
         },
         "contact_information": {
           "type": "STRING"
@@ -647,7 +685,16 @@
         },
         "printed_text": {
           "type": "STRING",
-          "description": "The 'Evaluation Methods Used' field as printed, in full across its pages, with its line breaks and list marks kept. Absent when the document has no such field and states its items elsewhere."
+          "description": "The 'Evaluation Methods Used' field as printed, in full across its pages, with its line breaks and list marks kept. Absent when the document has no such field and states its items elsewhere.",
+          "extensions": {
+            "custom": {
+              "review_use": {
+                "questions": [
+                  "no_methods"
+                ]
+              }
+            }
+          }
         },
         "page": {
           "type": "INTEGER",
@@ -686,7 +733,7 @@
             "method",
             "other"
           ],
-          "description": "What the item states about the evaluation. The kinds follow WCAG-EM 2.0, and each value's text gives the section it comes from. Each value is described under extensions.custom.value_descriptions.",
+          "description": "What the item states about the evaluation. The kinds follow WCAG-EM 2.0, and each value's text gives the section it comes from. Each value is described under extensions.custom.value_descriptions. The review questions a value answers are under extensions.custom.review_use.",
           "extensions": {
             "custom": {
               "value_descriptions": {
@@ -707,18 +754,45 @@
               "prompt": {
                 "values": {
                   "evaluator": "who carried out the evaluation.",
-                  "commissioner": "who commissioned it.",
                   "evaluation_date": "when the evaluation was done. The report date is not an evaluation date.",
                   "methodology": "a named methodology the evaluation followed, such as WCAG-EM.",
+                  "method": "one way of testing, such as keyboard-only interaction or code inspection.",
+                  "tool": "one named piece of software or hardware used to test that is not part of a tested combination, such as a contrast checker or an emulator.",
                   "scope_included": "what of the product the evaluation covered.",
                   "scope_excluded": "what the evaluation left out, such as an admin area, a payment step or mobile testing.",
+                  "commissioner": "who commissioned it.",
                   "conformance_target": "the level the evaluation aimed at.",
                   "additional_requirement": "a requirement agreed beyond the methodology.",
                   "user_involvement": "that people with disabilities took part in the testing.",
                   "technology": "a technology the product relies on, such as HTML or PDF.",
-                  "tool": "one named piece of software or hardware used to test that is not part of a tested combination, such as a contrast checker or an emulator.",
-                  "method": "one way of testing, such as keyboard-only interaction or code inspection.",
                   "other": "stated under \"Evaluation Methods Used\" and fits no other kind."
+                }
+              },
+              "review_use": {
+                "values": {
+                  "evaluator": [
+                    "author"
+                  ],
+                  "evaluation_date": [
+                    "age",
+                    "stale"
+                  ],
+                  "methodology": [
+                    "no_methods",
+                    "author"
+                  ],
+                  "method": [
+                    "no_methods"
+                  ],
+                  "tool": [
+                    "no_methods"
+                  ],
+                  "scope_included": [
+                    "missing_interface"
+                  ],
+                  "scope_excluded": [
+                    "carve_outs"
+                  ]
                 }
               }
             }
@@ -888,6 +962,16 @@
                   "recommended": "a combination the document tells users to use.",
                   "designed_for": "a combination the document says the product is built to work with."
                 }
+              },
+              "review_use": {
+                "values": {
+                  "tested_with": [
+                    "single_browser_at"
+                  ],
+                  "listed": [
+                    "single_browser_at"
+                  ]
+                }
               }
             }
           }
@@ -919,7 +1003,16 @@
             "ChromeOS",
             "Linux"
           ],
-          "description": "The product's common name, chosen from the list when the printed text names one of them: 'MAC OS 14' is 'macOS' and 'iOS Phone 17' is 'iOS'. Absent when the printed text names a product the list does not hold. The node is still kept, with what was printed, so a product outside the list is found by its missing name."
+          "description": "The product's common name, chosen from the list when the printed text names one of them: 'MAC OS 14' is 'macOS' and 'iOS Phone 17' is 'iOS'. Absent when the printed text names a product the list does not hold. The node is still kept, with what was printed, so a product outside the list is found by its missing name.",
+          "extensions": {
+            "custom": {
+              "review_use": {
+                "questions": [
+                  "missing_interface"
+                ]
+              }
+            }
+          }
         },
         "version_text": {
           "type": "STRING",
@@ -967,7 +1060,18 @@
             "browser",
             "document_viewer"
           ],
-          "description": "'browser' or 'document_viewer'. A report on documents is tested in a viewer, not a browser."
+          "description": "'browser' or 'document_viewer'. A report on documents is tested in a viewer, not a browser.",
+          "extensions": {
+            "custom": {
+              "review_use": {
+                "values": {
+                  "browser": [
+                    "single_browser_at"
+                  ]
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1024,7 +1128,18 @@
             "switch",
             "literacy_support"
           ],
-          "description": "What kind of assistive technology it is. It lets 'was a screen reader used' be asked directly. Absent when the printed text names something that is not an assistive technology product, such as a browser's zoom."
+          "description": "What kind of assistive technology it is. It lets 'was a screen reader used' be asked directly. Absent when the printed text names something that is not an assistive technology product, such as a browser's zoom.",
+          "extensions": {
+            "custom": {
+              "review_use": {
+                "values": {
+                  "screen_reader": [
+                    "single_browser_at"
+                  ]
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2642,6 +2757,48 @@
       },
       "to": {
         "node": "RemarkPart"
+      }
+    }
+  },
+  "extensions": {
+    "custom": {
+      "review_questions": {
+        "wrong_edition": {
+          "source": "ACR_CHECKS",
+          "asks": "Which standards and WCAG version the report covers."
+        },
+        "no_date_or_version": {
+          "source": "ACR_CHECKS",
+          "asks": "The report's month and year, and the product version it evaluated."
+        },
+        "stale": {
+          "source": "ACR_CHECKS",
+          "asks": "The report's age against the maximum age and the product's last major release."
+        },
+        "no_methods": {
+          "source": "ACR_CHECKS",
+          "asks": "Whether the report names an evaluation method."
+        },
+        "single_browser_at": {
+          "source": "ACR_CHECKS",
+          "asks": "The browsers and the screen readers the report says it tested with, counted separately."
+        },
+        "missing_interface": {
+          "source": "ACR_CHECKS",
+          "asks": "The interfaces and platforms the report covers."
+        },
+        "carve_outs": {
+          "source": "ACR_CHECKS",
+          "asks": "The parts of the product the report excludes."
+        },
+        "age": {
+          "source": "ACR_QUALIFICATIONS",
+          "asks": "The evaluation date, or the report date when the methods give none."
+        },
+        "author": {
+          "source": "ACR_QUALIFICATIONS",
+          "asks": "The evaluator: a named outside firm with its method, the vendor's own staff, or nobody named."
+        }
       }
     }
   }

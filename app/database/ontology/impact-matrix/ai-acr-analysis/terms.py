@@ -31,15 +31,26 @@ describe in one description keeps the reader's text for each value in the same
 slot, as {"value_descriptions": {"tool": "...", "method": "..."}}, and
 described() reads it.
 
+The schema also names the questions a review of an ACR asks, such as the browsers
+and screen readers the report was tested with. They are listed once, at the top
+of the schema, under extensions.custom.review_questions. A property says which
+of them it answers in the same slot as its prompt text:
+
+    "review_use": {"values": {"evaluator": ["author"]}}    the questions each value answers
+    "review_use": {"questions": ["no_methods"]}            the questions the whole property answers
+
+A value with no entry answers no review question. It is still recorded.
+
 A prompt file and a write function's docstring refer to a list with a key:
 
     {{list View.kind}}                  "page", "screen" or "document"
     {{values EvaluationItem.kind}}      one line for each value:  "tool": one named piece of software ...
     {{bullets SectionStatement.kind}}   one Markdown bullet for each value:  - `not_evaluated`: the criteria ...
     {{value ReadingNote.kind scope}}    scope, after checking the schema holds it
+    {{review EvaluationItem.kind}}      the values a review question reads:  "evaluator", "method" and "tool"
 
 `values` and `bullets` follow the order of the prompt's own map, and `list`
-follows the order of `one_of`. A key that names a property or a value the
+and `review` follow the order of `one_of`. A key that names a property or a value the
 schema does not hold raises an error when the text is rendered.
 """
 import json
@@ -50,7 +61,7 @@ from typing import List, Optional, Union, get_args, get_origin
 SCHEMA_FILE = Path(__file__).resolve().parent.parent / "neo4j" / "schema.json"
 SCHEMA = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
 VERSION = SCHEMA["version"]
-KEY = re.compile(r"\{\{(list|values|bullets|value) ([^{}]+?)\}\}")
+KEY = re.compile(r"\{\{(list|values|bullets|value|review) ([^{}]+?)\}\}")
 
 
 class TermError(LookupError):
@@ -107,16 +118,52 @@ def described(path):
     return dict(held)
 
 
+def questions():
+    """The questions a review of an ACR asks, as the schema names them: {id: {'source': ..., 'asks': ...}}."""
+    return dict(SCHEMA.get("extensions", {}).get("custom", {}).get("review_questions", {}))
+
+
+def review_use(path):
+    """The review questions the property answers: {value: [question ids]} for a property with a list,
+    and {None: [question ids]} for a property that answers them whatever its value. Empty when it answers none."""
+    held = _property(path).get("extensions", {}).get("custom", {}).get("review_use") or {}
+    use = dict(held.get("values", {}))
+    if held.get("questions"):
+        use[None] = list(held["questions"])
+    named = sorted({q for asked in use.values() for q in asked} - set(questions()))
+    if named:
+        raise TermError(f"'{path}' answers review questions schema {VERSION} does not name: {named}.")
+    outside = sorted(set(use) - {None} - set(_property(path).get("one_of") or []))
+    if outside:
+        raise TermError(f"The review use of '{path}' names values its list does not hold: {outside}.")
+    return use
+
+
+def reviewed(path):
+    """The values of the property that answer a review question, in the schema's order."""
+    use = review_use(path)
+    return [name for name in values(path) if None in use or name in use]
+
+
+def _phrase(names, last="or"):
+    quoted = [f'"{name}"' for name in names]
+    return quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + f" {last} " + quoted[-1]
+
+
 def listed(path):
     """The values as one phrase: "a", "b" or "c"."""
-    quoted = [f'"{name}"' for name in values(path)]
-    return quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + " or " + quoted[-1]
+    return _phrase(values(path))
 
 
 def _filled(form, argument):
     """The lines one key stands for."""
     if form == "list":
         return [listed(argument.strip())]
+    if form == "review":
+        held = reviewed(argument.strip())
+        if not held:
+            raise TermError(f"No value of '{argument.strip()}' answers a review question in schema {VERSION}.")
+        return [_phrase(held, "and")]
     if form == "values":
         return [f'"{name}": {text}' for name, text in texts(argument.strip()).items()]
     if form == "bullets":
@@ -126,7 +173,7 @@ def _filled(form, argument):
 
 
 def render(text):
-    """The text with each {{list ...}}, {{values ...}}, {{bullets ...}} and {{value ...}} key filled in from the schema.
+    """The text with each {{list ...}}, {{values ...}}, {{bullets ...}}, {{value ...}} and {{review ...}} key filled in from the schema.
 
     A key that stands alone on its line gives one line for each value, each
     with the indentation the key had.

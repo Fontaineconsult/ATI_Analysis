@@ -51,6 +51,7 @@ After the whole "Evaluation Methods Used" field is recorded, record what the doc
 - A complete process goes to `record_process` and its steps to `record_process_step`, only when the document names the process. Do not make a process out of entries that look like steps.
 - Everything else goes to `record_evaluation_item` with its kind:
   {{bullets EvaluationItem.kind}}
+- A review of the report reads these kinds first: {{review EvaluationItem.kind}}. Before you finish, look through the whole document once more for each of them.
 - A `{{value EvaluationItem.kind tool}}` is named software or hardware, such as a contrast checker. A `{{value EvaluationItem.kind method}}` is a way of testing, such as keyboard-only interaction. A list can mix the two. Give each entry the kind that fits it.
 - Record each entry of a list on its own. A list of 70 tested pages is 70 calls to `record_view`.
 - When the document says how a tool or a method was used, pass that as `applied_text`.

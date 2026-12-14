@@ -11,7 +11,8 @@ program files, and fails when:
 - a write function's docstring still holds an unfilled key;
 - an argument that takes a schema value does not carry the schema's list in its tool definition;
 - a file the stages run holds its own copy of one of the schema's lists;
-- a description is longer than the database accepts.
+- a description is longer than the database accepts;
+- a property answers a review question the schema does not name, or the schema names one the review matrix does not hold.
 
 The copy check covers this folder and neo4j/acr_graph.py, which the stages
 write through. It does not cover neo4j/build_stub.py, which builds the catalog
@@ -118,6 +119,33 @@ def test_descriptions_fit_the_database():
             held += [(f"{owner}.{name}", prop) for name, prop in entry.get("properties", {}).items()]
     long = [f"{name}: {len(entry['description'])} characters" for name, entry in held if len(entry.get("description", "")) > limit]
     assert not long, f"Descriptions over {limit} characters:\n" + "\n".join(long)
+
+
+def test_review_questions_are_the_review_matrix_s_own():
+    """Each review question the schema names is a report check or a qualification of review-matrix.js, and each use names one of them."""
+    asked = terms.questions()
+    assert asked, "the schema names no review question"
+    matrix = (CORE.parent / "review-matrix.js").read_text(encoding="utf-8")
+    checks = set(re.findall(r"\{ id: '(\w+)', scope: '(?:document|remarks)'", matrix))
+    block = matrix[matrix.index("const ACR_QUALIFICATIONS = {"):]
+    qualifications = set(re.findall(r"^  (\w+): \{", block[:block.index("\n};")], re.M))
+    held = {"ACR_CHECKS": checks, "ACR_QUALIFICATIONS": qualifications}
+    assert checks and qualifications, "review-matrix.js no longer holds its checks in the form this test reads"
+    for name, question in asked.items():
+        assert name in held[question["source"]], f"review question '{name}' is not in {question['source']} of review-matrix.js"
+    used = set()
+    for path, _ in _all_properties():
+        for answered in terms.review_use(path).values():
+            used.update(answered)
+    assert used <= set(asked)
+
+
+def _all_properties():
+    """Every property of the schema, as 'Owner.property'."""
+    for group in ("nodes", "relationships"):
+        for owner, held in terms.SCHEMA[group].items():
+            for name, prop in held.get("properties", {}).items():
+                yield f"{owner}.{name}", prop
 
 
 def test_no_file_holds_a_copy_of_a_list():
