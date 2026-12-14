@@ -179,21 +179,34 @@ lists the criteria the template asks for that the document makes no claim on.
 |---|---|
 | Input | `rl_files/<hash>.rl` at status `parsing`, from stage 00 or from an earlier run that was cut off. |
 | Input | The ACR file. |
-| Output | The same file with the report filled in, at one of the statuses below. |
+| Output | The same file with the report filled in, at the status that says how the reading ended. |
 
 ## How a run ends
 
-The report's status says how the reading ended. A stage that ends with the
-report still at `parsing` raises an error, so `stage_controller.run` publishes
-the stage as failed.
+The report's status says how the reading ended. The schema defines each
+status, under `Report.read_status`. A stage that ends with the report still
+being read raises an error, so `stage_controller.run` publishes the stage as
+failed.
 
-| Status | How the reading ended |
-|---|---|
-| `parsed` | `finish_reading` was accepted and no part that a function takes was left out. |
-| `parsed_with_gaps` | `finish_reading` was accepted with a part left unrecorded. Each part is an `Omission`. |
-| `not_an_acr` | The model called `record_not_an_acr`. Its reason is a `Decision`. |
-| `failed` | The model stopped without either call. What it said is a `Decision`, and the stage raises. |
-| `parsing` | The run was cut off, on the output cap or after its last turn. The stage raises, and the next run carries on. |
+**Read in full.** `finish_reading` was accepted and no part that a function
+takes was left out. The status is `parsed`.
+This is the one status under which absence is a finding.
+
+**Read with gaps.** `finish_reading` was accepted with a part left unrecorded.
+Each part is an `Omission`, and the status says the reading has gaps.
+Nothing is concluded from the absence of those parts.
+
+**Not a report.** The model called `record_not_an_acr`. Its reason is kept as a
+`Decision`, and the reading stops there.
+Stage 02 does not run.
+
+**Failed.** The model stopped without either call. What it said is kept as a
+`Decision`, and the stage raises.
+The report is marked as failed and is not carried on.
+
+**Cut off.** The run reached the output cap or used up its turns. The stage
+raises and the report stays as it was, still being read.
+The next run carries on from the last row.
 
 ## The row check
 

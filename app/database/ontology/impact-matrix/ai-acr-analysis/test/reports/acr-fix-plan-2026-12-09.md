@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.29.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.32.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -60,7 +60,7 @@ Each cell is the 2026-12-09 baseline, then this run.
 - Revel and Sage still show 55 or 56 `term_outside_template` each. Steps 2 and 3 are not done.
 - NYT still links no remark to a view. Step 9 is not done.
 
-No graph was read against its PDF. Only Mentor Collective and Euromonitor have been run since. The other seven graphs in `rl_files/` are from schema 0.20.0.
+No graph was read against its PDF. Since then Mentor Collective, Euromonitor, Sage, Cheqroom and Wiley Cochrane have been run on later schemas. The graphs of Cambridge, Revel, Euna, Articulate, AppFolio and NYT in `rl_files/` are from schema 0.20.0.
 
 ## Step 1. Stop runs from failing silently
 
@@ -94,7 +94,45 @@ Issues A1, A2, A4, A5.
 
 **Decide:** whether a report with recorded omissions may still become `parsed`, or needs a third status such as `parsed_with_gaps`.
 
-**State on 2026-12-14.** Point 1 is done: stage 01 raises when a turn stops on `max_tokens`, and `stage_controller.run` publishes the run as failed. The tool loop is streamed and runs each call as the model writes it, so a cut turn keeps the calls made before the cut. Mentor Collective 2025 finished in every one of the 16 runs since. Points 3 to 8 are open. Mentor Collective's closing statement still says the finish check found gaps it could not place, which is what points 4 and 5 are for.
+### Done on 2026-12-14: step 1, schemas 0.30.0 to 0.32.0
+
+| Point | What was done | Schema or commit |
+|---|---|---|
+| 1 | Stage 01 raises when a turn stops on the output cap, and now also when the loop uses up its turns | Before this plan's update, and 0.31.0 |
+| 2 | Each turn is streamed under the streaming ceiling of 64,000 tokens, and the prompt limits a turn to 30 calls | Before this plan's update |
+| 3 | A run on a report left at `parsing` is told what the earlier run recorded and which row came last | "Carry on a reading that was cut off" |
+| 4 | `finish_reading` refuses to finish while a row the text holds has no row recorded | 0.31.0 |
+| 5 | `record_not_recorded` writes an `Omission` | 0.31.0 |
+| 6 | Stage 00 marks a file with no text `unreadable` | 0.30.0 |
+| 7 | Stage 00 records `text_sha256` and `text_characters` | 0.30.0 |
+| 8 | Each call that ended in an error is a `ToolError` node, with two counts on the run | 0.32.0 |
+
+**The decision.** A report with an omission that a function takes is `parsed_with_gaps`. Content about the product that no function takes is noted as an omission of kind `no_function` and leaves the status at `parsed`. The schema lists the kinds that leave a gap.
+
+**The five endings.** A reading ends `parsed`, `parsed_with_gaps`, `not_an_acr` or `failed`, or stays at `parsing` when it was cut off. `record_not_an_acr` is the model's way to end the reading of a file that is not a report. A run the model ends with neither call is `failed`. Stage 02 runs on the first two.
+
+**The row check.** Before the model reads, code finds each catalog criterion number that starts a line of the text with a title after it. `finish_reading` lists the numbers with no row recorded and refuses. The model records them, or passes a number that is not a row in `not_rows`. After three refusals the rows left are named in a program omission.
+
+**Why points 4 and 5 shipped together.** With the omission function alone, a Mentor Collective run made 16 calls, declared every criteria row and the whole evaluation section as one omission, and finished. The status was honest and the graph was empty. The row check is what stops a reading from ending that way.
+
+**What was not done.** Strict tool definitions are not turned on, because a strict schema needs every property required and the write functions take optional arguments. Nothing looks up a text hash across graph files. Nothing checks the front page or the evaluation section against the text. The row check misses a row whose number and title are printed apart: 21 of 346 in Mentor Collective.
+
+### Proven on 2026-12-14
+
+| Document | Baseline | Now |
+|---|---|---|
+| Cheqroom | Cut on the first turn, nothing recorded | `parsed`: 105 calls, 50 results and 28 not-evaluated rows against 78 rows in the text |
+| Wiley Cochrane (.docx) | Cut on the first turn, nothing recorded | `parsed`: 211 calls, 182 results. `finish_reading` was refused once over a number that is not a row, and the model dismissed it. |
+| Mentor Collective 2025 | Cut at 300 calls | `parsed` in every run. Cut on purpose after 6 turns, a second run carried on from call 172 and ended with the 345 results of an uncut run. |
+| Sage Reference | `parsed` with its 28 tested pages and downloads table skipped | `parsed_with_gaps`. The model declared the two tables as one omission. It still did not record them. |
+| Euromonitor Passport | `parsed` | With two functions made to raise: 5 `ToolError` nodes, 1 made good, and `parsed_with_gaps`. Cut after 2 turns, the second run called `finish_reading` with row 4.1.3 missing, was refused, recorded the row and finished. |
+| ENVI (scan) | `parsing`, nothing recorded | `unreadable` in stage 00. Both later stages are published as skipped. |
+| Staff forum slides | `parsing`, nothing recorded | `not_an_acr` after one call, with the model's reason |
+| The two "ACR-latest" files | Two analyses with nothing to connect them | One `text_sha256` on both reports |
+
+The row detector was measured on eleven graphs read to the end, of 32 to 346 rows. It found no number in the text that the run had not recorded. Its one false row, "11.1.2.1.2.1 and 11.1.2.1.2.2 (Closed Software)" in an "Also applies to" list, is now excluded.
+
+Sage shows the limit of step 1. The gap is declared and the status is right, and the 28 pages are still not in the graph. Recording them is step 8, point 3.
 
 **Proves it:** Cheqroom, Wiley Cochrane and Mentor Collective 2025 either finish or fail loudly. Sage cannot reach `parsed` without its 28 pages or a recorded omission. A write function made to raise on purpose shows as an error count on its run, and the report does not reach `parsed`.
 
@@ -541,7 +579,6 @@ Stage 01 takes 351 seconds over 16 turns. Graph writes take 29 of them. The rest
 
 | Step | Decision |
 |---|---|
-| 1 | May a report with recorded omissions become `parsed`? |
 | 3 | How strict is the check that printed text is in the document? |
 | 4 | How do `Component` and `DigitalProduct` relate? |
 | 5 | Add VPAT 2.3 and earlier templates, or map them? |
@@ -554,4 +591,4 @@ Stage 01 takes 351 seconds over 16 turns. Graph writes take 29 of them. The rest
 | 8 | Is a vendor's verdict on its own conformance an `EvaluationItem` kind or a node of its own? No review question reads it. |
 | 8 | Is two the right number of stages for a methodology off the list? |
 
-Decided on 2026-12-14, under step 8: a section of the vendor's own report counts as a place to read a methodology, the ACT Rules are a method, and the WCAG-EM kinds a review does not read are kept.
+Decided on 2026-12-14, under step 1: a report with an omission that a function takes is `parsed_with_gaps`. Under step 8: a section of the vendor's own report counts as a place to read a methodology, the ACT Rules are a method, and the WCAG-EM kinds a review does not read are kept.

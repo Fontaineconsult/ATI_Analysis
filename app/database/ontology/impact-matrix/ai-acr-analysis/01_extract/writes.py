@@ -55,6 +55,8 @@ ROWS_UNACCOUNTED = terms.value("Omission.kind", "rows_unaccounted")
 MAX_REFUSALS = terms.setting("Report.finish_refusals", "maximum")   # how often finish_reading is refused over rows not recorded
 # A criterion number at the start of a line, and what follows it on the line.
 ROW_NUMBER = re.compile(r"^\s*(\d{1,3}(?:\.\d{1,2}){1,5})(?=\s|$)\s*(.*)$")
+# A number joined to a second number, as in the "Also applies to" line "11.1.2.1.2.1 and 11.1.2.1.2.2 (Closed Software)".
+JOINED_NUMBER = re.compile(r"^(and|or|&)\s+\d", re.I)
 OTHER_NOTE = terms.value("ReadingNote.kind", "other")
 EVALUATION_METHODS = terms.value("EvaluationItem.found_in", "evaluation_methods")
 TESTED_WITH = terms.value("TestConfiguration.relation", "tested_with")
@@ -1524,7 +1526,7 @@ def rows_in_text(text, catalog):
     """The catalog's criterion numbers that start a line of the text and are followed by a title, in the catalog's order.
 
     The title is on the same line, or on the next when the number stands alone. A number followed by a bracket, as in
-    the "Also applies to" line "9.1.1.1 (Web)", is not a row.
+    the "Also applies to" line "9.1.1.1 (Web)", is not a row, and neither is a number joined to a second one by "and".
     """
     lines = (text or "").splitlines()
     found = set()
@@ -1533,7 +1535,7 @@ def rows_in_text(text, catalog):
         if not match or match.group(1) not in catalog:
             continue
         rest = match.group(2).strip() or next((later.strip() for later in lines[at + 1:at + 3] if later.strip()), "")
-        if rest[:1].isalpha():
+        if rest[:1].isalpha() and not JOINED_NUMBER.match(rest):
             found.add(match.group(1))
     return _by_number(found)
 
