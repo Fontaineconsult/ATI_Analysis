@@ -64,6 +64,14 @@ ITEM_KINDS = terms.values("EvaluationItem.kind")
 FOUND_IN = terms.values("EvaluationItem.found_in")
 PART_NAMES = {label: terms.values(f"{label}.name") for label in ("Environment", "UserAgent", "AssistiveTechnology")}
 METHOD = terms.value("EvaluationItem.kind", "method")
+EVALUATOR = terms.value("EvaluationItem.kind", "evaluator")
+THIRD_PARTY = terms.value("Report.authorship", "third_party")
+VENDOR_STAFF = terms.value("Report.authorship", "vendor_staff")
+NOT_NAMED = terms.value("Report.authorship", "not_named")
+# Words in a company name that do not tell one company from another.
+COMPANY_WORDS = {"inc", "incorporated", "llc", "ltd", "limited", "corp", "corporation", "company", "co", "plc", "gmbh", "sa", "ag", "the"}
+# An evaluator the document describes without a name, as the vendor's own people.
+OWN_TEAM = re.compile(r"\b(in-house|internal|our (own )?(team|staff|engineers|developers|testers))\b", re.I)
 METHOD_TYPES = terms.values("EvaluationItem.method_type")
 AT_CATEGORIES = terms.values("AssistiveTechnology.category")
 # What a product's name on the schema's list settles about it: the category of an assistive technology, the kind of a user agent.
@@ -252,6 +260,13 @@ UNREPORTED = REPORT + f"""
     WHERE NOT EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }} AND NOT EXISTS {{ (r)-[:DECLARES_NOT_EVALUATED]->(c) }}
     RETURN count(c) AS n"""
 FINISH = REPORT + f"SET r.read_status = '{PARSED}' RETURN count(r) AS n"
+EVALUATORS = REPORT + f"""
+    MATCH (r)-[:DISCLOSES]->(:EvaluationMethods)-[:HAS_ITEM]->(i:EvaluationItem {{kind: '{EVALUATOR}'}})
+    RETURN i.printed_text AS printed_text ORDER BY i.position"""
+OWNER = REPORT + "MATCH (r)-[:ISSUED_BY]->(v:ProductOwner) RETURN v.name AS name"
+ADD_EVALUATOR = REPORT + """
+    MERGE (e:Evaluator {id: $p.report_id + ':evaluator'}) SET e.name = $p.name
+    MERGE (r)-[:EVALUATED_BY]->(e) RETURN count(e) AS n"""
 
 
 # ---- helpers ---------------------------------------------------------------
@@ -1007,6 +1022,32 @@ def _matched(db, report_id, version_text):
                   f"{best['asked']} answers, and the document gives {best['answered']} of them.")
 
 
+def _name_words(text):
+    return [word for word in re.findall(r"[a-z0-9]+", (text or "").lower()) if word not in COMPANY_WORDS]
+
+
+def _authorship(db, report_id):
+    """Who evaluated the product, from the evaluator items and the owner's name: (the value or None, the outside evaluator or None, the reason)."""
+    evaluators = [row["printed_text"] for row in run(db, EVALUATORS, {"report_id": report_id})]
+    if not evaluators:
+        return NOT_NAMED, None, "The document names no evaluator."
+    owner = (run(db, OWNER, {"report_id": report_id}) or [{}])[0].get("name")
+    owner_words = _name_words(owner)
+    outside, unsettled = [], []
+    for printed in evaluators:
+        if OWN_TEAM.search(printed) or (owner_words and set(owner_words) <= set(_name_words(printed))):
+            continue
+        (outside if owner_words else unsettled).append(printed)
+    named = _quoted(evaluators)
+    if outside:
+        return THIRD_PARTY, outside[0], (f"The document names the evaluator {named}. The product's owner is '{owner}', "
+                                         f"and '{outside[0]}' does not hold that name.")
+    if unsettled:
+        return None, None, (f"The document names the evaluator {named} and no owner of the product, so the two cannot be compared.")
+    return VENDOR_STAFF, None, (f"The document names the evaluator {named}, which is the product's owner"
+                                f"{f' {owner!r}' if owner else ''} or the owner's own team.")
+
+
 def _finish(db, report_id):
     """Say that the whole document has been read and recorded. Call it once, last.
 
@@ -1049,6 +1090,13 @@ def _finish(db, report_id):
         unreported = run(db, UNREPORTED, {"report_id": report_id, "edition_id": measured["id"]})[0]["n"]
         said += (f" Measured against the {'declared' if declared else 'best fitting'} template {measured['id']}, "
                  f"{unreported} criteria it asks an answer for have no claim and count as unreported.")
+    authorship, evaluator, why = _authorship(db, report_id)
+    if authorship:
+        run(db, SET_REPORT_TEXT, {"report_id": report_id, "props": {"authorship": authorship}})
+    if evaluator:
+        run(db, ADD_EVALUATOR, {"report_id": report_id, "name": evaluator})
+    decisions.record(db, report_id, STAGE, "authorship", decided=authorship or "none", reason=why, made_by=PROGRAM)
+    said += f" Authorship: {authorship or 'not settled'}. {why}"
     run(db, FINISH, {"report_id": report_id})
     return said
 
