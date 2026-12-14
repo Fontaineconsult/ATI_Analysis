@@ -53,7 +53,9 @@ After the whole "Evaluation Methods Used" field is recorded, record what the doc
 - Everything else goes to `record_evaluation_item` with its kind:
   {{bullets EvaluationItem.kind}}
 - A review of the report reads these kinds first: {{review EvaluationItem.kind}}. Before you finish, look through the whole document once more for each of them.
-- A `{{value EvaluationItem.kind methodology}}` is a procedure a reader can find and read. It is a published one the document names, or another, such as the vendor's own, for which the document states where it is set out: a web address, a cited document, or a section of this report. Record that place with it. With no such place, a description of the testing is a `{{value EvaluationItem.kind method}}`.
+- A `{{value EvaluationItem.kind methodology}}` is a procedure that governs the evaluation. It is a published one the document names, or another, such as the vendor's own. Another procedure counts only when the document states where it is set out (a web address, a cited document, or a section of this report) and that place sets out more than one stage of the evaluation. Record the place and the stages with it:
+  {{bullets EvaluationItem.methodology_stages}}
+- A description of the testing with no such place, or that sets out one stage or none, is a `{{value EvaluationItem.kind method}}`.
 - A `{{value EvaluationItem.kind tool}}` is named software or hardware, such as a contrast checker. A `{{value EvaluationItem.kind method}}` is a way of testing, such as keyboard-only interaction. A list can mix the two. Give each entry the kind that fits it.
 - Record each entry of a list on its own. A list of 70 tested pages is 70 calls to `record_view`.
 - When the document says how a tool or a method was used, pass that as `applied_text`.

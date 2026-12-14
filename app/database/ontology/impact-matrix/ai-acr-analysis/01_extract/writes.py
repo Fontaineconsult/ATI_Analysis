@@ -71,6 +71,9 @@ METHODOLOGY = terms.value("EvaluationItem.kind", "methodology")
 OTHER_METHODOLOGY = terms.value("EvaluationItem.methodology_name", "other")
 PUBLISHED_METHODOLOGIES = [name for name in terms.values("EvaluationItem.methodology_name") if name != OTHER_METHODOLOGY]
 SOURCE_KINDS = terms.values("EvaluationItem.methodology_source_kind")
+STAGES = terms.values("EvaluationItem.methodology_stages")
+STAGES_OF = terms.implied("EvaluationItem.methodology_name")[1]   # the stages each published methodology governs
+STAGES_NEEDED = terms.setting("EvaluationItem.methodology_stages", "minimum_for_other")
 WEB_ADDRESS = terms.value("EvaluationItem.methodology_source_kind", "web_address")
 A_WEB_ADDRESS = re.compile(r"(https?://|www\.)\S+|\b[\w-]+(\.[\w-]+)+/\S*", re.I)
 # The wordings a published methodology is recognised by in printed text, each as a pattern that matches it as whole words.
@@ -709,22 +712,26 @@ def _found_in(found_in):
 
 
 @terms.from_schema(kind="EvaluationItem.kind", found_in="EvaluationItem.found_in", method_type="EvaluationItem.method_type",
-                   methodology_source_kind="EvaluationItem.methodology_source_kind")
+                   methodology_source_kind="EvaluationItem.methodology_source_kind",
+                   methodology_stages="EvaluationItem.methodology_stages")
 def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_text: Optional[str] = None,
                            applied_text: Optional[str] = None, group_text: Optional[str] = None,
                            found_in: str = EVALUATION_METHODS, page: Optional[int] = None,
                            method_type: Optional[str] = None, methodology_source_text: Optional[str] = None,
-                           methodology_source_kind: Optional[str] = None) -> str:
+                           methodology_source_kind: Optional[str] = None,
+                           methodology_stages: Optional[List[str]] = None) -> str:
     """Record one thing the document states about how the product was evaluated. One call for each thing.
 
     Look for these anywhere in the document, not only under "Evaluation Methods Used". An evaluator is often named
     in the front page Notes. A claim of intent can sit in the product description, the notes or a remark.
     Record only what the document states. A kind the document says nothing of gets no call.
-    A methodology is a procedure a reader can find and read. The function knows the published ones by name:
-    {{list EvaluationItem.methodology_name}}. Any other procedure, such as the vendor's own, is recorded as
-    "{{value EvaluationItem.methodology_name other}}", and only when the document states where it is set out. Pass that place as
-    methodology_source_text. With no such place, text that describes how the testing was done is a method, even
-    under a heading that says "Methodology".
+    A methodology is a procedure that governs the evaluation. It has a name or a heading of its own, a reader can
+    find it and read it, and it sets out more than one stage of the evaluation. The function knows the published
+    ones by name: {{list EvaluationItem.methodology_name}}. Any other procedure, such as the vendor's own, is recorded
+    as "{{value EvaluationItem.methodology_name other}}", and only with the place the document gives for it and the
+    stages that place sets out. Read the place before you answer for the stages, and pass only the stages it really
+    sets out. Text with no such place, or that sets out one stage or none, is a method, even under a heading that
+    says "Methodology".
     A combination the product was tested in, such as "Windows 11/Google Chrome/JAWS 2023", is not an item:
     it goes to record_test_configuration. A page, view, component or video that was tested is not an item either:
     it goes to record_view.
@@ -744,6 +751,8 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
         methodology_source_text: For a "{{value EvaluationItem.kind methodology}}" item only. Where the document says the procedure can be found and read, as printed. Needed for a procedure that is not one of the published methodologies listed above.
         methodology_source_kind: What kind of place that is. One of:
             {{values EvaluationItem.methodology_source_kind}}
+        methodology_stages: For a procedure that is not a published methodology, each stage of the evaluation that place sets out. Leave out a stage it does not set out. Any of:
+            {{values EvaluationItem.methodology_stages}}
     """
     if kind not in ITEM_KINDS:
         return f"Nothing written: kind must be one of {_quoted(ITEM_KINDS)}, and '{kind}' is not."
@@ -761,6 +770,10 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
     refused = _one_of("methodology_source_kind", methodology_source_kind, SOURCE_KINDS)
     if refused:
         return refused
+    stages = list(dict.fromkeys(methodology_stages or []))
+    refused = next((_one_of("methodology_stages", stage, STAGES) for stage in stages if stage not in STAGES), None)
+    if refused:
+        return refused
     methodology_name, source, source_kind = None, None, None
     if kind == METHODOLOGY:
         source = (methodology_source_text or "").strip() or None
@@ -775,7 +788,16 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
             return f"Nothing written: say what kind of place '{source}' is with methodology_source_kind, one of {_quoted(SOURCE_KINDS)}."
         if source_kind == WEB_ADDRESS and not A_WEB_ADDRESS.search(source):
             return f"Nothing written: '{source}' is given as a web address and holds none. Pass the address as printed, or the kind of place it is."
+        if methodology_name:
+            stages = STAGES_OF[methodology_name]   # a published methodology's stages are the schema's, not the model's
+        elif len(stages) < STAGES_NEEDED:
+            return (f"Nothing written: a procedure that is not a published methodology is one only when the place it is set out "
+                    f"covers at least {STAGES_NEEDED} of these stages: {_quoted(STAGES)}. "
+                    f"{'None was' if not stages else _quoted(stages) + ' was'} given. If '{source}' sets out more, call again with "
+                    f"each stage it sets out in methodology_stages. If it does not, this is a '{METHOD}': call again with kind '{METHOD}'.")
         methodology_name = methodology_name or OTHER_METHODOLOGY
+    else:
+        stages = []
     left_out = ""
     if method_type and kind != METHOD:
         left_out = f" The method type is not written: it belongs to a '{METHOD}' item, and this one is '{kind}'."
@@ -783,12 +805,14 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
     props = _present(kind=kind, printed_text=printed, version_text=version_text, applied_text=applied_text,
                      group_text=group_text, found_in=found_in, page=page, method_type=method_type,
                      methodology_name=methodology_name, methodology_source_text=source, methodology_source_kind=source_kind)
+    if stages:
+        props["methodology_stages"] = stages
     n = run(db, ADD_ITEM, {"report_id": report_id, "props": props})[0]["n"]
     named = ""
     if methodology_name == OTHER_METHODOLOGY:
-        named = f" It is a procedure off the list, which the document says can be read at '{source}'."
+        named = f" It is a procedure off the list, set out at '{source}', which governs {_quoted(stages)}."
     elif methodology_name:
-        named = f" It names the published methodology '{methodology_name}'."
+        named = f" It names the published methodology '{methodology_name}', which governs {_quoted(stages)}."
     return f"Recorded evaluation item {n}, kind '{kind}': {printed}." + named + left_out
 
 

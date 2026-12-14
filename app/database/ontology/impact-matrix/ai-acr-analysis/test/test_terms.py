@@ -148,7 +148,8 @@ def test_implied_values_match_their_lists():
     assert implying, "no property of the schema implies another"
     for path in implying:
         other, held = terms.implied(path)
-        assert set(held.values()) <= set(terms.values(other))
+        given = {v for value in held.values() for v in (value if isinstance(value, list) else [value])}
+        assert given <= set(terms.values(other))
 
 
 def test_recognised_wordings_match_their_lists():

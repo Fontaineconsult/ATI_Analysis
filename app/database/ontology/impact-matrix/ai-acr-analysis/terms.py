@@ -169,16 +169,28 @@ def reviewed(path):
 
 
 def implied(path):
-    """What each value of the property implies for another property: (the other property, {value: its value})."""
+    """What each value of the property implies for another property: (the other property, {value: its value}).
+
+    The implied value is one value, or a list of values when the other property holds a list.
+    """
     held = _property(path).get("extensions", {}).get("custom", {}).get("implies")
     if not held:
         raise TermError(f"The property '{path}' implies no other property in schema {VERSION}.")
     if list(held["values"]) != values(path):
         raise TermError(f"What '{path}' implies does not match its one_of list, value for value and in its order.")
-    outside = sorted(set(held["values"].values()) - set(values(held["property"])))
+    given = [v for value in held["values"].values() for v in (value if isinstance(value, list) else [value])]
+    outside = sorted(set(given) - set(values(held["property"])))
     if outside:
         raise TermError(f"'{path}' implies values '{held['property']}' does not hold: {outside}.")
     return held["property"], dict(held["values"])
+
+
+def setting(path, name):
+    """One number or word the schema keeps beside a property for the code, under extensions.custom."""
+    held = _property(path).get("extensions", {}).get("custom", {})
+    if name not in held:
+        raise TermError(f"The property '{path}' keeps no '{name}' in schema {VERSION}.")
+    return held[name]
 
 
 def recognised(path):
