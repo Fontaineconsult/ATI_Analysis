@@ -44,9 +44,15 @@ loses nothing. Later stages write only into the copy. The stub is never changed.
    on, and the web application uses it to address the analysis.
 3. Records the source document on the report: file name, hash, and page count
    where the format gives one. The report's id is the hash.
+   It also records the size of the text read from the file and that text's own
+   hash, taken with the page markers and all spacing removed. Two files that
+   hold the same text under different bytes share the text hash.
 4. Moves the report's status from `stub` to `parsing`.
 5. Reads the product name from the opening text of the document and writes it
    on the product. This is the stage's one AI call.
+6. Moves a report whose file gave no text from `parsing` to `unreadable`. No
+   later stage runs on it, and `stage_controller.run` publishes each as skipped
+   with that status as the reason.
 
 Running it again on the same file changes nothing. The hash is the same, so the
 existing graph file is returned.
@@ -63,7 +69,7 @@ defaulted. A document that names no product leaves the product name absent.
 |---|---|
 | Input | The ACR file, `.pdf` or `.docx`. |
 | Input | The stub, built by `neo4j/build_stub.py` from the templates. |
-| Output | `rl_files/<hash>.rl`, with the report at status `parsing`. |
+| Output | `rl_files/<hash>.rl`, with the report at status `parsing`, or `unreadable` when the file gave no text. |
 
 ## Where the writes come from
 
@@ -85,8 +91,8 @@ does not know which controller answers.
 - The catalog holds template versions 2.4, 2.4Rev, 2.5 and 2.5Rev. A report on
   an older version is still read. It has no template in the catalog to be
   measured against.
-- The product name is read from the document's text. A scanned PDF with no
-  text layer gets no product name.
+- A scanned PDF with no text layer gets no product name and the status
+  `unreadable`. There is no OCR step.
 - The old `.doc` format is not read. Save it as `.docx` first.
 
 ## Verifying the stage

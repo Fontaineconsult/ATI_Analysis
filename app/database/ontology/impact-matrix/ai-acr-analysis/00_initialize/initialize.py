@@ -6,6 +6,10 @@ Hashes the file, copies the one stub to rl_files/<hash>.rl, records the file
 on the report, and reads the product name from the document. It extracts
 nothing else. The prompt it sends is product_name.prompt.md in this folder.
 
+It also reads the whole text, as stage 01 will, and records its size and its
+hash. A file that gives no text, such as a scan, is marked 'unreadable' here,
+so no later stage runs on it and its graph file says why.
+
 The stub is the same for every ACR. It holds every standard and criterion any
 VPAT template asks for, so this stage makes no choice about which template the
 document follows. That is read from the document in stage 01.
@@ -27,8 +31,12 @@ for folder in (CORE, GRAPH):
 
 import acr_graph  # noqa: E402
 import ai_controller  # noqa: E402
+import document  # noqa: E402
 import prompts  # noqa: E402
 import run_log  # noqa: E402
+import terms  # noqa: E402
+
+UNREADABLE = terms.value("Report.read_status", "unreadable")
 
 FRONT_CHARS = 6000  # the product name sits on the front page, so only the opening text is sent
 
@@ -67,8 +75,10 @@ def initialize(acr_path):
         return {"hash": sha256, "rl_file": str(db), "created": False}
 
     text, page_count = opening_text(path)
+    characters, text_sha256 = document.measure(document.read(path))
     acr_graph.clone(STUB, db)
-    acr_graph.begin_report(db, sha256, {"source_file": path.name, "source_sha256": sha256, "page_count": page_count})
+    acr_graph.begin_report(db, sha256, {"source_file": path.name, "source_sha256": sha256, "page_count": page_count,
+                                        "text_sha256": text_sha256, "text_characters": characters})
 
     # The run and the question put to the model are kept in the graph file.
     run_id = run_log.start(db, sha256, "00_initialize")
@@ -79,9 +89,13 @@ def initialize(acr_path):
     # Written only when the document names a product. An absent name stays absent.
     acr_graph.set_product(db, sha256, {"name": product_name})
     run_log.finish(db, run_id)
+    if not characters:
+        # Nothing can be read from the file. The report leaves 'parsing' here, so stage 01 is not run on it.
+        acr_graph.end_reading(db, sha256, UNREADABLE)
     acr_graph.checkpoint(db)
-    return {"hash": sha256, "rl_file": str(db), "created": True, "source_file": path.name,
-            "page_count": page_count, "product_name": product_name}
+    return {"hash": sha256, "rl_file": str(db), "created": True, "source_file": path.name, "page_count": page_count,
+            "product_name": product_name, "text_characters": characters, "text_sha256": text_sha256,
+            **({"read_status": UNREADABLE} if not characters else {})}
 
 
 if __name__ == "__main__":

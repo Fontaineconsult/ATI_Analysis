@@ -26,7 +26,7 @@ FRONT_PAGE_FIELDS = {
     "report_date_text", "report_date", "contact_information", "notes",
     "legal_disclaimer",
 }
-SOURCE_FIELDS = {"source_file", "source_sha256", "page_count", "parser"}
+SOURCE_FIELDS = {"source_file", "source_sha256", "page_count", "parser", "text_sha256", "text_characters"}
 RESULT_FIELDS = {"page", "remarks_text"}
 DEVIATION_FIELDS = {"printed_text", "expected_text", "page", "count"}
 # The schema beside this file is where the kinds of deviation are defined.
@@ -175,6 +175,14 @@ def begin_report(db, report_id, source):
         MATCH (r:Report {id: $p.report_id})-[:ISSUED_BY]->(v:ProductOwner), (r)-[:DESCRIBES]->(d:ProductName)
         SET v.id = $p.report_id + ':vendor', d.id = $p.report_id + ':product'""", {"report_id": report_id})
     return n
+
+
+def end_reading(db, report_id, status):
+    """Move a report out of 'parsing' to the status that says how its reading ended."""
+    return _matched(run(db, """
+        MATCH (r:Report {id: $p.report_id, read_status: 'parsing'})
+        SET r.read_status = $p.status RETURN count(r) AS n""", {"report_id": report_id, "status": status}),
+        f"report {report_id} in 'parsing'")
 
 
 def set_front_page(db, report_id, labels_found, fields):

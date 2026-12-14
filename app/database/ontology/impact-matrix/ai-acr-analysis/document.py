@@ -7,7 +7,21 @@ A PDF comes back with a "[page N]" line before each page. A Word document has
 no pages, so it comes back as its paragraphs and tables in the order printed,
 with the cells of a table row joined by " | ".
 """
+import hashlib
+import re
 from pathlib import Path
+
+PAGE_MARK = re.compile(r"\[page \d+\]")
+
+
+def measure(text):
+    """The text's size and its hash, with the page markers and all spacing taken out: (characters, sha256 or None).
+
+    Two files that hold the same text under different bytes give the same hash.
+    A file with no text gives 0 and None.
+    """
+    flat = "".join(PAGE_MARK.sub("", text or "").split())
+    return len(flat), (hashlib.sha256(flat.encode("utf-8")).hexdigest() if flat else None)
 
 
 def read(acr_path):

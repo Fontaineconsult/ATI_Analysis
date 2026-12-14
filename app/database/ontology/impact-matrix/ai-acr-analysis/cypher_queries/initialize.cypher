@@ -4,6 +4,7 @@ MATCH (r:Report)
 OPTIONAL MATCH (r)-[:DESCRIBES]->(p:ProductName)
 RETURN r.id AS hash, r.source_sha256 AS source_sha256, r.read_status AS status,
        r.source_file AS source_file, r.page_count AS page_count,
+       r.text_characters AS text_characters, r.text_sha256 AS text_sha256,
        p IS NOT NULL AS has_product, p.name AS product_name,
        COUNT { (:Template) } AS templates, COUNT { (:Standard) } AS standards,
        COUNT { (:ConformanceCategory) } AS categories, COUNT { (:Criterion) } AS criteria,
