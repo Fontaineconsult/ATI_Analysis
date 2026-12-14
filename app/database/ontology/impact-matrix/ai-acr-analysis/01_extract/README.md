@@ -49,7 +49,7 @@ to `record_unmatched_row`.
 |---|---|
 | `record_title`, `record_edition`, `record_template_version` | One line of the report heading. |
 | `record_name_of_product_version`, `record_report_date`, `record_contact_information`, `record_notes` | One labelled front page field, and that the label was printed. |
-| `record_legal_disclaimer` | The legal disclaimer. |
+| `record_legal_disclaimer` | The text under a "Legal Disclaimer" heading. It takes the heading and refuses one that does not say "Disclaimer". |
 | `record_product_description` | The product's description. |
 | `record_evaluation_methods` | The whole "Evaluation Methods Used" field as printed. |
 | `record_test_configuration` | One combination the product was tested in, split into its environment, user agent and assistive technology. |
@@ -103,7 +103,7 @@ scores that absence. `evaluation_coverage.cypher` lists the count for each kind.
 | Recorded as | What |
 |---|---|
 | `EvaluationMethods` | The "Evaluation Methods Used" field in full. |
-| `TestConfiguration` | One tested combination, such as "Windows 11/Google Chrome/JAWS 2023". |
+| `TestConfiguration` | One tested combination, such as "Windows 11/Google Chrome/JAWS 2023", or one operating system, browser or assistive technology listed alone. |
 | `Environment`, `UserAgent`, `AssistiveTechnology` | The parts of a combination. Each is held once for a report and shared by the combinations that print it. |
 | `SampleSet`, `View` | The sample statement and each thing the sample lists. A view's kind is recorded only when the document says what the entry is. |
 | `Process` | A complete process the document names, with ordered steps to views. |

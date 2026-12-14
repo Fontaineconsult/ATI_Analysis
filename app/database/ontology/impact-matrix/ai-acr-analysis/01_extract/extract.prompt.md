@@ -36,7 +36,7 @@ The template prints these as labelled fields. Call the function for each one the
 - "Contact Information".
 - "Notes".
 - "Evaluation Methods Used". Record the whole field, to its end. It can run over several pages, and a list of the pages or components tested is part of it.
-- The legal disclaimer.
+- The legal disclaimer. {{text Report.legal_disclaimer}}
 
 Also record the vendor's name, when the document prints it.
 
@@ -47,6 +47,7 @@ When the document reports on separate versions of the product, such as "Web" and
 After the whole "Evaluation Methods Used" field is recorded, record what the document states about the evaluation, one call for each thing. Look in the whole document, not only in that field. The front page Notes often name who did the testing.
 
 - A combination the product was tested in goes to `record_test_configuration`, one call for each. Split it into its parts: the environment, which is the operating system or device, the user agent, which is the browser, and the assistive technology. "Windows 11/Google Chrome/JAWS 2023" has all three. Pass only the parts the line prints.
+- An operating system, a browser or an assistive technology the document lists by itself goes to `record_test_configuration` too, one call for each entry, with that one part. Record every entry of every such list. These lists often sit in an introduction before the front page or in an annex after the tables. Never join an entry of one list to an entry of another.
 - The sentence that says what was sampled goes to `record_sample_set`. Each page, screen, document, component or video the sample lists goes to `record_view`, one call for each, in the order printed. Say what kind of thing an entry is only when the document says so. When the document says which version of the product an entry belongs to, pass it.
 - A complete process goes to `record_process` and its steps to `record_process_step`, only when the document names the process. Do not make a process out of entries that look like steps.
 - Everything else goes to `record_evaluation_item` with its kind:

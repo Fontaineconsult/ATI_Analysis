@@ -48,6 +48,7 @@ PROGRAM = terms.value("Decision.made_by", "program")
 OTHER_NOTE = terms.value("ReadingNote.kind", "other")
 EVALUATION_METHODS = terms.value("EvaluationItem.found_in", "evaluation_methods")
 TESTED_WITH = terms.value("TestConfiguration.relation", "tested_with")
+LISTED = terms.value("TestConfiguration.relation", "listed")
 RELATIONS = terms.values("TestConfiguration.relation")
 # How a printed term that is not one of the template's relates to the template's five.
 VARIANT = terms.value("ConformanceTerm.family", "variant")
@@ -616,12 +617,19 @@ def record_notes(db, report_id, printed_text: str) -> str:
     return _report_text(db, report_id, "notes", printed_text, "Notes")
 
 
-def record_legal_disclaimer(db, report_id, printed_text: str) -> str:
+@terms.from_schema()
+def record_legal_disclaimer(db, report_id, printed_text: str, heading_text: str) -> str:
     """Record the legal disclaimer.
+
+    {{text Report.legal_disclaimer}}
 
     Args:
         printed_text: The disclaimer as printed.
+        heading_text: The heading or label the document prints over it, as printed, such as "Legal Disclaimer (Company)".
     """
+    if "disclaimer" not in (heading_text or "").lower():
+        return ("Nothing written: the legal disclaimer is the text under a heading or label that says \"Disclaimer\", and "
+                f"'{(heading_text or '').strip()}' does not. A paragraph with no such heading is not recorded as one.")
     return _report_text(db, report_id, "legal_disclaimer", printed_text)
 
 
@@ -655,8 +663,9 @@ def record_evaluation_methods(db, report_id, printed_text: str, page: Optional[i
         return "Nothing written for the evaluation methods: the text is blank. The label is noted as printed."
     run(db, SET_EVALUATION_METHODS, {"report_id": report_id,
                                      "props": _present(printed_text=printed_text.strip(), page=page, last_page=last_page)})
-    return ("Recorded the evaluation methods. Now record each tested combination with record_test_configuration "
-            "and each other thing the text states with record_evaluation_item.")
+    return ("Recorded the evaluation methods. Now record each tested combination, and each operating system, browser and "
+            "assistive technology listed alone, with record_test_configuration, and each other thing the text states "
+            "with record_evaluation_item.")
 
 
 def _found_in(found_in):
@@ -753,21 +762,26 @@ def record_test_configuration(db, report_id, printed_text: str,
                               group_text: Optional[str] = None, found_in: str = EVALUATION_METHODS,
                               page: Optional[int] = None, relation: str = TESTED_WITH,
                               assistive_technology_category: Optional[str] = None) -> str:
-    """Record one combination of operating system, browser and assistive technology the document names, and split it into its parts.
-
-    Most are combinations the document says the product was tested in. Say with relation when the document
-    names the combination some other way, such as one it recommends to users.
+    """Record one entry the document gives for what the product was tested in: a combination, or one part listed alone.
 
     "Windows 11/Google Chrome/JAWS 2023" is one combination with three parts: the environment "Windows 11",
     the user agent "Google Chrome" and the assistive technology "JAWS 2023". Pass each part the line prints and
-    leave out a part it does not print: "iOS Phone 17/VoiceOver" has no user agent. A browser or an assistive
-    technology named alone as tested with is a combination with that one part.
+    leave out a part it does not print: "iOS Phone 17/VoiceOver" has no user agent.
+
+    Many documents print a list of operating systems, a list of browsers and a list of assistive technologies,
+    and pair none of them. Record every entry of every such list, one call for each entry, with that one part.
+    Never join an entry of one list to an entry of another: the document did not say they were used together.
+    When one line names two products, such as "NVDA and JAWS", make one call for each, and pass as printed_text
+    the product's own words from the line, not the whole line.
+
+    Say with relation when the document names the entry some other way than as tested with, such as one it
+    recommends to users. An entry with one part is recorded as "{{value TestConfiguration.relation listed}}" whatever you pass.
 
     For each part give the text as printed, and its name from the list when it is one of the listed products.
     Leave the name out when the product is not on the list. Never pick the nearest name.
 
     Args:
-        printed_text: The combination as printed, in one piece.
+        printed_text: The entry as printed, in one piece.
         environment_text: The operating system or device as printed, such as "Windows 11" or "MAC OS 14".
         environment_name: One of {{list Environment.name}}.
         environment_version: Its version as printed, such as "11".
@@ -808,9 +822,14 @@ def record_test_configuration(db, report_id, printed_text: str,
     group = (group_text or "").strip()
     if run(db, FIND_CONFIGURATION, {"report_id": report_id, "printed_text": printed, "group_text": group}):
         return f"Nothing written: the combination '{printed}' is already recorded."
+    # A part by itself is listed, and parts printed together are a combination. The count of parts settles which.
+    if relation == TESTED_WITH and len(parts) == 1:
+        relation = LISTED
+    elif relation == LISTED and len(parts) > 1:
+        relation = TESTED_WITH
     props = _present(printed_text=printed, group_text=group, found_in=found_in, page=page, relation=relation)
     configuration_id = run(db, ADD_CONFIGURATION, {"report_id": report_id, "props": props})[0]["id"]
-    said = f"Recorded the tested combination '{printed}'."
+    said = f"Recorded '{printed}' as {'one part' if len(parts) == 1 else 'a combination'}, with the relation '{relation}'."
     for part, text, name, version in parts:
         sort = assistive_technology_category if part == "assistive technology" else None
         said += _part(db, report_id, configuration_id, part, text, name, version, sort)

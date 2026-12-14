@@ -23,6 +23,9 @@ the slot the ontology spec gives for user data:
       }}}
     }
 
+A property with no list keeps one text for the model in the same slot, as
+{"prompt": {"text": "..."}}.
+
 Two properties with the same list keep the text once. The second one points at
 the first with {"same_as": "EvaluationItem.found_in"}.
 
@@ -54,6 +57,7 @@ A prompt file and a write function's docstring refer to a list with a key:
     {{bullets SectionStatement.kind}}   one Markdown bullet for each value:  - `not_evaluated`: the criteria ...
     {{value ReadingNote.kind scope}}    scope, after checking the schema holds it
     {{review EvaluationItem.kind}}      the values a review question reads:  "evaluator", "method" and "tool"
+    {{text Report.legal_disclaimer}}    what the model is told about a property that has no list
 
 `values` and `bullets` follow the order of the prompt's own map, and `list`
 and `review` follow the order of `one_of`. A key that names a property or a value the
@@ -67,7 +71,7 @@ from typing import List, Optional, Union, get_args, get_origin
 SCHEMA_FILE = Path(__file__).resolve().parent.parent / "neo4j" / "schema.json"
 SCHEMA = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
 VERSION = SCHEMA["version"]
-KEY = re.compile(r"\{\{(list|values|bullets|value|review) ([^{}]+?)\}\}")
+KEY = re.compile(r"\{\{(list|values|bullets|value|review|text) ([^{}]+?)\}\}")
 
 
 class TermError(LookupError):
@@ -112,6 +116,14 @@ def texts(path):
         missing, extra = sorted(set(values(path)) - set(held)), sorted(set(held) - set(values(path)))
         raise TermError(f"The prompt text of '{path}' does not match its one_of list. Without text: {missing}. Not in the list: {extra}.")
     return dict(held)
+
+
+def text(path):
+    """What the model is told about a property that has no list."""
+    held = _property(path).get("extensions", {}).get("custom", {}).get("prompt", {}).get("text")
+    if not held:
+        raise TermError(f"The property '{path}' has no prompt text in schema {VERSION}.")
+    return held
 
 
 def described(path):
@@ -178,6 +190,8 @@ def _filled(form, argument):
     """The lines one key stands for."""
     if form == "list":
         return [listed(argument.strip())]
+    if form == "text":
+        return [text(argument.strip())]
     if form == "review":
         held = reviewed(argument.strip())
         if not held:
@@ -192,7 +206,7 @@ def _filled(form, argument):
 
 
 def render(text):
-    """The text with each {{list ...}}, {{values ...}}, {{bullets ...}}, {{value ...}} and {{review ...}} key filled in from the schema.
+    """The text with each {{list ...}}, {{values ...}}, {{bullets ...}}, {{value ...}}, {{review ...}} and {{text ...}} key filled in from the schema.
 
     A key that stands alone on its line gives one line for each value, each
     with the indentation the key had.
