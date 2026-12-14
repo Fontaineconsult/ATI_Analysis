@@ -61,6 +61,7 @@ def run_tools(
     max_tokens=None,
     max_iterations=MAX_ITERATIONS,
     cache_system=False,
+    cache_conversation=False,
     messages=None,
     stream=False,
     run_tools_eagerly=False,
@@ -78,6 +79,12 @@ def run_tools(
     ``run_tools_eagerly`` those seconds include the functions that ran while the
     turn streamed.
 
+    ``cache_conversation`` caches the conversation as it grows. Each request
+    carries the whole loop so far, and without this every turn pays the full input
+    rate for it again. With it the API marks the last block of each request, so a
+    turn reads the earlier turns from the cache and writes only what the last turn
+    added. It is separate from ``cache_system``, which marks the system prompt.
+
     ``stream`` streams each turn, which lifts the default ceiling to the streaming
     one. ``run_tools_eagerly`` needs ``stream`` and runs each function as its call
     finishes streaming, before the turn ends.
@@ -88,6 +95,8 @@ def run_tools(
     system_arg = system_blocks(system, cache=cache_system)
     if system_arg is not None:
         kwargs["system"] = system_arg
+    if cache_conversation:
+        kwargs["cache_control"] = {"type": "ephemeral"}
 
     runner = client.beta.messages.tool_runner(
         model=model,

@@ -392,18 +392,32 @@ Added 2026-12-11. This is not in the run report. It comes from timing Mentor Col
 - **The database runs inside the process.** Every query started a `relate` CLI process. The `relate-db` package removed that, and the whole run went from 742 seconds to 358.
 - **Each turn is recorded.** A `Turn` node holds the turn's seconds, the seconds its calls spent writing, and its token counts. `turns.cypher` reads them.
 
+### Done on 2026-12-12: the conversation is cached
+
+`run_tools` in `app/claude_controller/tools.py` takes `cache_conversation`, which sends a top-level `cache_control`. `ai_controller.run_functions` turns it on.
+
+Mentor Collective September 2025, run twice on 2026-12-12, before and after the change. Costs are from the controller's rate table.
+
+| | Before | After |
+|---|---|---|
+| Turns, calls | 17, 395 | 17, 403 |
+| Input at the full rate | 888,839 | 36 |
+| Cache writes | 32,723 | 138,538 |
+| Cache reads | 523,568 | 1,366,341 |
+| Output | 72,245 | 73,606 |
+| Seconds | 350 | 352 |
+| Cost | $2.63 | $1.22 |
+
+Each turn after the first reads everything before it and writes between 2,781 and 10,661 tokens. No turn missed the cache, so the 20-position lookback held on turns of up to 31 calls.
+
 ### What the timings show
 
 Stage 01 takes 351 seconds over 16 turns. Graph writes take 29 of them. The rest is the model writing 75,176 output tokens, about 183 for each call.
 
 ### To do
 
-1. **Cache the conversation.** The system prompt, which holds the document, is read from the cache on every turn. The conversation is not cached. It grows to 107,920 tokens by turn 16 and is resent at the full rate each turn, 864,970 input tokens in all.
-   - Pass a top-level `cache_control` through `run_tools` in `app/claude_controller/tools.py`. The API then places a breakpoint on the last block and moves it forward each turn. The SDK's `tool_runner` accepts the parameter.
-   - Estimated effect on this document, from the controller's rate table: the run's cost falls from about $2.50 to about $1.15. It is not expected to shorten the run, because caching affects input and the time goes to output.
-   - **Proves it:** the `Turn` nodes of a rerun show `cache_read_input_tokens` growing each turn and `input_tokens` staying small.
-2. **Write fewer output tokens for each row.** The model copies the whole criteria cell and the whole remark into each call. A function that takes the row's number and reads the cell from the document text would need less. This changes the function contract, so compare a rerun against the current graph.
-3. **Read parts of the document in parallel.** One loop for each standard's table, for example. A graph file takes one writer, so the loops must take turns at the file or write to it through one thread.
+1. **Write fewer output tokens for each row.** The model copies the whole criteria cell and the whole remark into each call. A function that takes the row's number and reads the cell from the document text would need less. This changes the function contract, so compare a rerun against the current graph.
+2. **Read parts of the document in parallel.** One loop for each standard's table, for example. A graph file takes one writer, so the loops must take turns at the file or write to it through one thread.
 
 ## Decisions to make before starting
 
