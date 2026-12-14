@@ -50,6 +50,11 @@ again in the same slot. implied() reads it:
 
     "implies": {"property": "AssistiveTechnology.category", "values": {"JAWS": "screen_reader"}}
 
+A list of names can also hold the wordings each name is recognised by in
+printed text, so a function can find the name itself. recognised() reads it:
+
+    "recognised_by": {"WCAG-EM": ["WCAG-EM", "Website Accessibility Conformance Evaluation Methodology"]}
+
 A prompt file and a write function's docstring refer to a list with a key:
 
     {{list View.kind}}                  "page", "screen" or "document"
@@ -174,6 +179,16 @@ def implied(path):
     if outside:
         raise TermError(f"'{path}' implies values '{held['property']}' does not hold: {outside}.")
     return held["property"], dict(held["values"])
+
+
+def recognised(path):
+    """The wordings each value of the property is recognised by in printed text: {value: [wordings]}."""
+    held = _property(path).get("extensions", {}).get("custom", {}).get("recognised_by")
+    if not held:
+        raise TermError(f"The property '{path}' holds no wordings to recognise its values by in schema {VERSION}.")
+    if list(held) != values(path):
+        raise TermError(f"The wordings of '{path}' do not match its one_of list, value for value and in its order.")
+    return {name: list(wordings) for name, wordings in held.items()}
 
 
 def _phrase(names, last="or"):

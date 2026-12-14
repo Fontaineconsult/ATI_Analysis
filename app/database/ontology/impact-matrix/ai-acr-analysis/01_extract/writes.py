@@ -67,6 +67,12 @@ ITEM_KINDS = terms.values("EvaluationItem.kind")
 FOUND_IN = terms.values("EvaluationItem.found_in")
 PART_NAMES = {label: terms.values(f"{label}.name") for label in ("Environment", "UserAgent", "AssistiveTechnology")}
 METHOD = terms.value("EvaluationItem.kind", "method")
+METHODOLOGY = terms.value("EvaluationItem.kind", "methodology")
+METHODOLOGY_NAMES = terms.values("EvaluationItem.methodology_name")
+# The wordings a published methodology is recognised by in printed text, each as a pattern that matches it as whole words.
+METHODOLOGY_WORDINGS = {name: [re.compile(r"(?<![A-Za-z0-9])" + r"[\s-]+".join(map(re.escape, re.split(r"[\s-]+", wording))) + r"(?![A-Za-z0-9])", re.I)
+                               for wording in wordings]
+                        for name, wordings in terms.recognised("EvaluationItem.methodology_name").items()}
 EVALUATOR = terms.value("EvaluationItem.kind", "evaluator")
 THIRD_PARTY = terms.value("Report.authorship", "third_party")
 VENDOR_STAFF = terms.value("Report.authorship", "vendor_staff")
@@ -702,12 +708,15 @@ def _found_in(found_in):
 def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_text: Optional[str] = None,
                            applied_text: Optional[str] = None, group_text: Optional[str] = None,
                            found_in: str = EVALUATION_METHODS, page: Optional[int] = None,
-                           method_type: Optional[str] = None) -> str:
+                           method_type: Optional[str] = None, methodology_not_on_the_list: Optional[bool] = None) -> str:
     """Record one thing the document states about how the product was evaluated. One call for each thing.
 
     Look for these anywhere in the document, not only under "Evaluation Methods Used". An evaluator is often named
     in the front page Notes. A claim of intent can sit in the product description, the notes or a remark.
     Record only what the document states. A kind the document says nothing of gets no call.
+    A methodology is a published procedure with a name of its own. The function knows these by name:
+    {{list EvaluationItem.methodology_name}}. Text that describes how the testing was done is a method, even under a
+    heading that says "Methodology".
     A combination the product was tested in, such as "Windows 11/Google Chrome/JAWS 2023", is not an item:
     it goes to record_test_configuration. A page, view, component or video that was tested is not an item either:
     it goes to record_view.
@@ -724,6 +733,7 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
         page: The page it is printed on.
         method_type: For a "{{value EvaluationItem.kind method}}" item only, what kind of method it is. Leave it out when none fits. One of:
             {{values EvaluationItem.method_type}}
+        methodology_not_on_the_list: For a "{{value EvaluationItem.kind methodology}}" item only. Pass true only when the document names a published procedure that is none of the methodologies listed above. Never pass it for text that describes how the testing was done.
     """
     if kind not in ITEM_KINDS:
         return f"Nothing written: kind must be one of {_quoted(ITEM_KINDS)}, and '{kind}' is not."
@@ -738,14 +748,24 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
     refused = _one_of("method_type", method_type, METHOD_TYPES)
     if refused:
         return refused
+    methodology_name = None
+    if kind == METHODOLOGY:
+        methodology_name = next((name for name, wordings in METHODOLOGY_WORDINGS.items() if any(w.search(printed) for w in wordings)), None)
+        if not methodology_name and not methodology_not_on_the_list:
+            return (f"Nothing written: '{_flat(printed)[:120]}' names none of the published methodologies {_quoted(METHODOLOGY_NAMES)}. "
+                    f"Text that describes how the testing was done is a '{METHOD}', even when it uses the word methodology: "
+                    f"call again with kind '{METHOD}'. If the document names a published procedure that is not on the list, "
+                    "call again with methodology_not_on_the_list set to true.")
     left_out = ""
     if method_type and kind != METHOD:
         left_out = f" The method type is not written: it belongs to a '{METHOD}' item, and this one is '{kind}'."
         method_type = None
     props = _present(kind=kind, printed_text=printed, version_text=version_text, applied_text=applied_text,
-                     group_text=group_text, found_in=found_in, page=page, method_type=method_type)
+                     group_text=group_text, found_in=found_in, page=page, method_type=method_type,
+                     methodology_name=methodology_name)
     n = run(db, ADD_ITEM, {"report_id": report_id, "props": props})[0]["n"]
-    return f"Recorded evaluation item {n}, kind '{kind}': {printed}." + left_out
+    named = f" It names the published methodology '{methodology_name}'." if methodology_name else ""
+    return f"Recorded evaluation item {n}, kind '{kind}': {printed}." + named + left_out
 
 
 def _part(db, report_id, configuration_id, part, text, name, version, sort=None):

@@ -151,6 +151,15 @@ def test_implied_values_match_their_lists():
         assert set(held.values()) <= set(terms.values(other))
 
 
+def test_recognised_wordings_match_their_lists():
+    """Where a list of names holds the wordings each is recognised by, it has an entry for each name, in the list's order."""
+    recognising = [path for path, prop in _all_properties() if "recognised_by" in prop.get("extensions", {}).get("custom", {})]
+    assert recognising, "no property of the schema holds wordings to recognise its values by"
+    for path in recognising:
+        held = terms.recognised(path)
+        assert all(held.values()), f"a value of {path} has no wording"
+
+
 def _all_properties():
     """Every property of the schema, as 'Owner.property'."""
     for group in ("nodes", "relationships"):
