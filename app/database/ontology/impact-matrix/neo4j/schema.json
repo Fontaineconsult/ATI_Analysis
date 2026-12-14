@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -798,7 +798,7 @@
                 "evaluator": "who carried out the evaluation (WCAG-EM 5.1).",
                 "commissioner": "who commissioned it (5.1).",
                 "evaluation_date": "when the evaluation was done, as a date or a period (5.1). The report date is not an evaluation date.",
-                "methodology": "a published procedure for carrying out an evaluation, which the document names, such as WCAG-EM or the DHS Trusted Tester process (WCAG-EM 5.1). The name is the test: 'methodology_name' holds it when the list has it. Text that only uses the word 'methodology' is a method.",
+                "methodology": "a procedure for carrying out an evaluation that a reader can find and read (WCAG-EM 5.1). It is one of the published methodologies of 'methodology_name', or another, such as the vendor's own, for which the document states where the procedure is set out. Text that only uses the word 'methodology' is a method.",
                 "scope_included": "what of the product the evaluation covered (WCAG-EM 1.1).",
                 "scope_excluded": "what it left out, such as an admin area, a payment step or mobile testing.",
                 "conformance_target": "the level the evaluation aimed at (1.2).",
@@ -814,7 +814,7 @@
                 "values": {
                   "evaluator": "who carried out the evaluation.",
                   "evaluation_date": "when the evaluation was done. The report date is not an evaluation date.",
-                  "methodology": "a published procedure for carrying out an evaluation, which the document names, such as WCAG-EM or the DHS Trusted Tester process. The name is the test. A heading or a sentence that only uses the word \"methodology\" and names no procedure is a `method`.",
+                  "methodology": "a procedure for carrying out an evaluation that a reader can find and read. It is a published methodology the document names, such as WCAG-EM or the DHS Trusted Tester process, or another procedure, such as the vendor's own, for which the document states where it is set out. A heading or a sentence that only uses the word \"methodology\" is a `method`.",
                   "method": "one way of testing that the document describes, such as keyboard-only interaction or code inspection. A description of how the testing was done is a method even when the document calls it a methodology.",
                   "tool": "one named piece of software or hardware used to test that is not part of a tested combination, such as a contrast checker or an emulator.",
                   "scope_included": "what of the product the evaluation covered.",
@@ -960,9 +960,10 @@
             "ACT Rules",
             "RGAA",
             "BITV-Test",
-            "UWEM"
+            "UWEM",
+            "other"
           ],
-          "description": "For a 'methodology' item, the procedure's common name from the list, when the printed text names one of them. The write function sets it from the text, by the names under extensions.custom.recognised_by. Absent on a methodology the list does not hold, and on other kinds.",
+          "description": "For a 'methodology' item, which procedure it is. A published methodology takes its common name, which the write function sets from the printed text by the wordings under extensions.custom.recognised_by. 'other' is a procedure the list does not hold, such as a vendor's own. It is recorded only when the document states where the procedure can be read, which 'methodology_source_text' holds. Absent on other kinds.",
           "extensions": {
             "custom": {
               "recognised_by": {
@@ -989,7 +990,37 @@
                 "UWEM": [
                   "UWEM",
                   "Unified Web Evaluation Methodology"
+                ],
+                "other": []
+              },
+              "review_use": {
+                "questions": [
+                  "author"
                 ]
+              }
+            }
+          }
+        },
+        "methodology_source_text": {
+          "type": "STRING",
+          "description": "Where the document says the methodology can be found and read, as printed: a web address, the title of a document, or the heading of the section of this report that sets it out. Required on an 'other' methodology. Absent when the document states no place."
+        },
+        "methodology_source_kind": {
+          "type": "STRING",
+          "one_of": [
+            "web_address",
+            "document",
+            "section_of_report"
+          ],
+          "description": "What kind of place 'methodology_source_text' is. 'web_address': an address a reader can open. 'document': a document the report cites by its title. 'section_of_report': a section of this report that sets the procedure out.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "values": {
+                  "web_address": "a web address the document prints for the procedure.",
+                  "document": "a document the report cites by its title, such as a published test procedure.",
+                  "section_of_report": "a section of this report that sets the procedure out, by the heading the document prints over it."
+                }
               },
               "review_use": {
                 "questions": [

@@ -68,7 +68,11 @@ FOUND_IN = terms.values("EvaluationItem.found_in")
 PART_NAMES = {label: terms.values(f"{label}.name") for label in ("Environment", "UserAgent", "AssistiveTechnology")}
 METHOD = terms.value("EvaluationItem.kind", "method")
 METHODOLOGY = terms.value("EvaluationItem.kind", "methodology")
-METHODOLOGY_NAMES = terms.values("EvaluationItem.methodology_name")
+OTHER_METHODOLOGY = terms.value("EvaluationItem.methodology_name", "other")
+PUBLISHED_METHODOLOGIES = [name for name in terms.values("EvaluationItem.methodology_name") if name != OTHER_METHODOLOGY]
+SOURCE_KINDS = terms.values("EvaluationItem.methodology_source_kind")
+WEB_ADDRESS = terms.value("EvaluationItem.methodology_source_kind", "web_address")
+A_WEB_ADDRESS = re.compile(r"(https?://|www\.)\S+|\b[\w-]+(\.[\w-]+)+/\S*", re.I)
 # The wordings a published methodology is recognised by in printed text, each as a pattern that matches it as whole words.
 METHODOLOGY_WORDINGS = {name: [re.compile(r"(?<![A-Za-z0-9])" + r"[\s-]+".join(map(re.escape, re.split(r"[\s-]+", wording))) + r"(?![A-Za-z0-9])", re.I)
                                for wording in wordings]
@@ -704,19 +708,23 @@ def _found_in(found_in):
     return None
 
 
-@terms.from_schema(kind="EvaluationItem.kind", found_in="EvaluationItem.found_in", method_type="EvaluationItem.method_type")
+@terms.from_schema(kind="EvaluationItem.kind", found_in="EvaluationItem.found_in", method_type="EvaluationItem.method_type",
+                   methodology_source_kind="EvaluationItem.methodology_source_kind")
 def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_text: Optional[str] = None,
                            applied_text: Optional[str] = None, group_text: Optional[str] = None,
                            found_in: str = EVALUATION_METHODS, page: Optional[int] = None,
-                           method_type: Optional[str] = None, methodology_not_on_the_list: Optional[bool] = None) -> str:
+                           method_type: Optional[str] = None, methodology_source_text: Optional[str] = None,
+                           methodology_source_kind: Optional[str] = None) -> str:
     """Record one thing the document states about how the product was evaluated. One call for each thing.
 
     Look for these anywhere in the document, not only under "Evaluation Methods Used". An evaluator is often named
     in the front page Notes. A claim of intent can sit in the product description, the notes or a remark.
     Record only what the document states. A kind the document says nothing of gets no call.
-    A methodology is a published procedure with a name of its own. The function knows these by name:
-    {{list EvaluationItem.methodology_name}}. Text that describes how the testing was done is a method, even under a
-    heading that says "Methodology".
+    A methodology is a procedure a reader can find and read. The function knows the published ones by name:
+    {{list EvaluationItem.methodology_name}}. Any other procedure, such as the vendor's own, is recorded as
+    "{{value EvaluationItem.methodology_name other}}", and only when the document states where it is set out. Pass that place as
+    methodology_source_text. With no such place, text that describes how the testing was done is a method, even
+    under a heading that says "Methodology".
     A combination the product was tested in, such as "Windows 11/Google Chrome/JAWS 2023", is not an item:
     it goes to record_test_configuration. A page, view, component or video that was tested is not an item either:
     it goes to record_view.
@@ -733,7 +741,9 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
         page: The page it is printed on.
         method_type: For a "{{value EvaluationItem.kind method}}" item only, what kind of method it is. Leave it out when none fits. One of:
             {{values EvaluationItem.method_type}}
-        methodology_not_on_the_list: For a "{{value EvaluationItem.kind methodology}}" item only. Pass true only when the document names a published procedure that is none of the methodologies listed above. Never pass it for text that describes how the testing was done.
+        methodology_source_text: For a "{{value EvaluationItem.kind methodology}}" item only. Where the document says the procedure can be found and read, as printed. Needed for a procedure that is not one of the published methodologies listed above.
+        methodology_source_kind: What kind of place that is. One of:
+            {{values EvaluationItem.methodology_source_kind}}
     """
     if kind not in ITEM_KINDS:
         return f"Nothing written: kind must be one of {_quoted(ITEM_KINDS)}, and '{kind}' is not."
@@ -748,23 +758,37 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
     refused = _one_of("method_type", method_type, METHOD_TYPES)
     if refused:
         return refused
-    methodology_name = None
+    refused = _one_of("methodology_source_kind", methodology_source_kind, SOURCE_KINDS)
+    if refused:
+        return refused
+    methodology_name, source, source_kind = None, None, None
     if kind == METHODOLOGY:
+        source = (methodology_source_text or "").strip() or None
+        source_kind = methodology_source_kind if source else None
         methodology_name = next((name for name, wordings in METHODOLOGY_WORDINGS.items() if any(w.search(printed) for w in wordings)), None)
-        if not methodology_name and not methodology_not_on_the_list:
-            return (f"Nothing written: '{_flat(printed)[:120]}' names none of the published methodologies {_quoted(METHODOLOGY_NAMES)}. "
-                    f"Text that describes how the testing was done is a '{METHOD}', even when it uses the word methodology: "
-                    f"call again with kind '{METHOD}'. If the document names a published procedure that is not on the list, "
-                    "call again with methodology_not_on_the_list set to true.")
+        if not methodology_name and not source:
+            return (f"Nothing written: '{_flat(printed)[:120]}' names none of the published methodologies {_quoted(PUBLISHED_METHODOLOGIES)}, "
+                    "and no place is given where the procedure can be read. If the document states one, a web address, a cited "
+                    "document or a section of this report that sets the procedure out, call again with methodology_source_text "
+                    f"and methodology_source_kind. If it states none, this is a '{METHOD}': call again with kind '{METHOD}'.")
+        if source and not source_kind:
+            return f"Nothing written: say what kind of place '{source}' is with methodology_source_kind, one of {_quoted(SOURCE_KINDS)}."
+        if source_kind == WEB_ADDRESS and not A_WEB_ADDRESS.search(source):
+            return f"Nothing written: '{source}' is given as a web address and holds none. Pass the address as printed, or the kind of place it is."
+        methodology_name = methodology_name or OTHER_METHODOLOGY
     left_out = ""
     if method_type and kind != METHOD:
         left_out = f" The method type is not written: it belongs to a '{METHOD}' item, and this one is '{kind}'."
         method_type = None
     props = _present(kind=kind, printed_text=printed, version_text=version_text, applied_text=applied_text,
                      group_text=group_text, found_in=found_in, page=page, method_type=method_type,
-                     methodology_name=methodology_name)
+                     methodology_name=methodology_name, methodology_source_text=source, methodology_source_kind=source_kind)
     n = run(db, ADD_ITEM, {"report_id": report_id, "props": props})[0]["n"]
-    named = f" It names the published methodology '{methodology_name}'." if methodology_name else ""
+    named = ""
+    if methodology_name == OTHER_METHODOLOGY:
+        named = f" It is a procedure off the list, which the document says can be read at '{source}'."
+    elif methodology_name:
+        named = f" It names the published methodology '{methodology_name}'."
     return f"Recorded evaluation item {n}, kind '{kind}': {printed}." + named + left_out
 
 

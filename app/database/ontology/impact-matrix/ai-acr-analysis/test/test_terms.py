@@ -157,7 +157,7 @@ def test_recognised_wordings_match_their_lists():
     assert recognising, "no property of the schema holds wordings to recognise its values by"
     for path in recognising:
         held = terms.recognised(path)
-        assert all(held.values()), f"a value of {path} has no wording"
+        assert all(wordings for name, wordings in held.items() if name != "other"), f"a value of {path} has no wording"
 
 
 def _all_properties():
