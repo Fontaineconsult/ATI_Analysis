@@ -122,15 +122,17 @@ def test_descriptions_fit_the_database():
 
 
 def test_review_questions_are_the_review_matrix_s_own():
-    """Each review question the schema names is a report check or a qualification of review-matrix.js, and each use names one of them."""
+    """Each review question the schema names is a report check or a qualification of review-matrix.js, or a flag of apply_rules.js, and each use names one of them."""
     asked = terms.questions()
     assert asked, "the schema names no review question"
     matrix = (CORE.parent / "review-matrix.js").read_text(encoding="utf-8")
     checks = set(re.findall(r"\{ id: '(\w+)', scope: '(?:document|remarks)'", matrix))
     block = matrix[matrix.index("const ACR_QUALIFICATIONS = {"):]
     qualifications = set(re.findall(r"^  (\w+): \{", block[:block.index("\n};")], re.M))
-    held = {"ACR_CHECKS": checks, "ACR_QUALIFICATIONS": qualifications}
-    assert checks and qualifications, "review-matrix.js no longer holds its checks in the form this test reads"
+    # The flags of vpat-analysis/apply_rules.js are named by the report field each one reads.
+    rules = (CORE.parent / "vpat-analysis" / "apply_rules.js").read_text(encoding="utf-8")
+    held = {"ACR_CHECKS": checks, "ACR_QUALIFICATIONS": qualifications, "apply_rules": set(re.findall(r"\brep\.(\w+)", rules))}
+    assert all(held.values()), "review-matrix.js or apply_rules.js no longer holds its checks in the form this test reads"
     for name, question in asked.items():
         assert name in held[question["source"]], f"review question '{name}' is not in {question['source']} of review-matrix.js"
     used = set()

@@ -674,7 +674,8 @@ def record_evaluation_item(db, report_id, kind: str, printed_text: str, version_
     """Record one thing the document states about how the product was evaluated. One call for each thing.
 
     Look for these anywhere in the document, not only under "Evaluation Methods Used". An evaluator is often named
-    in the front page Notes. Record only what the document states. A kind the document says nothing of gets no call.
+    in the front page Notes. A claim of intent can sit in the product description, the notes or a remark.
+    Record only what the document states. A kind the document says nothing of gets no call.
     A combination the product was tested in, such as "Windows 11/Google Chrome/JAWS 2023", is not an item:
     it goes to record_test_configuration. A page, view, component or video that was tested is not an item either:
     it goes to record_view.

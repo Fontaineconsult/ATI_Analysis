@@ -33,7 +33,8 @@ described() reads it.
 
 The schema also names the questions a review of an ACR asks, such as the browsers
 and screen readers the report was tested with. They are listed once, at the top
-of the schema, under extensions.custom.review_questions. A property says which
+of the schema, under extensions.custom.review_questions, each with the file of
+the review matrix it comes from. A property says which
 of them it answers in the same slot as its prompt text:
 
     "review_use": {"values": {"evaluator": ["author"]}}    the questions each value answers
