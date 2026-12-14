@@ -7,7 +7,8 @@ OPTIONAL MATCH (r)-[:DISCLOSES]->(t:EvaluationMethods)
 OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
 OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
 WITH r, v, p, t, declared, matched, coalesce(declared, matched) AS measured
-RETURN r.read_status AS status, r.title AS title, r.edition_text AS edition, r.template_version_text AS template_version,
+RETURN r.read_status AS status, r.title AS title, r.edition_text AS edition, r.edition_printed_as AS edition_printed_as,
+       r.edition_page AS edition_page, r.template_version_text AS template_version,
        declared.id AS declared_template, matched.id AS matched_template,
        r.name_of_product_version AS name_of_product_version, r.product_version AS product_version, r.report_date_text AS report_date_text,
        r.report_date AS report_date, r.contact_information AS contact_information, r.notes AS notes,

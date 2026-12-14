@@ -49,6 +49,8 @@ OTHER_NOTE = terms.value("ReadingNote.kind", "other")
 EVALUATION_METHODS = terms.value("EvaluationItem.found_in", "evaluation_methods")
 TESTED_WITH = terms.value("TestConfiguration.relation", "tested_with")
 LISTED = terms.value("TestConfiguration.relation", "listed")
+EDITION_FORMS = terms.values("Report.edition_printed_as")
+IN_A_SENTENCE = terms.value("Report.edition_printed_as", "sentence")
 RELATIONS = terms.values("TestConfiguration.relation")
 # How a printed term that is not one of the template's relates to the template's five.
 VARIANT = terms.value("ConformanceTerm.family", "variant")
@@ -541,22 +543,43 @@ def _ambiguous(db, report_id, number, held, section, criterion_text, conformance
 
 # ---- front page ------------------------------------------------------------
 
+@terms.from_schema()
 def record_title(db, report_id, printed_text: str) -> str:
-    """Record the report's title line.
+    """Record the report's title.
+
+    {{text Report.title}}
 
     Args:
-        printed_text: The title as printed.
+        printed_text: The title as printed, every line of it, joined into one line.
     """
-    return _report_text(db, report_id, "title", printed_text)
+    return _report_text(db, report_id, "title", _flat(printed_text))
 
 
-def record_edition(db, report_id, printed_text: str) -> str:
-    """Record the template edition the document names.
+@terms.from_schema(printed_as="Report.edition_printed_as")
+def record_edition(db, report_id, printed_text: str, printed_as: str, sentence_text: Optional[str] = None,
+                   page: Optional[int] = None) -> str:
+    """Record the VPAT edition the document names.
+
+    {{text Report.edition_text}}
 
     Args:
-        printed_text: The edition as printed, such as "WCAG Edition".
+        printed_text: The edition in its own words, as printed, such as "WCAG Edition".
+        printed_as: How the document prints it. One of:
+            {{values Report.edition_printed_as}}
+        sentence_text: The whole sentence, as printed, when the edition is inside one. Leave it out for a line of its own.
+        page: The page it is printed on.
     """
-    return _report_text(db, report_id, "edition_text", printed_text)
+    if printed_as not in EDITION_FORMS:
+        return f"Nothing written: printed_as must be one of {_quoted(EDITION_FORMS)}, and '{printed_as}' is not."
+    if not (printed_text or "").strip():
+        return "Nothing written for the edition: the text is blank."
+    sentence = (sentence_text or "").strip() if printed_as == IN_A_SENTENCE else ""
+    if sentence and _key(printed_text) not in _key(sentence):
+        return (f"Nothing written: the sentence does not hold the words '{printed_text.strip()}'. "
+                "Pass the edition in the words the sentence uses.")
+    run(db, SET_REPORT_TEXT, {"report_id": report_id, "props": _present(
+        edition_text=printed_text, edition_printed_as=printed_as, edition_sentence=sentence, edition_page=page)})
+    return f"Recorded the edition '{printed_text.strip()}', printed as a {printed_as}."
 
 
 def record_template_version(db, report_id, printed_text: str) -> str:

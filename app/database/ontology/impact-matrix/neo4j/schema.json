@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -494,11 +494,51 @@
         },
         "title": {
           "type": "STRING",
-          "description": "The report title as printed."
+          "description": "The report's title as printed: every line of the title block at the head of the document, joined into one line. It leaves out a header that repeats on every page, the edition line and the '(Based on VPAT Version ...)' line.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "text": "The title is every line of the title block at the head of the document, joined into one line in the order printed. A title often runs over several lines. Take all of them, down to the first labelled field. Leave out a header that repeats on every page, the edition line, and a line in brackets that says \"based on VPAT\"."
+              }
+            }
+          }
         },
         "edition_text": {
           "type": "STRING",
-          "description": "The edition line as printed, such as 'WCAG Edition'."
+          "description": "The VPAT edition the document names, in the edition's own words, such as 'WCAG Edition'. The template prints it as a line under the title. Some documents name it only inside a sentence, and it is recorded from there too. 'edition_printed_as' tells the two apart.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "text": "Record the edition wherever the document names it. The template prints it as a line of its own under the title. Some documents name it only inside a sentence, often in an introduction, such as \"This document is based on the WCAG edition of the VPAT\". That counts. Pass the edition's own words, such as \"WCAG edition\", and not the whole sentence. Make no call only when the document names no edition anywhere."
+              }
+            }
+          }
+        },
+        "edition_printed_as": {
+          "type": "STRING",
+          "one_of": [
+            "line",
+            "sentence"
+          ],
+          "description": "How the document prints its edition. 'line': a line of its own, as the template prints it. 'sentence': inside a sentence of prose. Absent when no edition is recorded.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "values": {
+                  "line": "a line of its own, as the template prints it under the title.",
+                  "sentence": "inside a sentence of prose, such as \"This document is based on the WCAG edition of the VPAT\"."
+                }
+              }
+            }
+          }
+        },
+        "edition_sentence": {
+          "type": "STRING",
+          "description": "The whole sentence that names the edition, as printed, when the edition is printed inside one."
+        },
+        "edition_page": {
+          "type": "INTEGER",
+          "description": "The page the edition is printed on."
         },
         "template_version_text": {
           "type": "STRING",

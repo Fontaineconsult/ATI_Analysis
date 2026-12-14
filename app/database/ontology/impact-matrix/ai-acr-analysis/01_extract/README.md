@@ -47,7 +47,7 @@ to `record_unmatched_row`.
 
 | Function | Writes |
 |---|---|
-| `record_title`, `record_edition`, `record_template_version` | One line of the report heading. |
+| `record_title`, `record_edition`, `record_template_version` | One part of the report heading. The title is every line of the title block. The edition is recorded as a line of its own or from inside a sentence, and the function keeps which. |
 | `record_name_of_product_version`, `record_report_date`, `record_contact_information`, `record_notes` | One labelled front page field, and that the label was printed. |
 | `record_legal_disclaimer` | The text under a "Legal Disclaimer" heading. It takes the heading and refuses one that does not say "Disclaimer". |
 | `record_product_description` | The product's description. |

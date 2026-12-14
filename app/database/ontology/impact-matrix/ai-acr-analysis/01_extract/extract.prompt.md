@@ -27,8 +27,8 @@ Work through the document in the order it is printed: the front page, the applic
 
 The template prints these as labelled fields. Call the function for each one the document prints. When a label is printed with nothing after it, call its function with an empty string, so that the label is noted.
 
-- The report's title line.
-- The template edition the document names, such as "WCAG Edition".
+- The report's title. {{text Report.title}}
+- The template edition the document names, such as "WCAG Edition". {{text Report.edition_text}}
 - The template version, such as "2.5Rev" in "(Based on VPAT® Version 2.5Rev)".
 - "Name of Product/Version".
 - "Report Date". Give the ISO date as well only when the printed text states a day, a month and a year.
