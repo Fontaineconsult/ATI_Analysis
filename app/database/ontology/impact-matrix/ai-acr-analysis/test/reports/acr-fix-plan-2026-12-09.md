@@ -1,6 +1,8 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0, which is ahead of the code in its labels and property names. See step 1A. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.29.0 now. Issue codes such as A1 and D2 refer to that report.
+
+The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
 ## How to use this plan
 
@@ -36,6 +38,30 @@ Paths are relative to `ai-acr-analysis/` unless they start with `neo4j/` or `app
 
 **Decide:** whether a batch runner should become part of the project, since the run report was made with one-off commands.
 
+### Done on 2026-12-12: the test set run on schema 0.20.0
+
+All eight documents ran through stages 00, 01 and 02 and ended `parsed`, three at a time, one process for each file. The runner is a script outside the project, so the decision above is still open. `relate-db` 1.5.0 had to be installed in `.venv314` first.
+
+| Document | Calls | Results | Unreported, silent | Deviations | Configurations | Items |
+|---|---|---|---|---|---|---|
+| Cambridge Core | 84 → 84 | 56 → 56 | 31, 31, same | 4 → 4 | 3 → 3 | 3 → 3 |
+| Pearson Revel | 275 → 274 | 139 → 140 | 185, 0, same | 129 → 113 | 6 → 6 | 11 → 11 |
+| Sage Reference | 160 → 158 | 104 → 104 | 213, 1, same | 121 → 111 | 1 → 1 | 12 → 10 |
+| Euna Budget Pro | 82 → 80 | 55 → 55 | 32, 32, same | 1 → 1 | 1 → 1 | 7 → 5 |
+| Mentor Collective 2025 | 300 → 395 | 252 → 345 | none → 32, 32 | 107 → 62 | 4 → 0 | 14 → 12 |
+| Articulate Studio | 59 → 61 | 0 → 0 | 0, 0, same | 87 → 93 | 0 → 0 | 0 → 0 |
+| AppFolio | 38 → 39 | 27 → 32 | 48, 48, same | 3 → 35 | 0 → 0 | 0 → 0 |
+| NYT News | 108 → 109 | 55 → 55 | 32, 1, same | 0 → 0 | 1 → 2 | 6 → 5 |
+
+Each cell is the 2026-12-09 baseline, then this run.
+
+- Mentor Collective 2025 finishes. The baseline was cut at 300 calls.
+- AppFolio records each cell's five component answers as one composite term, which gives 32 `term_outside_template` deviations. Step 4 is not done.
+- Revel and Sage still show 55 or 56 `term_outside_template` each. Steps 2 and 3 are not done.
+- NYT still links no remark to a view. Step 9 is not done.
+
+No graph was read against its PDF. Only Mentor Collective and Euromonitor have been run since. The other seven graphs in `rl_files/` are from schema 0.20.0.
+
 ## Step 1. Stop runs from failing silently
 
 Issues A1, A2, A4, A5.
@@ -67,6 +93,8 @@ Issues A1, A2, A4, A5.
    **Schema:** `Run` has no property for an error count.
 
 **Decide:** whether a report with recorded omissions may still become `parsed`, or needs a third status such as `parsed_with_gaps`.
+
+**State on 2026-12-14.** Point 1 is done: stage 01 raises when a turn stops on `max_tokens`, and `stage_controller.run` publishes the run as failed. The tool loop is streamed and runs each call as the model writes it, so a cut turn keeps the calls made before the cut. Mentor Collective 2025 finished in every one of the 16 runs since. Points 3 to 8 are open. Mentor Collective's closing statement still says the finish check found gaps it could not place, which is what points 4 and 5 are for.
 
 **Proves it:** Cheqroom, Wiley Cochrane and Mentor Collective 2025 either finish or fail loudly. Sage cannot reach `parsed` without its 28 pages or a recorded omission. A write function made to raise on purpose shows as an error count on its run, and the report does not reach `parsed`.
 
@@ -172,6 +200,8 @@ All 56 rows match the PDF in term, remark and page. The front page, the standard
 
 Item 1 is the only one that puts a false fact in the graph.
 
+**Item 1 on 2026-12-14.** Schema 0.25.0 records a part listed alone as an entry of its own and tells the model never to join an entry of one list to an entry of another. A Euromonitor run on it records Chrome, Firefox, Windows 10, NVDA, JAWS and the Windows magnifier as six entries with the relation `listed`. The code check that refuses a `printed_text` the document does not print is still step 3.
+
 **What a schema edit changes by itself, after the refactor:** which values a function accepts, the list in the tool definition, and the line the model reads about each value. It does not change which properties a function writes or which rule picks a value.
 
 **Decide:** whether a vendor's verdict on its own conformance is an `EvaluationItem` kind or a node of its own.
@@ -185,6 +215,8 @@ Item 1 is the only one that puts a false fact in the graph.
 Checked without a model, on a stub built here from the edited schema (466 constraints, 16 templates): seven rows recorded through `record_reported_result`, then `finish_reading`. No document has been run.
 
 **Found:** the committed stub cannot be opened on a machine with relate 1.5.0. `relate clone` answers "unsupported snapshot version 10". The stub was built by a newer relate.
+
+**On 2026-12-12 this no longer held.** The stub of schema 0.20.0 opened through `relate-db` 1.5.0. The stub has since been rebuilt with that version five times, last from schema 0.29.0: 533 constraints, 16 templates, 929 nodes and 8,449 relationships. Each rebuild was compared with the stub before it, label by label and type by type, and the catalog did not change.
 
 ## Step 2. Stop treating the template's own text as a claim
 
@@ -246,6 +278,7 @@ This step needs a design decision before any code, because two ideas overlap.
 Issues C1 to C4, K1, K2, K4.
 
 1. **Match the edition line more loosely.** In `_declared`, compare on the edition's distinguishing words, so "WCAG 2.x Edition" and "Web Content Accessibility Guidelines (WCAG) Edition" name the WCAG edition. Keep the `edition_line_wording` deviation for the difference.
+   - Done on 2026-12-14, schema 0.26.0, for one case the run report did not list: a document that names its edition only inside a sentence. `record_edition` records the edition's own words with `edition_printed_as` set to `sentence`, the whole sentence and the page. `_declared` is unchanged.
 2. **Tell a template the catalog lacks from no template.** A document that prints "Version 2.3" declares something. Record the declaration as printed, mark it as outside the catalog, and say so in the decision.
 3. **Decide what to do with VPAT 2.3 and earlier.** Either add the older templates to `vpat-templates/` and rebuild the stub, or map an old version to the nearest held one and record that as a decision.
 4. **Use more evidence for the best fit.** In `_matched`, use the headings the document prints, the standards it lists and the coverage note, not only the criteria rows. A chapter answered by a note counts as answered.
@@ -311,6 +344,91 @@ Issues H1 to H8.
     - One item names one tool. "AXE e Lighthouse for Chrome" is two tools, so `record_evaluation_item` is called once for each, and the function refuses a text that names two.
     - Tell a tool from a part of a tested combination. A screen reader in a tested combination is an `AssistiveTechnology`. The same product used only to inspect is a tool.
     - A query can then ask which reports used a tool, and which reports state no automated tool or no manual one.
+
+### Found on 2026-12-12: why the section differs between runs
+
+Three runs of Mentor Collective on one code gave 0, 4 and 12 test configurations and 12, 15 and 13 evaluation items, and disagreed on the legal disclaimer. All 346 row calls and all 63 deviations agreed across the two runs compared.
+
+- **The section is recorded last.** In each run the model records the front page, then every row, and only after about 380 calls goes back for the evaluation section. It records from memory of pages it passed at the start.
+- **This document prints the material outside the front page.** The test environments are on pages 4 and 5, before the front page on page 7. The methodology is on pages 44 and 45, after the tables. The "Evaluation Methods Used" field holds only "(see 05.3 - Methodology)".
+- **The definitions allowed two readings.** Three unpaired lists of operating systems, browsers and assistive technologies could be zero combinations or twelve.
+- **Nothing checked the section.** A row is checked against the catalog. An evaluation call was accepted as passed.
+
+### Found on 2026-12-14: what a review reads from the section
+
+`rubric-core.md` section 5 and `ACR_CHECKS` in `review-matrix.js` ask a fixed list of questions outside the criteria tables. The schema names ten of them under `extensions.custom.review_questions`, each with the file it comes from, and each property says which it answers under `extensions.custom.review_use`.
+
+| Question | Asks | Answered by |
+|---|---|---|
+| `single_browser_at` | The browsers and the screen readers tested with, counted separately | `TestConfiguration.relation`, `UserAgent.kind`, `AssistiveTechnology.category` |
+| `no_methods` | Whether the report names an evaluation method | `EvaluationMethods.printed_text`, kinds `methodology`, `method`, `tool` |
+| `author` | An outside firm with its method, the vendor's staff, or nobody named | Kinds `evaluator`, `methodology`, `Report.authorship`, `Evaluator.name`, the methodology properties |
+| `age`, `stale` | The evaluation date, or the report date | Kind `evaluation_date`, `Report.report_date` |
+| `no_date_or_version` | The report's date and the product version | `Report.report_date`, `Report.product_version` |
+| `missing_interface` | The interfaces and platforms covered | `DigitalProduct.kind`, `Environment.name`, kind `scope_included` |
+| `carve_outs` | The parts of the product excluded | Kind `scope_excluded` |
+| `design_intent_language` | A claim of intent in place of behaviour | Kind `intent_claim` |
+| `wrong_edition` | The standards and WCAG version covered | No property marked yet |
+
+The review counts browsers and screen readers and never reads which was paired with which. It does not read the legal disclaimer, or the kinds `commissioner`, `additional_requirement`, `user_involvement`, `technology`, `conformance_target` and `other`. Those kinds stay in the schema, unmarked.
+
+### Done on 2026-12-14: schemas 0.21.0 to 0.29.0
+
+Each schema was tested on Mentor Collective before its commit. The stub was rebuilt at 0.25.0 and at each schema from 0.26.0.
+
+| Schema | Change | Enforced in code |
+|---|---|---|
+| 0.21.0 | The review questions and `review_use`. The prompt lists the reviewed kinds first. | `test_terms.py` checks each question against `review-matrix.js` |
+| 0.22.0 | `method_type`, `AssistiveTechnology.category`, `UserAgent.kind` and `Report.product_version` become recordable | A listed product name settles the category or kind. A version the field does not print is refused. |
+| 0.23.0 | `Report.authorship` takes `third_party`, `vendor_staff` or `not_named`. A third party becomes the `Evaluator` node. | `finish_reading` works it out from the `evaluator` items and the owner's name, and records a Decision |
+| 0.24.0 | Kind `intent_claim` | None beyond the value list |
+| 0.25.0 | A part listed alone is a configuration with the relation `listed`. The legal disclaimer is the text under a heading that says "Disclaimer". | One part is always `listed`. `record_legal_disclaimer` takes the heading and refuses one without the word. |
+| 0.26.0 | The edition is recorded from a line or from a sentence. The title is the whole title block, without the repeating page header. | A sentence must hold the words passed as the edition |
+| 0.27.0 | `methodology_name`, with the published methodologies and the wordings each is recognised by | The function finds the name in the printed text |
+| 0.28.0 | A methodology off the list is `other` and needs the place it can be read: `methodology_source_text` and `methodology_source_kind` | Refused without a place. A web address must hold one. |
+| 0.29.0 | `methodology_stages`. A methodology has an identity, a place to read it and rules for more than one stage. ACT Rules leaves the list. | A published methodology takes its stages from the schema. An `other` one needs two, the schema's `minimum_for_other`. |
+
+Decisions taken on the way:
+
+- A section of the vendor's own report counts as a place to read a methodology. The item keeps the kind of place, so a review can weigh a section against a published document.
+- The W3C ACT Rules are a method. They are test rules with no rule for the sample or the report.
+- The WCAG-EM kinds a review does not read are kept and left unmarked.
+
+Mentor Collective across the runs, each on the code of its row:
+
+| Schema | Configurations | Items | Edition | What the run showed |
+|---|---|---|---|---|
+| 0.20.0 | 12, all `tested_with` | 13 | Recorded | A legal disclaimer recorded from an unlabelled paragraph |
+| 0.21.0 | 4 | 14 | Missed | The Linux exclusion recorded as `scope_excluded` for the first time |
+| 0.22.0 | 4 | 13 | Recorded | The four screen readers carry the category `screen_reader` |
+| 0.23.0 | 4 | 13 | Recorded | Authorship `not_named` |
+| 0.24.0 | 12, all `tested_with` | 16 | Recorded | No intent claim, which is right for this document |
+| 0.25.0, two runs | 13 and 13, all `listed` | 14 and 13 | Missed twice | NVDA and JAWS are two entries in the document's own words |
+| 0.26.0, two runs | 13 and 13 | 14 and 13 | Recorded twice, as a sentence | The same title in both |
+| 0.27.0 | 13 | 14 | Recorded | The "methodology" heading recorded as a method |
+| 0.28.0, two runs | 13 and 13 | 16 and 16 | Recorded twice | The same 16 items. The heading is an `other` methodology whose source is section 06.3. |
+| 0.29.0, two runs | 13 and 13 | 15 and 16 | Recorded twice | No methodology in either. One run splits "AXE e Lighthouse for Chrome" into two tools. |
+
+From 0.25.0 every run records the same 13 products as test configurations, and no run records a legal disclaimer.
+
+What this leaves of the ten points above:
+
+- **Point 1** is done for `methodology` against `method`. The other kinds have no test of their own yet.
+- **Point 4** is done.
+- **Point 6** is recordable through the relation and is not checked on a document that prints one.
+- **Point 8** is done for the evaluator and the owner. The commissioner is a kind with no rule.
+- **Point 9** is measured on one document. Two runs agreed on the items once, at 0.28.0.
+- **Points 2, 3, 5, 7 and 10** are open.
+
+### Still to do after 2026-12-14
+
+1. **Read the front matter and the evaluation section in a pass of their own.** A second, short model loop gets the document and only those functions, with no rows in the conversation. This is the test of the late-sweep finding. It is not built.
+2. **Run the rest of the test set on 0.29.0.** Every rule above is proven on Mentor Collective and nowhere else. Revel and Sage print real combinations, Kahoot is the repeatability pair, and none has been run.
+3. **Check the stages of the five published methodologies against their texts.** They are a reading from memory. Trusted Tester without a sampling rule is the least sure.
+4. **Enforce the title rule.** Three of the seven runs since 0.26.0 kept the page header "VPAT REPORT MENTOR COLLECTIVE" in the title. Code can strip the line that repeats at the top of every page, once the write functions are given the document text.
+5. **Find the names in the document text.** The schema holds the names of the assistive technologies, browsers and operating systems. Code can find them in the text and tell the model which it has not accounted for.
+6. **The ISO form of the report date** is missing from five of the last eight runs, among them both runs on 0.26.0. The commit message of 0.26.0 says both recorded it, which is wrong: both recorded the printed date and neither its ISO form.
+7. **Small differences that remain between two runs:** "(last version)" kept or dropped in a part's text, the stated use of a tool, the heading on the two scope notes, the misprinted row "1.5.2.6", and "Supports Supports" on row 1.2.3, which comes from the lost cell boundary of step 11.
 
 **Proves it:** the two Kahoot runs agree. Sage, Euna and Wiley Online Library have their samples. Scope is found in the ten documents that print it.
 
@@ -432,3 +550,8 @@ Stage 01 takes 351 seconds over 16 turns. Graph writes take 29 of them. The rest
 | 9 | Do findings inside a remark belong to stage 02 or to normalize? |
 | 10 | Do the original Section 508 standard and WCAG guidelines go into the catalog? |
 | Earlier, still open | Does normalize run before or after expand? |
+| 0 | Does a batch runner become part of the project? |
+| 8 | Is a vendor's verdict on its own conformance an `EvaluationItem` kind or a node of its own? No review question reads it. |
+| 8 | Is two the right number of stages for a methodology off the list? |
+
+Decided on 2026-12-14, under step 8: a section of the vendor's own report counts as a place to read a methodology, the ACT Rules are a method, and the WCAG-EM kinds a review does not read are kept.
