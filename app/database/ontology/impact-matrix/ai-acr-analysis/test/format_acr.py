@@ -15,6 +15,11 @@ What stage 02 added is printed in square brackets too, with its basis. A row
 the document does not print is marked with the heading's note that answers for
 it, or the results carried to it, before it is called unreported. A remark is
 followed by the views it names and the criteria it points to.
+
+The header says how the reading ended. A report that was not read to the end
+prints its header and its reading notes and no layout. The reading notes at the
+foot list the decisions, what the reading left out, the row check, the calls
+that ended in an error and each run of each stage.
 """
 import sys
 import textwrap
@@ -30,6 +35,22 @@ import terms  # noqa: E402
 EVALUATION_METHODS = terms.value("EvaluationItem.found_in", "evaluation_methods")
 OUTSIDE_TEMPLATE = terms.value("COVERS.standing", "outside_declared_template")
 UNLISTED_STANDARD = terms.value("Deviation.kind", "unlisted_standard")
+ITEM_KINDS = terms.values("EvaluationItem.kind")
+IN_A_SENTENCE = terms.value("Report.edition_printed_as", "sentence")
+GAP_KINDS = terms.setting("Omission.kind", "gap_kinds")
+# What each status of the reading means for a reader of this text. A status not named here is printed as it is.
+READ_IN_FULL = terms.value("Report.read_status", "parsed")
+READ_WITH_GAPS = terms.value("Report.read_status", "parsed_with_gaps")
+HOW_IT_ENDED = {
+    READ_IN_FULL: "The document was read in full. A thing not printed below is a thing the document does not print.",
+    READ_WITH_GAPS: "The document was read to the end with parts left unrecorded. They are listed under 'What the reading left out', "
+                    "and nothing is concluded from their absence.",
+    terms.value("Report.read_status", "parsing"): "The reading was cut off before the end, or has not started. A gap below is not an absence.",
+    terms.value("Report.read_status", "failed"): "The reader stopped without finishing. Nothing below is complete.",
+    terms.value("Report.read_status", "unreadable"): "The file gave no text, such as a scan. Nothing was read.",
+    terms.value("Report.read_status", "not_an_acr"): "The reader found the file is not an accessibility conformance report.",
+}
+READ_TO_THE_END = (READ_IN_FULL, READ_WITH_GAPS)
 
 WIDTH = 118
 COLUMNS = [("Criteria", 40), ("Conformance Level", 24), ("Remarks and Explanations", 48)]
@@ -138,6 +159,75 @@ def no_row(row, covered, carried):
     return "[unreported]"
 
 
+def item_text(item):
+    """One evaluation item as a line: the text as printed, then what was recorded about it, in square brackets."""
+    said = item["printed_text"] + (f" ({item['applied_text']})" if item["applied_text"] else "")
+    marks = []
+    if item.get("version_text"):
+        marks.append(f"version {item['version_text']}")
+    if item.get("method_type"):
+        marks.append(item["method_type"])
+    if item.get("methodology_name"):
+        marks.append(f"methodology: {item['methodology_name']}")
+    if item.get("methodology_stages"):
+        marks.append("governs " + ", ".join(item["methodology_stages"]))
+    if item.get("methodology_source_text"):
+        marks.append(f"set out at {item['methodology_source_text']} ({item['methodology_source_kind']})")
+    if item["found_in"] != EVALUATION_METHODS:
+        marks.append(f"in {item['found_in']}")
+    return said + (f" [{'; '.join(marks)}]" if marks else "")
+
+
+def reading_notes(read, front, deviations):
+    """How the reading went: the decisions, what was left out, the row check, the failed calls and the runs."""
+    out = heading("Reading notes", "=")
+    for d in read("decisions"):
+        out += wrap(f"Decision ({d['stage']}, {d['about']}): {d['decided']}. {d['reason']}", WIDTH)
+
+    omissions = read("omissions")
+    out += heading("What the reading left out", "-")
+    if not omissions:
+        out.append("Nothing was declared as left out.")
+    for o in omissions:
+        gap = "leaves a gap" if o["kind"] in GAP_KINDS else "no function takes it, no gap"
+        out += wrap(f"{o['position']}. [{o['kind']}, by the {o['made_by']}, {gap}]" + (f" page {o['page']}." if o["page"] else "")
+                    + f" {o['what']}" + (f" Why: {o['why']}" if o["why"] else ""), WIDTH)
+
+    out += heading("The row check", "-")
+    if not front["rows_checked"]:
+        out.append("The reading was made before the row check existed, or stage 01 has not run.")
+    else:
+        out += wrap(f"The text holds {front['rows_in_text']} criterion numbers that start a line with a title after them. "
+                    f"finish_reading was refused {front['finish_refusals']} time{'s' if front['finish_refusals'] != 1 else ''} over rows not recorded."
+                    + (f" The reader said these are not rows: {', '.join(front['rows_dismissed'])}." if front["rows_dismissed"] else ""), WIDTH)
+
+    errors = read("tool_errors")
+    out += heading("Calls that ended in an error", "-")
+    if not errors:
+        out.append("None recorded.")
+    for e in errors:
+        out += wrap(f"{e['stage']} run {e['run']}, turn {e['turn']}: {e['function']}. {e['error']} "
+                    f"[{'made good by a later call' if e['made_good'] else 'not made good'}]", WIDTH)
+
+    out += heading("Runs", "-")
+    for r in read("runs"):
+        more = [f"{r['calls']} calls" if r["calls"] is not None else "not finished"]
+        if r["stop_reason"]:
+            more.append(f"stopped on {r['stop_reason']}")
+        if r["tool_errors"]:
+            more.append(f"{r['tool_errors']} errors, {r['tool_errors_not_made_good']} not made good")
+        if r["output_tokens"]:
+            more.append(f"{r['output_tokens']} output tokens")
+        out.append(f"{r['stage']} run {r['run']}: " + ", ".join(more) + (f" ({r['model']})" if r["model"] else ""))
+
+    # A deviation kept once for each distinct wording carries the number of rows it stands for.
+    counts = {}
+    for d in deviations:
+        counts[d["kind"]] = counts.get(d["kind"], 0) + (d["rows"] or 1)
+    out += ["", "Deviations, by rows affected: " + (", ".join(f"{kind} {n}" for kind, n in sorted(counts.items())) or "none")]
+    return out
+
+
 def render(name):
     graph = name[:-3] if name.endswith(".rl") else name
     read = lambda query, **params: queries.read(graph, query, **params)  # noqa: E731
@@ -164,41 +254,72 @@ def render(name):
         out.append(f"Laid out on the best fitting template: {template['template']}" if template["template"]
                    else "No template fits, so the claims are listed by category.")
     out.append(f"Source: {template['source_file']}    Status: {template['status']}")
-    if template["status"] != "parsed":
-        out.append("The document has not been read in full. A gap below is not yet an absence.")
+    out += wrap(HOW_IT_ENDED.get(template["status"], f"Status '{template['status']}'."), WIDTH)
+    size = [f"{front['page_count']} pages" if front["page_count"] else None,
+            f"{front['text_characters']} characters of text" if front["text_characters"] is not None else None,
+            f"text hash {front['text_sha256'][:12]}" if front["text_sha256"] else None]
+    if any(size):
+        out.append("File: " + ", ".join(part for part in size if part))
     out.append("=" * WIDTH)
+    if template["status"] not in READ_TO_THE_END and not read("extract")[0]["criteria_with_result"] and not front["title"]:
+        # Nothing was read from the file. There is no report to lay out, only how the reading ended.
+        return "\n".join(out + reading_notes(read, front, deviations))
 
     # 2. The front page, in the template's order.
     out += heading(front["title"] or f"[Company] Accessibility Conformance Report  {NOT_PRINTED}", "=")
     out.append(front["edition_text"] or f"[edition line]  {NOT_PRINTED}")
+    if front["edition_printed_as"] == IN_A_SENTENCE:
+        # The document prints no edition line. It names the edition inside a sentence, which is where this was read from.
+        out += wrap("[no edition line. The edition is named in a sentence" + (f" on page {front['edition_page']}" if front["edition_page"] else "")
+                    + (f": \"{front['edition_sentence']}\"]" if front["edition_sentence"] else "]"), WIDTH)
     out.append(f"(Based on VPAT® Version {front['template_version_text']})" if front["template_version_text"]
                else f"(Based on VPAT® Version ...)  {NOT_PRINTED}")
     out.append("")
     for label, key in FRONT_PAGE:
         out += field(label, front[key], front["labels_found"])
+        if key == "name_of_product_version":
+            out.append(f"    [product version: {front['product_version'] or 'none recorded'}]")
+    out += wrap(f"[who evaluated the product: {front['authorship'] or 'not worked out'}"
+                + (f", {front['evaluator_name']}" if front["evaluator_name"] else "") + "]", WIDTH)
 
-    # 2b. How the product was evaluated: the tested combinations, then what else is stated, kind by kind.
+    # 2b. How the product was evaluated: what it was tested in, then what else is stated, kind by kind, then the sample.
     configurations = read("test_configurations")
     if configurations:
-        out += heading("Tested combinations", "-")
-        out += table([[c["printed_text"] + (f"\n[under: {c['group_text']}]" if c["group_text"] else ""),
-                       "\n".join(f"{label}: {c[key] or NOT_PRINTED}" + (f" [{c[key + '_name']}]" if c[key + "_name"] else "")
-                                 for label, key in (("Environment", "environment"), ("User agent", "user_agent"),
-                                                    ("Assistive technology", "assistive_technology")))]
-                      for c in configurations], [("As printed", 50), ("Parts", 63)])
+        out += heading("What the product was tested in", "-")
+        sorts = {"user_agent": "user_agent_kind", "assistive_technology": "assistive_technology_category"}
+        def part(c, label, key):
+            if not c[key]:
+                return f"{label}: {NOT_PRINTED}"
+            marks = [m for m in (c[key + "_name"], c.get(sorts.get(key, ""))) if m]
+            return f"{label}: {c[key]}" + (f" [{', '.join(marks)}]" if marks else "")
+        out += table([[c["printed_text"] + f"\n[{c['relation']}]" + (f"\n[under: {c['group_text']}]" if c["group_text"] else "")
+                       + ("" if c["found_in"] == EVALUATION_METHODS else f"\n[in {c['found_in']}" + (f", page {c['page']}]" if c["page"] else "]")),
+                       "\n".join(part(c, label, key) for label, key in (("Environment", "environment"), ("User agent", "user_agent"),
+                                                                        ("Assistive technology", "assistive_technology")))]
+                      for c in configurations], [("As printed, and how the document relates it", 50), ("Parts", 63)])
     items = read("evaluation_items")
     out += heading("What the document states about its evaluation", "-")
     for row in read("evaluation_coverage"):
         if row["kind"] == "configuration":
             continue
-        of_kind = [i for i in items if i["kind"] == row["kind"]]
-        stated = [i["printed_text"] + (f" ({i['applied_text']})" if i["applied_text"] else "")
-                  + ("" if i["found_in"] == EVALUATION_METHODS else f" [in {i['found_in']}]") for i in of_kind]
+        if row["kind"] not in ITEM_KINDS:
+            # A count of something that is not an evaluation item: the sample statement, the views, the processes.
+            out.append(f"{row['kind']}: {row['stated'] or '[not stated]'}")
+            continue
+        stated = [item_text(i) for i in items if i["kind"] == row["kind"]]
         if len(stated) > 1:
             # Each item is its own node, so each takes its own line.
             out += [f"{row['kind']}: {len(stated)} stated"] + [f"  - {text}" for text in stated]
         else:
             out.append(f"{row['kind']}: " + (stated[0] if stated else "[not stated]"))
+    sample = read("sample")
+    if sample:
+        out += heading("The sample", "-")
+        if sample[0]["sample_statement"]:
+            out += wrap(sample[0]["sample_statement"], WIDTH)
+        out += table([[v["printed_text"] + (f"\n[under: {v['group_text']}]" if v["group_text"] else ""),
+                       v["kind"] or "[not said]", (v["locator_text"] or "") + (f"\n[{v['digital_product']}]" if v["digital_product"] else "")]
+                      for v in sample], [("View, as printed", 55), ("Kind", 14), ("Where it is", 40)])
 
     # 3. The standards the document lists, then rows that name no standard of the catalog.
     out += heading("Applicable Standards/Guidelines", "-")
@@ -291,18 +412,10 @@ def render(name):
     if front["legal_disclaimer"]:
         out += heading("Legal Disclaimer", "-") + wrap(front["legal_disclaimer"], WIDTH)
 
-    # 8. How the reading went: the choices made and where the document departs from the template.
-    out += heading("Reading notes", "=")
-    for d in read("decisions"):
-        out += wrap(f"Decision ({d['stage']}, {d['about']}): {d['decided']}. {d['reason']}", WIDTH)
-    # A deviation kept once for each distinct wording carries the number of rows it stands for.
-    counts = {}
-    for d in deviations:
-        counts[d["kind"]] = counts.get(d["kind"], 0) + (d["rows"] or 1)
-    out.append("Deviations, by rows affected: " + (", ".join(f"{kind} {n}" for kind, n in sorted(counts.items())) or "none"))
-    return "\n".join(out)
+    # 8. How the reading went: the choices made, what was left out, and where the document departs from the template.
+    return "\n".join(out + reading_notes(read, front, deviations))
 
 
 if __name__ == "__main__":
-    print(render("056dbfe61e64a3e340959f482e3606a2ce333f7ac2f68efb6ad326eea54a3e07"))
-    print(render(sys.argv[1]))
+    # With no name given, the Sage Reference graph is printed.
+    print(render(sys.argv[1] if len(sys.argv) > 1 else "d163476bd437fdca7990bf53fe69004c3808d10b1b4ffbcb2e7d02c98a84d6b2"))
