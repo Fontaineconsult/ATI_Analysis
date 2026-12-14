@@ -177,21 +177,61 @@ lists the criteria the template asks for that the document makes no claim on.
 
 | | |
 |---|---|
-| Input | `rl_files/<hash>.rl` at status `parsing`, from stage 00. |
+| Input | `rl_files/<hash>.rl` at status `parsing`, from stage 00 or from an earlier run that was cut off. |
 | Input | The ACR file. |
-| Output | The same file with the report filled in, at status `parsed`. |
+| Output | The same file with the report filled in, at one of the statuses below. |
 
-## When a turn is cut off
+## How a run ends
+
+The report's status says how the reading ended. A stage that ends with the
+report still at `parsing` raises an error, so `stage_controller.run` publishes
+the stage as failed.
+
+| Status | How the reading ended |
+|---|---|
+| `parsed` | `finish_reading` was accepted and no part that a function takes was left out. |
+| `parsed_with_gaps` | `finish_reading` was accepted with a part left unrecorded. Each part is an `Omission`. |
+| `not_an_acr` | The model called `record_not_an_acr`. Its reason is a `Decision`. |
+| `failed` | The model stopped without either call. What it said is a `Decision`, and the stage raises. |
+| `parsing` | The run was cut off, on the output cap or after its last turn. The stage raises, and the next run carries on. |
+
+## The row check
+
+Before the model reads, the stage finds each criterion number of the catalog
+that starts a line of the text with a title after it. The list is kept on the
+report as `rows_in_text`. `finish_reading` refuses to finish while one of those
+numbers has no row recorded, and it lists them. The model records the rows, or
+passes a number that is not a row in `not_rows`. After three refusals the
+reading is finished with the remaining rows named in an `Omission`.
+
+The check covers rows only. Nothing checks the front page or the evaluation
+section against the text.
+
+## What a reading leaves out
+
+The model declares each part it does not record with `record_not_recorded`. A
+part that a function takes leaves a gap. Content about the product that no
+function takes is noted with the kind `no_function` and leaves the status
+alone. The program writes an `Omission` too: for rows the check found
+unrecorded, and for a call that ended in an error.
+
+## When a call fails
+
+A call can name a function the model was not given, pass input that does not
+fit, or reach a function that raises. The model is sent the error and the run
+carries on. Each such call is a `ToolError` node on the run. One that no later
+call made good becomes an `Omission`, and the report cannot be `parsed`.
+
+## When a run is cut off
 
 Each turn the model writes has an output cap. The prompt tells the model to
 make no more than 30 calls in one turn, which keeps a turn well under the cap.
 Each call is written to the graph as soon as the model finishes it. A turn
-that still reaches the cap ends the run: the calls made before the cut are
-kept, the report stays at `parsing`, and `extract` raises an error, so
-`stage_controller.run` publishes the stage as failed.
+that still reaches the cap ends the run, and so does a loop that uses up its
+turns. The calls made before the cut are kept and the report stays at
+`parsing`.
 
-## When the document cannot be read
+Running the stage again carries on. The model is told how many calls of each
+function the earlier run recorded and which criteria row it recorded last, and
+it goes on from the row after. The write functions refuse a repeat.
 
-The model is told not to call `finish_reading` when it could not read the
-document or part of it. The report then stays at `parsing`, and the model says
-what it could not read. A report at `parsing` makes no claim about absence.

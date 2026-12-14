@@ -9,6 +9,7 @@ it happens and kept in the graph file as a Call node on the run.
 """
 # functools.wraps copies a function's name and docstring onto its wrapper.
 import functools
+import json
 import time
 # hashlib gives the SHA-256 that names the graph file.
 import hashlib
@@ -51,6 +52,14 @@ PARSING = terms.value("Report.read_status", "parsing")
 FAILED = terms.value("Report.read_status", "failed")
 MODEL = terms.value("Decision.made_by", "model")
 STATUS = "MATCH (r:Report) RETURN r.read_status AS status"
+# What earlier runs of this stage recorded, for a run that carries on after one that was cut off.
+EARLIER_CALLS = """
+    MATCH (:Report)-[:HAS_RUN]->(x:Run {stage: '01_extract'})-[:HAS_CALL]->(c:Call)
+    WHERE NOT c.reply STARTS WITH 'Nothing' AND NOT c.reply STARTS WITH 'Not finished'
+    RETURN x.number AS run, c.sequence AS sequence, c.function AS function, c.arguments AS arguments
+    ORDER BY run, sequence"""
+ROW_FUNCTIONS = ("record_reported_result", "record_not_evaluated", "record_unmatched_row")
+FIRST_MESSAGE = "Read the document and record what it prints."
 # The most request-and-answer rounds the model gets. One round can hold many calls.
 MAX_TURNS = 80
 # The stop reasons of a run that was cut off: a turn that reached the output cap, and a loop that used up its turns
@@ -97,6 +106,39 @@ def bind(function, db, report_id, run_id, calls):
     return bound
 
 
+def carry_on_message(db):
+    """The user message for a run on a report an earlier run left at 'parsing', or None when no earlier run recorded anything.
+
+    The earlier calls are in the graph, and the write functions refuse a repeat. The message says what is there, so the
+    model goes on from the last row and does not spend its turns recording the same things again.
+    """
+    earlier = acr_graph.read(db, EARLIER_CALLS, {})
+    if not earlier:
+        return None
+    counts = {}
+    for call in earlier:
+        counts[call["function"]] = counts.get(call["function"], 0) + 1
+    lines = [FIRST_MESSAGE, "",
+             "An earlier reading of this document was cut off before it ended. Everything it recorded is still held, and the "
+             f"functions refuse to record a thing twice. It made {len(earlier)} calls that wrote something:", ""]
+    lines += [f"- `{function}`: {count}" for function, count in counts.items()]
+    rows = [json.loads(call["arguments"] or "{}") for call in earlier if call["function"] in ROW_FUNCTIONS]
+    if rows:
+        last = rows[-1]
+        where = " ".join(part for part in (
+            f"number {last['number']}" if last.get("number") else None,
+            f"\"{' '.join(str(last.get('criterion_text') or '').split())[:80]}\"" if last.get("criterion_text") else None,
+            f"on page {last['page']}" if last.get("page") else None,
+            f"under the heading \"{last['heading_text']}\"" if last.get("heading_text") else None) if part)
+        lines += ["", f"The last criteria row it recorded is {where}. Carry on from the row after it and record every row to the end "
+                      "of the document, in the order printed."]
+    else:
+        lines += ["", "It recorded no criteria row. Record every row of the document, in the order printed."]
+    lines += ["", "Then go through the parts of the document before that row and record whatever the list above shows is missing. "
+                  "Do not call a function again for a thing the earlier reading recorded. End with `finish_reading` as usual."]
+    return "\n".join(lines)
+
+
 # The stage itself. stage_controller calls this with the path of the ACR file.
 def extract(acr_path):
     """Run the model over one ACR. Returns the calls it made and what it said at the end."""
@@ -120,10 +162,12 @@ def extract(acr_path):
     # finish_reading can refuse a reading that leaves a row out.
     text = document.read(path)
     writes.note_rows_in_text(db, sha256, text)
+    # A report an earlier run left at 'parsing' is carried on from, not read again from the top.
+    first_message = carry_on_message(db) or FIRST_MESSAGE
     # Run the model. This line returns only when the model stops, for whatever reason.
     done = ai_controller.run_functions(
         # The user message. The instructions are in the system prompt below.
-        "Read the document and record what it prints.",
+        first_message,
         # The wrapped functions the model may call.
         functions,
         # The system prompt: extract.prompt.md with the whole document text placed inside it.
