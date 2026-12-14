@@ -43,6 +43,7 @@ in the write functions the stages call.
 | `sample.cypher` | Each view of the sample in printed order, with its kind, how it was chosen and the version it is placed in. |
 | `processes.cypher` | Each complete process and its steps. No rows means the document names none. |
 | `reading_notes.cypher` | Each note on how to read the report, and the template note it copies. |
+| `tool_errors.cypher` | Each call of a tool loop that ended in an error, and whether a later call made it good. |
 | `omissions.cypher` | Each part of the document the reading left unrecorded, with why and who declared it. |
 | `term_definitions.cypher` | Each conformance term with the template's definition, the document's, and the number of results that use it. |
 | `standing.cypher` | Every claim, with its standing against the declared template and whether it is printed out of its category. |

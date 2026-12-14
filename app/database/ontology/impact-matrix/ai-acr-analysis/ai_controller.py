@@ -26,7 +26,11 @@ def run_functions(prompt, functions, system=None, max_turns=10):
     """Let the model call plain Python functions until it stops.
 
     Returns {'said': what it says at the end, 'stop_reason': why it stopped, 'model': which model answered,
-    'usage': the token counts of the whole loop, 'turns': one dict per turn with its seconds and token counts}.
+    'usage': the token counts of the whole loop, 'turns': one dict per turn with its seconds and token counts,
+    'errors': one dict per call that ended in an error, with its turn, the name and input sent, and the error}.
+
+    A call ends in an error when it names a function not in the list, when its input does not fit the function, or
+    when the function raises. The model is sent the error and the loop carries on. Nothing is raised here for it.
 
     Each function has type hints and a docstring with an Args section. That is
     all the model is told about it.
@@ -45,4 +49,4 @@ def run_functions(prompt, functions, system=None, max_turns=10):
                              model=MODEL_SONNET, effort="medium", max_iterations=max_turns, cache_system=True,
                              cache_conversation=True, stream=True, run_tools_eagerly=True)
     return {"said": reply.text, "stop_reason": reply.stop_reason, "model": reply.model,
-            "usage": reply.usage.counts(), "turns": reply.turns}
+            "usage": reply.usage.counts(), "turns": reply.turns, "errors": reply.tool_errors or []}

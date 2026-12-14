@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -1758,6 +1758,14 @@
         "cache_read_input_tokens": {
           "type": "INTEGER",
           "description": "Input tokens read from the prompt cache. The sum over every turn of the run. Absent on a run that used no model loop."
+        },
+        "tool_error_count": {
+          "type": "INTEGER",
+          "description": "How many calls of the run ended in an error. Absent on a run of a stage with no tool loop."
+        },
+        "tool_errors_not_made_good": {
+          "type": "INTEGER",
+          "description": "How many of those errors no later call made good."
         }
       }
     },
@@ -2117,6 +2125,46 @@
             "model"
           ],
           "description": "'program' for a rule in the code. 'model' for an omission the model declared."
+        }
+      }
+    },
+    "ToolError": {
+      "label": "ToolError",
+      "description": "One call the model asked for in a tool loop that ended in an error and wrote nothing: it named a function the model was not given, its inputs did not fit the function, or the function raised. The model is sent the error and the run carries on, so without this node the call leaves no trace. It records the analysis, not the vendor's account.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The run id, 'tool-error' and a sequence number, joined by '|'."
+        },
+        "sequence": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "Its place among the run's errors, in the order they happened."
+        },
+        "turn": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The turn of the loop the call was made in."
+        },
+        "function": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The function name the model asked for."
+        },
+        "arguments": {
+          "type": "STRING",
+          "description": "The inputs the model passed, as JSON."
+        },
+        "error_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "The error the model was sent."
+        },
+        "made_good": {
+          "type": "BOOLEAN",
+          "must_exist": true,
+          "description": "Whether a later turn of the same run made a call to the same function, for the same thing, that wrote something. An error not made good is a gap: the report gets an Omission of kind 'call_failed' and cannot be 'parsed'."
         }
       }
     }
@@ -3141,6 +3189,16 @@
       },
       "to": {
         "node": "Omission"
+      }
+    },
+    "HAS_TOOL_ERROR": {
+      "type": "HAS_TOOL_ERROR",
+      "description": "A call of the run ended in this error.",
+      "from": {
+        "node": "Run"
+      },
+      "to": {
+        "node": "ToolError"
       }
     }
   },

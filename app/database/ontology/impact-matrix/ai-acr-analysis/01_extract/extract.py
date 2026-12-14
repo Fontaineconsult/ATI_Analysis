@@ -131,8 +131,22 @@ def extract(acr_path):
         # The limit on rounds. A run that reaches it stops without an error.
         max_turns=MAX_TURNS,
     )
+    # A call that ended in an error reached no write function, so it is in none of the lists above. It is made good
+    # when a later turn made a call to the same function, for the same thing, that wrote something.
+    errors = done["errors"]
+    reached = run_log.calls_by_turn(done["turns"], errors)
+    turn_of = [turn for turn, count in enumerate(reached, start=1) for _ in range(count)]
+    wrote = [(turn, writes.call_key(call["function"], call["values"])) for turn, call in zip(turn_of, calls)
+             if not str(call["said"]).startswith("Nothing")]
+    for error in errors:
+        key = writes.call_key(error["name"], error["input"])
+        error["made_good"] = any(turn > error["turn"] and made == key for turn, made in wrote)
+        print(f"ERROR in turn {error['turn']}: {error['name']}({error['input']!r})\n    -> {error['error']}"
+              f"\n    {'made good by a later call' if error['made_good'] else 'not made good'}", flush=True)
+    run_log.tool_errors(db, run_id, errors)
+    writes.note_failed_calls(db, sha256, errors)
     # Record each turn of the loop on the run: how long it took, how much of that was graph writes, and its token counts.
-    run_log.turns(db, run_id, done["turns"], [call["seconds"] for call in calls])
+    run_log.turns(db, run_id, done["turns"], [call["seconds"] for call in calls], errors)
     # Close the Run node with a finish time, the model's last words, why it stopped, which model answered and the token counts.
     run_log.finish(db, run_id, said=done["said"], stop_reason=done["stop_reason"], model=done["model"], usage=done["usage"])
     # Make the database engine flush its pending writes into the graph file.
@@ -153,7 +167,8 @@ def extract(acr_path):
         raise RuntimeError(f"Stage 01 ended without finishing the reading of {path.name}, after {len(calls)} calls. "
                            f"The report is marked 'failed'. The model said: {why[:300]}")
     # Hand back the result.
-    return {"hash": sha256, "run": run_id, "calls": calls, "said": done["said"], "stop_reason": done["stop_reason"]}
+    return {"hash": sha256, "run": run_id, "calls": calls, "said": done["said"], "stop_reason": done["stop_reason"],
+            "tool_errors": len(errors), "tool_errors_not_made_good": sum(1 for error in errors if not error["made_good"])}
 
 
 # Runs only when this file is started from a terminal.

@@ -1556,6 +1556,48 @@ def _rows_unaccounted(db, report_id):
     return _by_number(set(state["in_text"]) - recorded - set(state["dismissed"])), state
 
 
+ADD_OMISSION_AFTER = """
+    MATCH (r:Report {id: $p.report_id})
+    WITH r, COUNT { (r)-[:HAS_OMISSION]->(:Omission) } AS held
+    CREATE (r)-[:HAS_OMISSION]->(o:Omission {id: $p.report_id + '|omission|' + toString(held + 1), position: held + 1})
+    SET o += $p.props RETURN o.position AS n"""
+DOWNGRADE = f"MATCH (r:Report {{id: $p.report_id, read_status: '{PARSED}'}}) SET r.read_status = '{PARSED_WITH_GAPS}' RETURN count(r) AS n"
+CALL_FAILED = terms.value("Omission.kind", "call_failed")
+# The argument that says which thing a call is for, in the order tried.
+CALL_KEYS = ("number", "printed_text", "criterion_text", "heading_text", "term", "standard_name", "name", "what_text")
+
+
+def call_key(function, values):
+    """What tells one call of a function from another: the function and the first identifying value it was passed."""
+    values = values if isinstance(values, dict) else {}
+    found = next((str(values[key]).strip().lower() for key in CALL_KEYS if values.get(key) not in (None, "")), "")
+    return function, found
+
+
+def note_failed_calls(db, report_id, errors):
+    """Write an Omission for each failed call that no later call made good, whatever the report's status.
+
+    A report already marked 'parsed' becomes 'parsed_with_gaps': the call was for something the model meant to record.
+    Stage 01 calls this after the loop, when the errors are known. Returns the number written.
+    """
+    left = [error for error in errors if not error.get("made_good")]
+    # The model often tries a failing call again. One omission stands for every failed try at the same thing.
+    tries = {}
+    for error in left:
+        tries.setdefault(call_key(error["name"] or "(no name)", error.get("input")), []).append(error)
+    for (function, key), failed in tries.items():
+        times = f"{len(failed)} calls" if len(failed) > 1 else "A call"
+        props = _present(kind=CALL_FAILED, made_by=PROGRAM,
+                         what_text=f"{times} to {function}{f' for {key!r}' if key else ''} ended in an error and wrote nothing.",
+                         why_text=_flat(failed[-1]["error"])[:500])
+        run(db, ADD_OMISSION_AFTER, {"report_id": report_id, "props": props})
+    if left and run(db, DOWNGRADE, {"report_id": report_id})[0]["n"]:
+        decisions.record(db, report_id, STAGE, "read_status", decided=PARSED_WITH_GAPS, made_by=PROGRAM,
+                         reason=(f"The reader finished, and {len(left)} call{'s' if len(left) != 1 else ''} it made ended in an error "
+                                 "that no later call made good."))
+    return len(left)
+
+
 def note_omission(db, report_id, kind, what_text, why_text=None, page=None, made_by=PROGRAM):
     """Write one Omission: a part of the document the reading left unrecorded. Returns its position."""
     terms.value("Omission.kind", kind)

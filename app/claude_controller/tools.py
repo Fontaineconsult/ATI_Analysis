@@ -71,6 +71,12 @@ def run_tools(
     ``tools`` holds decorated functions, and may also hold a server tool's literal
     definition dict, which runs on Anthropic's side with no function to implement.
 
+    A call can end in an error result three ways: it names a function the model was
+    not given, its input does not fit the function, or the function raises. The SDK
+    sends the model the error and the loop carries on, so nothing here raises for
+    it. ``Reply.tool_errors`` lists each one with its turn, the name and input the
+    model sent, and the error text.
+
     The returned ``Reply`` carries the final message. Its ``usage`` covers every
     turn of the loop, not just the last one, because the counts are accumulated as
     the runner yields each message. Its ``turns`` lists each turn on its own: the
@@ -115,6 +121,7 @@ def run_tools(
     usage = Usage(model=model)
     message = None
     turn_records = []
+    tool_errors = []
     started = time.perf_counter()
     for item in runner:
         # A streaming runner yields each turn as a stream. Reading it to its final
@@ -129,10 +136,27 @@ def run_tools(
             **Usage.of(model, message.usage).counts(),
         })
         started = now
+        if message.stop_reason == "tool_use":
+            # The results the runner will send back for this turn. The call is cached, so the runner reuses them and
+            # no function runs twice. A turn cut on max_tokens is left alone: the runner runs none of its waiting calls.
+            asked = {block.id: block for block in message.content if block.type == "tool_use"}
+            results = runner.generate_tool_call_response()
+            for result in (results or {}).get("content", []):
+                if result.get("type") == "tool_result" and result.get("is_error"):
+                    block = asked.get(result.get("tool_use_id"))
+                    content = result.get("content")
+                    tool_errors.append({
+                        "turn": len(turn_records),
+                        "name": block.name if block else None,
+                        "input": block.input if block else None,
+                        "error": content if isinstance(content, str) else "".join(
+                            part.get("text", "") for part in content or [] if isinstance(part, dict)),
+                    })
 
     return Reply(
         message=message,
         usage=usage,
         request_id=getattr(message, "_request_id", None),
         turns=turn_records,
+        tool_errors=tool_errors,
     )

@@ -27,6 +27,8 @@ class Reply:
     request_id: str = None
     # One dict per turn of a tool loop: seconds, stop_reason, tool_calls and the token counts. None for a single call.
     turns: list = None
+    # One dict per call of a tool loop that ended in an error result: turn, name, input and error. None for a single call.
+    tool_errors: list = None
 
     @property
     def text(self):

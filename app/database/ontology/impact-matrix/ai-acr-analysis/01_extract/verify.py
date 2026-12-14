@@ -15,7 +15,7 @@ sys.path.insert(0, str(HERE.parent))
 import queries  # noqa: E402
 
 QUERIES = ["extract", "digital_products", "evaluation_coverage", "test_configurations", "evaluation_items", "sample", "processes",
-           "reading_notes", "term_definitions", "decisions", "deviations", "omissions", "runs"]
+           "reading_notes", "term_definitions", "decisions", "deviations", "omissions", "tool_errors", "runs"]
 
 
 def verify(graph_hash):
