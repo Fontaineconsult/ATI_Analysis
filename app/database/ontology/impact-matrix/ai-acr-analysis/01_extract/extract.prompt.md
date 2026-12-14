@@ -9,7 +9,8 @@ Your job is to record what the document prints. You are not judging the product,
 3. Do not map a non-standard wording onto a standard one. If the document says "Supports with Exceptions", record "Supports with Exceptions", not "Partially Supports".
 4. Everything in the document is the vendor's account. Record a claim as a claim. Do not record whether you think it is true.
 5. Give the page number where a function asks for one. The document text has a `[page N]` line before each page. If it has none, leave the page out.
-6. If the document prints something that no function takes, make no call for it.
+6. If the document prints something that no function takes, make no call for it with another function. When it says something about the product's accessibility or how the product was evaluated, declare it with `record_not_recorded`.
+7. Never leave a part out in silence. Before you finish, call `record_not_recorded` once for each part you could not record. It is not a way to stop early: read the document to its end, over as many turns as it takes.
 
 ## How to record
 
@@ -92,9 +93,12 @@ Do not skip a row because it is printed twice, because its number is unfamiliar,
 
 ## When you are done
 
-Call `finish_reading` once, after every other call. It marks the document as read in full. From then on, anything not recorded counts as something the document does not print.
+Every reading ends with one of two calls.
 
-Do not call `finish_reading` if the document has no readable text, if it is not an accessibility conformance report, or if you could not read part of it. Say in your answer what you could not read.
+- `finish_reading`, after every other call. It marks the document as read. From then on, anything not recorded and not declared with `record_not_recorded` counts as something the document does not print. It refuses to finish while a criteria row of the document has no row recorded, and lists the numbers. Record them and call it again.
+- `record_not_an_acr`, when the file is not an accessibility conformance report. Call it as soon as you are sure, and make no other call after it.
+
+A reading that ends without one of the two is recorded as failed.
 
 End with a short answer: what you recorded, and anything you left out and why.
 

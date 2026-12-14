@@ -31,4 +31,6 @@ RETURN r.read_status AS status, r.title AS title, r.edition_text AS edition, r.e
        COUNT { (measured)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
                WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) } } AS unreported,
        COUNT { (r)-[:REPORTS]->(x:ReportedResult) WHERE NOT (x)<-[:HAS_REPORTED_RESULT]-(:Criterion) } AS rows_with_no_criterion,
-       COUNT { (r)-[:HAS_DEVIATION]->(:Deviation) } AS deviations
+       COUNT { (r)-[:HAS_DEVIATION]->(:Deviation) } AS deviations,
+       COUNT { (r)-[:HAS_OMISSION]->(:Omission) } AS omissions,
+       size(coalesce(r.rows_in_text, [])) AS rows_in_text, coalesce(r.finish_refusals, 0) AS finish_refusals, r.rows_dismissed AS rows_dismissed

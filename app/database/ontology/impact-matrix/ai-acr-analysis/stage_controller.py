@@ -55,6 +55,8 @@ import terms  # noqa: E402
 # The report statuses a stage is run on, checked against the schema when this file is loaded.
 PARSING = terms.value("Report.read_status", "parsing")
 PARSED = terms.value("Report.read_status", "parsed")
+PARSED_WITH_GAPS = terms.value("Report.read_status", "parsed_with_gaps")
+READ_TO_THE_END = (PARSED, PARSED_WITH_GAPS)
 
 # name: (folder, module). The module holds a function with the stage's name, and the folder holds verify.py.
 STAGES = {
@@ -118,9 +120,9 @@ def _skip_extract(graph_hash):
 
 
 def _skip_expand(graph_hash):
-    """Stage 02 runs only on a report stage 01 has read in full. It can be run again: it replaces what it wrote."""
+    """Stage 02 runs only on a report stage 01 has read to the end, with or without gaps. It can be run again: it replaces what it wrote."""
     status = verify("initialize", graph_hash)["initialize"][0]["status"]
-    return None if status == PARSED else f"the report's status is '{status}'"
+    return None if status in READ_TO_THE_END else f"the report's status is '{status}'"
 
 
 SKIP = {"extract": _skip_extract, "expand": _skip_expand}   # name: a function of the hash that returns why the stage is left out, or None

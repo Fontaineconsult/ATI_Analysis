@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -489,6 +489,23 @@
           "type": "INTEGER",
           "description": "The number of characters of text read from the file, not counting page markers and spacing. 0 on a file that gave no text, such as a scan, whose read_status is then 'unreadable'."
         },
+        "rows_in_text": {
+          "type": "LIST<STRING>",
+          "description": "The criterion numbers of the catalog that start a line of the document's text and are followed by a title. Each is a row the document prints. Stage 01 finds them in code before the model reads, and finish_reading compares them with the rows recorded. The list can miss a row whose number and title are printed apart. It is not known to include a line that is not a row."
+        },
+        "rows_dismissed": {
+          "type": "LIST<STRING>",
+          "description": "The numbers of rows_in_text the reader said are not rows of the document, such as a line of a table of contents."
+        },
+        "finish_refusals": {
+          "type": "INTEGER",
+          "description": "How many times finish_reading was refused because rows of rows_in_text had no row recorded. After the number under extensions.custom.maximum the reading is finished with those rows named in an Omission.",
+          "extensions": {
+            "custom": {
+              "maximum": 3
+            }
+          }
+        },
         "page_count": {
           "type": "INTEGER"
         },
@@ -618,7 +635,7 @@
             "unreadable",
             "not_an_acr"
           ],
-          "description": "How far the reading of the document got. 'stub': no document yet. 'parsing': being read. 'parsed': read in full, so a thing not recorded is a thing the document does not print. 'parsed_with_gaps': read to the end with parts knowingly left unrecorded, so absence proves nothing for those parts. 'failed': the reading stopped before the end. 'unreadable': the file gave no text, such as a scan. 'not_an_acr': the file is not an accessibility conformance report."
+          "description": "How far the reading of the document got. 'stub': no document yet. 'parsing': being read, or cut off part way and able to be continued. 'parsed': read in full, so a thing not recorded is a thing the document does not print. 'parsed_with_gaps': read to the end with parts left unrecorded, each named by an Omission, so absence proves nothing for those parts. 'failed': the reader ended the reading without finishing it. 'unreadable': the file gave no text, such as a scan. 'not_an_acr': the reader found the file is not an accessibility conformance report."
         },
         "document_kind": {
           "type": "STRING",
@@ -1656,7 +1673,7 @@
         "about": {
           "type": "STRING",
           "must_exist": true,
-          "description": "What was decided, such as 'declared_template', 'matched_template' or 'authorship'."
+          "description": "What was decided, such as 'declared_template', 'matched_template', 'authorship' or 'read_status'."
         },
         "decided": {
           "type": "STRING",
@@ -2030,6 +2047,76 @@
             "inferred"
           ],
           "description": "How the part was told apart: 'resolved' when the document labels it, 'inferred' when it does not. 'stated': written from the printed text, which is what stage 01 writes."
+        }
+      }
+    },
+    "Omission": {
+      "label": "Omission",
+      "description": "One part of the document that the reading left unrecorded, and why. It is the analysis's own, never the vendor's. The absence rule does not hold for the part an Omission names: nothing can be concluded from its not being in the graph. A report with an Omission of a kind that leaves a gap is 'parsed_with_gaps'.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report id, 'omission' and a sequence number, joined by '|'."
+        },
+        "position": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "Its place in the order the omissions were recorded."
+        },
+        "kind": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "not_recorded",
+            "no_function",
+            "call_failed",
+            "rows_unaccounted"
+          ],
+          "description": "Why the part is not in the graph. 'not_recorded': a function takes it and the reader did not record it. 'no_function': it bears on the product's accessibility or its evaluation and no function takes it. 'call_failed': a call for it ended in an error and was not made good. 'rows_unaccounted': the document's text holds criterion numbers with no row recorded. Every kind but 'no_function' leaves a gap, as listed under extensions.custom.gap_kinds.",
+          "extensions": {
+            "custom": {
+              "gap_kinds": [
+                "not_recorded",
+                "call_failed",
+                "rows_unaccounted"
+              ],
+              "model_kinds": [
+                "not_recorded",
+                "no_function"
+              ],
+              "prompt": {
+                "values": {
+                  "not_recorded": "a function takes it and you did not record it: a list too long to finish, a page you could not read, rows you skipped.",
+                  "no_function": "it says something about the product's accessibility or how it was evaluated, and no function takes it, such as a summary table of conformance or a remediation roadmap.",
+                  "call_failed": "set by the program when a call ended in an error. Do not pass it.",
+                  "rows_unaccounted": "set by the program when the text holds criterion numbers with no row recorded. Do not pass it."
+                }
+              }
+            }
+          }
+        },
+        "what_text": {
+          "type": "STRING",
+          "must_exist": true,
+          "description": "What was left unrecorded, in a sentence: the content and where it is."
+        },
+        "why_text": {
+          "type": "STRING",
+          "description": "Why it was left unrecorded."
+        },
+        "page": {
+          "type": "INTEGER",
+          "description": "The page the content starts on."
+        },
+        "made_by": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "program",
+            "model"
+          ],
+          "description": "'program' for a rule in the code. 'model' for an omission the model declared."
         }
       }
     }
@@ -3044,6 +3131,16 @@
       },
       "to": {
         "node": "RemarkPart"
+      }
+    },
+    "HAS_OMISSION": {
+      "type": "HAS_OMISSION",
+      "description": "The reading of the report left this part of the document unrecorded.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Omission"
       }
     }
   },

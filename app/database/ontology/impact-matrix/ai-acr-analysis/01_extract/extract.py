@@ -35,6 +35,8 @@ for folder in (CORE, HERE):
 # The one place the stages reach a model.
 import acr_graph  # noqa: E402
 import ai_controller  # noqa: E402
+import decisions  # noqa: E402
+import terms  # noqa: E402
 # Turns a .pdf or .docx into text with a "[page N]" line before each page.
 import document  # noqa: E402
 # Loads a <name>.prompt.md file and fills in its {{name}} values.
@@ -45,10 +47,15 @@ import run_log  # noqa: E402
 # The 26 functions the model records with. This is writes.py in this folder.
 import writes  # noqa: E402
 
+PARSING = terms.value("Report.read_status", "parsing")
+FAILED = terms.value("Report.read_status", "failed")
+MODEL = terms.value("Decision.made_by", "model")
+STATUS = "MATCH (r:Report) RETURN r.read_status AS status"
 # The most request-and-answer rounds the model gets. One round can hold many calls.
 MAX_TURNS = 80
-# The stop reason of a turn that reached the output cap before the model finished writing it.
-CUT_OFF = "max_tokens"
+# The stop reasons of a run that was cut off: a turn that reached the output cap, and a loop that used up its turns
+# while the model was still asking for calls. Such a run can be continued.
+CUT_OFF = {"max_tokens": "on the output cap", "tool_use": f"after its {MAX_TURNS} turns"}
 
 
 # Wraps one write function for the model. It runs once for each of the 26 functions.
@@ -63,8 +70,14 @@ def bind(function, db, report_id, run_id, calls):
     def bound(**values):
         # The clock before the write, so the time this call spends in the graph can be measured.
         began = time.perf_counter()
-        # Run the real write function on this report's graph file. It answers with a sentence.
-        said = function(db, report_id, **values)
+        # A report that has left 'parsing' takes no more writes. The functions match a report in 'parsing' and would
+        # write nothing, and some would still answer as if they had.
+        status = acr_graph.read(db, STATUS, {})[0]["status"]
+        if status != PARSING:
+            said = f"Nothing written: the reading of this report is over. Its status is '{status}'. Make no more calls."
+        else:
+            # Run the real write function on this report's graph file. It answers with a sentence.
+            said = function(db, report_id, **values)
         # Write the call into the graph file now, so a run that stops part way still leaves it behind.
         run_log.call(db, run_id, len(calls) + 1, function.__name__, values, said)   # kept in the graph as it happens
         # Keep the call in memory, with the seconds it took, so extract() can return every call at the end.
@@ -103,6 +116,10 @@ def extract(acr_path):
     run_id = run_log.start(db, sha256, "01_extract")
     # Wrap all 26 write functions for this report and this run.
     functions = [bind(function, db, sha256, run_id, calls) for function in writes.FUNCTIONS]
+    # The whole document as text. The model is given it, and the rows it holds are found in code first, so that
+    # finish_reading can refuse a reading that leaves a row out.
+    text = document.read(path)
+    writes.note_rows_in_text(db, sha256, text)
     # Run the model. This line returns only when the model stops, for whatever reason.
     done = ai_controller.run_functions(
         # The user message. The instructions are in the system prompt below.
@@ -110,7 +127,7 @@ def extract(acr_path):
         # The wrapped functions the model may call.
         functions,
         # The system prompt: extract.prompt.md with the whole document text placed inside it.
-        system=prompts.load(HERE, "extract", document=document.read(path)),
+        system=prompts.load(HERE, "extract", document=text),
         # The limit on rounds. A run that reaches it stops without an error.
         max_turns=MAX_TURNS,
     )
@@ -120,11 +137,21 @@ def extract(acr_path):
     run_log.finish(db, run_id, said=done["said"], stop_reason=done["stop_reason"], model=done["model"], usage=done["usage"])
     # Make the database engine flush its pending writes into the graph file.
     acr_graph.checkpoint(db)
-    # A turn cut on the output cap ends the reading part way. The calls made before the cut are in the graph and
-    # the report stays at 'parsing'. The stage fails, so stage_controller publishes the run as failed.
-    if done["stop_reason"] == CUT_OFF:
-        raise RuntimeError(f"Stage 01 was cut off on the output cap after {len(calls)} calls. "
-                           f"The report stays at 'parsing' and the rest of {path.name} is not recorded.")
+    # How the reading ended is the report's status. A stage that ends with the report still at 'parsing' did not
+    # finish, and it fails, so stage_controller publishes the run as failed.
+    if acr_graph.read(db, STATUS, {})[0]["status"] == PARSING:
+        if done["stop_reason"] in CUT_OFF:
+            # The calls made before the cut are in the graph and the report stays at 'parsing', so the run can be continued.
+            raise RuntimeError(f"Stage 01 was cut off {CUT_OFF[done['stop_reason']]}, after {len(calls)} calls. "
+                               f"The report stays at 'parsing' and the rest of {path.name} is not recorded.")
+        # The model stopped by itself without finishing the reading or saying the file is not a report.
+        why = " ".join((done["said"] or "The model said nothing at the end.").split())
+        decisions.record(db, sha256, "01_extract", "read_status", decided=FAILED, made_by=MODEL,
+                         reason=f"The reader stopped ({done['stop_reason']}) without finishing. It said: {why[:600]}")
+        acr_graph.end_reading(db, sha256, FAILED)
+        acr_graph.checkpoint(db)
+        raise RuntimeError(f"Stage 01 ended without finishing the reading of {path.name}, after {len(calls)} calls. "
+                           f"The report is marked 'failed'. The model said: {why[:300]}")
     # Hand back the result.
     return {"hash": sha256, "run": run_id, "calls": calls, "said": done["said"], "stop_reason": done["stop_reason"]}
 

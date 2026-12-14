@@ -49,6 +49,8 @@ to `record_unmatched_row`.
 |---|---|
 | `record_title`, `record_edition`, `record_template_version` | One part of the report heading. The title is every line of the title block. The edition is recorded as a line of its own or from inside a sentence, and the function keeps which. |
 | `record_name_of_product_version`, `record_report_date`, `record_contact_information`, `record_notes` | One labelled front page field, and that the label was printed. |
+| `record_not_recorded` | One part of the document the model leaves unrecorded, and why. A part a function takes makes the report `parsed_with_gaps`. |
+| `record_not_an_acr` | Ends the reading of a file that is not a conformance report, with the status `not_an_acr`. |
 | `record_legal_disclaimer` | The text under a "Legal Disclaimer" heading. It takes the heading and refuses one that does not say "Disclaimer". |
 | `record_product_description` | The product's description. |
 | `record_evaluation_methods` | The whole "Evaluation Methods Used" field as printed. |

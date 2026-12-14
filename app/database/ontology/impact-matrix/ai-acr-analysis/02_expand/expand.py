@@ -50,7 +50,7 @@ NO_STATEMENT = "none"                                      # the model's answer 
 RESOLVED = terms.value("SectionStatement.basis", "resolved")
 INFERRED = terms.value("SectionStatement.basis", "inferred")
 MODEL = terms.value("SectionStatement.made_by", "model")
-PARSED = terms.value("Report.read_status", "parsed")
+READ_TO_THE_END = (terms.value("Report.read_status", "parsed"), terms.value("Report.read_status", "parsed_with_gaps"))
 STATEMENTS_SCHEMA = {
     "type": "object",
     "properties": {"statements": {"type": "array", "items": {
@@ -212,8 +212,8 @@ def expand_graph(graph_hash):
     """Run the stage on rl_files/<hash>.rl. Returns the number of each connection written."""
     db = RL_FILES / f"{graph_hash}.rl"
     report = writes.report(db)
-    if report["status"] != PARSED:
-        raise RuntimeError(f"The report's status is '{report['status']}'. Stage 02 needs a report stage 01 has read in full.")
+    if report["status"] not in READ_TO_THE_END:
+        raise RuntimeError(f"The report's status is '{report['status']}'. Stage 02 needs a report stage 01 has read to the end.")
     read = lambda name: queries.read(graph_hash, name)  # noqa: E731
     run_id = run_log.start(db, report["id"], STAGE)
     writes.clear(db)

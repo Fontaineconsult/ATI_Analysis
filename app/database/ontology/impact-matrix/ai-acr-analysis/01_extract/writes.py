@@ -37,6 +37,8 @@ NOT_EVALUATED = "not evaluated"
 # schema when the file is loaded, so a value the schema drops or renames stops the stage before it runs.
 PARSING = terms.value("Report.read_status", "parsing")
 PARSED = terms.value("Report.read_status", "parsed")
+PARSED_WITH_GAPS = terms.value("Report.read_status", "parsed_with_gaps")
+NOT_AN_ACR = terms.value("Report.read_status", "not_an_acr")
 STANDING = "HAS_REPORTED_RESULT.standing"
 UNSET = terms.value(STANDING, "no_template_declared")   # a claim's standing until finish_reading measures it
 IN_TEMPLATE = terms.value(STANDING, "in_declared_template")
@@ -45,6 +47,14 @@ IN_CATEGORY = terms.value("HAS_REPORTED_RESULT.placement", "in_category")
 OUT_OF_CATEGORY = terms.value("HAS_REPORTED_RESULT.placement", "out_of_category")
 RESPONSE_ROW = terms.value("INCLUDES_CRITERION.row_kind", "response")
 PROGRAM = terms.value("Decision.made_by", "program")
+MODEL = terms.value("Decision.made_by", "model")
+OMISSION_KINDS = terms.values("Omission.kind")
+GAP_KINDS = terms.setting("Omission.kind", "gap_kinds")       # the kinds that leave a gap in the reading
+MODEL_KINDS = terms.setting("Omission.kind", "model_kinds")   # the kinds the model may declare
+ROWS_UNACCOUNTED = terms.value("Omission.kind", "rows_unaccounted")
+MAX_REFUSALS = terms.setting("Report.finish_refusals", "maximum")   # how often finish_reading is refused over rows not recorded
+# A criterion number at the start of a line, and what follows it on the line.
+ROW_NUMBER = re.compile(r"^\s*(\d{1,3}(?:\.\d{1,2}){1,5})(?=\s|$)\s*(.*)$")
 OTHER_NOTE = terms.value("ReadingNote.kind", "other")
 EVALUATION_METHODS = terms.value("EvaluationItem.found_in", "evaluation_methods")
 TESTED_WITH = terms.value("TestConfiguration.relation", "tested_with")
@@ -275,7 +285,21 @@ UNREPORTED = REPORT + f"""
     MATCH (e:Template {{id: $p.edition_id}})-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion)
     WHERE NOT EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }} AND NOT EXISTS {{ (r)-[:DECLARES_NOT_EVALUATED]->(c) }}
     RETURN count(c) AS n"""
-FINISH = REPORT + f"SET r.read_status = '{PARSED}' RETURN count(r) AS n"
+FINISH = REPORT + "SET r.read_status = $p.status RETURN count(r) AS n"
+ADD_OMISSION = REPORT + """
+    WITH r, COUNT { (r)-[:HAS_OMISSION]->(:Omission) } AS held
+    CREATE (r)-[:HAS_OMISSION]->(o:Omission {id: $p.report_id + '|omission|' + toString(held + 1), position: held + 1})
+    SET o += $p.props RETURN o.position AS n"""
+OMISSIONS = REPORT + "MATCH (r)-[:HAS_OMISSION]->(o:Omission) RETURN o.kind AS kind, o.what_text AS what_text ORDER BY o.position"
+CATALOG_NUMBERS = "MATCH (c:Criterion) RETURN c.number AS number"
+SET_ROWS_IN_TEXT = REPORT + "SET r.rows_in_text = $p.numbers RETURN count(r) AS n"
+ROWS_STATE = REPORT + """
+    RETURN coalesce(r.rows_in_text, []) AS in_text, coalesce(r.rows_dismissed, []) AS dismissed, coalesce(r.finish_refusals, 0) AS refusals,
+           [(r)-[:REPORTS]->(:ReportedResult)<-[:HAS_REPORTED_RESULT]-(c:Criterion) | c.number]
+             + [(r)-[:DECLARES_NOT_EVALUATED]->(c:Criterion) | c.number] AS answered,
+           [(r)-[:HAS_DEVIATION]->(d:Deviation {kind: 'unmatched_row'}) | d.printed_text] AS unmatched"""
+SET_ROWS_DISMISSED = REPORT + "SET r.rows_dismissed = $p.numbers RETURN count(r) AS n"
+COUNT_REFUSAL = REPORT + "SET r.finish_refusals = coalesce(r.finish_refusals, 0) + 1 RETURN r.finish_refusals AS n"
 EVALUATORS = REPORT + f"""
     MATCH (r)-[:DISCLOSES]->(:EvaluationMethods)-[:HAS_ITEM]->(i:EvaluationItem {{kind: '{EVALUATOR}'}})
     RETURN i.printed_text AS printed_text ORDER BY i.position"""
@@ -1208,7 +1232,21 @@ def _finish(db, report_id):
         run(db, ADD_EVALUATOR, {"report_id": report_id, "name": evaluator})
     decisions.record(db, report_id, STAGE, "authorship", decided=authorship or "none", reason=why, made_by=PROGRAM)
     said += f" Authorship: {authorship or 'not settled'}. {why}"
-    run(db, FINISH, {"report_id": report_id})
+    # A reading with a part left unrecorded is not a full reading: absence proves nothing for that part.
+    omissions = run(db, OMISSIONS, {"report_id": report_id})
+    gaps = [o for o in omissions if o["kind"] in GAP_KINDS]
+    status = PARSED_WITH_GAPS if gaps else PARSED
+    if gaps:
+        said = said.replace("The report is marked as read in full.",
+                            f"The report is marked as read with {len(gaps)} part{'s' if len(gaps) != 1 else ''} left unrecorded "
+                            f"({status}). Nothing is concluded from the absence of those parts.", 1)
+    if len(omissions) > len(gaps):
+        said += f" {len(omissions) - len(gaps)} part{'s' if len(omissions) - len(gaps) != 1 else ''} of the document that no function takes {'are' if len(omissions) - len(gaps) != 1 else 'is'} noted."
+    decisions.record(db, report_id, STAGE, "read_status", decided=status, made_by=PROGRAM,
+                     reason=(f"The reader finished and declared {len(gaps)} part{'s' if len(gaps) != 1 else ''} left unrecorded: "
+                             + "; ".join(_flat(o["what_text"])[:120] for o in gaps) + "." if gaps
+                             else "The reader finished and declared no part left unrecorded that a function takes."))
+    run(db, FINISH, {"report_id": report_id, "status": status})
     return said
 
 
@@ -1478,12 +1516,129 @@ def record_process_step(db, report_id, process_text: str, view_text: str, action
     return f"Recorded step {n} of '{process['printed_text']}': {view['printed_text']}."
 
 
-def finish_reading(db, report_id) -> str:
-    """Say that the whole document has been read and recorded. Call it once, last.
+def _by_number(numbers):
+    return sorted(numbers, key=lambda number: [int(part) for part in number.split(".")])
+
+
+def rows_in_text(text, catalog):
+    """The catalog's criterion numbers that start a line of the text and are followed by a title, in the catalog's order.
+
+    The title is on the same line, or on the next when the number stands alone. A number followed by a bracket, as in
+    the "Also applies to" line "9.1.1.1 (Web)", is not a row.
+    """
+    lines = (text or "").splitlines()
+    found = set()
+    for at, line in enumerate(lines):
+        match = ROW_NUMBER.match(line)
+        if not match or match.group(1) not in catalog:
+            continue
+        rest = match.group(2).strip() or next((later.strip() for later in lines[at + 1:at + 3] if later.strip()), "")
+        if rest[:1].isalpha():
+            found.add(match.group(1))
+    return _by_number(found)
+
+
+def note_rows_in_text(db, report_id, text):
+    """Find the rows the document's text holds and keep their numbers on the report. Stage 01 calls it before the model reads."""
+    numbers = rows_in_text(text, {row["number"] for row in run(db, CATALOG_NUMBERS)})
+    run(db, SET_ROWS_IN_TEXT, {"report_id": report_id, "numbers": numbers})
+    return numbers
+
+
+def _rows_unaccounted(db, report_id):
+    """The numbers the text holds as rows that have no row recorded and were not dismissed, and how often finish was refused."""
+    state = run(db, ROWS_STATE, {"report_id": report_id})[0]
+    recorded = set(state["answered"])
+    for printed in state["unmatched"]:
+        match = ROW_NUMBER.match(printed or "")
+        if match:
+            recorded.add(match.group(1))
+    return _by_number(set(state["in_text"]) - recorded - set(state["dismissed"])), state
+
+
+def note_omission(db, report_id, kind, what_text, why_text=None, page=None, made_by=PROGRAM):
+    """Write one Omission: a part of the document the reading left unrecorded. Returns its position."""
+    terms.value("Omission.kind", kind)
+    props = _present(kind=kind, what_text=_flat(what_text), why_text=_flat(why_text), page=page, made_by=made_by)
+    return run(db, ADD_OMISSION, {"report_id": report_id, "props": props})[0]["n"]
+
+
+@terms.from_schema(kind="Omission.kind")
+def record_not_recorded(db, report_id, kind: str, what_text: str, why_text: str, page: Optional[int] = None) -> str:
+    """Say that you are leaving one part of the document unrecorded. One call for each part.
+
+    Call it before finish_reading, for everything you skip. A reading that ends with nothing declared here is
+    taken to hold everything the document prints, and a reviewer will read each absence as the document's.
+    Do not call it for text that says nothing about the product, such as an explanation of what a VPAT is.
+
+    It is not a way to stop early. A document is read to its end, however long it is, over as many turns as it takes.
+    Declare a part only when you cannot record it, never because you have not reached it yet.
+
+    Args:
+        kind: One of:
+            {{values Omission.kind}}
+        what_text: What you are leaving out and where it is, in a sentence, such as "The table of 28 tested pages on pages 6 and 7".
+        why_text: Why you are leaving it out, in a sentence.
+        page: The page it starts on.
+    """
+    if kind not in MODEL_KINDS:
+        return f"Nothing written: kind must be one of {_quoted(MODEL_KINDS)}, and '{kind}' is not."
+    if not (what_text or "").strip():
+        return "Nothing written: what_text is blank. Say what is left out and where it is."
+    if not (why_text or "").strip():
+        return "Nothing written: why_text is blank. Say why it is left out."
+    n = note_omission(db, report_id, kind, what_text, why_text, page, made_by=MODEL)
+    if kind in GAP_KINDS:
+        return (f"Noted omission {n}. The report will be marked as read with gaps, and nothing will be concluded from the absence "
+                "of this part. If you can still record it, record it instead.")
+    return f"Noted omission {n}: content no function takes. It does not count against the reading."
+
+
+def record_not_an_acr(db, report_id, why_text: str) -> str:
+    """Say that the file is not an accessibility conformance report, and end the reading. Call it instead of finish_reading.
+
+    An accessibility conformance report says, criterion by criterion or section by section, how a product conforms to
+    an accessibility standard. A slide deck, a policy, a marketing page or a general article about accessibility is not one.
+    A report in an unusual form, with its own headings or an old template, still is one: read it.
+
+    Args:
+        why_text: What the file is, and why it is not a conformance report, in a sentence or two.
+    """
+    if not (why_text or "").strip():
+        return "Nothing written: why_text is blank. Say what the file is."
+    decisions.record(db, report_id, STAGE, "read_status", decided=NOT_AN_ACR, reason=_flat(why_text), made_by=MODEL)
+    run(db, FINISH, {"report_id": report_id, "status": NOT_AN_ACR})
+    return "The file is marked as not an accessibility conformance report. The reading is over. Make no more calls."
+
+
+def finish_reading(db, report_id, not_rows: Optional[List[str]] = None) -> str:
+    """Say that the whole document has been read and recorded. Call it last.
 
     From then on, anything not recorded counts as something the document does not print.
-    Do not call it if any part of the document could not be read.
+    Before you call it, call record_not_recorded for each part you left out.
+
+    The function checks the rows first. It knows each criterion number that starts a line of the document, and it
+    refuses to finish while one of them has no row recorded. It then lists the numbers. Record each of those rows
+    and call it again.
+
+    Args:
+        not_rows: Numbers from that list that are not rows of the document, such as a line of a table of contents or a number that opens a sentence. Leave it out on the first call.
     """
+    unaccounted, state = _rows_unaccounted(db, report_id)
+    dismissed = [number for number in (not_rows or []) if number in unaccounted]
+    if dismissed:
+        run(db, SET_ROWS_DISMISSED, {"report_id": report_id, "numbers": _by_number(set(state["dismissed"]) | set(dismissed))})
+        unaccounted = [number for number in unaccounted if number not in dismissed]
+    if unaccounted:
+        shown = ", ".join(unaccounted[:80]) + (f" and {len(unaccounted) - 80} more" if len(unaccounted) > 80 else "")
+        if state["refusals"] < MAX_REFUSALS:
+            run(db, COUNT_REFUSAL, {"report_id": report_id})
+            return (f"Not finished. The document's text holds {len(unaccounted)} criterion number{'s' if len(unaccounted) != 1 else ''} "
+                    f"at the start of a line with no row recorded: {shown}. Go back to the document and record each of those rows, "
+                    "over as many turns as it takes, then call finish_reading again. If a number in the list is not a row of the "
+                    "document, pass it in not_rows. A row you cannot record is declared with record_not_recorded and stays in this list.")
+        note_omission(db, report_id, ROWS_UNACCOUNTED, f"{len(unaccounted)} row{'s' if len(unaccounted) != 1 else ''} with a criterion number the text holds: {shown}",
+                      f"finish_reading was refused {state['refusals']} times and the rows were still not recorded.")
     said = ""
     if not run(db, DIGITAL_PRODUCTS, {"report_id": report_id}):
         # Every report has at least one digital product. With no version named, one stands for the product as a whole.
@@ -1499,5 +1654,6 @@ FUNCTIONS = [
     record_evaluation_methods, record_test_configuration, record_evaluation_item,
     record_sample_set, record_view, record_process, record_process_step,
     record_standard, record_term_definition, record_reading_note,
-    record_criteria_heading, record_reported_result, record_not_evaluated, record_unmatched_row, finish_reading,
+    record_criteria_heading, record_reported_result, record_not_evaluated, record_unmatched_row,
+    record_not_recorded, record_not_an_acr, finish_reading,
 ]
