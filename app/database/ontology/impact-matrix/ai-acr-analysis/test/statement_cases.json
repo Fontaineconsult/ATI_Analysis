@@ -1,0 +1,176 @@
+{
+  "template": "INT-2.5Rev",
+  "cases": [
+    {
+      "category": "en-clause-5",
+      "note": "Pearson Revel supports standard assistive technologies and is therefore not subject to closed functionality.",
+      "answers_for": [
+        "under:5.1"
+      ],
+      "why": "names a group by its words"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "The websites are open to assistive technology and are therefore not subject to the Closed Functionality criteria.",
+      "answers_for": [
+        "under:5.1"
+      ],
+      "why": "the same group in other words"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "The product does not use biometrics.",
+      "answers_for": [
+        "5.3"
+      ],
+      "why": "names one criterion by its words"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "Criteria 5.3 and 5.7 are not applicable.",
+      "answers_for": [
+        "5.3",
+        "5.7"
+      ],
+      "why": "names two criteria by number"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "5.2 through 5.9 do not apply to web content.",
+      "answers_for": [
+        "5.2",
+        "5.3",
+        "5.4",
+        "under:5.5",
+        "under:5.6",
+        "5.7",
+        "5.8",
+        "5.9"
+      ],
+      "why": "a printed range"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "The product has no closed functionality and no locking or toggle controls.",
+      "answers_for": [
+        "under:5.1",
+        "under:5.6"
+      ],
+      "why": "names two groups"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "Non-visual access requirements were not assessed.",
+      "answers_for": [
+        "under:5.1.3"
+      ],
+      "why": "names a group inside a group"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "Key repeat and double-strike key acceptance are handled by the operating system and are not applicable.",
+      "answers_for": [
+        "5.7",
+        "5.8"
+      ],
+      "why": "names two criteria by their words"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "The product has no operable parts.",
+      "answers_for": [
+        "under:5.5"
+      ],
+      "why": "names a group by its words"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "Except for 5.1.4, the closed functionality requirements do not apply.",
+      "answers_for": [
+        "under:5.1",
+        "not:5.1.4"
+      ],
+      "why": "a group with one criterion taken out"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "Section 5.1 does not apply because the product is not a kiosk.",
+      "answers_for": [
+        "under:5.1"
+      ],
+      "why": "names a group by number"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "The product is a website and has no hardware keys.",
+      "answers_for": [],
+      "why": "implies criteria about keys and names none"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "The product does not process video.",
+      "answers_for": [],
+      "why": "a fact about the product that names nothing listed"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "See the WCAG 2.2 section for details.",
+      "answers_for": [],
+      "why": "points elsewhere and names nothing listed"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "Testing was done with Chrome and NVDA on Windows 11.",
+      "answers_for": [],
+      "why": "says how the rows were tested"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "Some requirements of this clause are not applicable to a web application.",
+      "answers_for": [],
+      "why": "says some and does not say which"
+    },
+    {
+      "category": "en-clause-5",
+      "note": "Users cannot change any settings on the device.",
+      "answers_for": [],
+      "why": "implies several criteria and names none"
+    },
+    {
+      "category": "508-ch5",
+      "note": "The product is not an authoring tool.",
+      "answers_for": [
+        "under:504"
+      ],
+      "why": "names a Section 508 group by its words"
+    },
+    {
+      "category": "508-ch4",
+      "note": "No biometric features are present.",
+      "answers_for": [
+        "under:403"
+      ],
+      "why": "names a Section 508 group by its words"
+    },
+    {
+      "category": "508-ch4",
+      "note": "The product has no speakers, so it produces no sound.",
+      "answers_for": [],
+      "why": "implies the volume criteria and names none"
+    },
+    {
+      "category": "en-clause-11",
+      "note": "The product is not an authoring tool, so 11.8 does not apply.",
+      "answers_for": [
+        "under:11.8"
+      ],
+      "why": "names a group by number and by its words"
+    },
+    {
+      "category": "en-clause-11",
+      "note": "The software runs only in a browser.",
+      "answers_for": [],
+      "why": "a fact about the product"
+    }
+  ]
+}

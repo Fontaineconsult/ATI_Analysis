@@ -236,6 +236,10 @@ def layout_blocks(layout):
     rows = f"{layout['rows_asked']} row{'s' if layout['rows_asked'] != 1 else ''}"
     if not said:
         printed = "its heading and no rows" if layout["printed_as"] == HEADING_ONLY else "nothing"
+        missing = layout["rows_asked"] - layout["rows_printed"]
+        if layout.get("not_reported") is not None and layout["not_reported"] < missing:
+            return out + text(f"[gap: the document prints {printed} for this category. What it says accounts for {missing - layout['not_reported']} of the {rows} "
+                              f"the template asks for, and nothing it says accounts for the other {layout['not_reported']}]"), None
         return out + text(f"[gap: the document prints {printed} for this category, and nothing it says accounts for the {rows} the template asks for]"), None
     if said[0]["source"] == STANDARDS_TABLE:
         out += text(f"[The standards table leaves this category out of the report: {said[0]['quote']} ({said[0]['basis']}). The document prints no rows for it.]")
@@ -268,7 +272,9 @@ def outside_row(row, covered, carried):
         return f"Carried ({carry['basis']}) from {carried_from(carry)}", STATE_OF[outcome]
     if outcome == BY_TABLE:
         return f"The standards table leaves {note['category']} out of the report: {note['quote']} ({note['basis']})", STATE_OF[outcome]
-    return f"The note under '{note['heading_text']}' says \"{note['quote']}\" (read as {reason(note)}, {note['basis']})", STATE_OF[outcome]
+    names = note.get("names") or []
+    about = f" about {', '.join(names[:3])}" + (f" and {len(names) - 3} more" if len(names) > 3 else "") if names else ""
+    return f"The note under '{note['heading_text']}' says \"{note['quote']}\" (read as {reason(note)}{about}, {note['basis']})", STATE_OF[outcome]
 
 
 def no_row(row, covered, carried):

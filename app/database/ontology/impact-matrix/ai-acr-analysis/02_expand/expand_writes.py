@@ -49,9 +49,12 @@ ACCOUNTS = """
     UNWIND $p.rows AS row
     MATCH (l:CategoryLayout)-[:LAYOUT_OF]->(:ConformanceCategory {id: row.category_id}), (t:SectionStatement {id: row.statement_id})
     MERGE (l)-[a:ACCOUNTED_FOR_BY]->(t) SET a.basis = '""" + RESOLVED + """'"""
+NAMES_PROVISION = """
+    UNWIND $p.rows AS row MATCH (t:SectionStatement {id: row.statement_id}), (c:Criterion {id: row.criterion_id})
+    MERGE (t)-[a:NAMES_PROVISION]->(c) SET a.basis = row.basis, a.excepted = row.excepted"""
 COVERS = """
     UNWIND $p.rows AS row MATCH (t:SectionStatement {id: row.statement_id}), (c:Criterion {id: row.criterion_id})
-    MERGE (t)-[:COVERS_CRITERION]->(c)"""
+    MERGE (t)-[k:COVERS_CRITERION]->(c) SET k.basis = row.basis"""
 EXTENDS_TO_CATEGORY = """
     UNWIND $p.rows AS row MATCH (n:ReadingNote {id: row.note_id}), (k:ConformanceCategory {id: row.category_id})
     MERGE (n)-[e:EXTENDS_TO_CATEGORY]->(k) SET e.quote = row.quote, e.basis = '""" + RESOLVED + "'"
@@ -68,11 +71,16 @@ CARRIED = """
 # a heading's note, then the standards table, then a carried claim. Every count and the reader's page read the result.
 OUTCOMES = """
     MATCH (r:Report)-[u:LEAVES_UNCLAIMED]->(c:Criterion)
-    WITH u, CASE WHEN EXISTS { (:PrintedSection)-[:HAS_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } THEN $p.note
+    WITH u, c, r, CASE WHEN EXISTS { (:PrintedSection)-[:HAS_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } THEN $p.note
                  WHEN EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } THEN $p.table
                  WHEN EXISTS { (c)-[:HAS_CARRIED_CLAIM]->(:CarriedClaim) } THEN $p.carried
                  ELSE $p.none END AS outcome
-    SET u.outcome = outcome, u.basis = CASE WHEN outcome = $p.none THEN $p.inferred ELSE $p.resolved END
+    WITH u, c, r, outcome
+    SET u.outcome = outcome,
+        u.basis = CASE WHEN outcome = $p.none THEN $p.inferred
+                       WHEN outcome = $p.note AND NOT EXISTS { (:PrintedSection)-[:HAS_STATEMENT]->(:SectionStatement)-[k:COVERS_CRITERION]->(c) WHERE k.basis = $p.resolved } THEN $p.inferred
+                       WHEN outcome = $p.table AND NOT EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement)-[k:COVERS_CRITERION]->(c) WHERE k.basis = $p.resolved } THEN $p.inferred
+                       ELSE $p.resolved END
     RETURN outcome, count(u) AS n"""
 CHUNK = 100
 

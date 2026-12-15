@@ -38,7 +38,7 @@ stage can be run again. It first removes what it wrote before.
 |---|---|---|
 | A remark names a view of the sample | `(ReportedResult)-[:NAMES_VIEW]->(View)` | Code |
 | A remark points to other criteria | `(ReportedResult)-[:REFERS_TO]->(Criterion)` | Code |
-| A heading's note answers for all its criteria | `(PrintedSection)-[:HAS_STATEMENT]->(SectionStatement)-[:COVERS_CRITERION]->(Criterion)` | Model, one request |
+| A heading's note answers for all its criteria | `(PrintedSection)-[:HAS_STATEMENT]->(SectionStatement)-[:COVERS_CRITERION]->(Criterion)` | Model, one request, and a second for a note about part of a group |
 | A statement accounts for a category's missing rows | `(CategoryLayout)-[:ACCOUNTED_FOR_BY]->(SectionStatement)` | Code |
 | The standards table leaves a level or a standard out | `(Report)-[:HAS_SCOPE_STATEMENT]->(SectionStatement)-[:COVERS_CRITERION]->(Criterion)` | Code |
 | A coverage note names other standards | `(ReadingNote)-[:EXTENDS_TO_CATEGORY]->(ConformanceCategory)` and `-[:EXTENDS_TO_CRITERION]->(Criterion)` | Code |
@@ -78,8 +78,39 @@ A note that says only that the table was removed is `not_included`.
 
 The model also gives each statement an `extent`. A note that speaks to part of
 its group, such as a Chapter 5 note about closed functionality only, is kept
-as `part_of_group` and covers no criterion. The note does not say which
-criteria it means.
+as `part_of_group`.
+
+#### The rule for a note about part of a category
+
+A statement answers for a criterion only when its words name a provision of
+the template that contains the criterion. A provision is a heading row, which
+stands for the criteria numbered under it, or one criterion. A note names a
+provision by printing its number, alone or in a range, or by using the words
+of its name. A note that describes the product and names nothing, such as
+"the product has no video", answers for no criterion.
+
+Two checks apply the rule.
+
+1. A second request asks the model which provisions each such note names, and
+   which it takes out, as in "except for 5.1.4". The model picks from the rows
+   of the measured template under the note's heading. The request runs only
+   when a statement about part of a group exists. The prompt is
+   `statement_provisions.prompt.md`.
+2. `named()` in `expand.py` keeps a pick only when the note prints the
+   provision's number or a number above it, which is `resolved`, or holds
+   every word of its name, which is `inferred`. It drops any other pick.
+
+Each kept pick is a `NAMES_PROVISION` edge from the statement. The statement
+covers the unclaimed criteria under its provisions, less the excepted ones,
+and each `COVERS_CRITERION` edge holds the basis. With no provision named the
+statement covers no criterion.
+
+The second request is apart from the first because adding the provisions to
+the first request changed its answers for other headings between runs.
+
+`test/test_statement_provisions.py` tests the rule on the notes in
+`test/statement_cases.json`. It runs the program's check with no model, and
+the model with the check when `ACR_MODEL_TESTS=1` is set.
 
 ### Standards table statements
 

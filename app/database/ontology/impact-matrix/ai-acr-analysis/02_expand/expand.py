@@ -57,6 +57,8 @@ STANDARDS_TABLE = terms.value("SectionStatement.source", "standards_table")
 NOT_INCLUDED = terms.value("SectionStatement.kind", "not_included")
 EXTENTS = terms.values("SectionStatement.extent")
 WHOLE_GROUP = terms.value("SectionStatement.extent", "whole_group")
+HEADING_ROW = terms.value("INCLUDES_CRITERION.row_kind", "heading")
+RESPONSE_ROW = terms.value("INCLUDES_CRITERION.row_kind", "response")
 LEVELS = ("level_a", "level_aa", "level_aaa")              # the properties of a standards row that hold a level's Yes or No
 READ_TO_THE_END = (terms.value("Report.read_status", "parsed"), terms.value("Report.read_status", "parsed_with_gaps"))
 STATEMENTS_SCHEMA = {
@@ -68,6 +70,18 @@ STATEMENTS_SCHEMA = {
         "required": ["heading", "kind", "extent", "table_removed", "quote", "reason"], "additionalProperties": False}}},
     "required": ["statements"], "additionalProperties": False,
 }
+UNITS_SCHEMA = {
+    "type": "object",
+    "properties": {"picks": {"type": "array", "items": {
+        "type": "object",
+        "properties": {"heading": {"type": "string"}, "units": {"type": "array", "items": {"type": "string"}},
+                       "excepted": {"type": "array", "items": {"type": "string"}}, "reason": {"type": "string"}},
+        "required": ["heading", "units", "excepted", "reason"], "additionalProperties": False}}},
+    "required": ["picks"], "additionalProperties": False,
+}
+PRINTED_NUMBER = r"\d+(?:\.\d+)*"                             # any number a note prints: 5.2, 5.1.3.1, 402
+PRINTED_RANGE = re.compile(rf"({PRINTED_NUMBER})\s*(?:through|to|thru|-|–)\s*({PRINTED_NUMBER})", re.IGNORECASE)
+SMALL_WORDS = {"with", "from", "that", "this", "into", "than"}
 FAMILIES = {"EN 301 549": "en-clause-", "Revised Section 508": "508-ch"}
 
 
@@ -144,36 +158,147 @@ def references(results, criteria):
 
 # ---- 3. a heading's note answers for its criteria --------------------------
 
-def section_statements(db, report_id, run_id, sections, unanswered):
-    """Ask the model, once, what each heading's note says about its whole group. Returns (statement rows, cover rows, account rows).
+def _under(number, group):
+    """True when a criterion's number is under a group's number: 5.1.3.1 is under 5.1, and 5.10 is not."""
+    return number.startswith(group + ".")
+
+
+def units(template_rows, categories):
+    """The provisions a note under a heading can name, as (groups, criteria), each a list of {'criterion_id', 'number', 'name'}.
+
+    A group is a heading row of the template with at least one row that takes an answer numbered under it. A
+    criterion is a row that takes an answer. Both are the rows of the categories the heading presents.
+    """
+    rows = [row for row in template_rows if row["category_id"] in categories]
+    unit = lambda row: {"criterion_id": row["criterion_id"], "number": row["number"], "name": row["name"]}  # noqa: E731
+    criteria = [unit(row) for row in rows if row["row_kind"] == RESPONSE_ROW]
+    heads = [unit(row) for row in rows if row["row_kind"] == HEADING_ROW and any(_under(c["number"], row["number"]) for c in criteria)]
+    return heads, criteria
+
+
+def _stem(word):
+    """A word cut down so that 'tools' meets 'tool' and 'activation' meets 'activated'."""
+    return word.rstrip("s")[:6]
+
+
+def _holds_name(note, name):
+    """True when the note holds every word of a provision's name, small words aside."""
+    held = {_stem(word) for word in re.findall(r"[a-z]+", note.lower())}
+    wanted = [word for word in re.findall(r"[a-z]+", name.lower()) if len(word) > 3 and word not in SMALL_WORDS]
+    return bool(wanted) and all(_stem(word) in held for word in wanted)
+
+
+def _printed(note, numbers):
+    """The numbers among `numbers` that the note prints, alone or inside a range such as '5.2 through 5.9'."""
+    found = {n.strip(".") for n in re.findall(PRINTED_NUMBER, note)}
+    for match in PRINTED_RANGE.finditer(note):
+        found.update(_between(match.group(1), match.group(2), numbers))
+    return found & set(numbers)
+
+
+def named(note, picked, excepted, heads, criteria):
+    """Check the provisions the model says a note names. Returns (provision rows, {criterion id: basis}).
+
+    A statement answers for a criterion only when its words name a provision that contains the criterion. A pick is
+    kept when the note prints the provision's number, or a number it is under, which is 'resolved'. It is also kept
+    when the note holds the words of its name, which is 'inferred'. Any other pick is dropped: the note may imply the
+    provision, and it does not name it. A kept group covers the criteria under it and a kept criterion covers itself,
+    less the criteria under an excepted provision. An exception is checked the same way.
+    """
+    by_number = {u["number"]: u for u in heads + criteria}
+    printed = _printed(note, by_number)
+
+    def basis(number):
+        unit = by_number.get(number)
+        if not unit:
+            return None
+        if number in printed or any(_under(number, p) for p in printed):
+            return RESOLVED
+        return INFERRED if _holds_name(note, unit["name"]) else None
+
+    def reach(number):
+        return [c for c in criteria if c["number"] == number or _under(c["number"], number)]
+
+    kept = {n: basis(n) for n in dict.fromkeys(x.strip() for x in picked) if basis(n)}
+    out = {n: basis(n) for n in dict.fromkeys(x.strip() for x in excepted) if basis(n)}
+    removed = {c["criterion_id"] for n in out for c in reach(n)}
+    covered = {}
+    for number, how in kept.items():
+        for c in reach(number):
+            if c["criterion_id"] not in removed and covered.get(c["criterion_id"]) != RESOLVED:
+                covered[c["criterion_id"]] = how
+    rows = ([{"criterion_id": by_number[n]["criterion_id"], "basis": how, "excepted": False} for n, how in kept.items()]
+            + [{"criterion_id": by_number[n]["criterion_id"], "basis": how, "excepted": True} for n, how in out.items() if n not in kept])
+    return rows, covered
+
+
+def name_provisions(entries):
+    """Ask the model, once, which provisions each note about part of a group names. Returns (the answer, {heading: pick}).
+
+    An entry is {'heading', 'note', 'quote', 'groups', 'criteria'}. The picks are not yet checked. named() checks them.
+    """
+    listing = json.dumps([{"heading": e["heading"], "note": e["note"], "quote": e["quote"],
+                           "groups": [{"number": u["number"], "name": u["name"]} for u in e["groups"]],
+                           "criteria": [{"number": u["number"], "name": u["name"]} for u in e["criteria"]]} for e in entries],
+                         indent=2, ensure_ascii=False)
+    answer = ai_controller.structured(prompts.load(HERE, "statement_provisions", statements=listing), UNITS_SCHEMA)
+    return answer, {pick["heading"]: pick for pick in answer["picks"]}
+
+
+def section_statements(db, report_id, run_id, sections, unanswered, template_rows):
+    """Ask the model what each heading's note says about its group. Returns (statement rows, cover rows, account rows, provision rows).
 
     An account row ties a statement about a whole group to each category its heading presents.
 
     An answer is kept only when its heading is one of the headings asked about
-    and its quote is in that heading's note. A statement about part of a group is
-    kept and covers no criterion, because the note does not say which ones it means.
+    and its quote is in that heading's note. A statement about a whole group covers
+    every unclaimed criterion of its categories. A statement about part of a group
+    covers the criteria under the provisions its note names. A second request asks
+    which those are, and named() checks each pick against the words of the note.
+    That request is made only when there is a statement about part of a group.
+    With no provision named the statement is kept and covers no criterion.
     """
     asked = [s for s in sections if (s["notes"] or "").strip()]
     if not asked:
-        return [], [], []
+        return [], [], [], []
     listing = json.dumps([{"heading": s["heading_text"], "note": s["notes"], "rows_printed": s["rows_printed"]} for s in asked],
                          indent=2, ensure_ascii=False)
     answer = ai_controller.structured(prompts.load(HERE, "section_statements", sections=listing), STATEMENTS_SCHEMA)
     run_log.call(db, run_id, 1, "section_statements.prompt", {"headings": len(asked)}, answer)
     by_heading = {s["heading_text"]: s for s in asked}
-    statements, covers, accounts = [], [], []
+    kept = []
     for said in answer["statements"]:
         section = by_heading.get(said["heading"])
         if not section or said["kind"] not in STATEMENT_KINDS or said["extent"] not in EXTENTS or _words(said["quote"]) not in _words(section["notes"]) or not _words(said["quote"]):
             continue
+        kept.append((said, section))
+    offered = {section["section_id"]: units(template_rows, section["categories"]) for said, section in kept if said["extent"] != WHOLE_GROUP}
+    partial = [{"heading": section["heading_text"], "note": section["notes"], "quote": said["quote"],
+                "groups": offered[section["section_id"]][0], "criteria": offered[section["section_id"]][1]}
+               for said, section in kept if said["extent"] != WHOLE_GROUP and offered[section["section_id"]][1]]
+    picks = {}
+    if partial:
+        reply, picks = name_provisions(partial)
+        run_log.call(db, run_id, 2, "statement_provisions.prompt", {"statements": len(partial)}, reply)
+    unclaimed = {c["criterion_id"] for c in unanswered}
+    statements, covers, accounts, provisions = [], [], [], []
+    for said, section in kept:
+        statement_id = section["section_id"] + "|statement"
         statements.append({"section_id": section["section_id"], "props": {
             "source": HEADING_NOTE, "kind": said["kind"], "extent": said["extent"], "table_removed": said["table_removed"], "quote": said["quote"].strip(), "reason": said["reason"].strip(),
             "basis": RESOLVED, "made_by": MODEL}})
-        covers += [{"statement_id": section["section_id"] + "|statement", "criterion_id": c["criterion_id"]}
-                   for c in unanswered if said["extent"] == WHOLE_GROUP and c["category_id"] in section["categories"]]
-        accounts += [{"statement_id": section["section_id"] + "|statement", "category_id": category}
-                     for category in section["categories"] if said["extent"] == WHOLE_GROUP]
-    return statements, covers, accounts
+        if said["extent"] == WHOLE_GROUP:
+            covers += [{"statement_id": statement_id, "criterion_id": c["criterion_id"], "basis": RESOLVED}
+                       for c in unanswered if c["category_id"] in section["categories"]]
+            accounts += [{"statement_id": statement_id, "category_id": category} for category in section["categories"]]
+            continue
+        pick = picks.get(section["heading_text"])
+        if not pick:
+            continue
+        rows, covered = named(section["notes"], pick["units"], pick["excepted"], *offered[section["section_id"]])
+        provisions += [{"statement_id": statement_id, **row} for row in rows]
+        covers += [{"statement_id": statement_id, "criterion_id": criterion, "basis": how} for criterion, how in covered.items() if criterion in unclaimed]
+    return statements, covers, accounts, provisions
 
 
 # ---- 4. the standards table leaves a level or a standard out ---------------
@@ -208,7 +333,7 @@ def standards_statements(categories, unanswered):
             "source": STANDARDS_TABLE, "kind": NOT_INCLUDED, "extent": WHOLE_GROUP, "table_removed": False, "basis": basis, "made_by": PROGRAM, "reason": reason,
             "quote": "; ".join(f"{row['standard']}: {' '.join((row['included_text'] or '').split())}" for row in rows)}})
         standards += [{"statement_id": statement_id, "standard_id": row["standard_id"]} for row in rows]
-        covers += [{"statement_id": statement_id, "criterion_id": c["criterion_id"]}
+        covers += [{"statement_id": statement_id, "criterion_id": c["criterion_id"], "basis": basis}
                    for c in unanswered if c["category_id"] == category["category_id"]]
     return statements, standards, covers
 
@@ -276,8 +401,10 @@ def expand_graph(graph_hash):
 
     unanswered = read("expand_unanswered")
     template = unanswered[0]["template"] if unanswered else None
-    statements, covers, accounts = section_statements(db, report["id"], run_id, read("expand_sections"), unanswered)
+    template_rows = queries.read(graph_hash, "template_rows", template=template) if template else []
+    statements, covers, accounts, provisions = section_statements(db, report["id"], run_id, read("expand_sections"), unanswered, template_rows)
     out["section_statements"] = writes.write(db, writes.STATEMENT, statements)
+    out["provisions_named_by_a_statement"] = writes.write(db, writes.NAMES_PROVISION, provisions)
     out["criteria_covered_by_a_statement"] = writes.write(db, writes.COVERS, covers)
 
     statements, standards, covers = standards_statements(read("expand_standards"), unanswered)

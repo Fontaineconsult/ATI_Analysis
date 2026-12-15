@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -1862,7 +1862,7 @@
     },
     "SectionStatement": {
       "label": "SectionStatement",
-      "description": "What the document says about every criterion of a category at once, in a heading's note or in its standards table, such as 'Not Evaluated' under the Level AAA table or 'Level AAA (No)' in the standards table. Stage 02 writes it. It is how a vendor answers for a whole category without printing its rows. The criteria it covers are not silent: the document speaks to them through the heading or the standards table.",
+      "description": "What the document says about every criterion of a category, or of one group inside it, at once, in a heading's note or in its standards table, such as 'Not Evaluated' under the Level AAA table or 'Level AAA (No)' in the standards table. Stage 02 writes it. It is how a vendor answers for a whole category without printing its rows. The criteria it covers are not silent: the document speaks to them through the heading or the standards table.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -1910,7 +1910,7 @@
             "whole_group",
             "part_of_group"
           ],
-          "description": "How much of the category the statement speaks to. 'whole_group': every criterion of the category. 'part_of_group': some of them, such as a Chapter 5 note that speaks only to closed functionality. A statement about part of a group covers no criterion, because the document does not say which ones it means.",
+          "description": "How much of the category the statement speaks to. 'whole_group': every criterion of the category. 'part_of_group': some of them, such as a Chapter 5 note that speaks only to closed functionality. A statement about part of a group covers the criteria under the provisions its words name, which are its NAMES_PROVISION edges. With no such edge it covers no criterion, because the document does not say which ones it means.",
           "extensions": {
             "custom": {
               "prompt": {
@@ -2923,7 +2923,7 @@
             "claimed_through_another_row",
             "not_reported"
           ],
-          "description": "What else in the document speaks to the criterion, as stage 02 found it. The first that fits is taken, in this order. 'answered_by_heading_note': a heading's note about its whole group covers it. 'left_out_by_standards_table': the standards table marks its level or standard as not part of the report. 'claimed_through_another_row': a result is carried to it from another criterion's row. 'not_reported': none of the three, so the document speaks to it in no way. Absent until stage 02 has run, and a criterion with no outcome is counted as not reported."
+          "description": "What else in the document speaks to the criterion, as stage 02 found it. The first that fits is taken, in this order. 'answered_by_heading_note': a heading's note covers it, as a statement about its whole category or about a provision that contains it. 'left_out_by_standards_table': the standards table marks its level or standard as not part of the report. 'claimed_through_another_row': a result is carried to it from another criterion's row. 'not_reported': none of the three, so the document speaks to it in no way. Absent until stage 02 has run, and a criterion with no outcome is counted as not reported."
         },
         "basis": {
           "type": "STRING",
@@ -2931,7 +2931,7 @@
             "resolved",
             "inferred"
           ],
-          "description": "The basis of the outcome, set with it. 'resolved' when the document speaks to the criterion and stage 02 found where. 'inferred' for 'not_reported', which is concluded from finding nothing."
+          "description": "The basis of the outcome, set with it. For a criterion a statement covers, the basis of that COVERS_CRITERION edge, and 'resolved' when any covering edge is. 'resolved' for a carried claim. 'inferred' for 'not_reported', which is concluded from finding nothing."
         }
       }
     },
@@ -3225,12 +3225,48 @@
     },
     "COVERS_CRITERION": {
       "type": "COVERS_CRITERION",
-      "description": "The statement answers for this criterion: the template the report is measured against asks an answer for it in the statement's category, and no row of the document claims a level for it. Only a statement whose extent is 'whole_group' covers criteria.",
+      "description": "The statement answers for this criterion: the template the report is measured against asks an answer for it in the statement's category, and no row of the document claims a level for it. A statement whose extent is 'whole_group' covers every such criterion of its category. A statement whose extent is 'part_of_group' covers those under the provisions its NAMES_PROVISION edges name, less the excepted ones, and no criterion when it has no such edge.",
       "from": {
         "node": "SectionStatement"
       },
       "to": {
         "node": "Criterion"
+      },
+      "properties": {
+        "basis": {
+          "type": "STRING",
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "How directly the document's words reach this criterion. For a statement about a whole category, the statement's own basis. For a statement about part of a category, 'resolved' when the note prints a number that contains the criterion and 'inferred' when it names the provision by its words. Absent on an edge written before schema 0.40.0."
+        }
+      }
+    },
+    "NAMES_PROVISION": {
+      "type": "NAMES_PROVISION",
+      "description": "A provision of the template that the words of a statement about part of a category name. The provision is a heading row, which stands for the group of criteria numbered under it, such as '5.1 Closed functionality' under EN 301 549 Clause 5, or it is one criterion. A statement answers for a criterion only when its words name a provision that contains the criterion. Two checks keep an edge. Stage 02's model picks the provision from the rows of the measured template under the statement's heading. The program then keeps the pick only when the note prints the provision's number, alone or inside a printed range, or holds the words of its name. A note that describes the product and names no provision, such as 'the product has no video', gets no edge.",
+      "from": {
+        "node": "SectionStatement"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "'resolved' when the note prints the provision's number, or a range or a group number that contains it. 'inferred' when the note holds the words of the provision's name and not its number."
+        },
+        "excepted": {
+          "type": "BOOLEAN",
+          "must_exist": true,
+          "description": "True when the note takes this provision out of what it says, as 5.1.4 in 'except for 5.1.4, closed functionality does not apply'. The statement covers no criterion under an excepted provision."
+        }
       }
     },
     "HAS_SCOPE_STATEMENT": {
