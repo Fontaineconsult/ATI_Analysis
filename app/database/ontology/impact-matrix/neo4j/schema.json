@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -292,7 +292,7 @@
     },
     "Component": {
       "label": "Component",
-      "description": "A product component a row is answered for separately. The template prints these as lines inside the Conformance Level and Remarks cells.",
+      "description": "A product component a row can be answered for separately. The template prints these as lines inside the Conformance Level and Remarks cells. A claim made for one component names it in the 'component_id' property of its CLAIMS_CONFORMANCE edge.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -320,7 +320,7 @@
     },
     "ConformanceTerm": {
       "label": "ConformanceTerm",
-      "description": "A conformance level a response can be rated at. The five the template defines under Terms are part of the skeleton. A level a document prints outside those five is added as a term with in_template false.",
+      "description": "A conformance level a response can be rated at. The five the template defines under Terms are part of the skeleton, and every claim points at one of them. A term a document defines under its own Terms that is not one of those five is added with in_template false, so its definition can be kept. No claim points at such a term.",
       "properties": {
         "id": {
           "type": "STRING",
@@ -354,7 +354,7 @@
             "legacy",
             "vendor_own"
           ],
-          "description": "'template': one of the five terms the template defines. 'variant': a template term in other letters, such as 'N/A' or 'Does not support'. 'legacy': a term of VPAT 1.x, such as 'Supports with Exceptions' or 'Yes'. 'vendor_own': a term the vendor made, such as 'To be tested/confirmed'. The printed term is never replaced by a template term: the family only says how the two relate."
+          "description": "'template': one of the five terms the template defines. The other values are for a term a document defines that the template does not. 'variant': a template term in other letters. 'legacy': a term of VPAT 1.x, such as 'Supports with Exceptions'. 'vendor_own': a term the vendor made, such as 'To be tested/confirmed'. How a printed level was read as a template level is the 'fit' of the CLAIMS_CONFORMANCE edge."
         }
       }
     },
@@ -1548,12 +1548,12 @@
     },
     "ReportedResult": {
       "label": "ReportedResult",
-      "description": "What the document reports for one criterion: the text the vendor gives as the outcome of testing it, and the conformance level it claims, for one component where the row is split by component. It exists only when the document reports a result. A row that says the criterion was not evaluated reports no result, so it gets no ReportedResult: the report gets a DECLARES_NOT_EVALUATED edge to the criterion instead. A stub holds no results. The conformance level is never a property here: it is the CLAIMS_CONFORMANCE edge.",
+      "description": "What the document reports for one criterion: the text the vendor gives as the outcome of testing it, and the conformance level or levels it claims. One row of the document is one result, also when its cells answer for each component. It exists only when the document reports a result. A row that says the criterion was not evaluated reports no result, so it gets no ReportedResult: the report gets a DECLARES_NOT_EVALUATED edge to the criterion instead. A stub holds no results. The conformance level is never a property here: each level claimed is a CLAIMS_CONFORMANCE edge.",
       "properties": {
         "id": {
           "type": "STRING",
           "key": true,
-          "description": "The report id, the criterion id and the component id or 'all', joined by '|'. A row that fits no criterion takes 'unmatched' and its sequence number in place of the criterion id, and a Deviation says what the row printed."
+          "description": "The report id, the criterion id and 'all', joined by '|'. A row that fits no criterion takes 'unmatched' and its sequence number in place of the criterion id, and a Deviation says what the row printed."
         },
         "page": {
           "type": "INTEGER",
@@ -1562,6 +1562,10 @@
         "criteria_cell_text": {
           "type": "STRING",
           "description": "The Criteria cell as printed, whole, including any 'Also applies to' lines and anything the vendor adds to it. It is what gives a row its identity when no criterion of the catalog fits it."
+        },
+        "conformance_text": {
+          "type": "STRING",
+          "description": "The Conformance Level cell as printed, whole, including any component labels. Absent when the cell is blank, and on a row with template_row set, whose cell is kept in template_row_text. The level or levels read from it are the CLAIMS_CONFORMANCE edges."
         },
         "remarks_text": {
           "type": "STRING",
@@ -1603,6 +1607,7 @@
             "repeated_criterion",
             "term_outside_template",
             "term_wording",
+            "component_outside_template",
             "edition_line_wording",
             "term_definition_differs",
             "reading_note_differs",
@@ -1623,8 +1628,9 @@
                 "ambiguous_row": "a row whose number exists in more than one standard, where the heading it is printed under and its name do not settle which; CANDIDATE_CRITERION edges name the possibilities.",
                 "unlisted_standard": "a row of the document's standards table that names no standard of the catalog.",
                 "repeated_criterion": "a criterion printed more than once.",
-                "term_outside_template": "a conformance level outside the template's five.",
-                "term_wording": "a template term written differently, one node per distinct wording.",
+                "term_outside_template": "a level printed in words that are not the template's and not a known wording of them, one node per distinct wording. expected_text holds the template level it was read as. With no expected_text, the words fit no level and no level is claimed.",
+                "term_wording": "a template term written differently, one node per distinct wording. expected_text holds the template's term.",
+                "component_outside_template": "a conformance cell answers for a component the template does not have, such as 'Mobile App', one node per distinct label.",
                 "edition_line_wording": "the edition line names a template the catalog holds, worded differently.",
                 "term_definition_differs": "the document defines a conformance term in other words than the declared template.",
                 "reading_note_differs": "a reading note worded differently from the declared template's.",
@@ -2810,19 +2816,9 @@
         }
       }
     },
-    "FOR_COMPONENT": {
-      "type": "FOR_COMPONENT",
-      "description": "Absent when the row is answered once for the whole product.",
-      "from": {
-        "node": "ReportedResult"
-      },
-      "to": {
-        "node": "Component"
-      }
-    },
     "CLAIMS_CONFORMANCE": {
       "type": "CLAIMS_CONFORMANCE",
-      "description": "The conformance level the vendor claims for the criterion on the strength of the reported result, and the only place the level is held. It is a claim, not a finding: nothing here says the claim was checked. The printed text is matched to a term without regard to letter case. Absent when the Conformance Level cell is blank.",
+      "description": "One conformance level the vendor claims for the criterion on the strength of the reported result, and the only place the level is held. It always points at one of the five terms the template defines, so a level is asked for in one way whatever the document prints. A cell that answers once has one such edge. A cell that answers for each component, such as 'Web: Supports Electronic Docs: Partially Supports', has one edge for each component. A level printed in other words is read as the template level it fits best, and 'fit' says how the fit was found. The words the document prints are kept in printed_text and are never lost. It is a claim, not a finding: nothing here says the claim was checked. Absent when the Conformance Level cell is blank, prints the template's own text for a row that takes no answer, or fits no level.",
       "from": {
         "node": "ReportedResult"
       },
@@ -2833,7 +2829,66 @@
         "printed_text": {
           "type": "STRING",
           "must_exist": true,
-          "description": "The Conformance Level cell as printed."
+          "description": "The level as the document prints it for this claim, without the component label. The whole cell is kept on the result as conformance_text."
+        },
+        "fit": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "exact",
+            "wording",
+            "legacy",
+            "reader"
+          ],
+          "description": "How the printed level was read as the template's level. Each value is described under extensions.custom.value_descriptions. The wordings the code reads without asking the reader are listed under extensions.custom.read_as, each with the template level it is read as.",
+          "extensions": {
+            "custom": {
+              "value_descriptions": {
+                "exact": "the document prints the template's own term, letter case aside.",
+                "wording": "the document prints the template's term in other letters or punctuation, such as 'N/A' or 'Supported'.",
+                "legacy": "the document prints a term of VPAT 1.x, such as 'Supports with Exceptions', read as the template level nearest to it.",
+                "reader": "the document prints words of the vendor's own, and the reader of the document chose the template level that fits them best."
+              },
+              "read_as": {
+                "wording": {
+                  "N/A": "Not Applicable",
+                  "NA": "Not Applicable",
+                  "Does Not Apply": "Not Applicable",
+                  "Support": "Supports",
+                  "Supported": "Supports",
+                  "Partially Support": "Partially Supports",
+                  "Partially Supported": "Partially Supports",
+                  "Partial Support": "Partially Supports",
+                  "Not Supported": "Does Not Support",
+                  "Does Not Supports": "Does Not Support",
+                  "Not Support": "Does Not Support"
+                },
+                "legacy": {
+                  "Supports with Exceptions": "Partially Supports",
+                  "Support with Exceptions": "Partially Supports",
+                  "Supports through Equivalent Facilitation": "Supports",
+                  "Supports when combined with Compatible AT": "Supports",
+                  "Not Applicable - Fundamental Alteration Exception Applies": "Not Applicable"
+                }
+              },
+              "no_fit": "none"
+            }
+          }
+        },
+        "component": {
+          "type": "STRING",
+          "description": "The component label the cell prints before this level, such as 'Web' or 'Mobile App'. Absent when the cell answers once for the whole product."
+        },
+        "component_id": {
+          "type": "STRING",
+          "one_of": [
+            "web",
+            "electronic-docs",
+            "software",
+            "closed",
+            "authoring-tool"
+          ],
+          "description": "The id of the template's Component the label names. Absent when the cell answers once, and when the label names a component the template does not have. Such a label is kept in 'component' and a 'component_outside_template' Deviation records it."
         }
       }
     },

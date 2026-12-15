@@ -15,4 +15,5 @@ WITH f, sup, t WHERE t IS NOT NULL
 MATCH (kt:ConformanceCategory)-[:HAS_CRITERION]->(t)-[:HAS_REPORTED_RESULT]->(y:ReportedResult)-[k:CLAIMS_CONFORMANCE]->(term:ConformanceTerm)
 WHERE term.id IN $p.terms
 RETURN f.id AS criterion_id, t.id AS issue_id, kt.family AS family, t.number AS number, t.name AS name,
-       min(sup.relationship) AS relationship, k.printed_text AS conformance, y.remarks_text AS remarks
+       min(sup.relationship) AS relationship,
+       CASE WHEN k.component IS NULL THEN k.printed_text ELSE k.component + ': ' + k.printed_text END AS conformance, y.remarks_text AS remarks

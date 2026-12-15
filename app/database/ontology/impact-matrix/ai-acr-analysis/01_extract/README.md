@@ -65,7 +65,7 @@ to `record_unmatched_row`.
 | `record_reading_note` | One note that tells the reader how to read the report, such as what the tables also cover. |
 | `record_standard` | One row of the applicable standards table. |
 | `record_criteria_heading` | One heading the document prints over criteria rows, and its notes. |
-| `record_reported_result` | One result for one criterion, with the conformance level it claims. |
+| `record_reported_result` | One result for one criterion, with each conformance level its cell claims. |
 | `record_not_evaluated` | That one criterion is declared not evaluated. |
 | `record_unmatched_row` | One row with no criterion of its own: no number, a number no standard holds, or a repeat. |
 | `finish_reading` | The template the document names, the template that fits best, the standing of every claim, and the status `parsed`. |
@@ -94,6 +94,31 @@ Each claim carries two marks on its relationship:
 
 The values of each mark are defined in `neo4j/schema.json`, under
 `HAS_REPORTED_RESULT.standing` and `HAS_REPORTED_RESULT.placement`.
+
+## How a conformance level is read
+
+Every claim points at one of the five levels the template defines. A query for a
+level then means the same thing in every graph, whatever words a vendor prints.
+
+The row keeps its Conformance Level cell whole, as printed, in `conformance_text`.
+The levels read from the cell are its `CLAIMS_CONFORMANCE` edges. Each edge keeps
+the words printed for that level and says in `fit` how the level was read.
+
+- **A cell that answers for each component is one row with one claim for each.**
+  "Web: Supports Electronic Docs: Partially Supports" gives two claims. Each names
+  its component. A label the template does not have, such as "Mobile App", is
+  kept as printed and noted as a deviation.
+- **The code reads a level when it can.** It reads the template's own term, a
+  known wording of it such as "N/A", and a VPAT 1.x term such as "Supports with
+  Exceptions". The wordings and the level each is read as are listed in the
+  schema, beside `CLAIMS_CONFORMANCE.fit`.
+- **The model fits the rest.** For any other words the function writes nothing
+  and asks for `best_fit`. The model calls again with the template level that
+  says the same thing. Text that states no level gets no claim.
+
+A level read from words that are not the template's is noted once for each
+wording, as a `term_outside_template` deviation with the level it was read as.
+No claim points at a term the vendor made up.
 
 ## How the evaluation is recorded
 
@@ -162,7 +187,7 @@ stage.
 
 It runs `extract.cypher`, `evaluation_coverage.cypher`, `test_configurations.cypher`, `evaluation_items.cypher`, `digital_products.cypher`, `sample.cypher`, `processes.cypher`, `reading_notes.cypher`, `term_definitions.cypher`,
 `decisions.cypher`, `deviations.cypher` and `runs.cypher` from `cypher_queries/`.
-`standing.cypher` lists every claim with its standing, and `unreported.cypher`
+`standing.cypher` lists every claim with its standing, and `unreported.cypher` in `user_queries/`
 lists the criteria the template asks for that the document makes no claim on.
 
 ## What the functions record on their own

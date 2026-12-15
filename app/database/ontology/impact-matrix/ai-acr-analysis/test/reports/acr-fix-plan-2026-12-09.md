@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.32.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.33.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -310,6 +310,63 @@ This step needs a design decision before any code, because two ideas overlap.
 **Decide:** the rule in point 1, and whether a criterion's overall answer is ever worked out from its component answers or always left as the set.
 
 **Proves it:** AppFolio holds 160 cells. Revel, Sage, Gale and Mentor Collective 2019 have no composite terms, and their counts by term match the documents. The 179 prefix deviations are gone.
+
+### Done on 2026-12-14: every claim points at a template level, schema 0.33.0
+
+The counts table of `format_acr.py` showed the fault. Sage's 55 "Web: ..." cells were each kept as a term of the vendor's own, so a count by level was wrong and differed from graph to graph. Daniel ruled that a claim holds one of the template's approved levels and that the reader finds the best fit. The rule that a printed term is never replaced does not apply to the level a claim points at.
+
+This was built in a different shape from points 2 and 3 above. A row stays one result. Each level its cell claims is one `CLAIMS_CONFORMANCE` edge. Every query that assumes one result per criterion still holds.
+
+| # | What changed |
+|---|---|
+| 1 | A claim always points at one of the five template terms. No claim points at a term the vendor made. |
+| 2 | The cell is kept whole in `ReportedResult.conformance_text`. The edge keeps the words printed for its level in `printed_text`. |
+| 3 | The edge says in `fit` how the level was read: the template's own term, a known wording, a VPAT 1.x term, or a fit the reader chose. |
+| 4 | A cell that answers for each component gives one edge for each, with `component` and `component_id`. The code splits the cell. Daniel ruled on 2026-12-14 that this is the wrong place for it. It stays as a stopgap until the section below is built. |
+| 5 | The known wordings and the VPAT 1.x terms are listed in the schema beside `CLAIMS_CONFORMANCE.fit`, each with its level. |
+| 6 | For any other words the row function writes nothing and asks for `best_fit`. The model calls again with a template level, or with `none` for text that states no level. |
+| 7 | `FOR_COMPONENT` is removed. A label outside the template's five is kept and noted as a `component_outside_template` deviation. |
+| 8 | `term_outside_template` is now one node for each wording, with the level it was read as. |
+| 9 | `user_queries/conformance_counts.cypher` counts claims by level. The reader prints it under its header. |
+
+**Proven on three readings.**
+
+| Document | Before | After |
+|---|---|---|
+| Sage | 13 Supports, 15 Partially Supports, 1 Does Not Support, 9 Not Applicable, and 55 results under five "Web: ..." terms | 39, 29, 2 and 23. 55 claims name Web. |
+| Cheqroom | 11 results under four two-component terms | 43, 9, 2 and 7. "Support with Exceptions" is read as Partially Supports. |
+| Mentor Collective | 1 result under "Supports Supports" | 53 Supports. The reader chose the fit. |
+
+The function asked for a best fit 3 times in Mentor Collective, once in Sage and never in Cheqroom.
+
+**Not done.**
+
+- Breaking out the platforms a document reports on. The next section sets it out.
+- The older graphs keep their vendor terms until each is read again.
+- Three VPAT 1.x mappings are a judgment: "Supports with Exceptions" as Partially Supports, and both "Supports through Equivalent Facilitation" and "Supports when combined with Compatible AT" as Supports.
+- `neo4j/acr_graph.py` `record_results` and `neo4j/acr_checks.py` still assume the old shape. No stage calls either.
+
+### To do: the model breaks out the platforms a document reports on
+
+Ruled by Daniel on 2026-12-14. Splitting a cell by its labels in code is a problem. Whether a document reports on separate platforms is a fact about the whole document, and the model is the one that reads the whole document. The code sees one cell at a time and can only match a pattern.
+
+Nothing in the model does this yet. `record_digital_product` records a version when the model sees one, but no row is tied to it.
+
+1. **The model says which platforms the document reports on, before any row.** A platform is a thing the vendor answers for separately, such as Web, Mobile App or Electronic Docs. The model finds them from the front page, the notes, the table headings and the cells. A document that answers once for the whole product has none.
+2. **Each platform is recorded once.** Decide whether this is the `DigitalProduct` node or a node of its own. A platform that is one of the template's five components links to that `Component`.
+3. **The model passes a row's answers by platform.** The row functions take one answer for each platform: the level as printed and the remark as printed. The function then reads each level as a template level, as it does now.
+4. **Each claim links to its platform.** A link to a node replaces the `component` text on the edge, so a query can ask for every claim made for Mobile App.
+5. **The remark is split by platform too.** Today the remarks cell is kept whole.
+6. **A platform the row does not answer is recorded as not answered.** Mentor Collective 2019 prints "Electronic Docs:" with nothing after it on 61 rows.
+7. **A tested combination links to the platform it is printed under**, such as Revel's "Mobile App" group.
+8. **The counts are given for each platform.** `conformance_counts.cypher` gets a row for each level and platform.
+9. **The split in code is removed.** `_split_cell` and `_level_then_label` in `01_extract/writes.py` go. A cell with labels that reaches a row function unsplit is refused, with a sentence that sends the model back to point 3.
+
+This takes in points 1, 2, 5, 6 and 7 of this step.
+
+**Decide:** the node in point 2, and whether a document's platforms may differ from table to table.
+
+**Proves it:** Sage has one platform, Web, and 55 claims linked to it. Cheqroom has two. Revel has Web and Mobile App, with Mobile App marked as outside the template's five. AppFolio has five. No claim holds a platform as text.
 
 ## Step 5. Which template the report is measured against
 

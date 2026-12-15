@@ -68,10 +68,22 @@ RELATIONS = terms.values("TestConfiguration.relation")
 VARIANT = terms.value("ConformanceTerm.family", "variant")
 LEGACY = terms.value("ConformanceTerm.family", "legacy")
 VENDOR_OWN = terms.value("ConformanceTerm.family", "vendor_own")
-# The terms of the VPAT 1.x template that no 2.x template prints, with spacing, capitals and punctuation taken out.
-LEGACY_TERMS = {"supportswithexceptions", "supportsthroughequivalentfacilitation", "supportswhencombinedwithcompatibleat",
-                "notapplicablefundamentalalterationexceptionapplies"}
-VARIANT_TERMS = {"na": "Not Applicable"}   # 'N/A' and 'NA' are the template's 'Not Applicable' in other letters
+# How a printed level was read as one of the template's five. Every claim points at a template level.
+EXACT = terms.value("CLAIMS_CONFORMANCE.fit", "exact")
+WORDING = terms.value("CLAIMS_CONFORMANCE.fit", "wording")
+LEGACY_FIT = terms.value("CLAIMS_CONFORMANCE.fit", "legacy")
+BY_READER = terms.value("CLAIMS_CONFORMANCE.fit", "reader")
+# What the reader passes for text that states no level.
+NO_FIT = terms.setting("CLAIMS_CONFORMANCE.fit", "no_fit")
+# The wordings the code reads without asking: {fit: {the wording's letters: the template level}}.
+READ_AS = {fit: {re.sub(r"[^a-z]", "", printed.lower()): level for printed, level in wordings.items()}
+           for fit, wordings in terms.setting("CLAIMS_CONFORMANCE.fit", "read_as").items()}
+# The template's components by the letters of their names, for a cell that answers for each one.
+COMPONENT_IDS = {re.sub(r"[^a-z]", "", name.lower()): held
+                 for name, held in zip(terms.values("Component.name"), terms.values("Component.id"))}
+# What can stand between the answers of one cell, and the most words a component label has.
+SEPARATORS = " \t\r\n;,/|"
+LABEL_WORDS = 4
 REPORT = f"MATCH (r:Report {{id: $p.report_id, read_status: '{PARSING}'}}) "
 
 # The value lists of the schema. The database does not enforce them, so the functions do.
@@ -226,9 +238,9 @@ FIND_TERM = """MATCH (t:ConformanceTerm) WHERE toLower(t.name) = toLower($p.text
 ADD_TERM = """CREATE (t:ConformanceTerm {id: 'other:' + toLower($p.text), name: $p.text, in_template: false, family: $p.family})
               RETURN count(t) AS n"""
 ADD_CLAIM = """
-    MATCH (x:ReportedResult {id: $p.result_id})
-    MATCH (t:ConformanceTerm) WHERE toLower(t.name) = toLower($p.text)
-    MERGE (x)-[k:CLAIMS_CONFORMANCE]->(t) SET k.printed_text = $p.text RETURN count(k) AS n"""
+    MATCH (x:ReportedResult {id: $p.result_id}), (t:ConformanceTerm {name: $p.term, in_template: true})
+    CREATE (x)-[k:CLAIMS_CONFORMANCE]->(t) SET k += $p.props RETURN count(k) AS n"""
+SET_CONFORMANCE_TEXT = "MATCH (x:ReportedResult {id: $p.result_id}) SET x.conformance_text = $p.text RETURN count(x) AS n"
 
 # Deviations
 ADD_DEVIATION = REPORT + """
@@ -359,55 +371,131 @@ def _letters(text):
     return re.sub(r"[^a-z]", "", (text or "").lower())
 
 
-def _variant_of(text, template_terms):
-    """The template term a printed term is a variant of, or None.
+def _fit(text, template_terms):
+    """The template level a printed level reads as, and how: (level, fit). None when the code cannot tell.
 
-    A variant is a template term in other punctuation, or 'N/A'. The rule reads letters only.
+    The rule reads letters only. The template's own term is an exact fit when only its letter case differs,
+    and a wording when its punctuation or spacing differs. The other wordings come from the schema.
     """
     letters = _letters(text)
-    by_letters = {_letters(term): term for term in template_terms}
-    return by_letters.get(letters) or VARIANT_TERMS.get(letters)
+    for term in template_terms:
+        if letters == _letters(term):
+            return term, EXACT if text.strip().lower() == term.lower() else WORDING
+    for fit in (WORDING, LEGACY_FIT):
+        if letters in READ_AS[fit]:
+            return READ_AS[fit][letters], fit
+    return None
 
 
 def _family(text, template_terms):
-    """How a printed term the template does not hold relates to the template's terms.
+    """How a term the document defines, and the template does not, relates to the template's terms."""
+    fitted = _fit(text, template_terms)
+    return VENDOR_OWN if not fitted else LEGACY if fitted[1] == LEGACY_FIT else VARIANT
 
-    A variant is a template term in other punctuation, or 'N/A'. A legacy term is one of VPAT 1.x.
-    Any other term is the vendor's own. The rule reads letters only, so a reworded template term
-    such as 'Supported' counts as the vendor's own until a later step sorts those.
+
+def _level_then_label(text, template_terms):
+    """Split what stands between two colons of a cell, such as 'Supports Electronic Docs', into the level and the next label.
+
+    The longest run of opening words that reads as a level is the level. A level left blank before a separator is
+    allowed, for 'Web: ; Software: Supports'. Where no opening words read as a level, a closing run that names a
+    component of the template is the label. None when neither rule divides the text.
     """
-    if _variant_of(text, template_terms):
-        return VARIANT
-    return LEGACY if _letters(text) in LEGACY_TERMS else VENDOR_OWN
+    words = text.split()
+    cuts = [(at, " ".join(words[:at]).strip(SEPARATORS), " ".join(words[at:]).strip(SEPARATORS)) for at in range(len(words) - 1, -1, -1)]
+    cuts = [(at, level, label) for at, level, label in cuts if label and len(label.split()) <= LABEL_WORDS]
+    for at, level, label in cuts:
+        if _fit(level, template_terms) if level else at:
+            return level, label
+    for at, level, label in cuts:
+        if _letters(label) in COMPONENT_IDS:
+            return level, label
+    return None
 
 
-def _claim(db, report_id, result_id, conformance_text, page):
-    """Link a result to the conformance level it prints. Returns notes on departures from the template."""
+def _split_cell(text, template_terms):
+    """The answers one conformance cell holds, as (component label or None, level as printed) pairs.
+
+    A cell that answers once gives one pair with no label. A cell such as 'Web: Supports Electronic Docs: Partially Supports'
+    gives a pair for each label. A cell whose colons do not divide it into labels and levels is kept as one answer.
+    """
+    whole = [(None, text.strip())]
+    parts = text.split(":")
+    first = parts[0].strip(SEPARATORS)
+    if len(parts) < 2 or not first or len(first.split()) > LABEL_WORDS or _fit(first, template_terms):
+        return whole
+    labels, levels = [first], []
+    for between in parts[1:-1]:
+        cut = _level_then_label(between, template_terms)
+        if not cut:
+            return whole
+        levels.append(cut[0])
+        labels.append(cut[1])
+    levels.append(parts[-1].strip(SEPARATORS))
+    return list(zip(labels, levels))
+
+
+def _read_cell(db, conformance_text, best_fit=None):
+    """Read a conformance cell as the levels it claims: (answers, refusal).
+
+    Each answer holds the component label or None, the level as printed, the template level it reads as and how the
+    fit was found. A level the code cannot read is fitted by the reader, who passes best_fit. The refusal is the
+    sentence that asks for it, and None when every level is read. An answer whose level is None fits no level.
+    """
+    text = (conformance_text or "").strip()
+    if not text:
+        return [], None
+    template_terms = [row["name"] for row in run(db, TEMPLATE_TERMS)]
+    answers = [{"component": label, "printed_text": level, "level": None, "fit": None}
+               for label, level in _split_cell(text, template_terms) if level]
+    unread = []
+    for answer in answers:
+        fitted = _fit(answer["printed_text"], template_terms)
+        if fitted:
+            answer["level"], answer["fit"] = fitted
+        else:
+            unread.append(answer)
+    if not unread:
+        return answers, None
+    by_lower = {term.lower(): term for term in template_terms}
+    chosen = [(value or "").strip().lower() for value in best_fit or []]
+    if len(chosen) != len(unread) or any(value not in by_lower and value != NO_FIT for value in chosen):
+        asked = "; ".join(f"'{a['printed_text']}'" + (f" for {a['component']}" if a["component"] else "") for a in unread)
+        return answers, (f"Nothing written. The conformance cell prints {asked}. The template's levels are {_quoted(template_terms)}. "
+                         "Make the same call again with best_fit set to the template level that says the same thing, "
+                         f"{len(unread)} in all, in that order. Pass '{NO_FIT}' for text that states no conformance level.")
+    for answer, value in zip(unread, chosen):
+        answer["level"], answer["fit"] = by_lower.get(value), BY_READER
+    return answers, None
+
+
+def _claim(db, report_id, result_id, conformance_text, answers):
+    """Link a result to each level its cell claims, and keep the cell as printed. Returns notes on departures from the template."""
     text = (conformance_text or "").strip()
     if not text:
         return " The conformance cell is blank, so no level is claimed."
-    term = run(db, FIND_TERM, {"text": text})
-    template_terms = [row["name"] for row in run(db, TEMPLATE_TERMS)]
-    family = term[0]["family"] if term else _family(text, template_terms)
-    if not term:
-        run(db, ADD_TERM, {"text": text, "family": family})
-    run(db, ADD_CLAIM, {"result_id": result_id, "text": text})
-    if family == VARIANT:
-        # A variant is the template's own level in other letters, so it is a difference of wording and not a level outside the template.
-        expected = _variant_of(text, template_terms)
-        run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "term_wording", text, printed_text=text, expected_text=expected)})
-        return (f" The conformance cell prints '{text}'. The template writes this level '{expected}'. "
-                "The printed wording is kept and noted as a deviation (term_wording).")
-    if not term or not term[0]["in_template"]:
-        _deviation(db, report_id, "term_outside_template", result_id, result_id=result_id, page=page, printed_text=text)
-        levels = _quoted(template_terms)
-        return (f" The conformance cell prints '{text}'. The template's levels are {levels}. "
-                "The printed text is kept as it is and noted as a deviation (term_outside_template).")
-    if term[0]["name"] != text:
-        run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "term_wording", text, printed_text=text, expected_text=term[0]["name"])})
-        return (f" The conformance cell prints '{text}'. The template writes this level '{term[0]['name']}'. "
-                "The printed wording is kept and noted as a deviation (term_wording).")
-    return ""
+    run(db, SET_CONFORMANCE_TEXT, {"result_id": result_id, "text": text})
+    said = []
+    for answer in answers:
+        printed, level, label = answer["printed_text"], answer["level"], answer["component"]
+        component_id = COMPONENT_IDS.get(_letters(label)) if label else None
+        if label and not component_id:
+            run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "component_outside_template", label, printed_text=label)})
+        if not level:
+            run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "term_outside_template", printed, printed_text=printed)})
+            said.append(f"'{printed}' states no level, so none is claimed" + (f" for {label}" if label else ""))
+            continue
+        run(db, ADD_CLAIM, {"result_id": result_id, "term": level,
+                            "props": _present(printed_text=printed, fit=answer["fit"], component=label, component_id=component_id)})
+        if answer["fit"] in (LEGACY_FIT, BY_READER):
+            run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "term_outside_template", printed, printed_text=printed,
+                                                          expected_text=level)})
+        elif printed != level:
+            run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "term_wording", printed, printed_text=printed, expected_text=level)})
+        if printed != level or label:
+            said.append((f"{label}: " if label else "") + (f"'{printed}' read as '{level}'" if printed != level else level))
+    if not said:
+        return ""
+    return " Levels read from the conformance cell: " + "; ".join(said) + ". The cell is kept as printed."
 
 
 def _template_row(db, criterion_id, conformance_text):
@@ -568,7 +656,7 @@ def _unmatched_result(db, report_id, section, remarks_text, page):
     return result_id, n
 
 
-def _ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, remarks_text, page):
+def _ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, remarks_text, page, answers):
     """Keep a row whose number two standards use, where nothing settles which one it is."""
     result_id, n = _unmatched_result(db, report_id, section, remarks_text, page)
     printed = (criterion_text or "").strip() or number
@@ -577,7 +665,7 @@ def _ambiguous(db, report_id, number, held, section, criterion_text, conformance
     where = "; ".join(f"{c['family']}, {c['category']}: {c['name']}" for c in held)
     return (f"Recorded the row with no criterion of its own. The number '{number}' is used by more than one standard ({where}), and "
             "neither the heading the row is printed under nor the name in its cell settles which is meant. The row is kept and noted "
-            "as a deviation (ambiguous_row) with those criteria as candidates." + _claim(db, report_id, result_id, conformance_text, page))
+            "as a deviation (ambiguous_row) with those criteria as candidates." + _claim(db, report_id, result_id, conformance_text, answers))
 
 
 # ---- front page ------------------------------------------------------------
@@ -1027,16 +1115,20 @@ def record_criteria_heading(db, report_id, heading_text: str, page: Optional[int
 
 def record_reported_result(db, report_id, number: str, criterion_text: str, conformance_text: Optional[str] = None,
                            remarks_text: Optional[str] = None, page: Optional[int] = None,
-                           heading_text: Optional[str] = None) -> str:
+                           heading_text: Optional[str] = None, best_fit: Optional[List[str]] = None) -> str:
     """Record the result one criteria row reports for one criterion. One call writes one result.
+
+    A cell that answers for each component, such as "Web: Supports Electronic Docs: Partially Supports", is still one row
+    and one call. Pass the whole cell. The function reads each level from it.
 
     Args:
         number: The criterion number the row prints, such as "1.4.3" or "302.1".
         criterion_text: The whole criteria cell as printed.
-        conformance_text: The conformance level cell as printed.
+        conformance_text: The conformance level cell as printed, whole. Never reword it.
         remarks_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
         page: The page the row starts on.
         heading_text: The heading the row is printed under, exactly as passed to record_criteria_heading.
+        best_fit: Leave it out. Pass it only when this function answers that it cannot read a level and asks for it.
     """
     if (conformance_text or "").strip().lower() == NOT_EVALUATED:
         return "Nothing written. This row says the criterion was not evaluated. Call record_not_evaluated for it."
@@ -1045,13 +1137,17 @@ def record_reported_result(db, report_id, number: str, criterion_text: str, conf
     if not held:
         return f"Nothing written. No standard in the catalog holds a criterion numbered '{number}'. Call record_unmatched_row for this row."
     if not found:
-        return (_ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, remarks_text, page)
-                + _no_heading(heading_text, section))
+        answers, refusal = _read_cell(db, conformance_text, best_fit)
+        return refusal or (_ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, remarks_text, page, answers)
+                           + _no_heading(heading_text, section))
     if found["result_id"] or found["declared"]:
         return _already(number, found)
     result_id = f"{report_id}|{found['criterion_id']}|all"
     claim, placed = _placement(section, found)
     template_row = _template_row(db, found["criterion_id"], conformance_text)
+    answers, refusal = ([], None) if template_row else _read_cell(db, conformance_text, best_fit)
+    if refusal:
+        return refusal
     kept = _present(template_row=template_row, template_row_text=conformance_text.strip()) if template_row else {}
     run(db, ADD_RESULT, {"report_id": report_id, "criterion_id": found["criterion_id"], "result_id": result_id, "standing": UNSET,
                          "claim": claim, "section_id": section["id"] if section else None,
@@ -1062,7 +1158,7 @@ def record_reported_result(db, report_id, number: str, criterion_text: str, conf
                 f"text for a {template_row} row, so no conformance level is claimed." + placed
                 + _cell_check(db, report_id, found, criterion_text, page, result_id) + _no_heading(heading_text, section))
     return (f"Recorded the result for {number} ({found['family']}: {found['name']})." + placed
-            + _claim(db, report_id, result_id, conformance_text, page)
+            + _claim(db, report_id, result_id, conformance_text, answers)
             + _cell_check(db, report_id, found, criterion_text, page, result_id) + _no_heading(heading_text, section))
 
 
@@ -1087,8 +1183,8 @@ def record_not_evaluated(db, report_id, number: str, criterion_text: str, confor
     if not held:
         return f"Nothing written. No standard in the catalog holds a criterion numbered '{number}'. Call record_unmatched_row for this row."
     if not found:
-        return (_ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, remarks_text, page)
-                + _no_heading(heading_text, section))
+        return (_ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, remarks_text, page,
+                           _read_cell(db, conformance_text)[0]) + _no_heading(heading_text, section))
     if found["result_id"] or found["declared"]:
         return _already(number, found)
     claim, placed = _placement(section, found)
@@ -1105,7 +1201,7 @@ def record_not_evaluated(db, report_id, number: str, criterion_text: str, confor
 
 def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: Optional[str] = None,
                          remarks_text: Optional[str] = None, page: Optional[int] = None, number: Optional[str] = None,
-                         heading_text: Optional[str] = None) -> str:
+                         heading_text: Optional[str] = None, best_fit: Optional[List[str]] = None) -> str:
     """Record one criteria row that has no criterion of its own in any standard.
 
     Use it for a row with no criterion number, a row whose number no standard holds, and a row that
@@ -1114,17 +1210,21 @@ def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: O
 
     Args:
         criterion_text: The whole criteria cell as printed.
-        conformance_text: The conformance level cell as printed.
+        conformance_text: The conformance level cell as printed, whole. Never reword it.
         remarks_text: The remarks and explanations cell as printed. Leave it out when the cell is empty.
         page: The page the row starts on.
         number: The criterion number the row prints, when it prints one.
         heading_text: The heading the row is printed under, exactly as passed to record_criteria_heading.
+        best_fit: Leave it out. Pass it only when this function answers that it cannot read a level and asks for it.
     """
     section = _section(db, report_id, heading_text)
     found, held = _settle(db, report_id, number, section, criterion_text) if (number or "").strip() else (None, [])
     if found and not (found["result_id"] or found["declared"]):
         return (f"Nothing written. The catalog holds criterion {number} ({found['family']}: {found['name']}) and nothing is "
                 "recorded for it yet. Call record_reported_result or record_not_evaluated for this row.")
+    answers, refusal = _read_cell(db, conformance_text, best_fit)
+    if refusal:
+        return refusal
     result_id, n = _unmatched_result(db, report_id, section, remarks_text, page)
     printed = (criterion_text or "").strip() or (number or "").strip() or "(blank Criteria cell)"
     if found:
@@ -1136,7 +1236,7 @@ def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: O
         _deviation(db, report_id, "unmatched_row", str(n), result_id=result_id, page=page, printed_text=printed)
         said = (f"Recorded the row. No standard in the catalog holds a criterion for '{_flat(printed)[:120]}', so the row is kept "
                 "with no criterion of its own and noted as a deviation (unmatched_row).")
-    return said + _claim(db, report_id, result_id, conformance_text, page) + _no_heading(heading_text, section)
+    return said + _claim(db, report_id, result_id, conformance_text, answers) + _no_heading(heading_text, section)
 
 
 # ---- the end ---------------------------------------------------------------
@@ -1357,7 +1457,7 @@ def record_term_definition(db, report_id, term: str, printed_text: str, page: Op
     found = run(db, FIND_TERM, {"text": term.strip()})
     said = ""
     if not found:
-        run(db, ADD_TERM, {"text": term.strip()})
+        run(db, ADD_TERM, {"text": term.strip(), "family": _family(term, [row["name"] for row in run(db, TEMPLATE_TERMS)])})
         name = term.strip()
         said = f" '{name}' is not one of the template's terms, so it is added as a term of the document's own."
     else:

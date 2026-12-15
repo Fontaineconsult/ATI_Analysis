@@ -87,6 +87,8 @@ The functions hold the criteria of every standard: WCAG, Revised Section 508 and
 
 - A row with a criterion number goes to `record_reported_result`.
 - A row whose conformance cell says "Not Evaluated" goes to `record_not_evaluated`.
+- Pass the conformance cell whole and as printed. A cell that answers for each component, such as "Web: Supports Electronic Docs: Partially Supports", is one row and one call. The function reads each level from it. Never reword a level or split the cell yourself.
+- Every level is read as one of the template's levels. When a function answers that it cannot read a level, make the same call again with `best_fit`. Give the template level that says the same thing as the printed words. A word such as "Yes" or "Compliant" has a level that fits. Text that states no level at all, such as "See remarks", has none.
 - A row with no criterion number goes to `record_unmatched_row`. So does a row that a function tells you to send there. Such a row is kept, because what the vendor wrote can still be of use.
 
 Do not skip a row because it is printed twice, because its number is unfamiliar, or because its cells are empty.
