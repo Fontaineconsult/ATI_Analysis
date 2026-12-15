@@ -139,6 +139,14 @@ template the document names or the best fit:
 - `row_omitted` for a category, with the number of rows in `count`, when the heading is printed with no row under it.
 - `section_omitted` for a category, with the number of rows in `count`, when the document prints neither.
 
+Before the deviations, `finish_reading` writes a `CategoryLayout` node for each
+category of that template. It says how the document prints the category: as a
+table, as a heading with no rows, or not at all. It keeps the number of answer
+rows the template asks for and the number the document prints, and it links to
+each heading the document prints for the category. The three deviations above
+are written from the node. Why rows are missing is not on the node. Stage 02
+links it to the statement that accounts for them.
+
 A row that keeps the template's own text for a row that takes no answer, such as "Heading cell - no response
 required", is none of the three. It is not counted as a claim. The template is fitted on the answer rows the
 document prints, whether or not each gives an answer, since a printed row shows which template was used.

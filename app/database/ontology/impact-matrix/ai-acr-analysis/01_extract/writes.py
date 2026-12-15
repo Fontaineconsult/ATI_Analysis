@@ -331,6 +331,17 @@ OMITTED = REPORT + f"""
     RETURN category, heading, position, headed, sum(CASE WHEN printed THEN 1 ELSE 0 END) AS printed_rows,
            collect(CASE WHEN printed THEN null ELSE {{id: c.id, text: i.template_text}} END) AS missing
     ORDER BY position"""
+# How the document prints one category, as a node of its own, linked to each heading the document prints for it.
+ADD_LAYOUT = REPORT + """
+    MATCH (k:ConformanceCategory {id: $p.category_id})
+    MERGE (l:CategoryLayout {id: $p.report_id + '|layout|' + $p.category_id})
+    SET l += $p.props
+    MERGE (r)-[:HAS_CATEGORY_LAYOUT]->(l)
+    MERGE (l)-[:LAYOUT_OF]->(k)
+    WITH r, l, k
+    OPTIONAL MATCH (r)-[:HAS_SECTION]->(s:PrintedSection)-[:PRESENTS]->(k)
+    FOREACH (_ IN CASE WHEN s IS NULL THEN [] ELSE [1] END | MERGE (l)-[:PRINTED_AS_SECTION]->(s))
+    RETURN count(DISTINCT l) AS n"""
 FINISH = REPORT + "SET r.read_status = $p.status RETURN count(r) AS n"
 ADD_OMISSION = REPORT + """
     WITH r, COUNT { (r)-[:HAS_OMISSION]->(:Omission) } AS held
@@ -1516,23 +1527,33 @@ def _authorship(db, report_id):
                                 f"{f' {owner!r}' if owner else ''} or the owner's own team.")
 
 
-def _omitted(db, report_id, template_id):
-    """Note each answer row a template asks for that the document does not print, and say how many of each kind.
+TABLE = terms.value("CategoryLayout.printed_as", "table")
+HEADING_ONLY = terms.value("CategoryLayout.printed_as", "heading_only")
+NOT_PRINTED = terms.value("CategoryLayout.printed_as", "not_printed")
 
-    A row left out of a table that has other rows is one deviation for its criterion. A heading printed with no row
-    under it is one deviation for the category, and so is a part the document does not print at all. Each of the last
-    two carries the number of rows it stands for.
+
+def _omitted(db, report_id, template_id):
+    """Record how the document prints each category of a template, note each answer row it leaves out, and say how many.
+
+    Each category gets a CategoryLayout: a table when the document prints any of its answer rows, a heading only when
+    it prints the heading and no row, and not printed when it prints neither. The deviations are written from that.
+    A row left out of a table is one deviation for its criterion. A heading printed with no row under it is one
+    deviation for the category, and so is a category the document does not print at all. Each of the last two carries
+    the number of rows it stands for.
     """
     rows = under_heading = in_parts = parts = 0
     for k in run(db, OMITTED, {"report_id": report_id, "edition_id": template_id}):
         missing = [m for m in k["missing"] if m]
+        printed_as = TABLE if k["printed_rows"] else HEADING_ONLY if k["headed"] else NOT_PRINTED
+        run(db, ADD_LAYOUT, {"report_id": report_id, "category_id": k["category"], "props": {
+            "printed_as": printed_as, "rows_asked": k["printed_rows"] + len(missing), "rows_printed": k["printed_rows"]}})
         if not missing:
             continue
-        if k["printed_rows"]:
+        if printed_as == TABLE:
             rows += len(missing)
             for m in missing:
                 _deviation(db, report_id, "row_omitted", m["id"], criterion_id=m["id"], expected_text=m["text"])
-        elif k["headed"]:
+        elif printed_as == HEADING_ONLY:
             under_heading += len(missing)
             _deviation(db, report_id, "row_omitted", k["category"], expected_text=k["heading"], count=len(missing))
         else:

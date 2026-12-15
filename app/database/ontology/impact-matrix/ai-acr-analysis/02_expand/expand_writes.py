@@ -44,6 +44,10 @@ SCOPE_STATEMENT = """
 RESTS_ON = """
     UNWIND $p.rows AS row MATCH (t:SectionStatement {id: row.statement_id}), (s:Standard {id: row.standard_id})
     MERGE (t)-[:RESTS_ON_STANDARD]->(s)"""
+ACCOUNTS = """
+    UNWIND $p.rows AS row
+    MATCH (l:CategoryLayout)-[:LAYOUT_OF]->(:ConformanceCategory {id: row.category_id}), (t:SectionStatement {id: row.statement_id})
+    MERGE (l)-[a:ACCOUNTED_FOR_BY]->(t) SET a.basis = '""" + RESOLVED + """'"""
 COVERS = """
     UNWIND $p.rows AS row MATCH (t:SectionStatement {id: row.statement_id}), (c:Criterion {id: row.criterion_id})
     MERGE (t)-[:COVERS_CRITERION]->(c)"""

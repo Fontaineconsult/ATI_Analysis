@@ -11,6 +11,8 @@ For each statement, also say how much of the group it speaks to, as `extent`.
 
 For `none`, give `whole_group`.
 
+Also say whether the note says the group's table was removed, as `table_removed`, true or false. This is apart from the kind. The kind is the reason the note gives. "Table removed as the product is entirely web-based" is `not_applicable` with `table_removed` true. For `none`, give false.
+
 Rules:
 
 1. Judge only what the note says. Do not use what you know about the product or about typical reports.

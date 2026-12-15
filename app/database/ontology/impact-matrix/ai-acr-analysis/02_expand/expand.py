@@ -64,8 +64,8 @@ STATEMENTS_SCHEMA = {
     "properties": {"statements": {"type": "array", "items": {
         "type": "object",
         "properties": {"heading": {"type": "string"}, "kind": {"type": "string", "enum": STATEMENT_KINDS + [NO_STATEMENT]},
-                       "extent": {"type": "string", "enum": EXTENTS}, "quote": {"type": "string"}, "reason": {"type": "string"}},
-        "required": ["heading", "kind", "extent", "quote", "reason"], "additionalProperties": False}}},
+                       "extent": {"type": "string", "enum": EXTENTS}, "table_removed": {"type": "boolean"}, "quote": {"type": "string"}, "reason": {"type": "string"}},
+        "required": ["heading", "kind", "extent", "table_removed", "quote", "reason"], "additionalProperties": False}}},
     "required": ["statements"], "additionalProperties": False,
 }
 FAMILIES = {"EN 301 549": "en-clause-", "Revised Section 508": "508-ch"}
@@ -145,7 +145,9 @@ def references(results, criteria):
 # ---- 3. a heading's note answers for its criteria --------------------------
 
 def section_statements(db, report_id, run_id, sections, unanswered):
-    """Ask the model, once, what each heading's note says about its whole group. Returns (statement rows, cover rows).
+    """Ask the model, once, what each heading's note says about its whole group. Returns (statement rows, cover rows, account rows).
+
+    An account row ties a statement about a whole group to each category its heading presents.
 
     An answer is kept only when its heading is one of the headings asked about
     and its quote is in that heading's note. A statement about part of a group is
@@ -153,23 +155,25 @@ def section_statements(db, report_id, run_id, sections, unanswered):
     """
     asked = [s for s in sections if (s["notes"] or "").strip()]
     if not asked:
-        return [], []
+        return [], [], []
     listing = json.dumps([{"heading": s["heading_text"], "note": s["notes"], "rows_printed": s["rows_printed"]} for s in asked],
                          indent=2, ensure_ascii=False)
     answer = ai_controller.structured(prompts.load(HERE, "section_statements", sections=listing), STATEMENTS_SCHEMA)
     run_log.call(db, run_id, 1, "section_statements.prompt", {"headings": len(asked)}, answer)
     by_heading = {s["heading_text"]: s for s in asked}
-    statements, covers = [], []
+    statements, covers, accounts = [], [], []
     for said in answer["statements"]:
         section = by_heading.get(said["heading"])
         if not section or said["kind"] not in STATEMENT_KINDS or said["extent"] not in EXTENTS or _words(said["quote"]) not in _words(section["notes"]) or not _words(said["quote"]):
             continue
         statements.append({"section_id": section["section_id"], "props": {
-            "source": HEADING_NOTE, "kind": said["kind"], "extent": said["extent"], "quote": said["quote"].strip(), "reason": said["reason"].strip(),
+            "source": HEADING_NOTE, "kind": said["kind"], "extent": said["extent"], "table_removed": said["table_removed"], "quote": said["quote"].strip(), "reason": said["reason"].strip(),
             "basis": RESOLVED, "made_by": MODEL}})
         covers += [{"statement_id": section["section_id"] + "|statement", "criterion_id": c["criterion_id"]}
                    for c in unanswered if said["extent"] == WHOLE_GROUP and c["category_id"] in section["categories"]]
-    return statements, covers
+        accounts += [{"statement_id": section["section_id"] + "|statement", "category_id": category}
+                     for category in section["categories"] if said["extent"] == WHOLE_GROUP]
+    return statements, covers, accounts
 
 
 # ---- 4. the standards table leaves a level or a standard out ---------------
@@ -201,7 +205,7 @@ def standards_statements(categories, unanswered):
             continue
         statement_id = f"{category['report_id']}|standards|{category['category_id']}"
         statements.append({"id": statement_id, "category_id": category["category_id"], "props": {
-            "source": STANDARDS_TABLE, "kind": NOT_INCLUDED, "extent": WHOLE_GROUP, "basis": basis, "made_by": PROGRAM, "reason": reason,
+            "source": STANDARDS_TABLE, "kind": NOT_INCLUDED, "extent": WHOLE_GROUP, "table_removed": False, "basis": basis, "made_by": PROGRAM, "reason": reason,
             "quote": "; ".join(f"{row['standard']}: {' '.join((row['included_text'] or '').split())}" for row in rows)}})
         standards += [{"statement_id": statement_id, "standard_id": row["standard_id"]} for row in rows]
         covers += [{"statement_id": statement_id, "criterion_id": c["criterion_id"]}
@@ -272,7 +276,7 @@ def expand_graph(graph_hash):
 
     unanswered = read("expand_unanswered")
     template = unanswered[0]["template"] if unanswered else None
-    statements, covers = section_statements(db, report["id"], run_id, read("expand_sections"), unanswered)
+    statements, covers, accounts = section_statements(db, report["id"], run_id, read("expand_sections"), unanswered)
     out["section_statements"] = writes.write(db, writes.STATEMENT, statements)
     out["criteria_covered_by_a_statement"] = writes.write(db, writes.COVERS, covers)
 
@@ -280,6 +284,9 @@ def expand_graph(graph_hash):
     out["standards_table_statements"] = writes.write(db, writes.SCOPE_STATEMENT, statements)
     writes.write(db, writes.RESTS_ON, standards)
     out["criteria_left_out_by_the_standards_table"] = writes.write(db, writes.COVERS, covers)
+    # Each statement about a whole group accounts for the rows its category does not print.
+    accounts += [{"statement_id": s["id"], "category_id": s["category_id"]} for s in statements]
+    out["categories_accounted_for"] = writes.write(db, writes.ACCOUNTS, accounts)
 
     category_rows, criterion_rows = coverage(read("expand_coverage_notes"), criteria)
     out["categories_coverage_extends_to"] = writes.write(db, writes.EXTENDS_TO_CATEGORY, category_rows)

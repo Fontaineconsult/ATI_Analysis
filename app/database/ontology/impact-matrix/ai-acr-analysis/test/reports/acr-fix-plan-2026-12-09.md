@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.37.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.38.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -591,7 +591,40 @@ Ruled by Daniel on 2026-12-15. A note that answers for a group must be carried f
 
 **Proves it:** Sage's Chapter 5 prints its heading, its sentence and "answers for 25 criteria as not applicable, table removed", with the rows folded. Two runs of stage 02 on Sage and on Revel give the same kind for every note. Mentor Collective's Level AAA prints the three standards cells with the rows folded. Euna's Level AAA prints 31 rows marked not reported. No count moves in any graph. The page and `conformance_counts` give the same numbers for every graph. No line of `format_acr.py` counts rows to decide a layout.
 
-**Not started.** Daniel asked for this to be planned and not built yet. It is the next piece of step 6, and it takes a schema of its own after 0.37.0.
+### Done on 2026-12-15: the category layout, schema 0.38.0
+
+Built as the section above sets out, on branch `acr-step-6-category-node`.
+
+| # | What changed |
+|---|---|
+| 1 | `finish_reading` writes a `CategoryLayout` node for each category of the measured template, with `printed_as`, `rows_asked` and `rows_printed`. It links to the report, the category and each printed heading. |
+| 2 | Stage 02 writes `ACCOUNTED_FOR_BY` from the node to each statement about the whole category. |
+| 3 | `table_removed` is no longer a kind. It is a true or false property of a statement, and the model gives it apart from the reason. |
+| 4 | `_omitted` writes the node and then the deviations from it. |
+| 5 | The page reads the node. A category with no rows and a statement prints its note, one line on what the note answers for, and its rows folded under a control. A category with no rows and no statement prints a red gap note and keeps its rows open. |
+| 6 | A covered row prints the note's words, then the reason and the basis. |
+| 7 | `user_queries/category_layouts.cypher` lists each category with its layout and what accounts for it. `unreported.cypher` gives the layout of each criterion's category. |
+
+**Point 7 is built in part.** `conformance_counts.cypher` still counts criterion by criterion and does not read the node. The page takes a row's state from the same statements the count reads, in the same order, so the two agree on every graph today. Nothing enforces that.
+
+**Proven on the ten graphs read to the end.** The nodes were written by the new function on each graph. Stage 02 was then run on each. No document was read for this.
+
+| Check | Result |
+|---|---|
+| Counts | No count moved in any graph. |
+| Deviations | The same number in every graph. The function writes the same nodes as before. |
+| Sage's Chapter 5 | Prints its sentence and "The note answers for 25 criteria as not applicable, table removed", with 25 rows folded. |
+| Kinds across two runs | Sage and Revel give the same layout, reason and `table_removed` for every category. |
+| Mentor Collective's Level AAA | Prints the three standards cells, with 31 rows folded. |
+| Euna's Level AAA | A gap, with 31 rows open and marked not reported. |
+| Sage's and Revel's Clause 5 | A gap. The note is about closed functionality only and prints above the rows. |
+| The filter | Sage shows "378 of 378 rows shown" with seven categories folded. The page has no script errors. |
+
+Cambridge was then read again through all three stages, as the one test of the node in a real reading. It has two tables and a Level AAA that is not printed and is accounted for by the standards table. Its counts did not move.
+
+Folds by page: Cheqroom 13, Wiley Cochrane 10, Revel 9, Sage 7 and one each for Cambridge, Euromonitor, Mentor Collective and NYT.
+
+**Not done.** The page was looked at on Sage only, in one screenshot. It was not checked with axe or by keyboard. The front paragraph that removes several tables is still the gap named above.
 
 ## Step 7. Carried claims
 

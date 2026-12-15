@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.37.0",
+  "version": "0.38.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -1886,10 +1886,9 @@
             "not_applicable",
             "out_of_review_scope",
             "not_included",
-            "table_removed",
             "refers_elsewhere"
           ],
-          "description": "'not_evaluated': the document uses that term for the group. 'not_applicable': the criteria do not apply to the product. 'out_of_review_scope': the part of the product they concern was left out of the review. 'not_included': the document says the group is not part of the report, such as 'Level AAA (No)' in the standards table. 'table_removed': the document says it removed the group's table. 'refers_elsewhere': the answers are given in another part of the report.",
+          "description": "The reason the statement gives. 'not_evaluated': the document uses that term for the group. 'not_applicable': the criteria do not apply to the product. 'out_of_review_scope': the part of the product they concern was left out of the review. 'not_included': the document says the group is not part of the report, such as 'Level AAA (No)' in the standards table, or says its table was removed and gives no reason. 'refers_elsewhere': the answers are given in another part of the report. That a table was removed is not a reason. It is kept in table_removed.",
           "extensions": {
             "custom": {
               "prompt": {
@@ -1897,8 +1896,7 @@
                   "not_evaluated": "the criteria of the group were not evaluated.",
                   "not_applicable": "the criteria of the group do not apply to the product. A note that says the product is not the kind of thing the group is about says this.",
                   "out_of_review_scope": "the part of the product the group concerns was left out of the review.",
-                  "not_included": "the note says the group is not part of the report.",
-                  "table_removed": "the note says the group's table was removed from the report.",
+                  "not_included": "the note says the group is not part of the report. A note that says only that the table was removed, with no reason, is this.",
                   "refers_elsewhere": "the answers for the group are given in another part of the report."
                 }
               }
@@ -1923,6 +1921,11 @@
               }
             }
           }
+        },
+        "table_removed": {
+          "type": "BOOLEAN",
+          "must_exist": true,
+          "description": "True when the words say the document removed the group's table. It says what the document did with the table. The kind says why. Always false for a statement read from the standards table."
         },
         "quote": {
           "type": "STRING",
@@ -1951,6 +1954,37 @@
             "model"
           ],
           "description": "'program' for a rule in the code and 'model' for a judgement the model made."
+        }
+      }
+    },
+    "CategoryLayout": {
+      "label": "CategoryLayout",
+      "description": "How the document prints one category of the template it is measured against: a WCAG level, a Section 508 chapter or an EN 301 549 clause. Stage 01 writes one for each such category when the reading ends, from the headings and rows it recorded. It is a fact about what is printed. Why rows are missing is not on this node: stage 02 links it to the statement that accounts for them. A report with no template to measure against has none.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report's id, '|layout|' and the category's id."
+        },
+        "printed_as": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "table",
+            "heading_only",
+            "not_printed"
+          ],
+          "description": "'table': the document prints at least one answer row of the category. 'heading_only': it prints the category's heading and no answer row. 'not_printed': it prints neither."
+        },
+        "rows_asked": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The answer rows the template prints for the category."
+        },
+        "rows_printed": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "How many of those the document prints: a row for the criterion, or a declaration that it was not evaluated. A blank row is printed."
         }
       }
     },
@@ -3186,6 +3220,56 @@
       },
       "to": {
         "node": "Standard"
+      }
+    },
+    "HAS_CATEGORY_LAYOUT": {
+      "type": "HAS_CATEGORY_LAYOUT",
+      "description": "The report prints the category this way.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "CategoryLayout"
+      }
+    },
+    "LAYOUT_OF": {
+      "type": "LAYOUT_OF",
+      "description": "The category the layout is of.",
+      "from": {
+        "node": "CategoryLayout"
+      },
+      "to": {
+        "node": "ConformanceCategory"
+      }
+    },
+    "PRINTED_AS_SECTION": {
+      "type": "PRINTED_AS_SECTION",
+      "description": "A heading the document prints for the category. A category split across two headings has two. The heading's note is on the section.",
+      "from": {
+        "node": "CategoryLayout"
+      },
+      "to": {
+        "node": "PrintedSection"
+      }
+    },
+    "ACCOUNTED_FOR_BY": {
+      "type": "ACCOUNTED_FOR_BY",
+      "description": "The statement speaks to the whole category, so it accounts for the rows the document does not print or leaves blank. Stage 02 writes it. A layout with no such edge and missing rows is a gap: the document says nothing that accounts for them.",
+      "from": {
+        "node": "CategoryLayout"
+      },
+      "to": {
+        "node": "SectionStatement"
+      },
+      "properties": {
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved"
+          ],
+          "description": "Always 'resolved': the statement names the heading or the category, and stage 02 found the layout it speaks to."
+        }
       }
     },
     "EXTENDS_TO_CATEGORY": {

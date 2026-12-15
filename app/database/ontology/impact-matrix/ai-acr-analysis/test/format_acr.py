@@ -18,7 +18,9 @@ what that template asks for, in the template's order, and after that what the
 document reports beyond it. Everything printed comes from the graph. Where the
 document printed nothing, the text says so in square brackets.
 
-What stage 02 added is printed in square brackets too, with its basis. A row
+What stage 02 added is printed in square brackets too, with its basis. The head of each category comes from its
+CategoryLayout: the note the document prints there, what accounts for rows it
+does not print, and whether the template's rows are folded away. A row
 that claims no level is marked with the heading's note that answers for it, the
 standards table that leaves its level out, or the results carried to it, before
 it is called not reported. A remark is
@@ -202,6 +204,41 @@ def reported_row(row, mentions, referred, issues):
 
 
 STANDARDS_TABLE = terms.value("SectionStatement.source", "standards_table")
+TABLE = terms.value("CategoryLayout.printed_as", "table")
+HEADING_ONLY = terms.value("CategoryLayout.printed_as", "heading_only")
+
+
+def reason(statement):
+    """The reason a statement gives, in words, and whether it says the table was removed."""
+    return statement["kind"].replace("_", " ") + (", table removed" if statement.get("table_removed") else "")
+
+
+def layout_blocks(layout):
+    """What stands at the head of a category, read from its CategoryLayout: (blocks, fold label).
+
+    The blocks are the notes the document prints under the category's headings, in its own words, and then what
+    accounts for the rows it does not print. The fold label is set when the document prints no row of the category and
+    a statement accounts for that. The template's rows are then folded away under the label. A category with no row
+    and no statement is a gap, and its rows stay open.
+    """
+    if not layout:
+        return [], None
+    out = []
+    for section in sorted(layout["sections"], key=lambda s: s["position"]):
+        if (section["notes"] or "").strip():
+            out += text(f"Note under '{section['heading_text']}'" + (f" (page {section['page']})" if section["page"] else "") + f": {section['notes']}")
+    if layout["printed_as"] == TABLE:
+        return out, None
+    said = sorted(layout["statements"], key=lambda t: t["source"] == STANDARDS_TABLE)   # a heading's note comes first
+    rows = f"{layout['rows_asked']} row{'s' if layout['rows_asked'] != 1 else ''}"
+    if not said:
+        printed = "its heading and no rows" if layout["printed_as"] == HEADING_ONLY else "nothing"
+        return out + text(f"[gap: the document prints {printed} for this category, and nothing it says accounts for the {rows} the template asks for]"), None
+    if said[0]["source"] == STANDARDS_TABLE:
+        out += text(f"[The standards table leaves this category out of the report: {said[0]['quote']} ({said[0]['basis']}). The document prints no rows for it.]")
+    else:
+        out += text(f"[The note answers for {said[0]['covers']} criteria as {reason(said[0])} ({said[0]['basis']}). The document prints no rows here.]")
+    return out, f"The template's {rows} for this category, which the document does not print"
 
 
 def outside_row(row, covered, carried):
@@ -213,7 +250,7 @@ def outside_row(row, covered, carried):
     if note and note["source"] == STANDARDS_TABLE:
         return f"The standards table leaves {note['category']} out of the report: {note['quote']} ({note['basis']})", "left_out"
     if note:
-        return f"The note under '{note['heading_text']}' answers for it: {note['kind']} ({note['basis']})", "elsewhere"
+        return f"The note under '{note['heading_text']}' says \"{note['quote']}\" (read as {reason(note)}, {note['basis']})", "elsewhere"
     if carry:
         return f"Carried ({carry['basis']}) from {carried_from(carry)}", "elsewhere"
     return None, None
@@ -306,6 +343,8 @@ def build(name):
     deviations = read("deviations")
     # What stage 02 added, by criterion. All three are empty on a report stage 02 has not run on.
     covered = {row["criterion_id"]: row for row in read("format_covered")}
+    # How the document prints each category, written by stage 01. Empty on a graph read before the node existed.
+    layouts = {row["category_id"]: row for row in read("format_layouts")}
     carried = {row["criterion_id"]: row for row in read("format_carried")}
     mentions = {row["criterion_id"]: row for row in read("format_mentions")}
     referred = grouped(read("format_referred"))
@@ -415,13 +454,16 @@ def build(name):
     # 5. What the template asks for, in its order. A response row with no claim is unreported.
     in_template = set()   # the criteria the template prints a row for
     if template["template"]:
-        category, section = None, None
+        category, section, folded = None, None, False
         cells = []
         for row in read("format_rows", template=template["template"]) + [None]:
             if row is None or row["category_id"] != category:
                 if cells:
                     out += table(cells)
                     cells = []
+                if folded:
+                    out += [("unfold",)]
+                    folded = False
                 if row is None:
                     break
                 category = row["category_id"]
@@ -429,6 +471,12 @@ def build(name):
                     section = row["report_section"]
                     out += heading(section, "=")
                 out += heading(row["heading"], "-")
+                # The layout decides what stands here. Nothing below counts rows to work it out.
+                blocks, label = layout_blocks(layouts.get(category))
+                out += blocks
+                if label:
+                    out += [("fold", label)]
+                    folded = True
             in_template.add(row["criterion_id"])
             if row["group_name"]:
                 # The row is a provision that only groups others, so a group category starts here.
@@ -509,10 +557,16 @@ def counts_rows(counts):
 
 def to_text(blocks):
     """The blocks as plain text."""
-    out = []
+    out, folded = [], False
     for block in blocks:
         kind = block[0]
-        if kind == "banner":
+        if kind == "fold":
+            out += ["", f"[{block[1]}, are not listed here]"]
+        if kind in ("fold", "unfold"):
+            folded = kind == "fold"
+        elif folded:
+            continue
+        elif kind == "banner":
             out += ["=" * WIDTH] + to_text(block[1]).split("\n") + ["=" * WIDTH]
         elif kind == "heading":
             out += ["", block[1], block[2] * min(len(block[1]), WIDTH)]
@@ -600,6 +654,7 @@ tr.not_reported td { background:#FFF5F5; } tr.elsewhere td { background:#FFFBEB;
 .filter label { font-size:13px; cursor:pointer; } .filter output { font-size:13px; font-weight:600; margin-left:auto; }
 tr[hidden] { display:none; }
 form.filter { position:sticky; top:0; z-index:2; }
+details.fold { margin:10px 0 4px; } details.fold > summary { font-size:14px; font-weight:600; padding:6px 0; }
 details summary { cursor:pointer; font-size:13px; color:var(--brand); } .page { font-size:12.5px; color:var(--ink2); margin-top:3px; }
 @media (max-width:900px) { .shell { grid-template-columns:1fr; padding:12px; } nav.toc { position:static; max-height:none; } dl.fields { grid-template-columns:1fr; } }
 @media print { nav.toc, .filter, .skip { display:none; } .shell { display:block; padding:0; } body { background:#fff; } }
@@ -744,9 +799,14 @@ def to_html(blocks):
                         + "".join(f'<tr><th scope="row" style="font-weight:400">{esc(a)}</th><td>{esc(n)}</td></tr>' for a, n in counts_rows([r for r in block[1] if r not in tiles])) + "</tbody></table>")
         elif kind == "table":
             body.append(table_html(block[1], block[2]))
+        elif kind == "fold":
+            body.append(f'<details class="fold"><summary>{esc(block[1])}</summary>')
+        elif kind == "unfold":
+            body.append("</details>")
         elif kind == "text":
             whole = block[1].startswith("[") and block[1].endswith("]")
-            body.append(f'<div class="note">{noted(block[1][1:-1])}</div>' if whole else f"<p>{noted(block[1])}</p>")
+            gap = " missing" if block[1].startswith("[gap:") else ""
+            body.append(f'<div class="note{gap}">{noted(block[1][1:-1])}</div>' if whole else f"<p>{noted(block[1])}</p>")
         elif kind == "line" and block[1].strip():
             said = block[1]
             if said.startswith("  - "):

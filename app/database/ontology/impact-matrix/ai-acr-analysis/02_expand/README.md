@@ -39,6 +39,7 @@ stage can be run again. It first removes what it wrote before.
 | A remark names a view of the sample | `(ReportedResult)-[:NAMES_VIEW]->(View)` | Code |
 | A remark points to other criteria | `(ReportedResult)-[:REFERS_TO]->(Criterion)` | Code |
 | A heading's note answers for all its criteria | `(PrintedSection)-[:HAS_STATEMENT]->(SectionStatement)-[:COVERS_CRITERION]->(Criterion)` | Model, one request |
+| A statement accounts for a category's missing rows | `(CategoryLayout)-[:ACCOUNTED_FOR_BY]->(SectionStatement)` | Code |
 | The standards table leaves a level or a standard out | `(Report)-[:HAS_SCOPE_STATEMENT]->(SectionStatement)-[:COVERS_CRITERION]->(Criterion)` | Code |
 | A coverage note names other standards | `(ReadingNote)-[:EXTENDS_TO_CATEGORY]->(ConformanceCategory)` and `-[:EXTENDS_TO_CRITERION]->(Criterion)` | Code |
 | A result is carried to a criterion it also applies to | `(Criterion)-[:HAS_CARRIED_CLAIM]->(CarriedClaim)` | Code |
@@ -70,6 +71,11 @@ each criterion the measured template asks for under that heading that no row
 claims a level for. A blank row is covered as a missing row is. Those criteria
 are no longer silent: the document speaks to them through the heading.
 
+The kind is the reason the note gives. That the table was removed is not a
+reason, so the model gives it apart, as `table_removed`. "Table removed as the
+product is entirely web-based" is `not_applicable` with `table_removed` true.
+A note that says only that the table was removed is `not_included`.
+
 The model also gives each statement an `extent`. A note that speaks to part of
 its group, such as a Chapter 5 note about closed functionality only, is kept
 as `part_of_group` and covers no criterion. The note does not say which
@@ -95,6 +101,17 @@ row claims a level for.
 
 A criterion that a heading's note and the standards table both cover is counted
 under the heading's note.
+
+### What accounts for a category
+
+Stage 01 leaves a `CategoryLayout` node for each category of the measured
+template, which says how the document prints it. This stage links the node to
+each statement that speaks to the whole category, from a heading's note or from
+the standards table. A statement about part of a group is not linked.
+
+A node with missing rows and no link is a gap: the document says nothing that
+accounts for those rows. A reader or a page tells the cases apart from the node
+and its link, and counts no rows to do it.
 
 ### Carried claims
 
@@ -130,7 +147,7 @@ and those the document is silent on.
 
 - A level or a standard left out by a stated conformance target, when the standards table says nothing.
 - A standard the standards table does not list at all.
-- A note that makes two kinds of statement at once.
+- A paragraph at the front of the document that removes several tables at once. No statement comes from it, so those categories show as gaps.
 
 - Which version of the product a statement is about.
 - Views that are states of one view, and likely processes.
