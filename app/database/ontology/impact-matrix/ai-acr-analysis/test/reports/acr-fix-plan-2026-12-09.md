@@ -550,39 +550,48 @@ Ruled by Daniel on 2026-12-15. A note that answers for a group must be carried f
 
 **What to build.**
 
-1. **Record how the document sets out each category of the measured template.** One node for each category, written by the program when stage 02 ends. It has one of four values.
+1. **Record how the document prints each category of the measured template.** One node for each top category: a WCAG level, a Section 508 chapter or an EN 301 549 clause. Stage 01 writes it in `finish_reading`, because it is a fact about what is printed. It has one of three values.
 
    | Value | The document |
    |---|---|
    | `table` | prints the heading and rows under it |
-   | `note_in_place_of_table` | prints the heading with a note and no rows |
-   | `left_out_by_standards_table` | prints neither, and its standards table marks the level or standard No |
-   | `not_printed` | prints neither, and says nothing of it |
+   | `heading_only` | prints the heading and no rows |
+   | `not_printed` | prints neither |
 
-   The node keeps the number of answer rows the template asks for and the number the document prints. It links to the report, the category, the printed section, and the statement when there is one.
+   The node keeps the number of answer rows the template asks for and the number the document prints. It links to the report, the category and each printed section that presents the category. A category split across two headings links to both. A category with some rows and a note about the rest is a `table`. A document with no template gets no nodes.
+2. **Link the node to what accounts for its missing rows.** Stage 02 writes the link, from the node to the statement of a heading's note or of the standards table. A node with no link is not accounted for. The four cases the page needs then read off the graph.
 
-   A category with some rows and a note about the rest is a `table`. Its note is kept on the node and prints above the rows.
-2. **Split what a statement says from what the document did with the table.** The statement's kind keeps the reason: not evaluated, not applicable, out of review scope, not included, refers elsewhere. `table_removed` leaves the list of kinds. It becomes a property of its own on the statement, true when the note says the table was removed. Sage's note is then `not_applicable` with the table removed, on every run.
-3. **Keep the whole note with the statement.** The statement holds the quote the model rested on. The rendering needs the note as printed, with its page. It is on the `PrintedSection` today. The category fact of point 1 gives the rendering one place to read it from.
-4. **Write the deviations from the fact.** `row_omitted` for a category and `section_omitted` are the values `note_in_place_of_table` and `not_printed` seen as departures from the template. `_omitted` reads the fact and no longer counts rows itself. This moves those two deviations from stage 01 to the end of stage 02, because a statement is needed to tell the values apart.
-5. **Render from the fact.**
-   - `table`: the rows, as today.
-   - `note_in_place_of_table`: the heading, the note in the document's words with its page, and one line that says how many criteria the note answers for and as what. No rows. A control opens the template's rows for a reader who wants them.
-   - `left_out_by_standards_table`: the heading and the standards cells that leave it out. The rows are folded, and the same control opens them.
-   - `not_printed`: the heading and a red note. The rows stay, each marked not reported, because these are the real gaps.
-   - A note that speaks to part of its group prints above its rows, which stay.
+   | Printed as | Linked to | The page calls it |
+   |---|---|---|
+   | `table` | anything | a table |
+   | `heading_only` | a heading's note about the whole group | a note in place of the table |
+   | `not_printed` | a standards table statement | left out by the standards table |
+   | `heading_only` or `not_printed` | nothing, or a note about part of the group | a gap |
+
+3. **Split what a statement says from what the document did with the table.** The statement's kind keeps the reason: not evaluated, not applicable, out of review scope, not included, refers elsewhere. `table_removed` leaves the list of kinds and becomes a true or false property on the statement. Sage's note is then `not_applicable` with the table removed, on every run. A note that says only "Table removed" and gives no reason is `not_included`.
+4. **Keep the two omission deviations in stage 01.** `_omitted` writes the node first and then writes `row_omitted` and `section_omitted` from it. It no longer counts rows a second time.
+5. **Render from the node and its link.**
+   - A table: the rows, as today. A note about the rows prints above them.
+   - A note in place of the table: the heading, the note in the document's words with its page, and one line that says how many criteria the note answers for and as what. The rows are folded, and a control opens them.
+   - Left out by the standards table: the heading and the standards cells that leave it out. The rows are folded in the same way.
+   - A gap: the heading and a red note. The rows stay open, each marked not reported. A heading printed with no rows and a note that states nothing is a gap.
+   - Folded rows are counted in the filter's "N of N rows shown", so the number matches the counts table.
 6. **Print the note on a row that is shown.** Where a covered row is printed, such as a blank row under a heading with a note, the row carries the note's words and not the stored kind and basis. The basis moves to the purple program note.
-7. **Give the user queries the same fact.** `conformance_counts.cypher` and `unreported.cypher` read the value for each category, so a count and the page cannot disagree.
+7. **Give the user queries the same node.** `conformance_counts.cypher` and `unreported.cypher` read it, so a count and the page cannot disagree.
 
 **Decided by Daniel on 2026-12-15.**
 
-- The fact of point 1 is a node. It can hold links to the section and the statement, which an edge cannot.
+- The fact is a node. It can hold links to the sections and the statement, which an edge cannot.
+- Stage 01 writes how the category is printed. Stage 02 writes only the link to the statement. A graph is then complete after stage 01, and stage 02 adds no printed fact.
 - Rows left out by the standards table are folded on the page, like the rows under a note.
-- A category with some rows and a note about the rest is a `table`. There is no fifth value.
+- A category with some rows and a note about the rest is a `table`. There is no further value.
+- A bare "Table removed" is `not_included` for now.
+
+**A gap this leaves.** A document can remove several tables in one paragraph at its front, away from any heading. A statement comes only from a heading's note or the standards table, so nothing can account for those categories. They will show as gaps. Reading such a paragraph into statements is a later piece.
+
+**Proves it:** Sage's Chapter 5 prints its heading, its sentence and "answers for 25 criteria as not applicable, table removed", with the rows folded. Two runs of stage 02 on Sage and on Revel give the same kind for every note. Mentor Collective's Level AAA prints the three standards cells with the rows folded. Euna's Level AAA prints 31 rows marked not reported. No count moves in any graph. The page and `conformance_counts` give the same numbers for every graph. No line of `format_acr.py` counts rows to decide a layout.
 
 **Not started.** Daniel asked for this to be planned and not built yet. It is the next piece of step 6, and it takes a schema of its own after 0.37.0.
-
-**Proves it:** Sage's Chapter 5 prints its heading, its sentence and "answers for 25 criteria as not applicable, table removed", with no rows. Two runs of stage 02 on Sage give the same kind for every note. Mentor Collective's Level AAA prints the three standards cells and no rows. Euna's Level AAA prints 31 rows marked not reported. The page and `conformance_counts` give the same numbers for every graph. No line of `format_acr.py` counts rows to decide a layout.
 
 ## Step 7. Carried claims
 
