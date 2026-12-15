@@ -504,31 +504,179 @@ def report_statements(db, run_id, report_id, texts, categories, unanswered, sett
 
 # ---- 5. a coverage note carries results to other criteria ------------------
 
-def coverage(notes, criteria):
-    """What each coverage note names: (category rows, criterion rows).
+def _note_parts(text):
+    """A coverage note cut at each standard's name: (the text before the first name, [(family, its part)])."""
+    marks = sorted((m.start(), family) for family in FAMILIES for m in re.finditer(re.escape(family), text))
+    parts = [(family, text[start:marks[at + 1][0] if at + 1 < len(marks) else len(text)]) for at, (start, family) in enumerate(marks)]
+    return (text[:marks[0][0]] if marks else text), parts
 
-    The note is cut at each standard's name. Within a standard's part, 'Chapter 9'
-    or 'Clause 9' names a category and a criterion number names a criterion. A
-    span of sections such as '10.1-10.4' names neither: its chapter is named
-    beside it.
+
+def _note_names(part):
+    """What one part of a coverage note names: (chapter or clause numbers, criterion numbers). A span of sections such as
+    '10.1-10.4' names neither: its chapter is named beside it."""
+    chapters = list(dict.fromkeys(re.findall(r"(?:Chapter|Clause)\s+(\d+)", part, flags=re.IGNORECASE)))
+    plain = re.sub(r"\d+(?:\.\d+)+\s*[-–]\s*\d+(?:\.\d+)+", " ", part)
+    return chapters, list(dict.fromkeys(re.findall(r"\d+(?:\.\d+)+", plain)))
+
+
+def template_scope(template_notes, template=None):
+    """What the catalog's own coverage notes name under each standard: {family: (chapter numbers, criterion numbers)}.
+
+    With a template, only the notes that template prints are read.
+    """
+    out = {}
+    for note in template_notes:
+        if template and template not in (note["templates"] or []):
+            continue
+        for family, part in _note_parts(note["text"])[1]:
+            chapters, numbers = _note_names(part)
+            kept = out.setdefault(family, ([], []))
+            kept[0].extend(c for c in chapters if c not in kept[0])
+            kept[1].extend(n for n in numbers if n not in kept[1])
+    return out
+
+
+def coverage(notes, criteria, template_notes=(), template=None):
+    """What each coverage note names: (category rows, criterion rows). Each row has a basis.
+
+    The note is cut at each standard's name. Within a standard's part, 'Chapter 9' or 'Clause 9' names a category and
+    a criterion number names a criterion. That is read from the note's own words and is resolved.
+
+    Three notes leave something out, and the template's own coverage note supplies it. Those rows are inferred.
+    A part that names a standard and nothing under it reaches what the templates' notes name under that standard.
+    Chapters printed with no standard's name belong to the one standard whose template note names all of them.
+    A note with no standard and no chapter, which is a first line printed alone, reaches what the measured
+    template's own note names.
     """
     categories = {c["category_id"] for c in criteria}
     by_family = {(c["family"], c["number"]): c["criterion_id"] for c in criteria}
+    standing, own = template_scope(template_notes), (template_scope(template_notes, template) if template else {})
     category_rows, criterion_rows = [], []
+
+    def reach(note, family, chapters, numbers, quote, basis):
+        found = 0
+        for number in chapters:
+            if FAMILIES[family] + number in categories:
+                category_rows.append({"note_id": note["note_id"], "category_id": FAMILIES[family] + number, "quote": quote, "basis": basis})
+                found += 1
+        for number in numbers:
+            if (family, number) in by_family:
+                criterion_rows.append({"note_id": note["note_id"], "criterion_id": by_family[(family, number)], "quote": quote, "basis": basis})
+                found += 1
+        return found
+
     for note in notes:
-        text = note["printed_text"]
-        marks = sorted((m.start(), family) for family in FAMILIES for m in re.finditer(re.escape(family), text))
-        for at, (start, family) in enumerate(marks):
-            part = text[start:marks[at + 1][0] if at + 1 < len(marks) else len(text)]
+        lead, parts = _note_parts(note["printed_text"])
+        for family, part in parts:
             quote = " ".join(part.split())
-            for number in dict.fromkeys(re.findall(r"(?:Chapter|Clause)\s+(\d+)", part, flags=re.IGNORECASE)):
-                if FAMILIES[family] + number in categories:
-                    category_rows.append({"note_id": note["note_id"], "category_id": FAMILIES[family] + number, "quote": quote})
-            plain = re.sub(r"\d+(?:\.\d+)+\s*[-–]\s*\d+(?:\.\d+)+", " ", part)
-            for number in dict.fromkeys(re.findall(r"\d+(?:\.\d+)+", plain)):
-                if (family, number) in by_family:
-                    criterion_rows.append({"note_id": note["note_id"], "criterion_id": by_family[(family, number)], "quote": quote})
+            if not reach(note, family, *_note_names(part), quote, RESOLVED) and family in standing:
+                reach(note, family, *standing[family], quote, INFERRED)
+        chapters, numbers = _note_names(lead)
+        quote = " ".join(lead.split())
+        if chapters:
+            meant = [family for family, (named, _) in standing.items() if set(chapters) <= set(named)]
+            if len(meant) == 1:
+                reach(note, meant[0], chapters, numbers, quote, INFERRED)
+        elif not parts:
+            for family, (named, criteria_named) in own.items():
+                reach(note, family, named, criteria_named, quote, INFERRED)
     return category_rows, criterion_rows
+
+
+ALSO_HEAD = re.compile(r"also\s+applies\s+to", re.IGNORECASE)
+# One line under the head: its numbers, the parentheses after them, and what follows a dash. The catalog reads a template's line the same way.
+ALSO_ITEM = re.compile(r"^(\d+(?:\.\d+)*(?:\s+and\s+\d+(?:\.\d+)*)*)\s*((?:\([^()]*\)?\s*)*)(?:[–-]\s*(.+))?$")
+NOT_APPLYING = ("does not apply", "not required")
+# In text with no line breaks to go by: a standard's name, or a number with the parentheses after it. '2017 Section 508' is the Revised Section 508.
+ALSO_RUN = re.compile(r"(EN 301 549)|((?:Revised\s+|2017\s+)?Section 508)|(\d+(?:\.\d+)*)((?:\s*\([^()]*\))*)")
+FROM_DOCUMENT = terms.value("CarriedClaim.lines_from", "document")
+FROM_TEMPLATE = terms.value("CarriedClaim.lines_from", "template")
+
+
+WEB = terms.value("Component.id", "web")
+ELECTRONIC_DOCS = terms.value("Component.id", "electronic-docs")
+SOFTWARE = terms.value("Component.id", "software")
+CLOSED = terms.value("Component.id", "closed")
+AUTHORING_TOOL = terms.value("Component.id", "authoring-tool")
+
+
+def component_of(context):
+    """The id of the template component a line's parentheses name, or None for one that names no component.
+
+    '(Web)' is Web and '(Non-web document)' is Electronic Docs. '(Product Docs)' and '(Support Docs)' name the
+    product's documentation, which is none of the five components.
+    """
+    text = (context or "").lower()
+    if "non-web" in text:
+        return ELECTRONIC_DOCS
+    if "authoring" in text:
+        return AUTHORING_TOOL
+    if "closed" in text:
+        return CLOSED
+    if "software" in text:
+        return SOFTWARE
+    return WEB if text.strip() == "web" else None
+
+
+def printed_also(cell):
+    """The 'Also applies to' lines one criteria cell prints, as (family, number, applies, contexts). None when the cell prints no such head.
+
+    A line counts under the standard whose name stands above it. A list mark in front of a line is dropped, and so is a lone 'o' used as one. A line
+    that ends in 'Does not apply' or 'Not required' is kept with applies False.
+    """
+    head = ALSO_HEAD.search(cell or "")
+    if not head:
+        return None
+    family, out = None, []
+    for line in cell[head.end():].split("\n"):
+        line = re.sub(r"^(?:o\s+|[^\w(]+)+", "", line.strip())   # a bullet, or the letter o that a PDF prints for a hollow one
+        named = next((name for name in FAMILIES if line.startswith(name)), None)
+        if named:
+            family = named
+            continue
+        found = ALSO_ITEM.match(line) if family else None
+        if found:
+            after = (found.group(3) or "").strip().lower()
+            for number in re.findall(r"\d+(?:\.\d+)*", found.group(1)):
+                out.append((family, number, after not in NOT_APPLYING, [c.strip() for c in re.findall(r"\(([^()]+)\)?", found.group(2) or "")]))
+    if out:
+        return out
+    # No line gave anything, so the lines are run together, as in 'Also applies to:2017 Section 508, 501 (Web)(Software).'
+    family = None
+    for found in ALSO_RUN.finditer(" ".join(cell[head.end():].split())):
+        if found.group(1) or found.group(2):
+            family = "EN 301 549" if found.group(1) else "Revised Section 508"
+        elif family:
+            out.append((family, found.group(3), True, [c.strip() for c in re.findall(r"\(([^()]+)\)", found.group(4) or "")]))
+    return out
+
+
+def document_links(cells, criteria):
+    """The links the document's own 'Also applies to' lines give, in the shape of the catalog's links.
+
+    A row with no line of its own takes the line its table's heading prints, if any.
+    Returns None when no cell and no heading of the document prints such lines: the template's lines are then used. Otherwise
+    (links, the printed lines that name no criterion of the catalog). A cell with no result_id is a row declared
+    not evaluated.
+    """
+    by_number = {(c["family"], c["number"]): c for c in criteria}
+    links, unknown, any_printed = [], [], False
+    for cell in cells:
+        lines = printed_also(cell["cell"])
+        if lines is None:
+            lines = printed_also(cell.get("heading"))   # a line in the table's heading stands for every row under it
+        if lines is None:
+            continue
+        any_printed = True
+        for family, number, applies, contexts in lines:
+            target = by_number.get((family, number))
+            if not target:
+                unknown.append(f"{family} {number}")
+            elif applies:
+                links.append({"result_id": cell.get("result_id"), "through_id": cell["through_id"], "target_id": target["criterion_id"],
+                              "category_id": target["category_id"], "editions": None, "lines_from": FROM_DOCUMENT,
+                              "contexts": contexts, "components": cell.get("components") or []})
+    return (links, sorted(set(unknown))) if any_printed else None
 
 
 def carried(report_id, also, undone, category_rows, criterion_rows, template, answered, spoken):
@@ -536,33 +684,54 @@ def carried(report_id, also, undone, category_rows, criterion_rows, template, an
 
     A claim is carried for each printed result, or each not-evaluated declaration, and each criterion its 'Also applies
     to' line names, where a coverage note names that criterion or its category. A line the measured template does not
-    print carries nothing.
+    print carries nothing. A link read from the document's own lines has lines_from set and is not held to the template.
 
     Two things stop a claim. The criterion has a row of its own that claims a level or is declared not evaluated: the
     document answered it directly, and its ids are in `answered`. Or a statement of the document says the criterion or
     its category is not applicable, not evaluated, out of the review or not part of the report: `spoken` maps each
     such criterion id and category id to the statement. The second is a disagreement between the statement and the
     coverage note. It gives a conflict row for the pair, with the number of claims withheld.
+
+    A third thing stops a claim from a row that answers by component, such as 'Web: Supports'. The line's parentheses
+    name what the target is about, such as '(Web)' or '(Authoring Tool)'. The claim carries only the answers for a
+    component the line names, and none is written when the row answers for no such component. A row that gives one
+    answer for the whole product is carried whole.
     """
-    licensed = {row["category_id"]: row["note_id"] for row in reversed(category_rows)}
-    named = {row["criterion_id"]: row["note_id"] for row in reversed(criterion_rows)}
-    rows, declared, withheld = {}, {}, {}   # two templates can word one 'Also applies to' line differently, which gives two links for one pair
-    counts = {"stopped_by_own_row": set(), "stopped_by_a_statement": set()}
+    licensed = {row["category_id"]: row for row in reversed(category_rows)}
+    named = {row["criterion_id"]: row for row in reversed(criterion_rows)}
+    rows, declared, withheld = {}, {}, {}
+    counts = {"stopped_by_own_row": set(), "stopped_by_a_statement": set(), "stopped_by_component": set()}
+    # One pair can come from two lines, such as 11.1.4.2 for open and for closed software. Their parentheses are read together.
+    pairs = {}
     for link in [dict(l, result_id=None) for l in undone] + list(also):
-        note_id = named.get(link["target_id"]) or licensed.get(link["category_id"])
-        if not note_id or (template and template not in (link["editions"] or [])):
+        pair = pairs.setdefault((link["target_id"], link["result_id"] or f"not-evaluated|{link['through_id']}", link.get("lines_from") or FROM_TEMPLATE), dict(link, contexts=[]))
+        pair["contexts"] += link.get("contexts") or []
+        pair["editions"] = list(dict.fromkeys((pair["editions"] or []) + (link["editions"] or [])))
+    for (target_id, source, lines_from), link in pairs.items():
+        extends = named.get(target_id) or licensed.get(link["category_id"])
+        if not extends or (lines_from == FROM_TEMPLATE and template and template not in (link["editions"] or [])):
             continue
-        source = link["result_id"] or f"not-evaluated|{link['through_id']}"
-        claim_id = f"{report_id}|carried|{link['target_id']}|{source}"
-        if link["target_id"] in answered:
+        note_id = extends["note_id"]
+        claim_id = f"{report_id}|carried|{target_id}|{source}"
+        if target_id in answered:
             counts["stopped_by_own_row"].add(claim_id)
             continue
-        statement_id = spoken.get(link["target_id"]) or spoken.get(link["category_id"])
+        statement_id = spoken.get(target_id) or spoken.get(link["category_id"])
         if statement_id:
             counts["stopped_by_a_statement"].add(claim_id)
             withheld.setdefault((statement_id, note_id), set()).add(claim_id)
             continue
-        row = {"id": claim_id, "target_id": link["target_id"], "result_id": link["result_id"], "through_id": link["through_id"], "note_id": note_id}
+        # A row that answers by component carries only the answers for a component the line names.
+        answers = list(dict.fromkeys(link.get("components") or []))
+        components = None
+        if answers and link["contexts"]:
+            wanted = {component_of(context) for context in link["contexts"]}
+            components = [label for label in answers if "-".join(label.lower().split()) in wanted]   # a label is matched by its component id
+            if not components:
+                counts["stopped_by_component"].add(claim_id)
+                continue
+        row = {"id": claim_id, "target_id": target_id, "result_id": link["result_id"], "through_id": link["through_id"], "note_id": note_id,
+               "lines_from": lines_from, "components": components, "basis": extends.get("basis") or RESOLVED}
         (rows if link["result_id"] else declared)[claim_id] = row
     conflicts = [{"statement_id": statement_id, "note_id": note_id, "claims_withheld": len(claims)} for (statement_id, note_id), claims in withheld.items()]
     return list(rows.values()), list(declared.values()), conflicts, {name: len(claims) for name, claims in counts.items()}
@@ -631,10 +800,18 @@ def expand_graph(graph_hash):
     accounts += more
     out["categories_accounted_for"] = writes.write(db, writes.ACCOUNTS, accounts)
 
-    category_rows, criterion_rows = coverage(read("expand_coverage_notes"), criteria)
+    category_rows, criterion_rows = coverage(read("expand_coverage_notes"), criteria, read("expand_template_coverage"), template)
     out["categories_coverage_extends_to"] = writes.write(db, writes.EXTENDS_TO_CATEGORY, category_rows)
     out["criteria_coverage_names"] = writes.write(db, writes.EXTENDS_TO_CRITERION, criterion_rows)
-    claims, declared, conflicts, stopped = carried(report["id"], read("expand_also_applies"), read("expand_not_evaluated_also"), category_rows, criterion_rows,
+    # The document's own 'Also applies to' lines come first. The template's lines are read only when it prints none.
+    own = document_links(read("expand_cells") + read("expand_not_evaluated_cells"), criteria)
+    if own:
+        also, undone = [l for l in own[0] if l["result_id"]], [l for l in own[0] if not l["result_id"]]
+        out["also_applies_lines_naming_no_criterion"] = own[1]
+    else:
+        also, undone = read("expand_also_applies"), read("expand_not_evaluated_also")
+    out["also_applies_lines_from"] = FROM_DOCUMENT if own else FROM_TEMPLATE
+    claims, declared, conflicts, stopped = carried(report["id"], also, undone, category_rows, criterion_rows,
                                                   template, {c["criterion_id"] for c in read("expand_claimed")}, spoken_to(every, covering, accounts))
     out["carried_claims"] = writes.write(db, writes.CARRIED, claims) + writes.write(db, writes.CARRIED_NOT_EVALUATED, declared)
     out["carried_claims_not_evaluated"] = len(declared)

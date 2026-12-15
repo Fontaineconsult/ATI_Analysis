@@ -188,20 +188,48 @@ A carried claim rests on three things, and each is a relationship:
 | `THROUGH` | The criterion that result was printed for, whose "Also applies to" line names the claimed criterion. |
 | `LICENSED_BY` | The coverage note that says the results also document the claimed criterion's standard. |
 
-A line marked "Does not apply" carries nothing. A line the measured template
-does not print carries nothing.
+The "Also applies to" lines are read from the document when it prints them in
+its own criteria cells. `printed_also()` reads each cell line by line under the
+standard named above the line. A document that prints the lines is read by its
+own lines only, so a row where it prints none carries nothing. A line printed
+in a table's heading stands for every row under that heading that has no line
+of its own. Lines run together with no line breaks are read too. The template's
+lines are used when no cell of the document prints any. `lines_from` on the
+claim says which of the two it rests on.
+
+A line marked "Does not apply" carries nothing. A template line the measured
+template does not print carries nothing. A line of the document is not held to
+the template, which is how a document on a WCAG template carries to the
+standards its own lines name.
 
 A row the document declares not evaluated is carried as not evaluated. Such a
 claim has `not_evaluated` true and no `CARRIES` edge.
 
-Two things stop a claim.
+A coverage note is read from its own words where it prints a standard's name
+and a chapter under it. Three notes leave something out, and the template's
+own coverage note supplies it. A claim that rests on one is `inferred`.
+
+| The note | What it reaches |
+|---|---|
+| Names a standard and nothing under it, as in "also document conformance with Revised Section 508" | What the templates' notes name under that standard |
+| Names chapters and no standard, as in "Chapter 5 – 501.1 Scope" | Those chapters in the one standard whose template note names all of them |
+| Prints its first line and no more | What the measured template's own note names |
+
+Three things stop a claim.
 
 | What the document does | Result |
 |---|---|
+| Answers the carried row by component, such as "Web: Supports", and the "Also applies to" line names no component the row answers for | No claim. A line's parentheses say what the target is about: "(Web)", "(Non-web document)", "(Authoring Tool)". |
 | Prints a row for the criterion that claims a level or declares it not evaluated | No claim. The document answered the criterion directly. |
 | Says the criterion or its category is not applicable, not evaluated, out of the review or not part of the report | No claim, and a `CONTRADICTS_COVERAGE_NOTE` edge from that statement to the coverage note, with the number of claims withheld |
 
-The second is the document disagreeing with itself: its coverage note says the
+A claim from a row that answers by component carries only the answers for the
+components the line names, and keeps their labels in `components`. A row with
+one answer for the whole product is carried whole. "(Product Docs)" and
+"(Support Docs)" name no component, and a label outside the template's five,
+such as "Mobile App", matches no line.
+
+The third row of the table is the document disagreeing with itself: its coverage note says the
 results apply there, and its heading, its standards table or its text says the
 category is out. The statement stands and the disagreement is kept as a
 finding. A statement that the answers are given elsewhere agrees with the

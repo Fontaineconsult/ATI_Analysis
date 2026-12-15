@@ -57,20 +57,21 @@ COVERS = """
     MERGE (t)-[k:COVERS_CRITERION]->(c) SET k.basis = row.basis"""
 EXTENDS_TO_CATEGORY = """
     UNWIND $p.rows AS row MATCH (n:ReadingNote {id: row.note_id}), (k:ConformanceCategory {id: row.category_id})
-    MERGE (n)-[e:EXTENDS_TO_CATEGORY]->(k) SET e.quote = row.quote, e.basis = '""" + RESOLVED + "'"
+    MERGE (n)-[e:EXTENDS_TO_CATEGORY]->(k) SET e.quote = row.quote, e.basis = row.basis"""
 EXTENDS_TO_CRITERION = """
     UNWIND $p.rows AS row MATCH (n:ReadingNote {id: row.note_id}), (c:Criterion {id: row.criterion_id})
-    MERGE (n)-[e:EXTENDS_TO_CRITERION]->(c) SET e.quote = row.quote, e.basis = '""" + RESOLVED + "'"
+    MERGE (n)-[e:EXTENDS_TO_CRITERION]->(c) SET e.quote = row.quote, e.basis = row.basis"""
 CARRIED = """
     UNWIND $p.rows AS row
     MATCH (t:Criterion {id: row.target_id}), (x:ReportedResult {id: row.result_id}), (w:Criterion {id: row.through_id}),
           (n:ReadingNote {id: row.note_id})
-    CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: '""" + RESOLVED + """', not_evaluated: false})
+    CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: row.basis, not_evaluated: false, lines_from: row.lines_from})
+    SET k.components = row.components
     CREATE (k)-[:CARRIES]->(x) CREATE (k)-[:THROUGH]->(w) CREATE (k)-[:LICENSED_BY]->(n)"""
 CARRIED_NOT_EVALUATED = """
     UNWIND $p.rows AS row
     MATCH (t:Criterion {id: row.target_id}), (w:Criterion {id: row.through_id}), (n:ReadingNote {id: row.note_id})
-    CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: '""" + RESOLVED + """', not_evaluated: true})
+    CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: row.basis, not_evaluated: true, lines_from: row.lines_from})
     CREATE (k)-[:THROUGH]->(w) CREATE (k)-[:LICENSED_BY]->(n)"""
 CONFLICT = """
     UNWIND $p.rows AS row MATCH (t:SectionStatement {id: row.statement_id}), (n:ReadingNote {id: row.note_id})

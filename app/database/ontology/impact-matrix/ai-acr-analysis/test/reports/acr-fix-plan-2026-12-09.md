@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.44.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.46.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -839,6 +839,80 @@ No count of unclaimed criteria moved. All 76 tests pass. `test/test_carried_clai
 - Point 6 is tested on plain rows only. No graph in the set carries from a not-evaluated row. Taylor & Francis, which the run report names for it, has no graph.
 - A statement about part of a category stops a claim only on a criterion it covers. The targets of carried claims are rows the template prints as pointers or not at all, so no such statement covers one today.
 - Points 3, 4, 5 and 7.
+
+**Decided by Daniel on 2026-12-15.** Point 7 is dropped. The graph already carries a claim to each criterion of a span, and no document was found that needs more.
+
+### Done on 2026-12-15: point 3, schema 0.45.0
+
+Stage 02 reads the "Also applies to" lines from the document's own criteria cells, which stage 01 has stored since 0.35.0. `printed_also()` reads a cell line by line under the standard named above the line. A document that prints such lines is read by its own lines only. The template's lines are used when no cell prints any. `CarriedClaim.lines_from` says which.
+
+A line of the document is not held to the measured template. That was the fault of issue E2: Wiley Online Library fits a WCAG template, which prints no such lines, so nothing was carried.
+
+**Proven.** Wiley Online Library was read for the first time. Stage 02 ran on the other ten graphs.
+
+| Document | Lines from | Carried before | Now | Withheld by a statement |
+|---|---|---|---|---|
+| Wiley Online Library | Document | No graph | 50, all in Clause 9 | 367, in five conflicts |
+| Wiley Cochrane | Document | 0 | 74, on 501 and 504.2 | 297 |
+| Sage | Document | 229 | 229 | 179 |
+| Cheqroom | Document | 0 | 0 | 413 |
+| Revel | Template | 145 | 145 | 184 |
+
+Wiley Online Library's headings say Chapter 5, Clause 10 and Clause 11 are not applicable and Chapter 6 and Clause 12 were not evaluated. Its 50 claims in Clause 9 are what the document says it reports. The three documents that print the lines print the same pairs as the template, less a few. Cheqroom's row for 1.2.4 leaves four lines out. No printed line names a criterion the catalog lacks.
+
+Wiley Online Library prints a hollow bullet that the PDF gives as the letter o. The first run read no line for that reason, and the list mark is now dropped.
+
+No count of unclaimed criteria moved in the ten graphs. All 83 tests pass.
+
+**Decided by Daniel on 2026-12-15.** Wiley Cochrane keeps its 74 claims on 501 and 504.2. Its standards table prints No for Section 508, and it prints Section 508 tables with answers all the same. The graph keeps all the data a document presents, so a No in the standards table does not remove a claim in a category the document prints rows for.
+
+**Not done.**
+
+- The disagreement between Wiley Cochrane's standards table and its Section 508 tables is not recorded as a finding.
+- A document that prints the lines in some rows and leaves them out of others carries nothing from the rows without. That follows the document, and it is not tested on a real one beyond Cheqroom's row.
+- Points 4 and 5.
+
+### Done on 2026-12-15: points 4 and 5, schema 0.46.0
+
+**Point 4, carry by component.** A row that answers by component, such as "Web: Supports", carries only the answers for a component the "Also applies to" line names in its parentheses. The claim keeps those labels in `components`. No claim is written when the line names no component the row answers for. A row with one answer for the whole product is carried whole.
+
+| The line's parentheses | Component |
+|---|---|
+| (Web) | Web |
+| (Non-web document) | Electronic Docs |
+| (Software), (Open Functionality Software) | Software |
+| (Closed Software), (Closed Functionality Software) | Closed |
+| (Authoring Tool) | Authoring Tool |
+| (Product Docs), (Support Docs) | None |
+
+**Point 5, a coverage note that leaves something out.** The template's own coverage note supplies what is missing, and the claims that rest on it are `inferred`.
+
+| The note | What it reaches |
+|---|---|
+| Names a standard and nothing under it. Kudoboard prints "also document conformance with Revised Section 508". | What the templates' notes name under that standard |
+| Names chapters and no standard. Mentor Collective 2019 prints "Chapter 5 – 501.1 Scope". | Those chapters in the one standard whose template note names all of them |
+| Prints its first line and no more | What the measured template's own note names |
+
+Kudoboard showed one more case. It prints its "Also applies to" line in the heading of each WCAG table and not in the rows: "Also applies to:2017 Section 508, 501 (Web)(Software)". A line in a table's heading now stands for every row under it that has no line of its own. Lines run together are read, and "2017 Section 508" is read as the Revised Section 508.
+
+**Proven.** Kudoboard was read for the first time. Stage 02 ran on the other eleven graphs.
+
+| Document | Carried before | Now | Why |
+|---|---|---|---|
+| Kudoboard | No graph | 50, on 501, inferred | The note names the standard only. The heading's line names 501. |
+| Sage | 229 | 49, all in Clause 9 | Its 55 rows answer for Web only. 180 claims on lines for documents, software and authoring tools are gone. |
+| Revel | 145 | 89 | Its rows answer for Web and Mobile App. The 56 claims on the Clause 11 software lines are gone. |
+| Wiley Online Library | 50 | 50 | One answer for the whole product |
+| Wiley Cochrane | 74 | 74 | One answer for the whole product |
+
+Sage now matches what the plan asked of this step: it keeps the Clause 9 claims and no other. No count of unclaimed criteria moved. All 96 tests pass, 25 of them in `test/test_carried_claims.py` with no graph and no model.
+
+**Not done.**
+
+- Revel's "Mobile App" answers carry nowhere. The label is outside the template's five components, and the program does not read a mobile app as software. Step 4 is where a document's own platforms get a home.
+- Mentor Collective 2019's note is tested on its own words only. The document has no graph, because the catalog holds no template for VPAT 2.3.
+- A note that prints only its first line is tested on words written for the test. No example document prints one.
+- The match from a line's parentheses to a component is a fixed list in `component_of()`. A wording outside it names no component.
 
 ## Step 8. The evaluation section
 

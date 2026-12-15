@@ -5,6 +5,6 @@ MATCH (t:Criterion)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim)-[:THROUGH]->(w:Criter
 OPTIONAL MATCH (k)-[:CARRIES]->(x:ReportedResult)
 MATCH (kt:ConformanceCategory)-[:HAS_CRITERION]->(t)
 RETURN kt.family AS standard, kt.name AS category, t.number AS number, t.name AS criterion, w.number AS through,
-       [(x)-[cc:CLAIMS_CONFORMANCE]->(term:ConformanceTerm) | coalesce(cc.component + ': ', '') + term.name] AS conformance, k.not_evaluated AS not_evaluated, k.basis AS basis, n.heading_text AS licensed_by,
+       [(x)-[cc:CLAIMS_CONFORMANCE]->(term:ConformanceTerm) | coalesce(cc.component + ': ', '') + term.name] AS conformance, k.not_evaluated AS not_evaluated, k.lines_from AS lines_from, k.components AS components, k.basis AS basis, n.heading_text AS licensed_by,
        EXISTS { (t)-[:HAS_REPORTED_RESULT]->(:ReportedResult) } AS has_own_row
 ORDER BY standard, number, through
