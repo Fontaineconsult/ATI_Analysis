@@ -8,7 +8,8 @@ the criterion. A note names a provision by printing its number, alone or in a ra
 name. A note that describes the product and names nothing, such as "the product has no video", answers for nothing.
 
 test/statement_cases.json holds notes written for this test, each with the criteria it answers for. 'under:5.1' is
-every criterion numbered under 5.1, and 'not:5.1.4' takes one out. The provisions are read from the catalog stub, so
+every criterion numbered under 5.1, 'not:5.1.4' takes one out, and 'all' is every criterion of the category. A case
+whose extent is whole_group is a note about its whole category, which can only take provisions out. The provisions are read from the catalog stub, so
 no report graph is needed.
 
 The first test gives the check the right picks and a wrong one, and reads what it keeps. The second asks the model
@@ -33,6 +34,7 @@ import expand  # noqa: E402
 
 HELD = json.loads((HERE / "statement_cases.json").read_text(encoding="utf-8"))
 CASES = HELD["cases"]
+WHOLE = expand.WHOLE_GROUP
 ROWS = acr_graph.read(GRAPH / "rl-files" / "vpat-catalog.stub.rl", (CORE / "cypher_queries" / "template_rows.cypher").read_text(encoding="utf-8"),
                       {"template": HELD["template"]})
 
@@ -46,6 +48,9 @@ def _expected(case):
     criteria = [c["number"] for c in _offered(case)[1]]
     wanted, out = set(), set()
     for entry in case["answers_for"]:
+        if entry == "all":
+            wanted.update(criteria)
+            continue
         kind, _, number = entry.rpartition(":")
         reach = {n for n in criteria if n == number or expand._under(n, number)}
         assert reach, f"{entry} matches no criterion of {case['category']}"
@@ -56,14 +61,14 @@ def _expected(case):
 def _covered(case, picked, excepted):
     heads, criteria = _offered(case)
     by_id = {c["criterion_id"]: c["number"] for c in criteria}
-    return {by_id[c] for c in expand.named(case["note"], picked, excepted, heads, criteria)[1]}
+    return {by_id[c] for c in expand.named(case["note"], picked, excepted, heads, criteria, whole=case["extent"] == WHOLE)[1]}
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c["note"][:50] for c in CASES])
 def test_the_check_keeps_what_the_note_names(case):
     """Given the right picks and every other provision of the category as a wrong pick, the check keeps the right ones."""
     heads, criteria = _offered(case)
-    right = [e.rpartition(":")[2] for e in case["answers_for"] if not e.startswith("not:")]
+    right = [e.rpartition(":")[2] for e in case["answers_for"] if not e.startswith("not:") and e != "all"]
     excepted = [e.rpartition(":")[2] for e in case["answers_for"] if e.startswith("not:")]
     assert _covered(case, right, excepted) == _expected(case)
     # A model that picks everything on offer gets no more than the note names, unless the note prints a number above it.
@@ -77,7 +82,7 @@ def test_the_model_and_the_check_together():
     entries = []
     for at, case in enumerate(CASES):
         heads, criteria = _offered(case)
-        entries.append({"heading": f"Heading {at + 1}", "note": case["note"], "quote": case["note"], "groups": heads, "criteria": criteria})
+        entries.append({"heading": f"Heading {at + 1}", "extent": case["extent"], "note": case["note"], "quote": case["note"], "groups": heads, "criteria": criteria})
     _, picks = expand.name_provisions(entries)
     wrong = []
     for at, case in enumerate(CASES):

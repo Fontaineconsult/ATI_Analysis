@@ -93,8 +93,10 @@ Two checks apply the rule.
 
 1. A second request asks the model which provisions each such note names, and
    which it takes out, as in "except for 5.1.4". The model picks from the rows
-   of the measured template under the note's heading. The request runs only
-   when a statement about part of a group exists. The prompt is
+   of the measured template under the note's heading. A statement about part
+   of a group is always sent. A statement about a whole group is sent only
+   when its note prints a number or holds a name on offer, and the model then
+   gives only what the note takes out. The prompt is
    `statement_provisions.prompt.md`.
 2. `named()` in `expand.py` keeps a pick only when the note prints the
    provision's number or a number above it, which is `resolved`, or holds
@@ -104,6 +106,11 @@ Each kept pick is a `NAMES_PROVISION` edge from the statement. The statement
 covers the unclaimed criteria under its provisions, less the excepted ones,
 and each `COVERS_CRITERION` edge holds the basis. With no provision named the
 statement covers no criterion.
+
+A statement about a whole group covers every unclaimed criterion of its
+categories, less those under a provision it excepts, as in "not applicable
+except 5.3". It accounts for a category's layout only when it leaves none of
+that category's unclaimed criteria out.
 
 The second request is apart from the first because adding the provisions to
 the first request changed its answers for other headings between runs.

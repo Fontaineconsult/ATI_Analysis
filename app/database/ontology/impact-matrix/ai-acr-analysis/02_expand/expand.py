@@ -196,8 +196,17 @@ def _printed(note, numbers):
     return found & set(numbers)
 
 
-def named(note, picked, excepted, heads, criteria):
+def names_any(note, heads, criteria):
+    """True when the note prints the number of a provision on offer or holds the words of its name."""
+    numbers = [u["number"] for u in heads + criteria]
+    return bool(_printed(note, numbers)) or any(_holds_name(note, u["name"]) for u in heads + criteria)
+
+
+def named(note, picked, excepted, heads, criteria, whole=False):
     """Check the provisions the model says a note names. Returns (provision rows, {criterion id: basis}).
+
+    With `whole`, the note speaks to its whole category. Every criterion is covered as 'resolved' but those under
+    an excepted provision, and `picked` is not read.
 
     A statement answers for a criterion only when its words name a provision that contains the criterion. A pick is
     kept when the note prints the provision's number, or a number it is under, which is 'resolved'. It is also kept
@@ -222,7 +231,9 @@ def named(note, picked, excepted, heads, criteria):
     kept = {n: basis(n) for n in dict.fromkeys(x.strip() for x in picked) if basis(n)}
     out = {n: basis(n) for n in dict.fromkeys(x.strip() for x in excepted) if basis(n)}
     removed = {c["criterion_id"] for n in out for c in reach(n)}
-    covered = {}
+    if whole:
+        kept = {}
+    covered = {c["criterion_id"]: RESOLVED for c in criteria if whole and c["criterion_id"] not in removed}
     for number, how in kept.items():
         for c in reach(number):
             if c["criterion_id"] not in removed and covered.get(c["criterion_id"]) != RESOLVED:
@@ -235,9 +246,9 @@ def named(note, picked, excepted, heads, criteria):
 def name_provisions(entries):
     """Ask the model, once, which provisions each note about part of a group names. Returns (the answer, {heading: pick}).
 
-    An entry is {'heading', 'note', 'quote', 'groups', 'criteria'}. The picks are not yet checked. named() checks them.
+    An entry is {'heading', 'extent', 'note', 'quote', 'groups', 'criteria'}. The picks are not yet checked. named() checks them.
     """
-    listing = json.dumps([{"heading": e["heading"], "note": e["note"], "quote": e["quote"],
+    listing = json.dumps([{"heading": e["heading"], "extent": e["extent"], "note": e["note"], "quote": e["quote"],
                            "groups": [{"number": u["number"], "name": u["name"]} for u in e["groups"]],
                            "criteria": [{"number": u["number"], "name": u["name"]} for u in e["criteria"]]} for e in entries],
                          indent=2, ensure_ascii=False)
@@ -252,11 +263,13 @@ def section_statements(db, report_id, run_id, sections, unanswered, template_row
 
     An answer is kept only when its heading is one of the headings asked about
     and its quote is in that heading's note. A statement about a whole group covers
-    every unclaimed criterion of its categories. A statement about part of a group
-    covers the criteria under the provisions its note names. A second request asks
-    which those are, and named() checks each pick against the words of the note.
-    That request is made only when there is a statement about part of a group.
-    With no provision named the statement is kept and covers no criterion.
+    every unclaimed criterion of its categories, less the provisions its note takes
+    out. A statement about part of a group covers the criteria under the provisions
+    its note names. A second request asks which those are, and named() checks each
+    pick against the words of the note. A statement about part of a group is always
+    sent. A statement about a whole group is sent only when its note prints a number
+    or holds a name on offer, since no exception could be kept otherwise. With no
+    provision named, a statement about part of a group is kept and covers no criterion.
     """
     asked = [s for s in sections if (s["notes"] or "").strip()]
     if not asked:
@@ -272,10 +285,11 @@ def section_statements(db, report_id, run_id, sections, unanswered, template_row
         if not section or said["kind"] not in STATEMENT_KINDS or said["extent"] not in EXTENTS or _words(said["quote"]) not in _words(section["notes"]) or not _words(said["quote"]):
             continue
         kept.append((said, section))
-    offered = {section["section_id"]: units(template_rows, section["categories"]) for said, section in kept if said["extent"] != WHOLE_GROUP}
-    partial = [{"heading": section["heading_text"], "note": section["notes"], "quote": said["quote"],
+    offered = {section["section_id"]: units(template_rows, section["categories"]) for said, section in kept}
+    partial = [{"heading": section["heading_text"], "extent": said["extent"], "note": section["notes"], "quote": said["quote"],
                 "groups": offered[section["section_id"]][0], "criteria": offered[section["section_id"]][1]}
-               for said, section in kept if said["extent"] != WHOLE_GROUP and offered[section["section_id"]][1]]
+               for said, section in kept
+               if offered[section["section_id"]][1] and (said["extent"] != WHOLE_GROUP or names_any(section["notes"], *offered[section["section_id"]]))]
     picks = {}
     if partial:
         reply, picks = name_provisions(partial)
@@ -287,15 +301,20 @@ def section_statements(db, report_id, run_id, sections, unanswered, template_row
         statements.append({"section_id": section["section_id"], "props": {
             "source": HEADING_NOTE, "kind": said["kind"], "extent": said["extent"], "table_removed": said["table_removed"], "quote": said["quote"].strip(), "reason": said["reason"].strip(),
             "basis": RESOLVED, "made_by": MODEL}})
-        if said["extent"] == WHOLE_GROUP:
+        whole = said["extent"] == WHOLE_GROUP
+        pick = picks.get(section["heading_text"])
+        if whole and not pick:
             covers += [{"statement_id": statement_id, "criterion_id": c["criterion_id"], "basis": RESOLVED}
                        for c in unanswered if c["category_id"] in section["categories"]]
             accounts += [{"statement_id": statement_id, "category_id": category} for category in section["categories"]]
             continue
-        pick = picks.get(section["heading_text"])
         if not pick:
             continue
-        rows, covered = named(section["notes"], pick["units"], pick["excepted"], *offered[section["section_id"]])
+        rows, covered = named(section["notes"], pick["units"], pick["excepted"], *offered[section["section_id"]], whole=whole)
+        if whole:
+            # The statement accounts for a category only when it leaves none of that category's unclaimed criteria out.
+            accounts += [{"statement_id": statement_id, "category_id": category} for category in section["categories"]
+                         if all(c["criterion_id"] in covered for c in unanswered if c["category_id"] == category)]
         provisions += [{"statement_id": statement_id, **row} for row in rows]
         covers += [{"statement_id": statement_id, "criterion_id": criterion, "basis": how} for criterion, how in covered.items() if criterion in unclaimed]
     return statements, covers, accounts, provisions

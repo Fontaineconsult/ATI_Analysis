@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.40.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.41.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -716,7 +716,29 @@ This finishes point 4 and states the rule the whole step applies.
 - The 22 notes are written by hand. The only wording from a real document is the closed functionality note.
 - The name check compares the first six letters of each word, so a note that uses a synonym of a provision's name gets no pick.
 - A statement holds one reason. A note that gives two reasons for two groups is stored under one.
-- A note about a whole category with an exception, such as "not applicable except 5.3", still covers the whole category.
+- A note about a whole category with an exception, such as "not applicable except 5.3", still covers the whole category. Schema 0.41.0 closes this, in the section below.
+
+### Done on 2026-12-15: a note about a whole category can take provisions out, schema 0.41.0
+
+A whole-category note such as "This clause does not apply to the product, except 5.3" covered every criterion of the category, among them 5.3.
+
+| # | What changed |
+|---|---|
+| 1 | A statement about a whole category goes to the second request when its note prints a number or holds a name that the template offers under its heading. No exception could pass the check otherwise, so most notes cost no request. |
+| 2 | For such a statement the model gives only the provisions the note takes out. `named()` checks each against the words of the note, as it does a pick. |
+| 3 | The statement covers every unclaimed criterion of its categories but those under an excepted provision. Each exception is a `NAMES_PROVISION` edge with `excepted` true. |
+| 4 | The statement accounts for a category's layout only when it leaves none of the category's unclaimed criteria out. A category with an excepted criterion and no row for it is a gap on the page. |
+
+**Proven on six more notes**, which brings `test/statement_cases.json` to 28. Three take provisions out. Three name a group as their reason and take nothing out, among them Sage's "Table removed since it does not apply to websites, and there was no authoring tool tested".
+
+| Check | Result |
+|---|---|
+| The program's check alone | Passes on all 28. |
+| The model with the check, three runs | All 28 right each time. |
+| Stage 02 on the ten graphs, twice | No count moved, and the two runs give the same counts. Revel sent five whole-category notes and Sage four. The model took nothing out of any. |
+| All tests | 48 pass. |
+
+**Not done.** For an exception the program's check cannot tell a provision the note takes out from a provision the note names as its reason. Both are named. The model decides that, and the three reason notes in the test set are the evidence it decides well. No real document in the set prints an exception.
 
 ## Step 7. Carried claims
 
