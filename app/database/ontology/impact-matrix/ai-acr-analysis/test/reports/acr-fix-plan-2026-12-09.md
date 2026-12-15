@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.41.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.42.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -739,6 +739,29 @@ A whole-category note such as "This clause does not apply to the product, except
 | All tests | 48 pass. |
 
 **Not done.** For an exception the program's check cannot tell a provision the note takes out from a provision the note names as its reason. Both are named. The model decides that, and the three reason notes in the test set are the evidence it decides well. No real document in the set prints an exception.
+
+### Done on 2026-12-15: a standards row that names a level with no Yes or No, schema 0.42.0
+
+This is point 2, for the case the test set holds. Euna prints its applicable standard as one list item, "WCAG 2.2, Level AA", with no "Included In Report" cell. The row names a level, and nothing read it, so Level AAA was a gap of 31 criteria.
+
+Under the rule of the step, the row names a unit of the template, Level AA. A row that names a level reports on that level and those below it, because WCAG conformance at a level takes in the lower ones. A higher level is then not part of the report, on an inferred basis.
+
+| # | What changed |
+|---|---|
+| 1 | `record_standard` keeps the standard as printed, in `printed_name` on the `COVERS` edge. |
+| 2 | The program reads `highest_level_named` from the printed name and the cell: the highest level named with no Yes or No beside it. "Level A and AA" and "WCAG 2.1 AA" both give AA. |
+| 3 | `standards_statements` writes a `not_included`, `inferred` statement for a level above the highest one named. A Yes or No in a cell still comes first. |
+
+**Proven by reading Euna again through all three stages.** The model passed the row as printed, and the reply said "the row names Level AA with no Yes or No".
+
+| Check | Result |
+|---|---|
+| Euna | Not reported 32 to 1. The one is 4.1.1 Parsing, which the document does not print. Level AAA is left out by the standards list, inferred. |
+| The other nine graphs | No count moved. |
+| `_highest_level_named` on nine sample rows | As expected. A row with Yes and No cells gives nothing, and "a Level playing field AA 2.2" gives nothing. |
+| All tests | 48 pass. |
+
+**Not done.** A target stated outside the list of standards is not read. Euna also says "evaluated by Accessible Web for WCAG 2.2 AA conformance" under its evaluation methods, and CALIPSO says "evaluated against WCAG 2.1 AA success criteria" in its summary and prints no list of standards. The nine graphs read before this schema hold no `printed_name`, and none of them needs one.
 
 ## Step 7. Carried claims
 

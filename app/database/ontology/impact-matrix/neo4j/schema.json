@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.41.0",
+  "version": "0.42.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -1876,7 +1876,7 @@
             "heading_note",
             "standards_table"
           ],
-          "description": "Where the document says it. 'heading_note': the note printed under a heading, read by the model. 'standards_table': the 'Included In Report' cells of the Applicable Standards/Guidelines table, read by the program."
+          "description": "Where the document says it. 'heading_note': the note printed under a heading, read by the model. 'standards_table': the document's list of applicable standards, read by the program. It rests on the 'Included In Report' cells, or on the level a row names when it prints no Yes or No."
         },
         "kind": {
           "type": "STRING",
@@ -2581,7 +2581,7 @@
     },
     "COVERS": {
       "type": "COVERS",
-      "description": "The document's Applicable Standards/Guidelines table holds a row for this standard. A standard with no such edge is one the document does not list.",
+      "description": "The document lists this standard among its applicable standards, as a row of the Applicable Standards/Guidelines table or as an item of a list. A standard with no such edge is one the document does not list.",
       "from": {
         "node": "Report"
       },
@@ -2604,6 +2604,10 @@
           "type": "INTEGER",
           "description": "The page the row is on."
         },
+        "printed_name": {
+          "type": "STRING",
+          "description": "The standard as the document prints it, such as 'WCAG 2.2, Level AA'. Kept because a document can name a level here and print no 'Included In Report' cell."
+        },
         "included_text": {
           "type": "STRING",
           "description": "The 'Included In Report' cell as printed."
@@ -2619,6 +2623,15 @@
         "level_aaa": {
           "type": "BOOLEAN",
           "description": "True when the cell prints 'Yes' for Level AAA and false when it prints 'No'. Absent when the cell does not name the level."
+        },
+        "highest_level_named": {
+          "type": "STRING",
+          "one_of": [
+            "A",
+            "AA",
+            "AAA"
+          ],
+          "description": "The highest WCAG level the row names with no Yes or No beside it, in printed_name or in included_text, as in 'WCAG 2.2, Level AA' or 'Level A and AA'. Absent when the row names no level that way. The program reads it. A row that names a level reports on that level and those below it, since WCAG conformance at a level takes in the lower ones. Stage 02 concludes on an inferred basis that a higher level is not part of the report."
         },
         "included": {
           "type": "BOOLEAN",

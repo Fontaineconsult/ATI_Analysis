@@ -1160,15 +1160,30 @@ LEVEL_IN_CELL = re.compile(r"Levels?\s+(AAA|AA|A)\b[^A-Za-z0-9]*(yes|no)\b", re.
 WHOLE_CELL = re.compile(r"[^A-Za-z0-9]*(yes|no)[^A-Za-z0-9]*", re.IGNORECASE)                        # '(Yes)', 'No'
 
 
-def _standards_cell(included_text, has_levels):
-    """What an 'Included In Report' cell says, as the properties of its COVERS edge.
+# Levels named with no Yes or No: 'Level AA', 'Level A and AA', 'Levels A, AA'. The level letters are read as capitals only.
+LEVELS_NAMED = re.compile(r"(?i:levels?)\s+((?:AAA|AA|A)\b(?:\s*(?:,|/|&|(?i:and|or))\s*(?:(?i:levels?)\s+)?(?:AAA|AA|A)\b)*)")
+VERSION_AND_LEVEL = re.compile(r"\d\.\d,?\s+(AAA|AA|A)\b")                                         # 'WCAG 2.2 AA'
+LEVEL_ORDER = terms.values("COVERS.highest_level_named")   # lowest first
+
+
+def _highest_level_named(text):
+    """The highest WCAG level a standards row names with no Yes or No beside it, or None. 'WCAG 2.2, Level AA' gives 'AA'."""
+    rest = LEVEL_IN_CELL.sub(" ", text or "")
+    named = [level for span in LEVELS_NAMED.findall(rest) for level in re.findall(r"AAA|AA|A", span)] + VERSION_AND_LEVEL.findall(rest)
+    return max(named, key=LEVEL_ORDER.index) if named else None
+
+
+def _standards_cell(included_text, has_levels, printed_name=None):
+    """What a standards row says, as the properties of its COVERS edge.
 
     A standard with levels gets level_a, level_aa and level_aaa, each only when the cell names the level with a Yes or
-    a No. Any other standard gets 'included', only when the whole cell is a Yes or a No.
+    a No. It gets highest_level_named when the row names a level with neither. Any other standard gets 'included',
+    only when the whole cell is a Yes or a No.
     """
     cell = included_text or ""
     if has_levels:
-        return {f"level_{level.lower()}": answer.lower() == "yes" for level, answer in LEVEL_IN_CELL.findall(cell)}
+        return {**{f"level_{level.lower()}": answer.lower() == "yes" for level, answer in LEVEL_IN_CELL.findall(cell)},
+                **_present(highest_level_named=_highest_level_named(f"{printed_name or ''} | {cell}"))}
     whole = WHOLE_CELL.fullmatch(cell)
     return {"included": whole.group(1).lower() == "yes"} if whole else {}
 
@@ -1178,14 +1193,17 @@ def _cell_said(read):
     if not read:
         return " The cell states no Yes or No the program can read, so the row is kept as printed and nothing is concluded from it."
     names = {"level_a": "Level A", "level_aa": "Level AA", "level_aaa": "Level AAA", "included": "the standard"}
-    return " Read as: " + ", ".join(f"{names[k]} {'included' if v else 'not included'}" for k, v in read.items()) + "."
+    highest = read.get("highest_level_named")
+    said = [f"{names[k]} {'included' if v else 'not included'}" for k, v in read.items() if k in names]
+    return " Read as: " + ", ".join(said + ([f"the row names Level {highest} with no Yes or No"] if highest else [])) + "."
 
 
 def record_standard(db, report_id, standard_name: str, included_text: Optional[str] = None, page: Optional[int] = None) -> str:
     """Record one row of the applicable standards table.
 
     Args:
-        standard_name: The standard as printed, such as "Web Content Accessibility Guidelines 2.2".
+        standard_name: The standard as printed, with any level printed beside it, such as "Web Content Accessibility
+            Guidelines 2.2" or "WCAG 2.2, Level AA".
         included_text: What the row's second column prints, word for word.
         page: The page the row is printed on.
     """
@@ -1200,9 +1218,9 @@ def record_standard(db, report_id, standard_name: str, included_text: Optional[s
                 "and noted as a deviation (unlisted_standard).")
     for standard in standards:
         run(db, ADD_COVERS, {"report_id": report_id, "standard_id": standard["id"], "standing": UNSET,
-                             "props": {**_present(included_text=included_text, page=page),
-                                       **_standards_cell(included_text, standard["has_levels"])}})
-    said = f"Recorded the row for {_quoted(s['name'] for s in standards)}." + _cell_said(_standards_cell(included_text, standards[0]["has_levels"]))
+                             "props": {**_present(printed_name=name, included_text=included_text, page=page),
+                                       **_standards_cell(included_text, standard["has_levels"], name)}})
+    said = f"Recorded the row for {_quoted(s['name'] for s in standards)}." + _cell_said(_standards_cell(included_text, standards[0]["has_levels"], name))
     if not exact:
         said += f" The document words the row '{name}', which no template prints that way. It was read as that standard."
     return said

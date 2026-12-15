@@ -131,6 +131,8 @@ A category is a WCAG level, a Section 508 chapter or an EN 301 549 clause.
 | Any row prints Yes | None. The category is part of the report. |
 | No row prints Yes, and one prints No | `not_included`, `resolved` |
 | No row names the level, and a row names another level | `not_included`, `inferred` |
+| No row prints a Yes or a No, and the highest level a row names is below the category's, as in "WCAG 2.2, Level AA" | `not_included`, `inferred` |
+| No row prints a Yes or a No, and a row names the category's level or a higher one | None. The category is part of the report. |
 | The rows state nothing, or the document lists none of the standards | None |
 
 The statement keeps the rows it rests on in `quote` and points at each standard

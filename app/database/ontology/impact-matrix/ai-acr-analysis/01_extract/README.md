@@ -63,7 +63,7 @@ to `record_unmatched_row`.
 | `record_process`, `record_process_step` | One complete process the document names, and its steps in order. |
 | `record_term_definition` | The document's definition of one conformance term. |
 | `record_reading_note` | One note that tells the reader how to read the report, such as what the tables also cover. |
-| `record_standard` | One row of the applicable standards table. The program reads the cell into a Yes or a No for each level it names, or for the standard. |
+| `record_standard` | One row of the applicable standards table. The program reads the cell into a Yes or a No for each level it names, or for the standard. It keeps the standard as printed, and reads the highest level the row names with no Yes or No, as in "WCAG 2.2, Level AA". |
 | `record_criteria_heading` | One heading the document prints over criteria rows, and its notes. |
 | `record_reported_result` | One result for one criterion, with each conformance level its cell claims. |
 | `record_not_evaluated` | That one criterion is declared not evaluated. |

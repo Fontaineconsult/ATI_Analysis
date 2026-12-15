@@ -59,6 +59,7 @@ EXTENTS = terms.values("SectionStatement.extent")
 WHOLE_GROUP = terms.value("SectionStatement.extent", "whole_group")
 HEADING_ROW = terms.value("INCLUDES_CRITERION.row_kind", "heading")
 RESPONSE_ROW = terms.value("INCLUDES_CRITERION.row_kind", "response")
+WCAG_LEVELS = terms.values("COVERS.highest_level_named")   # lowest first
 LEVELS = ("level_a", "level_aa", "level_aaa")              # the properties of a standards row that hold a level's Yes or No
 READ_TO_THE_END = (terms.value("Report.read_status", "parsed"), terms.value("Report.read_status", "parsed_with_gaps"))
 STATEMENTS_SCHEMA = {
@@ -330,8 +331,10 @@ def standards_statements(categories, unanswered):
 
     The category is part of the report when any of its rows prints Yes. It is 'not_included' and 'resolved' when no
     row prints Yes and one prints No. A level is 'not_included' and 'inferred' when no row names it and a row names
-    another level, as in 'Level A (Yes) Level AA (Yes)'. Nothing is concluded when the rows state nothing, or when the
-    document lists none of the category's standards.
+    another level, as in 'Level A (Yes) Level AA (Yes)'. The same holds when the rows print no Yes or No and name a
+    level lower than the category's, as in 'WCAG 2.2, Level AA': a row that names a level reports on that level and
+    those below it. Nothing is concluded when the rows state nothing, or when the document lists none of the
+    category's standards.
     """
     statements, standards, covers = [], [], []
     for category in categories:
@@ -345,12 +348,17 @@ def standards_statements(categories, unanswered):
             reason = f"The standards table prints No for {category['category'] if category['level'] else 'the standard'}, and no row prints Yes for it."
         elif category["level"] and any(row[level] is not None for row in rows for level in LEVELS):
             basis, reason = INFERRED, f"The standards table names other levels and does not name {category['category']}."
+        elif category["level"] and (named := [row["highest_level_named"] for row in rows if row.get("highest_level_named")]):
+            highest = max(named, key=WCAG_LEVELS.index)
+            if WCAG_LEVELS.index(category["level"]) <= WCAG_LEVELS.index(highest):
+                continue   # the rows name this level or a higher one, so the category is part of the report
+            basis, reason = INFERRED, f"The standards list names Level {highest} and does not name {category['category']}."
         else:
             continue
         statement_id = f"{category['report_id']}|standards|{category['category_id']}"
         statements.append({"id": statement_id, "category_id": category["category_id"], "props": {
             "source": STANDARDS_TABLE, "kind": NOT_INCLUDED, "extent": WHOLE_GROUP, "table_removed": False, "basis": basis, "made_by": PROGRAM, "reason": reason,
-            "quote": "; ".join(f"{row['standard']}: {' '.join((row['included_text'] or '').split())}" for row in rows)}})
+            "quote": "; ".join(f"{row['standard']}: {' '.join((row['included_text'] or row.get('printed_name') or '').split())}" for row in rows)}})
         standards += [{"statement_id": statement_id, "standard_id": row["standard_id"]} for row in rows]
         covers += [{"statement_id": statement_id, "criterion_id": c["criterion_id"], "basis": basis}
                    for c in unanswered if c["category_id"] == category["category_id"]]
