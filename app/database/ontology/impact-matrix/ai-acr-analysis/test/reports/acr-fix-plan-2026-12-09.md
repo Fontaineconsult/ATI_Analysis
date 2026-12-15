@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.37.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.43.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -526,7 +526,7 @@ The reader's page gives a row left out by the standards table its own badge and 
 
 Cambridge was then read again through all three stages, as the one test of `record_standard` in a real reading. Its three WCAG rows hold Level A and AA as included and Level AAA as not included, and its counts match the table.
 
-The step asked for Revel to show 10. It shows 30, which is every answer row of Clause 5.
+The step asked for Revel to show 10. It shows 30, which is every answer row of Clause 5. Schema 0.40.0 brings it to 10, in the section below.
 
 **Found on the way.**
 
@@ -535,7 +535,7 @@ The step asked for Revel to show 10. It shows 30, which is every answer row of C
 - Cheqroom and Wiley Cochrane carry 417 and 300 claims into standards their own tables mark No. That is step 7, point 1.
 - Mentor Collective's rows 10.1.1.1 and 11.1.1.1 are outside every International template, which prints a span row in their place. They are not in the count.
 
-**Not done:** points 2 and 6. Point 6 is taken up in the section below. A standard the table does not list at all gives no statement, because there are no words for it to rest on. A level is judged across the three WCAG rows together, so a document that lists WCAG 2.1 and not 2.2 is not told apart.
+**Not done:** points 2 and 6. Point 6 is taken up in the section below, and the partial statement of point 4 is finished at 0.40.0. A standard the table does not list at all gives no statement, because there are no words for it to rest on. A level is judged across the three WCAG rows together, so a document that lists WCAG 2.1 and not 2.2 is not told apart.
 
 ### To do: the note reaches the page, and a removed table is a fact in the graph
 
@@ -591,7 +591,207 @@ Ruled by Daniel on 2026-12-15. A note that answers for a group must be carried f
 
 **Proves it:** Sage's Chapter 5 prints its heading, its sentence and "answers for 25 criteria as not applicable, table removed", with the rows folded. Two runs of stage 02 on Sage and on Revel give the same kind for every note. Mentor Collective's Level AAA prints the three standards cells with the rows folded. Euna's Level AAA prints 31 rows marked not reported. No count moves in any graph. The page and `conformance_counts` give the same numbers for every graph. No line of `format_acr.py` counts rows to decide a layout.
 
-**Not started.** Daniel asked for this to be planned and not built yet. It is the next piece of step 6, and it takes a schema of its own after 0.37.0.
+### Done on 2026-12-15: the category layout, schema 0.38.0
+
+Built as the section above sets out, on branch `acr-step-6-category-node`.
+
+| # | What changed |
+|---|---|
+| 1 | `finish_reading` writes a `CategoryLayout` node for each category of the measured template, with `printed_as`, `rows_asked` and `rows_printed`. It links to the report, the category and each printed heading. |
+| 2 | Stage 02 writes `ACCOUNTED_FOR_BY` from the node to each statement about the whole category. |
+| 3 | `table_removed` is no longer a kind. It is a true or false property of a statement, and the model gives it apart from the reason. |
+| 4 | `_omitted` writes the node and then the deviations from it. |
+| 5 | The page reads the node. A category with no rows and a statement prints its note, one line on what the note answers for, and its rows folded under a control. A category with no rows and no statement prints a red gap note and keeps its rows open. |
+| 6 | A covered row prints the note's words, then the reason and the basis. |
+| 7 | `user_queries/category_layouts.cypher` lists each category with its layout and what accounts for it. `unreported.cypher` gives the layout of each criterion's category. |
+
+**Point 7 was built in part here, and finished at 0.39.0 in the section below.** `conformance_counts.cypher` still counts criterion by criterion and does not read the node. The page takes a row's state from the same statements the count reads, in the same order, so the two agree on every graph today. Nothing enforces that.
+
+**Proven on the ten graphs read to the end.** The nodes were written by the new function on each graph. Stage 02 was then run on each. No document was read for this.
+
+| Check | Result |
+|---|---|
+| Counts | No count moved in any graph. |
+| Deviations | The same number in every graph. The function writes the same nodes as before. |
+| Sage's Chapter 5 | Prints its sentence and "The note answers for 25 criteria as not applicable, table removed", with 25 rows folded. |
+| Kinds across two runs | Sage and Revel give the same layout, reason and `table_removed` for every category. |
+| Mentor Collective's Level AAA | Prints the three standards cells, with 31 rows folded. |
+| Euna's Level AAA | A gap, with 31 rows open and marked not reported. |
+| Sage's and Revel's Clause 5 | A gap. The note is about closed functionality only and prints above the rows. |
+| The filter | Sage shows "378 of 378 rows shown" with seven categories folded. The page has no script errors. |
+
+Cambridge was then read again through all three stages, as the one test of the node in a real reading. It has two tables and a Level AAA that is not printed and is accounted for by the standards table. Its counts did not move.
+
+Folds by page: Cheqroom 13, Wiley Cochrane 10, Revel 9, Sage 7 and one each for Cambridge, Euromonitor, Mentor Collective and NYT.
+
+**Not done.** The page was looked at on Sage only, in one screenshot. It was not checked with axe or by keyboard. The front paragraph that removes several tables is still the gap named above.
+
+### Done on 2026-12-15: one stored outcome for each unclaimed criterion, schema 0.39.0
+
+This finishes point 7 of the section above. The rule that sorts an unclaimed criterion was written three times: in `conformance_counts.cypher`, in `unreported.cypher` and in `format_acr.py`. The category node could not replace the three copies, because the graph holds one node for a category and the counts need one outcome for a criterion.
+
+| # | What changed |
+|---|---|
+| 1 | `finish_reading` writes a `LEAVES_UNCLAIMED` edge from the report to each criterion the template asks an answer for and the report gives none for. Its `row` is `blank`, `template_text`, `no_level_stated` or `not_printed`. This is the home of the detail that left the counts table at 0.36.0. |
+| 2 | The last step of stage 02 sets `outcome` and `basis` on each edge. The order of a heading's note, the standards table and a carried claim is set there and nowhere else. |
+| 3 | `conformance_counts.cypher`, `unreported.cypher`, `expand.cypher` and the page read the stored outcome. The Python rule in `format_acr.py` is gone. |
+| 4 | A printed row with no level whose criterion the template asks no answer for has the badge "No level, and the template asks for none". It was badged "Not reported". |
+| 5 | `test/test_page_counts.py` tallies the page's badges for every graph in `rl_files/` and compares them with the counts table, level by level and outcome by outcome. |
+
+**Proven on the ten graphs read to the end.** The edges were written by the new function on each graph, and stage 02 was run on each. Cambridge was then read again through all three stages.
+
+| Check | Result |
+|---|---|
+| Counts | No count moved in any graph. |
+| The new test | Passes on all ten graphs. Five graphs have no template and are skipped. |
+| Mentor Collective's page | Two "Not reported" badges, which is the count. It showed four. Rows 10.1.1.1 and 11.1.1.1 have the new badge. |
+| Mentor Collective's two | 6.2.2.1 is `blank` and 11.5.2.6 is `not_printed`. Both are in a table the document prints. |
+| Cambridge, read again | 31 edges, each `not_printed` and `left_out_by_standards_table`. |
+
+Of 979 unclaimed criteria across the ten graphs, 978 have no row and one has a blank cell. No graph holds a `template_text` or `no_level_stated` row, so no document has exercised those two values.
+
+**The four row values, checked on an altered copy.** On a copy of the Mentor Collective graph, the conformance cell of five answered rows was replaced by hand and `_unclaimed` was run. "See WCAG 2.x section", "See WCAG 2.2 section" and "Heading cell – no response required" gave `template_text`. "See remarks" gave `no_level_stated`. A cell of three spaces gave `blank`. The check covers stage 01 only, and it does not show how the model records such a row during a reading.
+
+**Three documents read again on 0.39.0.** Mentor Collective, Revel and Sage were read from the PDF through all three stages and compared with the graphs they replaced.
+
+| Document | Counts | Category layouts and statement reasons | What moved |
+|---|---|---|---|
+| Revel | The same | The same | Nothing |
+| Sage | The same | The same | Evaluation items 8 to 14, sampled views 31 to 32, omissions 1 to 0 |
+| Mentor Collective | Not reported 2 to 1, claimed 273 to 274 | The same | One misprinted row, and evaluation items 16 to 13 |
+
+Both tests pass on the three new graphs.
+
+**To do, under step 3: a rule for a misprinted criterion number.** Mentor Collective prints "1.5.2.6 Row, column, and headers" on page 36 under Chapter 11, where the template prints 11.5.2.6. In the earlier reading the model passed the number as printed, no criterion matched, and 11.5.2.6 counted as not reported. In this reading the model passed 11.5.2.6 with the cell as printed, so the row holds Not Applicable and a `criterion_cell_differs` deviation keeps the misprint. No code decides between the two, so Mentor Collective's count of not reported is 1 or 2 from one reading to the next.
+
+**Not done.** `expand_unanswered.cypher` still finds the unclaimed criteria by its own test and does not read the edges. It gives stage 02 the same set today.
+
+### Done on 2026-12-15: a statement answers for the provisions its words name, schema 0.40.0
+
+This finishes point 4 and states the rule the whole step applies.
+
+**The rule.** A statement answers for a criterion only when its words name a unit of the template that contains the criterion. The unit is a category, a level, a standard, a heading row with the criteria numbered under it, or one criterion. Words that describe the product and name no unit answer for nothing, because deciding which criteria a fact concerns takes knowledge the document did not print.
+
+| Unit the words name | Example | State |
+|---|---|---|
+| A whole category | "Chapter 4: Hardware. Not applicable." | Built, 0.36.0 |
+| A level or a standard | "Level AAA (No)" in the standards table | Built, 0.37.0 |
+| One or more groups inside a category | "not subject to closed functionality" | Built here |
+| Criteria by number, by range or by name | "5.2 through 5.9 do not apply" | Built here |
+| A group less some of its criteria | "Except for 5.1.4, closed functionality does not apply" | Built here |
+| Several categories at once | A front paragraph that removes four tables | Not built, the named gap |
+| A level by a stated target | "This product targets WCAG 2.1 AA" | Not built, point 2 |
+
+**What was built.**
+
+| # | What changed |
+|---|---|
+| 1 | A second request asks which provisions each part-of-group note names and which it takes out. The model picks from the rows of the measured template under the note's heading. |
+| 2 | `named()` keeps a pick only when the note prints the provision's number or a number above it, or holds every word of its name. The first is `resolved` and the second is `inferred`. Any other pick is dropped. |
+| 3 | Each kept pick is a `NAMES_PROVISION` edge. The statement covers the unclaimed criteria under its provisions, less the excepted ones. |
+| 4 | `COVERS_CRITERION` holds a basis, and the outcome of an unclaimed criterion takes it. Euromonitor's 31 Level AAA criteria are now `inferred`, as their standards statement always was. |
+| 5 | The category stays a gap on the page while any row has no answer. The gap note says how many rows the document accounts for. |
+
+**Proven on notes written for the test.** `test/statement_cases.json` holds 22 notes over three categories, each with the criteria it answers for. Nine of them answer for nothing.
+
+| Check | Result |
+|---|---|
+| The program's check alone | Passes on all 22. Given every provision of the category as a pick, it keeps only what the note names. |
+| The model with the check, three runs | All 22 right each time. The check dropped no pick, so the model alone was right on these notes. |
+
+**Proven by running stage 02 on the ten graphs read to the end.** No document was read again.
+
+| Check | Result |
+|---|---|
+| Revel | Not reported 30 to 10. The ten are 5.2 through 5.9. |
+| Sage | Not reported 31 to 11. The eleven are the same ten and 4.1.1. |
+| The other eight graphs | No count moved. |
+| Runs repeated on Revel and Sage | The same statements, provisions and covered criteria each time. |
+| All tests | 42 pass. |
+
+**Found on the way.** The first build put the groups into the existing request. Sage's Chapter 5 note then came back as no statement in three runs of four. The pick was moved to its own request and the first request was put back as it was.
+
+**Not done.**
+
+- The 22 notes are written by hand. The only wording from a real document is the closed functionality note.
+- The name check compares the first six letters of each word, so a note that uses a synonym of a provision's name gets no pick.
+- A statement holds one reason. A note that gives two reasons for two groups is stored under one.
+- A note about a whole category with an exception, such as "not applicable except 5.3", still covers the whole category. Schema 0.41.0 closes this, in the section below.
+
+### Done on 2026-12-15: a note about a whole category can take provisions out, schema 0.41.0
+
+A whole-category note such as "This clause does not apply to the product, except 5.3" covered every criterion of the category, among them 5.3.
+
+| # | What changed |
+|---|---|
+| 1 | A statement about a whole category goes to the second request when its note prints a number or holds a name that the template offers under its heading. No exception could pass the check otherwise, so most notes cost no request. |
+| 2 | For such a statement the model gives only the provisions the note takes out. `named()` checks each against the words of the note, as it does a pick. |
+| 3 | The statement covers every unclaimed criterion of its categories but those under an excepted provision. Each exception is a `NAMES_PROVISION` edge with `excepted` true. |
+| 4 | The statement accounts for a category's layout only when it leaves none of the category's unclaimed criteria out. A category with an excepted criterion and no row for it is a gap on the page. |
+
+**Proven on six more notes**, which brings `test/statement_cases.json` to 28. Three take provisions out. Three name a group as their reason and take nothing out, among them Sage's "Table removed since it does not apply to websites, and there was no authoring tool tested".
+
+| Check | Result |
+|---|---|
+| The program's check alone | Passes on all 28. |
+| The model with the check, three runs | All 28 right each time. |
+| Stage 02 on the ten graphs, twice | No count moved, and the two runs give the same counts. Revel sent five whole-category notes and Sage four. The model took nothing out of any. |
+| All tests | 48 pass. |
+
+**Not done.** For an exception the program's check cannot tell a provision the note takes out from a provision the note names as its reason. Both are named. The model decides that, and the three reason notes in the test set are the evidence it decides well. No real document in the set prints an exception.
+
+### Done on 2026-12-15: a standards row that names a level with no Yes or No, schema 0.42.0
+
+This is point 2, for the case the test set holds. Euna prints its applicable standard as one list item, "WCAG 2.2, Level AA", with no "Included In Report" cell. The row names a level, and nothing read it, so Level AAA was a gap of 31 criteria.
+
+Under the rule of the step, the row names a unit of the template, Level AA. A row that names a level reports on that level and those below it, because WCAG conformance at a level takes in the lower ones. A higher level is then not part of the report, on an inferred basis.
+
+| # | What changed |
+|---|---|
+| 1 | `record_standard` keeps the standard as printed, in `printed_name` on the `COVERS` edge. |
+| 2 | The program reads `highest_level_named` from the printed name and the cell: the highest level named with no Yes or No beside it. "Level A and AA" and "WCAG 2.1 AA" both give AA. |
+| 3 | `standards_statements` writes a `not_included`, `inferred` statement for a level above the highest one named. A Yes or No in a cell still comes first. |
+
+**Proven by reading Euna again through all three stages.** The model passed the row as printed, and the reply said "the row names Level AA with no Yes or No".
+
+| Check | Result |
+|---|---|
+| Euna | Not reported 32 to 1. The one is 4.1.1 Parsing, which the document does not print. Level AAA is left out by the standards list, inferred. |
+| The other nine graphs | No count moved. |
+| `_highest_level_named` on nine sample rows | As expected. A row with Yes and No cells gives nothing, and "a Level playing field AA 2.2" gives nothing. |
+| All tests | 48 pass. |
+
+**Not done.** A target stated outside the list of standards is not read. Euna also says "evaluated by Accessible Web for WCAG 2.2 AA conformance" under its evaluation methods, and CALIPSO says "evaluated against WCAG 2.1 AA success criteria" in its summary and prints no list of standards. The nine graphs read before this schema hold no `printed_name`, and none of them needs one.
+
+### Done on 2026-12-15: the report's text and an unlisted standard, schema 0.43.0
+
+Three cases were left, each the rule of the step at another place in the document. None has an example among the graphs read to the end, so each is tested on sentences written for it and on the two real sentences the example documents hold.
+
+| Case | What was built |
+|---|---|
+| A sentence outside the tables names categories | One request finds such sentences in the notes and the evaluation methods. `report_scope()` keeps a category only when the sentence prints its label or its title and no other category of the template shares it. |
+| A sentence states the level measured against | The same request returns the level. The program reads the level from the sentence by its own pattern and keeps it only when the two agree. Each higher level is `not_included`, `inferred`, where the standards list settles nothing. |
+| The document lists other standards and none of a category's | `standards_statements` writes a `not_included`, `inferred` statement. A document that lists no standard gets none. |
+
+The statements of the first two cases have the source `report_text`. A criterion they cover has the outcome `answered_in_report_text`, which comes after the standards table and before a carried claim. The counts table has a row for it.
+
+**Proven.**
+
+| Check | Result |
+|---|---|
+| The program's check on 18 sentences | Passes. Given a model that names every category and level, it reaches nothing the sentence does not print. |
+| The model with the check, three runs | All 18 right each time. Nine reach nothing, among them Statista's "The Revised 508 Standards incorporate by reference the WCAG 2.0 Level AA Success Criteria". |
+| Euna's graph from before 0.42.0, where the standards row was unread | Level AAA is answered by "This application has been evaluated by Accessible Web for WCAG 2.2 AA conformance", inferred. 31 criteria. |
+| The two standards-list tests | Pass, with no model. |
+| Stage 02 on the ten graphs | No count moved. Each graph's standards list already settles what its text says. |
+| All tests | 69 pass. |
+
+**Not done.**
+
+- "Chapter 4" and "Chapter 6" name nothing in an International template, because it also holds Clause 4 and Clause 6. A sentence that says "Chapter 4 of the Section 508 report" is not yet read with its standard.
+- The check cannot tell a level a sentence states as its target from one it mentions, or a category a sentence speaks to from one whose label it prints for another reason. The model decides both. One real note says "not fully WCAG 2.1 Level AA compliant", which mentions a level and states no target.
+- No graph read to the end needs any of the three, so no count in the test set shows them. CALIPSO has no graph, because the catalog holds no template it fits.
+- A sentence in the product description or the legal disclaimer is not read.
 
 ## Step 7. Carried claims
 

@@ -331,6 +331,27 @@ OMITTED = REPORT + f"""
     RETURN category, heading, position, headed, sum(CASE WHEN printed THEN 1 ELSE 0 END) AS printed_rows,
            collect(CASE WHEN printed THEN null ELSE {{id: c.id, text: i.template_text}} END) AS missing
     ORDER BY position"""
+# Each criterion a template asks an answer for that the report gives none for, with the cell of its row when one is printed.
+UNCLAIMED = REPORT + f"""
+    MATCH (e:Template {{id: $p.edition_id}})-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion)
+    WHERE NOT {_CLAIMS}
+    OPTIONAL MATCH (r)-[:REPORTS]->(x:ReportedResult)<-[:HAS_REPORTED_RESULT]-(c)
+    RETURN c.id AS criterion_id, x IS NOT NULL AS printed, x.conformance_text AS cell"""
+ADD_UNCLAIMED = REPORT + """
+    UNWIND $p.rows AS row MATCH (c:Criterion {id: row.criterion_id})
+    MERGE (r)-[u:LEAVES_UNCLAIMED]->(c) SET u.row = row.row
+    RETURN count(u) AS n"""
+# How the document prints one category, as a node of its own, linked to each heading the document prints for it.
+ADD_LAYOUT = REPORT + """
+    MATCH (k:ConformanceCategory {id: $p.category_id})
+    MERGE (l:CategoryLayout {id: $p.report_id + '|layout|' + $p.category_id})
+    SET l += $p.props
+    MERGE (r)-[:HAS_CATEGORY_LAYOUT]->(l)
+    MERGE (l)-[:LAYOUT_OF]->(k)
+    WITH r, l, k
+    OPTIONAL MATCH (r)-[:HAS_SECTION]->(s:PrintedSection)-[:PRESENTS]->(k)
+    FOREACH (_ IN CASE WHEN s IS NULL THEN [] ELSE [1] END | MERGE (l)-[:PRINTED_AS_SECTION]->(s))
+    RETURN count(DISTINCT l) AS n"""
 FINISH = REPORT + "SET r.read_status = $p.status RETURN count(r) AS n"
 ADD_OMISSION = REPORT + """
     WITH r, COUNT { (r)-[:HAS_OMISSION]->(:Omission) } AS held
@@ -1139,15 +1160,30 @@ LEVEL_IN_CELL = re.compile(r"Levels?\s+(AAA|AA|A)\b[^A-Za-z0-9]*(yes|no)\b", re.
 WHOLE_CELL = re.compile(r"[^A-Za-z0-9]*(yes|no)[^A-Za-z0-9]*", re.IGNORECASE)                        # '(Yes)', 'No'
 
 
-def _standards_cell(included_text, has_levels):
-    """What an 'Included In Report' cell says, as the properties of its COVERS edge.
+# Levels named with no Yes or No: 'Level AA', 'Level A and AA', 'Levels A, AA'. The level letters are read as capitals only.
+LEVELS_NAMED = re.compile(r"(?i:levels?)\s+((?:AAA|AA|A)\b(?:\s*(?:,|/|&|(?i:and|or))\s*(?:(?i:levels?)\s+)?(?:AAA|AA|A)\b)*)")
+VERSION_AND_LEVEL = re.compile(r"\d\.\d,?\s+(AAA|AA|A)\b")                                         # 'WCAG 2.2 AA'
+LEVEL_ORDER = terms.values("COVERS.highest_level_named")   # lowest first
+
+
+def _highest_level_named(text):
+    """The highest WCAG level a standards row names with no Yes or No beside it, or None. 'WCAG 2.2, Level AA' gives 'AA'."""
+    rest = LEVEL_IN_CELL.sub(" ", text or "")
+    named = [level for span in LEVELS_NAMED.findall(rest) for level in re.findall(r"AAA|AA|A", span)] + VERSION_AND_LEVEL.findall(rest)
+    return max(named, key=LEVEL_ORDER.index) if named else None
+
+
+def _standards_cell(included_text, has_levels, printed_name=None):
+    """What a standards row says, as the properties of its COVERS edge.
 
     A standard with levels gets level_a, level_aa and level_aaa, each only when the cell names the level with a Yes or
-    a No. Any other standard gets 'included', only when the whole cell is a Yes or a No.
+    a No. It gets highest_level_named when the row names a level with neither. Any other standard gets 'included',
+    only when the whole cell is a Yes or a No.
     """
     cell = included_text or ""
     if has_levels:
-        return {f"level_{level.lower()}": answer.lower() == "yes" for level, answer in LEVEL_IN_CELL.findall(cell)}
+        return {**{f"level_{level.lower()}": answer.lower() == "yes" for level, answer in LEVEL_IN_CELL.findall(cell)},
+                **_present(highest_level_named=_highest_level_named(f"{printed_name or ''} | {cell}"))}
     whole = WHOLE_CELL.fullmatch(cell)
     return {"included": whole.group(1).lower() == "yes"} if whole else {}
 
@@ -1157,14 +1193,17 @@ def _cell_said(read):
     if not read:
         return " The cell states no Yes or No the program can read, so the row is kept as printed and nothing is concluded from it."
     names = {"level_a": "Level A", "level_aa": "Level AA", "level_aaa": "Level AAA", "included": "the standard"}
-    return " Read as: " + ", ".join(f"{names[k]} {'included' if v else 'not included'}" for k, v in read.items()) + "."
+    highest = read.get("highest_level_named")
+    said = [f"{names[k]} {'included' if v else 'not included'}" for k, v in read.items() if k in names]
+    return " Read as: " + ", ".join(said + ([f"the row names Level {highest} with no Yes or No"] if highest else [])) + "."
 
 
 def record_standard(db, report_id, standard_name: str, included_text: Optional[str] = None, page: Optional[int] = None) -> str:
     """Record one row of the applicable standards table.
 
     Args:
-        standard_name: The standard as printed, such as "Web Content Accessibility Guidelines 2.2".
+        standard_name: The standard as printed, with any level printed beside it, such as "Web Content Accessibility
+            Guidelines 2.2" or "WCAG 2.2, Level AA".
         included_text: What the row's second column prints, word for word.
         page: The page the row is printed on.
     """
@@ -1179,9 +1218,9 @@ def record_standard(db, report_id, standard_name: str, included_text: Optional[s
                 "and noted as a deviation (unlisted_standard).")
     for standard in standards:
         run(db, ADD_COVERS, {"report_id": report_id, "standard_id": standard["id"], "standing": UNSET,
-                             "props": {**_present(included_text=included_text, page=page),
-                                       **_standards_cell(included_text, standard["has_levels"])}})
-    said = f"Recorded the row for {_quoted(s['name'] for s in standards)}." + _cell_said(_standards_cell(included_text, standards[0]["has_levels"]))
+                             "props": {**_present(printed_name=name, included_text=included_text, page=page),
+                                       **_standards_cell(included_text, standard["has_levels"], name)}})
+    said = f"Recorded the row for {_quoted(s['name'] for s in standards)}." + _cell_said(_standards_cell(included_text, standards[0]["has_levels"], name))
     if not exact:
         said += f" The document words the row '{name}', which no template prints that way. It was read as that standard."
     return said
@@ -1516,23 +1555,55 @@ def _authorship(db, report_id):
                                 f"{f' {owner!r}' if owner else ''} or the owner's own team.")
 
 
-def _omitted(db, report_id, template_id):
-    """Note each answer row a template asks for that the document does not print, and say how many of each kind.
+ROW_BLANK = terms.value("LEAVES_UNCLAIMED.row", "blank")
+ROW_TEMPLATE_TEXT = terms.value("LEAVES_UNCLAIMED.row", "template_text")
+ROW_NO_LEVEL = terms.value("LEAVES_UNCLAIMED.row", "no_level_stated")
+ROW_NOT_PRINTED = terms.value("LEAVES_UNCLAIMED.row", "not_printed")
 
-    A row left out of a table that has other rows is one deviation for its criterion. A heading printed with no row
-    under it is one deviation for the category, and so is a part the document does not print at all. Each of the last
-    two carries the number of rows it stands for.
+
+def _unclaimed(db, report_id, template_id):
+    """Record each criterion a template asks an answer for that the report gives none for, with what its row prints.
+
+    A row is blank, holds the template's own text, holds other words that state no level, or is not printed. Stage 02
+    adds what else in the document speaks to the criterion. Every count of unanswered criteria reads these edges.
+    """
+    rows = []
+    for c in run(db, UNCLAIMED, {"report_id": report_id, "edition_id": template_id}):
+        cell = (c["cell"] or "").strip()
+        row = ROW_NOT_PRINTED if not c["printed"] else ROW_BLANK if not cell else ROW_TEMPLATE_TEXT if _template_text(db, cell) else ROW_NO_LEVEL
+        rows.append({"criterion_id": c["criterion_id"], "row": row})
+    for at in range(0, len(rows), 100):
+        run(db, ADD_UNCLAIMED, {"report_id": report_id, "rows": rows[at:at + 100]})
+    return len(rows)
+
+
+TABLE = terms.value("CategoryLayout.printed_as", "table")
+HEADING_ONLY = terms.value("CategoryLayout.printed_as", "heading_only")
+NOT_PRINTED = terms.value("CategoryLayout.printed_as", "not_printed")
+
+
+def _omitted(db, report_id, template_id):
+    """Record how the document prints each category of a template, note each answer row it leaves out, and say how many.
+
+    Each category gets a CategoryLayout: a table when the document prints any of its answer rows, a heading only when
+    it prints the heading and no row, and not printed when it prints neither. The deviations are written from that.
+    A row left out of a table is one deviation for its criterion. A heading printed with no row under it is one
+    deviation for the category, and so is a category the document does not print at all. Each of the last two carries
+    the number of rows it stands for.
     """
     rows = under_heading = in_parts = parts = 0
     for k in run(db, OMITTED, {"report_id": report_id, "edition_id": template_id}):
         missing = [m for m in k["missing"] if m]
+        printed_as = TABLE if k["printed_rows"] else HEADING_ONLY if k["headed"] else NOT_PRINTED
+        run(db, ADD_LAYOUT, {"report_id": report_id, "category_id": k["category"], "props": {
+            "printed_as": printed_as, "rows_asked": k["printed_rows"] + len(missing), "rows_printed": k["printed_rows"]}})
         if not missing:
             continue
-        if k["printed_rows"]:
+        if printed_as == TABLE:
             rows += len(missing)
             for m in missing:
                 _deviation(db, report_id, "row_omitted", m["id"], criterion_id=m["id"], expected_text=m["text"])
-        elif k["headed"]:
+        elif printed_as == HEADING_ONLY:
             under_heading += len(missing)
             _deviation(db, report_id, "row_omitted", k["category"], expected_text=k["heading"], count=len(missing))
         else:
@@ -1590,6 +1661,7 @@ def _finish(db, report_id):
                  f"{unreported['n']} criteria it asks an answer for have no claim: {unreported['no_row']} have no row, and "
                  f"{unreported['n'] - unreported['no_row']} have a row that gives no answer.")
         said += _omitted(db, report_id, measured["id"])
+        _unclaimed(db, report_id, measured["id"])
     else:
         said += (" No template of the catalog fits the document, so the criteria it leaves out cannot be counted. Their number is "
                  "not known. It is not zero.")

@@ -2,11 +2,11 @@
 // 'counted' says what the number counts. A level is counted in claims: a row answered for each component claims a level for each.
 // Every claim points at one of the template's five levels, whatever words the document prints, so the five rows are the same in every graph.
 // The rows marked 'criteria' are measured against the template the document names, or the best fit when it names none.
-// A criterion with no claim is counted once, in the first of these it fits: a heading's note answers for it, the
-// standards table leaves its level or standard out of the report, a result is carried to it, or none of the three.
-// 'Not reported' is that last group: criteria the template asks an answer for that the document speaks to in no way.
-// The row is blank, or holds the template's own text, or is not printed. Which of the three is on the row and in the
-// deviations, not in this table.
+// A criterion with no claim has a LEAVES_UNCLAIMED edge from the report, and the edge holds its outcome. Stage 02 sets
+// the outcome, so this query applies no rule of its own. A heading's note comes first, then the standards table, then a
+// sentence of the report outside its tables, then a result carried from another row. 'Not reported' is what is left: criteria the document speaks to in no way. An edge
+// with no outcome yet, on a graph stage 02 has not run on, is counted as not reported.
+// The row is blank, or holds the template's own text, or is not printed. The edge says which, in 'row'.
 // A graph with no template to measure against gives null for each 'criteria' row but 'Declared not evaluated'. The number is not known. It is not zero.
 MATCH (r:Report)
 OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
@@ -36,33 +36,32 @@ OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
 OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
 WITH r, coalesce(declared, matched) AS e
 RETURN 'No answer in a row, answered by the note under a heading' AS answer, 'criteria' AS counted,
-       CASE WHEN e IS NULL THEN null ELSE COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
-               WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult)-[:CLAIMS_CONFORMANCE]->(:ConformanceTerm) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) }
-                 AND EXISTS { (:PrintedSection)-[:HAS_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } } END AS number
+       CASE WHEN e IS NULL THEN null ELSE COUNT { (r)-[u:LEAVES_UNCLAIMED]->(:Criterion) WHERE coalesce(u.outcome, 'not_reported') = 'answered_by_heading_note' } END AS number
 UNION ALL
 MATCH (r:Report)
 OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
 OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
 WITH r, coalesce(declared, matched) AS e
 RETURN 'No answer in a row, left out of the report by the standards table' AS answer, 'criteria' AS counted,
-       CASE WHEN e IS NULL THEN null ELSE COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
-               WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult)-[:CLAIMS_CONFORMANCE]->(:ConformanceTerm) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) }
-                 AND NOT EXISTS { (:PrintedSection)-[:HAS_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } AND EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } } END AS number
+       CASE WHEN e IS NULL THEN null ELSE COUNT { (r)-[u:LEAVES_UNCLAIMED]->(:Criterion) WHERE coalesce(u.outcome, 'not_reported') = 'left_out_by_standards_table' } END AS number
+UNION ALL
+MATCH (r:Report)
+OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
+OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
+WITH r, coalesce(declared, matched) AS e
+RETURN 'No answer in a row, answered in the text of the report' AS answer, 'criteria' AS counted,
+       CASE WHEN e IS NULL THEN null ELSE COUNT { (r)-[u:LEAVES_UNCLAIMED]->(:Criterion) WHERE coalesce(u.outcome, 'not_reported') = 'answered_in_report_text' } END AS number
 UNION ALL
 MATCH (r:Report)
 OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
 OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
 WITH r, coalesce(declared, matched) AS e
 RETURN 'No answer in a row, claimed through another row' AS answer, 'criteria' AS counted,
-       CASE WHEN e IS NULL THEN null ELSE COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
-               WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult)-[:CLAIMS_CONFORMANCE]->(:ConformanceTerm) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) }
-                 AND NOT EXISTS { (:PrintedSection)-[:HAS_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } AND NOT EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } AND EXISTS { (c)-[:HAS_CARRIED_CLAIM]->(:CarriedClaim) } } END AS number
+       CASE WHEN e IS NULL THEN null ELSE COUNT { (r)-[u:LEAVES_UNCLAIMED]->(:Criterion) WHERE coalesce(u.outcome, 'not_reported') = 'claimed_through_another_row' } END AS number
 UNION ALL
 MATCH (r:Report)
 OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
 OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
 WITH r, coalesce(declared, matched) AS e
 RETURN 'Not reported' AS answer, 'criteria' AS counted,
-       CASE WHEN e IS NULL THEN null ELSE COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
-               WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult)-[:CLAIMS_CONFORMANCE]->(:ConformanceTerm) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) }
-                 AND NOT EXISTS { (:PrintedSection)-[:HAS_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } AND NOT EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } AND NOT EXISTS { (c)-[:HAS_CARRIED_CLAIM]->(:CarriedClaim) } } END AS number
+       CASE WHEN e IS NULL THEN null ELSE COUNT { (r)-[u:LEAVES_UNCLAIMED]->(:Criterion) WHERE coalesce(u.outcome, 'not_reported') = 'not_reported' } END AS number

@@ -52,7 +52,7 @@ in the write functions the stages call.
 | `standing.cypher` | Every claim, with its standing against the declared template and whether it is printed out of its category. |
 | `deviations.cypher` | Each place the document departs from the template, by kind. |
 | `decisions.cypher` | Each choice a stage made about how to read the document, with its reason. |
-| `expand.cypher` | What stage 02 added, one row per report: the connections found, and the criteria with no claim split into answered by a heading's note, left out by the standards table, carried, and silent. |
+| `expand.cypher` | What stage 02 added, one row per report: the connections found, the number of criteria with no claim, and the number the document is silent on. |
 | `view_mentions.cypher` | Each result whose remark names a view of the sample. |
 | `references.cypher` | Each result whose remark points to other criteria. |
 | `section_statements.cypher` | What the document says about all the criteria of a category at once, in a heading's note or in the standards table, with the extent of each statement and how many criteria it answers for. |
@@ -68,6 +68,7 @@ in the write functions the stages call.
 | `format_rows.cypher` | Every row one template asks for, with what the document reports for it. Takes `template`. |
 | `format_outside.cypher` | The claims on criteria one template does not ask for, by category. Takes `template`. |
 | `format_unmatched.cypher` | Rows with no criterion of their own: in no standard, a repeat, or a number two standards share. |
+| `format_layouts.cypher` | How the document prints each category of the measured template, with the headings and notes it prints for it and the statements that account for its missing rows. |
 | `format_covered.cypher` | Each criterion a statement answers for, with the kind of statement, its basis, and the heading or the standards rows it comes from. |
 | `format_carried.cypher` | Each criterion claimed through results printed for other criteria, with those criteria, the conformance they claim and the basis. |
 | `format_mentions.cypher` | For each result, the views of the sample its remark names and the criteria it points to. |

@@ -1,0 +1,116 @@
+{
+  "template": "INT-2.5Rev",
+  "cases": [
+    {
+      "text": "The tables for Chapter 4 and Chapter 6 of the Revised Section 508 Report have been removed because the product is a website.",
+      "reaches": {},
+      "why": "the template holds Chapter 4 and Clause 4, and Chapter 6 and Clause 6, so the numbers do not say which"
+    },
+    {
+      "text": "The tables for Chapter 3 of the Revised Section 508 Report have been removed because the product is a website.",
+      "reaches": {
+        "508-ch3": "any"
+      },
+      "why": "names a category by a label no other category shares the number of"
+    },
+    {
+      "text": "The tables for Support Documentation and Services and for Software under Section 508 were removed.",
+      "reaches": {
+        "508-ch6": "any"
+      },
+      "why": "prints one title in full. Two categories are titled Software, so that title does not say which"
+    },
+    {
+      "text": "The Hardware tables were removed, as the product is software only.",
+      "reaches": {},
+      "why": "two categories are titled Hardware, so the title does not say which"
+    },
+    {
+      "text": "The Level AAA table has been removed as the product was not evaluated against Level AAA.",
+      "reaches": {
+        "wcag-aaa": "any"
+      },
+      "why": "names a level by its label"
+    },
+    {
+      "text": "Clause 13 and Clause 8 do not apply to this product and their tables were removed.",
+      "reaches": {
+        "en-clause-13": "any",
+        "en-clause-8": "any"
+      },
+      "why": "names two clauses by label"
+    },
+    {
+      "text": "The table for ICT with Two-Way Voice Communication was removed since the product has no voice features.",
+      "reaches": {
+        "en-clause-6": "any"
+      },
+      "why": "names a clause by its title"
+    },
+    {
+      "text": "Chapter 5 was not evaluated.",
+      "reaches": {},
+      "why": "the template holds Chapter 5 and Clause 5, so the number does not say which"
+    },
+    {
+      "text": "Non-Web Documents and Documentation and Support Services are outside the scope of this review.",
+      "reaches": {
+        "en-clause-10": "any",
+        "en-clause-12": "any"
+      },
+      "why": "names two clauses by title"
+    },
+    {
+      "text": "This application has been evaluated by Accessible Web for WCAG 2.2 AA conformance using automated scanning and manual testing.",
+      "reaches": {
+        "wcag-aaa": "level"
+      },
+      "why": "Euna's sentence, which states the level measured against"
+    },
+    {
+      "text": "This follow-up summary is based on a sample of eight pages evaluated against WCAG 2.1 AA success criteria.",
+      "reaches": {
+        "wcag-aaa": "level"
+      },
+      "why": "CALIPSO's sentence"
+    },
+    {
+      "text": "The product was tested against WCAG 2.2 Level A only.",
+      "reaches": {
+        "wcag-aa": "level",
+        "wcag-aaa": "level"
+      },
+      "why": "states Level A, so two levels are above it"
+    },
+    {
+      "text": "The audit covered WCAG 2.2 Levels A, AA and AAA.",
+      "reaches": {},
+      "why": "states the highest level, so nothing is above it"
+    },
+    {
+      "text": "The Revised 508 Standards incorporate by reference the WCAG 2.0 Level AA Success Criteria.",
+      "reaches": {},
+      "why": "Statista's sentence, which mentions a level and states no target"
+    },
+    {
+      "text": "The product has no hardware components and offers no telephone support.",
+      "reaches": {},
+      "why": "facts about the product that name no category"
+    },
+    {
+      "text": "Manual audit was performed in light mode for the application.",
+      "reaches": {},
+      "why": "says how the product was tested"
+    },
+    {
+      "text": "Integrated learning tools are audited separately and have separate VPATs which are available upon request.",
+      "reaches": {},
+      "why": "Revel's note, about other products"
+    },
+    {
+      "text": "Results encompass findings within the audit organization and cannot account for all possible configurations.",
+      "reaches": {},
+      "why": "Euna's note, a limit on the results"
+    }
+  ]
+}

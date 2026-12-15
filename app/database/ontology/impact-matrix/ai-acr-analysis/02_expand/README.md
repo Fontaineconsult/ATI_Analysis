@@ -38,7 +38,8 @@ stage can be run again. It first removes what it wrote before.
 |---|---|---|
 | A remark names a view of the sample | `(ReportedResult)-[:NAMES_VIEW]->(View)` | Code |
 | A remark points to other criteria | `(ReportedResult)-[:REFERS_TO]->(Criterion)` | Code |
-| A heading's note answers for all its criteria | `(PrintedSection)-[:HAS_STATEMENT]->(SectionStatement)-[:COVERS_CRITERION]->(Criterion)` | Model, one request |
+| A heading's note answers for all its criteria | `(PrintedSection)-[:HAS_STATEMENT]->(SectionStatement)-[:COVERS_CRITERION]->(Criterion)` | Model, one request, and a second for a note about part of a group |
+| A statement accounts for a category's missing rows | `(CategoryLayout)-[:ACCOUNTED_FOR_BY]->(SectionStatement)` | Code |
 | The standards table leaves a level or a standard out | `(Report)-[:HAS_SCOPE_STATEMENT]->(SectionStatement)-[:COVERS_CRITERION]->(Criterion)` | Code |
 | A coverage note names other standards | `(ReadingNote)-[:EXTENDS_TO_CATEGORY]->(ConformanceCategory)` and `-[:EXTENDS_TO_CRITERION]->(Criterion)` | Code |
 | A result is carried to a criterion it also applies to | `(Criterion)-[:HAS_CARRIED_CLAIM]->(CarriedClaim)` | Code |
@@ -70,10 +71,53 @@ each criterion the measured template asks for under that heading that no row
 claims a level for. A blank row is covered as a missing row is. Those criteria
 are no longer silent: the document speaks to them through the heading.
 
+The kind is the reason the note gives. That the table was removed is not a
+reason, so the model gives it apart, as `table_removed`. "Table removed as the
+product is entirely web-based" is `not_applicable` with `table_removed` true.
+A note that says only that the table was removed is `not_included`.
+
 The model also gives each statement an `extent`. A note that speaks to part of
 its group, such as a Chapter 5 note about closed functionality only, is kept
-as `part_of_group` and covers no criterion. The note does not say which
-criteria it means.
+as `part_of_group`.
+
+#### The rule for a note about part of a category
+
+A statement answers for a criterion only when its words name a provision of
+the template that contains the criterion. A provision is a heading row, which
+stands for the criteria numbered under it, or one criterion. A note names a
+provision by printing its number, alone or in a range, or by using the words
+of its name. A note that describes the product and names nothing, such as
+"the product has no video", answers for no criterion.
+
+Two checks apply the rule.
+
+1. A second request asks the model which provisions each such note names, and
+   which it takes out, as in "except for 5.1.4". The model picks from the rows
+   of the measured template under the note's heading. A statement about part
+   of a group is always sent. A statement about a whole group is sent only
+   when its note prints a number or holds a name on offer, and the model then
+   gives only what the note takes out. The prompt is
+   `statement_provisions.prompt.md`.
+2. `named()` in `expand.py` keeps a pick only when the note prints the
+   provision's number or a number above it, which is `resolved`, or holds
+   every word of its name, which is `inferred`. It drops any other pick.
+
+Each kept pick is a `NAMES_PROVISION` edge from the statement. The statement
+covers the unclaimed criteria under its provisions, less the excepted ones,
+and each `COVERS_CRITERION` edge holds the basis. With no provision named the
+statement covers no criterion.
+
+A statement about a whole group covers every unclaimed criterion of its
+categories, less those under a provision it excepts, as in "not applicable
+except 5.3". It accounts for a category's layout only when it leaves none of
+that category's unclaimed criteria out.
+
+The second request is apart from the first because adding the provisions to
+the first request changed its answers for other headings between runs.
+
+`test/test_statement_provisions.py` tests the rule on the notes in
+`test/statement_cases.json`. It runs the program's check with no model, and
+the model with the check when `ACR_MODEL_TESTS=1` is set.
 
 ### Standards table statements
 
@@ -87,14 +131,52 @@ A category is a WCAG level, a Section 508 chapter or an EN 301 549 clause.
 | Any row prints Yes | None. The category is part of the report. |
 | No row prints Yes, and one prints No | `not_included`, `resolved` |
 | No row names the level, and a row names another level | `not_included`, `inferred` |
-| The rows state nothing, or the document lists none of the standards | None |
+| No row prints a Yes or a No, and the highest level a row names is below the category's, as in "WCAG 2.2, Level AA" | `not_included`, `inferred` |
+| No row prints a Yes or a No, and a row names the category's level or a higher one | None. The category is part of the report. |
+| The document lists other standards and none of the category's | `not_included`, `inferred` |
+| The rows state nothing, or the document lists no standard at all | None |
 
 The statement keeps the rows it rests on in `quote` and points at each standard
 through `RESTS_ON_STANDARD`. It covers each criterion of the category that no
 row claims a level for.
 
+### Statements from the report's text
+
+A sentence outside the tables can speak to a whole category. The text read is
+the front-page notes, the evaluation methods and any sentence stage 01
+recorded as the conformance target. One request finds the sentences, and
+`report_scope()` checks each against its own words. The prompt is
+`report_scope.prompt.md`.
+
+| The sentence | Statement |
+|---|---|
+| Prints a category's label, such as "Chapter 3" or "Level AAA", and no other category of the template has that label or number | The kind the model gives, `resolved` |
+| Prints a category's title, such as "Non-Web Documents", and no other category has that title | The kind the model gives, `inferred` |
+| States the WCAG level the report was measured against, as in "evaluated for WCAG 2.2 AA conformance" | `not_included`, `inferred`, for each higher level the standards list settles nothing about |
+
+A template that holds Chapter 5 and Clause 5 is one where a document may print
+either word for both, so "Chapter 5" names neither. The request is made only
+when some text prints a label or a title or names a level. The statement's
+source is `report_text`, and it hangs from the report as a standards
+statement does.
+
+`test/test_report_text.py` tests the rule on the sentences in
+`test/report_text_cases.json`, and tests the two standards-list rows above
+with no model.
+
 A criterion that a heading's note and the standards table both cover is counted
 under the heading's note.
+
+### What accounts for a category
+
+Stage 01 leaves a `CategoryLayout` node for each category of the measured
+template, which says how the document prints it. This stage links the node to
+each statement that speaks to the whole category, from a heading's note or from
+the standards table. A statement about part of a group is not linked.
+
+A node with missing rows and no link is a gap: the document says nothing that
+accounts for those rows. A reader or a page tells the cases apart from the node
+and its link, and counts no rows to do it.
 
 ### Carried claims
 
@@ -109,15 +191,36 @@ A carried claim rests on three things, and each is a relationship:
 A line marked "Does not apply" carries nothing. A line the measured template
 does not print carries nothing.
 
+### The outcome of each unclaimed criterion
+
+Stage 01 leaves a `LEAVES_UNCLAIMED` edge for each criterion the template asks
+an answer for and the report gives none for. The last step of this stage sets
+`outcome` on each edge, taking the first that fits.
+
+| Order | Outcome | When |
+|---|---|---|
+| 1 | Answered by a heading's note | A heading's note about its whole group covers the criterion |
+| 2 | Left out by the standards table | A standards table statement covers it |
+| 3 | Answered in the report's text | A statement from the report's text covers it |
+| 4 | Claimed through another row | A result is carried to it |
+| 5 | Not reported | None of the four |
+
+The stored values are those of `LEAVES_UNCLAIMED.outcome` in `neo4j/schema.json`.
+
+The basis is that of the covering edge. A carried claim is `resolved` and the last is `inferred`. The order is set in
+`OUTCOMES` in `expand_writes.py` and nowhere else. `conformance_counts.cypher`,
+`unreported.cypher` and `test/format_acr.py` read the stored outcome and apply
+no rule of their own. `test/test_page_counts.py` checks that the page and the
+counts table give the same numbers for every graph in `rl_files/`.
+
 ## Verifying the stage
 
     python verify.py <hash>
 
 It runs `expand.cypher`, `view_mentions.cypher`, `references.cypher`,
 `section_statements.cypher`, `carried_claims.cypher` and `runs.cypher`.
-`expand.cypher` splits the criteria with no claim into those a heading's note
-answers for, those the standards table leaves out, those with a carried claim,
-and those the document is silent on.
+`expand.cypher` gives the number of criteria with no claim and the number the
+document is silent on.
 
 ## Inputs and outputs
 
@@ -130,7 +233,7 @@ and those the document is silent on.
 
 - A level or a standard left out by a stated conformance target, when the standards table says nothing.
 - A standard the standards table does not list at all.
-- A note that makes two kinds of statement at once.
+- A paragraph at the front of the document that removes several tables at once. No statement comes from it, so those categories show as gaps.
 
 - Which version of the product a statement is about.
 - Views that are states of one view, and likely processes.

@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.37.0",
+  "version": "0.43.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -1862,21 +1862,22 @@
     },
     "SectionStatement": {
       "label": "SectionStatement",
-      "description": "What the document says about every criterion of a category at once, in a heading's note or in its standards table, such as 'Not Evaluated' under the Level AAA table or 'Level AAA (No)' in the standards table. Stage 02 writes it. It is how a vendor answers for a whole category without printing its rows. The criteria it covers are not silent: the document speaks to them through the heading or the standards table.",
+      "description": "What the document says about every criterion of a category, or of one group inside it, at once, in a heading's note or in its standards table, such as 'Not Evaluated' under the Level AAA table or 'Level AAA (No)' in the standards table. Stage 02 writes it. It is how a vendor answers for a whole category without printing its rows. The criteria it covers are not silent: the document speaks to them through the heading or the standards table.",
       "properties": {
         "id": {
           "type": "STRING",
           "key": true,
-          "description": "For a heading's note, the printed section's id and '|statement'. For the standards table, the report's id, '|standards|' and the category's id."
+          "description": "For a heading's note, the printed section's id and '|statement'. For the standards table, the report's id, '|standards|' and the category's id. For the report's text, the report's id, '|text|' and the category's id."
         },
         "source": {
           "type": "STRING",
           "must_exist": true,
           "one_of": [
             "heading_note",
-            "standards_table"
+            "standards_table",
+            "report_text"
           ],
-          "description": "Where the document says it. 'heading_note': the note printed under a heading, read by the model. 'standards_table': the 'Included In Report' cells of the Applicable Standards/Guidelines table, read by the program."
+          "description": "Where the document says it. 'heading_note': the note printed under a heading, read by the model. 'standards_table': the document's list of applicable standards, read by the program. It rests on the 'Included In Report' cells, on the level a row names when it prints no Yes or No, or on the list itself when it names other standards and none of the category's. 'report_text': a sentence of the report outside its tables, in the front-page notes or the evaluation methods. The model finds the sentence and the program checks that its words name the category, or name a WCAG level below the category's."
         },
         "kind": {
           "type": "STRING",
@@ -1886,10 +1887,9 @@
             "not_applicable",
             "out_of_review_scope",
             "not_included",
-            "table_removed",
             "refers_elsewhere"
           ],
-          "description": "'not_evaluated': the document uses that term for the group. 'not_applicable': the criteria do not apply to the product. 'out_of_review_scope': the part of the product they concern was left out of the review. 'not_included': the document says the group is not part of the report, such as 'Level AAA (No)' in the standards table. 'table_removed': the document says it removed the group's table. 'refers_elsewhere': the answers are given in another part of the report.",
+          "description": "The reason the statement gives. 'not_evaluated': the document uses that term for the group. 'not_applicable': the criteria do not apply to the product. 'out_of_review_scope': the part of the product they concern was left out of the review. 'not_included': the document says the group is not part of the report, such as 'Level AAA (No)' in the standards table, or says its table was removed and gives no reason. 'refers_elsewhere': the answers are given in another part of the report. That a table was removed is not a reason. It is kept in table_removed.",
           "extensions": {
             "custom": {
               "prompt": {
@@ -1897,8 +1897,7 @@
                   "not_evaluated": "the criteria of the group were not evaluated.",
                   "not_applicable": "the criteria of the group do not apply to the product. A note that says the product is not the kind of thing the group is about says this.",
                   "out_of_review_scope": "the part of the product the group concerns was left out of the review.",
-                  "not_included": "the note says the group is not part of the report.",
-                  "table_removed": "the note says the group's table was removed from the report.",
+                  "not_included": "the note says the group is not part of the report. A note that says only that the table was removed, with no reason, is this.",
                   "refers_elsewhere": "the answers for the group are given in another part of the report."
                 }
               }
@@ -1912,7 +1911,7 @@
             "whole_group",
             "part_of_group"
           ],
-          "description": "How much of the category the statement speaks to. 'whole_group': every criterion of the category. 'part_of_group': some of them, such as a Chapter 5 note that speaks only to closed functionality. A statement about part of a group covers no criterion, because the document does not say which ones it means.",
+          "description": "How much of the category the statement speaks to. 'whole_group': every criterion of the category, less any provision the note takes out, as in 'not applicable except 5.3'. Such a provision is a NAMES_PROVISION edge with 'excepted' true. 'part_of_group': some of them, such as a Chapter 5 note that speaks only to closed functionality. A statement about part of a group covers the criteria under the provisions its words name, which are its NAMES_PROVISION edges. With no such edge it covers no criterion, because the document does not say which ones it means.",
           "extensions": {
             "custom": {
               "prompt": {
@@ -1923,6 +1922,11 @@
               }
             }
           }
+        },
+        "table_removed": {
+          "type": "BOOLEAN",
+          "must_exist": true,
+          "description": "True when the words say the document removed the group's table. It says what the document did with the table. The kind says why. Always false for a statement read from the standards table."
         },
         "quote": {
           "type": "STRING",
@@ -1951,6 +1955,37 @@
             "model"
           ],
           "description": "'program' for a rule in the code and 'model' for a judgement the model made."
+        }
+      }
+    },
+    "CategoryLayout": {
+      "label": "CategoryLayout",
+      "description": "How the document prints one category of the template it is measured against: a WCAG level, a Section 508 chapter or an EN 301 549 clause. Stage 01 writes one for each such category when the reading ends, from the headings and rows it recorded. It is a fact about what is printed. Why rows are missing is not on this node: stage 02 links it to the statement that accounts for them. A report with no template to measure against has none.",
+      "properties": {
+        "id": {
+          "type": "STRING",
+          "key": true,
+          "description": "The report's id, '|layout|' and the category's id."
+        },
+        "printed_as": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "table",
+            "heading_only",
+            "not_printed"
+          ],
+          "description": "'table': the document prints at least one answer row of the category. 'heading_only': it prints the category's heading and no answer row. 'not_printed': it prints neither."
+        },
+        "rows_asked": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The answer rows the template prints for the category."
+        },
+        "rows_printed": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "How many of those the document prints: a row for the criterion, or a declaration that it was not evaluated. A blank row is printed."
         }
       }
     },
@@ -2547,7 +2582,7 @@
     },
     "COVERS": {
       "type": "COVERS",
-      "description": "The document's Applicable Standards/Guidelines table holds a row for this standard. A standard with no such edge is one the document does not list.",
+      "description": "The document lists this standard among its applicable standards, as a row of the Applicable Standards/Guidelines table or as an item of a list. A standard with no such edge is one the document does not list.",
       "from": {
         "node": "Report"
       },
@@ -2570,6 +2605,10 @@
           "type": "INTEGER",
           "description": "The page the row is on."
         },
+        "printed_name": {
+          "type": "STRING",
+          "description": "The standard as the document prints it, such as 'WCAG 2.2, Level AA'. Kept because a document can name a level here and print no 'Included In Report' cell."
+        },
         "included_text": {
           "type": "STRING",
           "description": "The 'Included In Report' cell as printed."
@@ -2585,6 +2624,15 @@
         "level_aaa": {
           "type": "BOOLEAN",
           "description": "True when the cell prints 'Yes' for Level AAA and false when it prints 'No'. Absent when the cell does not name the level."
+        },
+        "highest_level_named": {
+          "type": "STRING",
+          "one_of": [
+            "A",
+            "AA",
+            "AAA"
+          ],
+          "description": "The highest WCAG level the row names with no Yes or No beside it, in printed_name or in included_text, as in 'WCAG 2.2, Level AA' or 'Level A and AA'. Absent when the row names no level that way. The program reads it. A row that names a level reports on that level and those below it, since WCAG conformance at a level takes in the lower ones. Stage 02 concludes on an inferred basis that a higher level is not part of the report."
         },
         "included": {
           "type": "BOOLEAN",
@@ -2857,6 +2905,48 @@
         "criteria_cell_text": {
           "type": "STRING",
           "description": "The Criteria cell of the row as printed, whole."
+        }
+      }
+    },
+    "LEAVES_UNCLAIMED": {
+      "type": "LEAVES_UNCLAIMED",
+      "description": "The template the report is measured against asks an answer for this criterion, and the report gives none: no row claims a level for it and it is not declared not evaluated. Stage 01 writes the edge when the reading ends, with what the document prints in the row. Stage 02 adds the outcome: what else in the document speaks to the criterion. Every count of unanswered criteria reads this edge. A report with no template to measure against has none.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "row": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "blank",
+            "template_text",
+            "no_level_stated",
+            "not_printed"
+          ],
+          "description": "What the document prints for the criterion's row. 'blank': the row is printed with an empty conformance cell. 'template_text': the cell holds text the template prints in rows that take no answer, such as 'See WCAG 2.x section'. 'no_level_stated': the cell holds other words that state no conformance level. 'not_printed': the document prints no row."
+        },
+        "outcome": {
+          "type": "STRING",
+          "one_of": [
+            "answered_by_heading_note",
+            "left_out_by_standards_table",
+            "answered_in_report_text",
+            "claimed_through_another_row",
+            "not_reported"
+          ],
+          "description": "What else in the document speaks to the criterion, as stage 02 found it. The first that fits is taken, in this order. 'answered_by_heading_note': a heading's note covers it, as a statement about its whole category or about a provision that contains it. 'left_out_by_standards_table': the standards table marks its level or standard as not part of the report. 'answered_in_report_text': a sentence of the report outside its tables names its category, or states a WCAG level below its category's. 'claimed_through_another_row': a result is carried to it from another criterion's row. 'not_reported': none of the four, so the document speaks to it in no way. Absent until stage 02 has run, and a criterion with no outcome is counted as not reported."
+        },
+        "basis": {
+          "type": "STRING",
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "The basis of the outcome, set with it. For a criterion a statement covers, the basis of that COVERS_CRITERION edge, and 'resolved' when any covering edge is. 'resolved' for a carried claim. 'inferred' for 'not_reported', which is concluded from finding nothing."
         }
       }
     },
@@ -3150,12 +3240,48 @@
     },
     "COVERS_CRITERION": {
       "type": "COVERS_CRITERION",
-      "description": "The statement answers for this criterion: the template the report is measured against asks an answer for it in the statement's category, and no row of the document claims a level for it. Only a statement whose extent is 'whole_group' covers criteria.",
+      "description": "The statement answers for this criterion: the template the report is measured against asks an answer for it in the statement's category, and no row of the document claims a level for it. A statement whose extent is 'whole_group' covers every such criterion of its category, less those under a provision it excepts. A statement whose extent is 'part_of_group' covers those under the provisions its NAMES_PROVISION edges name, less the excepted ones, and no criterion when it has no such edge.",
       "from": {
         "node": "SectionStatement"
       },
       "to": {
         "node": "Criterion"
+      },
+      "properties": {
+        "basis": {
+          "type": "STRING",
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "How directly the document's words reach this criterion. For a statement about a whole category, the statement's own basis. For a statement about part of a category, 'resolved' when the note prints a number that contains the criterion and 'inferred' when it names the provision by its words. Absent on an edge written before schema 0.40.0."
+        }
+      }
+    },
+    "NAMES_PROVISION": {
+      "type": "NAMES_PROVISION",
+      "description": "A provision of the template that the words of a statement name. A statement about part of a category names the provisions it speaks to. A statement about a whole category names only the provisions it takes out, each with 'excepted' true. The provision is a heading row, which stands for the group of criteria numbered under it, such as '5.1 Closed functionality' under EN 301 549 Clause 5, or it is one criterion. A statement answers for a criterion only when its words name a provision that contains the criterion. Two checks keep an edge. Stage 02's model picks the provision from the rows of the measured template under the statement's heading. The program then keeps the pick only when the note prints the provision's number, alone or inside a printed range, or holds the words of its name. A note that describes the product and names no provision, such as 'the product has no video', gets no edge.",
+      "from": {
+        "node": "SectionStatement"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "'resolved' when the note prints the provision's number, or a range or a group number that contains it. 'inferred' when the note holds the words of the provision's name and not its number."
+        },
+        "excepted": {
+          "type": "BOOLEAN",
+          "must_exist": true,
+          "description": "True when the note takes this provision out of what it says, as 5.1.4 in 'except for 5.1.4, closed functionality does not apply'. The statement covers no criterion under an excepted provision."
+        }
       }
     },
     "HAS_SCOPE_STATEMENT": {
@@ -3186,6 +3312,56 @@
       },
       "to": {
         "node": "Standard"
+      }
+    },
+    "HAS_CATEGORY_LAYOUT": {
+      "type": "HAS_CATEGORY_LAYOUT",
+      "description": "The report prints the category this way.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "CategoryLayout"
+      }
+    },
+    "LAYOUT_OF": {
+      "type": "LAYOUT_OF",
+      "description": "The category the layout is of.",
+      "from": {
+        "node": "CategoryLayout"
+      },
+      "to": {
+        "node": "ConformanceCategory"
+      }
+    },
+    "PRINTED_AS_SECTION": {
+      "type": "PRINTED_AS_SECTION",
+      "description": "A heading the document prints for the category. A category split across two headings has two. The heading's note is on the section.",
+      "from": {
+        "node": "CategoryLayout"
+      },
+      "to": {
+        "node": "PrintedSection"
+      }
+    },
+    "ACCOUNTED_FOR_BY": {
+      "type": "ACCOUNTED_FOR_BY",
+      "description": "The statement speaks to the whole category, so it accounts for the rows the document does not print or leaves blank. Stage 02 writes it. A layout with no such edge and missing rows is a gap: the document says nothing that accounts for them.",
+      "from": {
+        "node": "CategoryLayout"
+      },
+      "to": {
+        "node": "SectionStatement"
+      },
+      "properties": {
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved"
+          ],
+          "description": "Always 'resolved': the statement names the heading or the category, and stage 02 found the layout it speaks to."
+        }
       }
     },
     "EXTENDS_TO_CATEGORY": {

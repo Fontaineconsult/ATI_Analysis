@@ -63,7 +63,7 @@ to `record_unmatched_row`.
 | `record_process`, `record_process_step` | One complete process the document names, and its steps in order. |
 | `record_term_definition` | The document's definition of one conformance term. |
 | `record_reading_note` | One note that tells the reader how to read the report, such as what the tables also cover. |
-| `record_standard` | One row of the applicable standards table. The program reads the cell into a Yes or a No for each level it names, or for the standard. |
+| `record_standard` | One row of the applicable standards table. The program reads the cell into a Yes or a No for each level it names, or for the standard. It keeps the standard as printed, and reads the highest level the row names with no Yes or No, as in "WCAG 2.2, Level AA". |
 | `record_criteria_heading` | One heading the document prints over criteria rows, and its notes. |
 | `record_reported_result` | One result for one criterion, with each conformance level its cell claims. |
 | `record_not_evaluated` | That one criterion is declared not evaluated. |
@@ -138,6 +138,20 @@ template the document names or the best fit:
 - `row_omitted` for a criterion whose table has other rows.
 - `row_omitted` for a category, with the number of rows in `count`, when the heading is printed with no row under it.
 - `section_omitted` for a category, with the number of rows in `count`, when the document prints neither.
+
+Before the deviations, `finish_reading` writes a `CategoryLayout` node for each
+category of that template. It says how the document prints the category: as a
+table, as a heading with no rows, or not at all. It keeps the number of answer
+rows the template asks for and the number the document prints, and it links to
+each heading the document prints for the category. The three deviations above
+are written from the node. Why rows are missing is not on the node. Stage 02
+links it to the statement that accounts for them.
+
+Last, `finish_reading` writes a `LEAVES_UNCLAIMED` edge from the report to each
+criterion that template asks an answer for and the report gives none for. The
+edge's `row` says what the document prints for the criterion: a blank cell, the
+template's own text, other words that state no level, or no row. Stage 02 adds
+the outcome to the edge. Every count of unanswered criteria reads these edges.
 
 A row that keeps the template's own text for a row that takes no answer, such as "Heading cell - no response
 required", is none of the three. It is not counted as a claim. The template is fitted on the answer rows the
