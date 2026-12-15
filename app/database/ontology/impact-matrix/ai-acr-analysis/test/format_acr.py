@@ -19,8 +19,9 @@ document reports beyond it. Everything printed comes from the graph. Where the
 document printed nothing, the text says so in square brackets.
 
 What stage 02 added is printed in square brackets too, with its basis. A row
-the document does not print is marked with the heading's note that answers for
-it, or the results carried to it, before it is called not reported. A remark is
+that claims no level is marked with the heading's note that answers for it, the
+standards table that leaves its level out, or the results carried to it, before
+it is called not reported. A remark is
 followed by the views it names and the criteria it points to.
 
 The header says how the reading ended. Under it, a table counts the answers:
@@ -88,7 +89,7 @@ PAGES = CORE / "html_reports"
 class Row(list):
     """The cells of one table row. A criteria row also says what it claims, for the page's badges and filter."""
     claims = None    # the levels the row claims, when it is a row of a criteria table
-    state = None     # 'claimed', 'not_reported', 'elsewhere' or 'template_text'
+    state = None     # 'claimed', 'not_reported', 'elsewhere', 'left_out' or 'template_text'
     page = None      # the page of the document the row is printed on
 
 
@@ -200,14 +201,28 @@ def reported_row(row, mentions, referred, issues):
     return cells
 
 
-def no_row(row, covered, carried):
-    """What stands in for a row the document does not print: a heading's note, carried results, or nothing."""
+STANDARDS_TABLE = terms.value("SectionStatement.source", "standards_table")
+
+
+def outside_row(row, covered, carried):
+    """How the document speaks to a criterion outside its row, as (note, state). (None, None) when it does not.
+
+    A heading's note comes first, then the standards table, then results carried from other rows.
+    """
     note, carry = covered.get(row["criterion_id"]), carried.get(row["criterion_id"])
+    if note and note["source"] == STANDARDS_TABLE:
+        return f"The standards table leaves {note['category']} out of the report: {note['quote']} ({note['basis']})", "left_out"
     if note:
-        return f"[no row. The note under '{note['heading_text']}' answers for it: {note['kind']} ({note['basis']})]"
+        return f"The note under '{note['heading_text']}' answers for it: {note['kind']} ({note['basis']})", "elsewhere"
     if carry:
-        return f"[no row. Carried ({carry['basis']}) from {carried_from(carry)}]"
-    return "[no row printed]"
+        return f"Carried ({carry['basis']}) from {carried_from(carry)}", "elsewhere"
+    return None, None
+
+
+def no_row(row, covered, carried):
+    """What stands in for a row the document does not print: a heading's note, the standards table, carried results, or nothing."""
+    note, state = outside_row(row, covered, carried)
+    return f"[no row. {note}]" if note else "[no row printed]"
 
 
 def item_text(item):
@@ -423,13 +438,17 @@ def build(name):
                 out += [("group", row["group_name"], row["group_depth"])]
             if row["reported"]:
                 cells.append(reported_row(row, mentions, referred, issues))
+                note, state = outside_row(row, covered, carried)
+                if cells[-1].state == NOT_REPORTED and note:
+                    # The row is printed and claims no level, and the document speaks to its criterion somewhere else.
+                    cells[-1][1] = f"{cells[-1][1]} [{note}]".strip()
+                    cells[-1].state = state
             elif row["row_kind"] != "response":
                 cells.append(Row([criteria_cell(row), row["instruction"] or "", ""]))
                 cells[-1].state = "template_text"
             else:
                 cells.append(Row([criteria_cell(row), no_row(row, covered, carried), ""]))
-                answered = covered.get(row["criterion_id"]) or carried.get(row["criterion_id"])
-                cells[-1].state = "elsewhere" if answered else "not_reported"
+                cells[-1].state = outside_row(row, covered, carried)[1] or NOT_REPORTED
 
     # 6. What the document reports beyond that template, against the real criteria.
     outside = read("format_outside", template=template["template"])
@@ -483,7 +502,9 @@ def build(name):
 
 
 def counts_rows(counts):
-    return [[row["answer"], f"{row['number']} {ONE_OF.get(row['counted'], row['counted']) if row['number'] == 1 else row['counted']}"] for row in counts]
+    """The counts as (answer, number) pairs. A null number is a count with no template to measure against."""
+    return [[row["answer"], "not known: no template to measure against" if row["number"] is None
+             else f"{row['number']} {ONE_OF.get(row['counted'], row['counted']) if row['number'] == 1 else row['counted']}"] for row in counts]
 
 
 def to_text(blocks):
@@ -522,7 +543,8 @@ NOTE = re.compile(r"\[([^\[\]]+)\]")
 # What a row that claims no level is called. A blank row, template text where an answer is due and a row the document
 # does not print are all not reported. The note in the cell says which.
 NOT_REPORTED = "not_reported"
-STATES = {NOT_REPORTED: "Not reported", "elsewhere": "Answered outside the row", "template_text": "Template text"}
+STATES = {NOT_REPORTED: "Not reported", "left_out": "Left out by the standards table", "elsewhere": "Answered outside the row",
+          "template_text": "Template text"}
 
 CSS = """
 :root { --ink:#1A202C; --ink2:#2D3748; --line:#CBD5E0; --page:#eceef2; --card:#fff; --brand:#354A7A; --brand-dark:#2A3A62; --wash:#F4F6FB;
@@ -564,7 +586,7 @@ thead th { background:var(--wash); color:var(--brand-dark); font-size:13px; }
 td .printed { white-space:pre-wrap; }
 table.criteria th:nth-child(1) { width:30%; } table.criteria th:nth-child(2) { width:22%; }
 table.counts { max-width:640px; table-layout:auto; } table.counts td:last-child { white-space:nowrap; }
-tr.not_reported td { background:#FFF5F5; } tr.elsewhere td { background:#FFFBEB; } tr.template_text td { background:#F7F8FA; }
+tr.not_reported td { background:#FFF5F5; } tr.elsewhere td { background:#FFFBEB; } tr.left_out td { background:#F1F5F9; } tr.template_text td { background:#F7F8FA; }
 .badge { display:inline-block; padding:1px 9px; border-radius:999px; border:1.5px solid; font-size:12.5px; font-weight:700; margin:0 4px 4px 0; }
 .badge .comp { font-weight:500; }
 .lv-supports { background:#E6F4EA; color:#14532D; border-color:#14532D; }

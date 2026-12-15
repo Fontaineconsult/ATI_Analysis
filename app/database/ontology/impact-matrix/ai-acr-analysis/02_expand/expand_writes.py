@@ -23,7 +23,7 @@ REPORT = "MATCH (r:Report) RETURN r.id AS id, r.read_status AS status"
 CLEAR = [
     "MATCH (:ReportedResult)-[k:NAMES_VIEW]->(:View) DELETE k",
     "MATCH (:ReportedResult)-[k:REFERS_TO]->(:Criterion) DELETE k",
-    "MATCH (t:SectionStatement) DETACH DELETE t",
+    "MATCH (t:SectionStatement) DETACH DELETE t",   # the statements of both sources, with every edge they hold
     "MATCH (k:CarriedClaim) DETACH DELETE k",
     "MATCH (:ReadingNote)-[k:EXTENDS_TO_CATEGORY]->(:ConformanceCategory) DELETE k",
     "MATCH (:ReadingNote)-[k:EXTENDS_TO_CRITERION]->(:Criterion) DELETE k",
@@ -37,8 +37,15 @@ REFERS_TO = """
 STATEMENT = """
     UNWIND $p.rows AS row MATCH (s:PrintedSection {id: row.section_id})
     CREATE (s)-[:HAS_STATEMENT]->(t:SectionStatement {id: row.section_id + '|statement'}) SET t += row.props"""
+SCOPE_STATEMENT = """
+    UNWIND $p.rows AS row MATCH (r:Report), (k:ConformanceCategory {id: row.category_id})
+    CREATE (r)-[:HAS_SCOPE_STATEMENT]->(t:SectionStatement {id: row.id}) SET t += row.props
+    CREATE (t)-[:ABOUT_CATEGORY]->(k)"""
+RESTS_ON = """
+    UNWIND $p.rows AS row MATCH (t:SectionStatement {id: row.statement_id}), (s:Standard {id: row.standard_id})
+    MERGE (t)-[:RESTS_ON_STANDARD]->(s)"""
 COVERS = """
-    UNWIND $p.rows AS row MATCH (t:SectionStatement {id: row.section_id + '|statement'}), (c:Criterion {id: row.criterion_id})
+    UNWIND $p.rows AS row MATCH (t:SectionStatement {id: row.statement_id}), (c:Criterion {id: row.criterion_id})
     MERGE (t)-[:COVERS_CRITERION]->(c)"""
 EXTENDS_TO_CATEGORY = """
     UNWIND $p.rows AS row MATCH (n:ReadingNote {id: row.note_id}), (k:ConformanceCategory {id: row.category_id})

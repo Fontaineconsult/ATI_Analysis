@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.36.0",
+  "version": "0.37.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -1862,12 +1862,21 @@
     },
     "SectionStatement": {
       "label": "SectionStatement",
-      "description": "What the document says, in a heading's note or in its standards table, about every criterion of that heading at once, such as 'Not Evaluated' under the Level AAA table. Stage 02 writes it. It is how a vendor answers for a whole category without printing its rows. The criteria it covers are not unreported: the document speaks to them through the heading.",
+      "description": "What the document says about every criterion of a category at once, in a heading's note or in its standards table, such as 'Not Evaluated' under the Level AAA table or 'Level AAA (No)' in the standards table. Stage 02 writes it. It is how a vendor answers for a whole category without printing its rows. The criteria it covers are not silent: the document speaks to them through the heading or the standards table.",
       "properties": {
         "id": {
           "type": "STRING",
           "key": true,
-          "description": "The printed section's id and '|statement'."
+          "description": "For a heading's note, the printed section's id and '|statement'. For the standards table, the report's id, '|standards|' and the category's id."
+        },
+        "source": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "heading_note",
+            "standards_table"
+          ],
+          "description": "Where the document says it. 'heading_note': the note printed under a heading, read by the model. 'standards_table': the 'Included In Report' cells of the Applicable Standards/Guidelines table, read by the program."
         },
         "kind": {
           "type": "STRING",
@@ -1896,14 +1905,33 @@
             }
           }
         },
+        "extent": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "whole_group",
+            "part_of_group"
+          ],
+          "description": "How much of the category the statement speaks to. 'whole_group': every criterion of the category. 'part_of_group': some of them, such as a Chapter 5 note that speaks only to closed functionality. A statement about part of a group covers no criterion, because the document does not say which ones it means.",
+          "extensions": {
+            "custom": {
+              "prompt": {
+                "values": {
+                  "whole_group": "the quoted words speak to every criterion under the heading.",
+                  "part_of_group": "the quoted words speak to some of the criteria under the heading, or to one feature or one part of the product. A note that names a subject narrower than the heading, such as closed functionality under a software chapter, is this."
+                }
+              }
+            }
+          }
+        },
         "quote": {
           "type": "STRING",
           "must_exist": true,
-          "description": "The words of the note the statement rests on."
+          "description": "The words the statement rests on: the words of the note, or each standards row with its cell."
         },
         "reason": {
           "type": "STRING",
-          "description": "Why the note was read as this kind."
+          "description": "Why the words were read as this kind."
         },
         "basis": {
           "type": "STRING",
@@ -1913,7 +1941,7 @@
             "resolved",
             "inferred"
           ],
-          "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated. 'stated': written from the printed text, which is what stage 01 writes."
+          "description": "'resolved': the document points at something and stage 02 found what it points at. A standards cell that prints 'No' for a level or a standard is resolved. 'inferred': stage 02 concluded it from the whole, and the document does not say it. A standards cell that lists Level A and Level AA and does not name Level AAA is inferred. What stage 01 writes from the printed text has no basis property: it is stated. 'stated': written from the printed text, which is what stage 01 writes."
         },
         "made_by": {
           "type": "STRING",
@@ -2548,19 +2576,19 @@
         },
         "level_a": {
           "type": "BOOLEAN",
-          "description": "Set only when the cell prints 'Level A (Yes)' or 'Level A (No)'."
+          "description": "True when the cell prints 'Yes' for Level A and false when it prints 'No'. Absent when the cell does not name the level. The program reads it from included_text."
         },
         "level_aa": {
           "type": "BOOLEAN",
-          "description": "Set only when the cell prints 'Level AA (Yes)' or 'Level AA (No)'."
+          "description": "True when the cell prints 'Yes' for Level AA and false when it prints 'No'. Absent when the cell does not name the level."
         },
         "level_aaa": {
           "type": "BOOLEAN",
-          "description": "Set only when the cell prints 'Level AAA (Yes)' or 'Level AAA (No)'."
+          "description": "True when the cell prints 'Yes' for Level AAA and false when it prints 'No'. Absent when the cell does not name the level."
         },
         "included": {
           "type": "BOOLEAN",
-          "description": "For a standard without levels, set only when the cell prints '(Yes)' or '(No)'."
+          "description": "For a standard without levels, true when the cell prints 'Yes' and false when it prints 'No'. Absent for any other cell."
         }
       }
     },
@@ -3112,7 +3140,7 @@
     },
     "HAS_STATEMENT": {
       "type": "HAS_STATEMENT",
-      "description": "The note under the heading makes this statement.",
+      "description": "The note under the heading makes this statement. A statement read from the standards table has no such edge.",
       "from": {
         "node": "PrintedSection"
       },
@@ -3122,12 +3150,42 @@
     },
     "COVERS_CRITERION": {
       "type": "COVERS_CRITERION",
-      "description": "The statement answers for this criterion: the template the report is measured against asks for it under the heading, and the document prints no row for it.",
+      "description": "The statement answers for this criterion: the template the report is measured against asks an answer for it in the statement's category, and no row of the document claims a level for it. Only a statement whose extent is 'whole_group' covers criteria.",
       "from": {
         "node": "SectionStatement"
       },
       "to": {
         "node": "Criterion"
+      }
+    },
+    "HAS_SCOPE_STATEMENT": {
+      "type": "HAS_SCOPE_STATEMENT",
+      "description": "The report's standards table makes this statement about a category.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "SectionStatement"
+      }
+    },
+    "ABOUT_CATEGORY": {
+      "type": "ABOUT_CATEGORY",
+      "description": "The category a statement read from the standards table is about: a WCAG level, a Section 508 chapter or an EN 301 549 clause.",
+      "from": {
+        "node": "SectionStatement"
+      },
+      "to": {
+        "node": "ConformanceCategory"
+      }
+    },
+    "RESTS_ON_STANDARD": {
+      "type": "RESTS_ON_STANDARD",
+      "description": "A standards row the statement was read from. The row is the report's COVERS edge to this standard.",
+      "from": {
+        "node": "SectionStatement"
+      },
+      "to": {
+        "node": "Standard"
       }
     },
     "EXTENDS_TO_CATEGORY": {

@@ -183,7 +183,8 @@ ADD_PART = {part: f"""
 # The catalog
 STANDARDS = """
     MATCH (s:Standard) OPTIONAL MATCH (:Template)-[l:LISTS_STANDARD]->(s)
-    RETURN s.id AS id, s.name AS name, s.family AS family, s.version AS version, collect(DISTINCT l.row_name) AS row_names
+    RETURN s.id AS id, s.name AS name, s.family AS family, s.version AS version, s.has_levels AS has_levels,
+           collect(DISTINCT l.row_name) AS row_names
     ORDER BY id"""
 CATEGORIES = """
     MATCH (k:ConformanceCategory) OPTIONAL MATCH (:Template)-[i:INCLUDES_CATEGORY]->(k)
@@ -1134,6 +1135,31 @@ def record_vendor_name(db, report_id, name: str) -> str:
 
 # ---- standards and headings ------------------------------------------------
 
+LEVEL_IN_CELL = re.compile(r"Levels?\s+(AAA|AA|A)\b[^A-Za-z0-9]*(yes|no)\b", re.IGNORECASE)   # 'Level AAA (No)', 'Levels AAA (NO)'
+WHOLE_CELL = re.compile(r"[^A-Za-z0-9]*(yes|no)[^A-Za-z0-9]*", re.IGNORECASE)                        # '(Yes)', 'No'
+
+
+def _standards_cell(included_text, has_levels):
+    """What an 'Included In Report' cell says, as the properties of its COVERS edge.
+
+    A standard with levels gets level_a, level_aa and level_aaa, each only when the cell names the level with a Yes or
+    a No. Any other standard gets 'included', only when the whole cell is a Yes or a No.
+    """
+    cell = included_text or ""
+    if has_levels:
+        return {f"level_{level.lower()}": answer.lower() == "yes" for level, answer in LEVEL_IN_CELL.findall(cell)}
+    whole = WHOLE_CELL.fullmatch(cell)
+    return {"included": whole.group(1).lower() == "yes"} if whole else {}
+
+
+def _cell_said(read):
+    """One sentence on how a standards cell was read, for the function's reply."""
+    if not read:
+        return " The cell states no Yes or No the program can read, so the row is kept as printed and nothing is concluded from it."
+    names = {"level_a": "Level A", "level_aa": "Level AA", "level_aaa": "Level AAA", "included": "the standard"}
+    return " Read as: " + ", ".join(f"{names[k]} {'included' if v else 'not included'}" for k, v in read.items()) + "."
+
+
 def record_standard(db, report_id, standard_name: str, included_text: Optional[str] = None, page: Optional[int] = None) -> str:
     """Record one row of the applicable standards table.
 
@@ -1153,8 +1179,9 @@ def record_standard(db, report_id, standard_name: str, included_text: Optional[s
                 "and noted as a deviation (unlisted_standard).")
     for standard in standards:
         run(db, ADD_COVERS, {"report_id": report_id, "standard_id": standard["id"], "standing": UNSET,
-                             "props": _present(included_text=included_text, page=page)})
-    said = f"Recorded the row for {_quoted(s['name'] for s in standards)}."
+                             "props": {**_present(included_text=included_text, page=page),
+                                       **_standards_cell(included_text, standard["has_levels"])}})
+    said = f"Recorded the row for {_quoted(s['name'] for s in standards)}." + _cell_said(_standards_cell(included_text, standards[0]["has_levels"]))
     if not exact:
         said += f" The document words the row '{name}', which no template prints that way. It was read as that standard."
     return said
@@ -1563,6 +1590,9 @@ def _finish(db, report_id):
                  f"{unreported['n']} criteria it asks an answer for have no claim: {unreported['no_row']} have no row, and "
                  f"{unreported['n'] - unreported['no_row']} have a row that gives no answer.")
         said += _omitted(db, report_id, measured["id"])
+    else:
+        said += (" No template of the catalog fits the document, so the criteria it leaves out cannot be counted. Their number is "
+                 "not known. It is not zero.")
     authorship, evaluator, why = _authorship(db, report_id)
     if authorship:
         run(db, SET_REPORT_TEXT, {"report_id": report_id, "props": {"authorship": authorship}})
