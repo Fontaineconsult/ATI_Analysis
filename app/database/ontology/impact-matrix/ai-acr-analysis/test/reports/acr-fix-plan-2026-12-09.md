@@ -648,7 +648,21 @@ This finishes point 7 of the section above. The rule that sorts an unclaimed cri
 | Mentor Collective's two | 6.2.2.1 is `blank` and 11.5.2.6 is `not_printed`. Both are in a table the document prints. |
 | Cambridge, read again | 31 edges, each `not_printed` and `left_out_by_standards_table`. |
 
-Of 979 unclaimed criteria across the ten graphs, 978 have no row and one has a blank cell. No graph holds a `template_text` or `no_level_stated` row, so those two values are untested on a document.
+Of 979 unclaimed criteria across the ten graphs, 978 have no row and one has a blank cell. No graph holds a `template_text` or `no_level_stated` row, so no document has exercised those two values.
+
+**The four row values, checked on an altered copy.** On a copy of the Mentor Collective graph, the conformance cell of five answered rows was replaced by hand and `_unclaimed` was run. "See WCAG 2.x section", "See WCAG 2.2 section" and "Heading cell – no response required" gave `template_text`. "See remarks" gave `no_level_stated`. A cell of three spaces gave `blank`. The check covers stage 01 only, and it does not show how the model records such a row during a reading.
+
+**Three documents read again on 0.39.0.** Mentor Collective, Revel and Sage were read from the PDF through all three stages and compared with the graphs they replaced.
+
+| Document | Counts | Category layouts and statement reasons | What moved |
+|---|---|---|---|
+| Revel | The same | The same | Nothing |
+| Sage | The same | The same | Evaluation items 8 to 14, sampled views 31 to 32, omissions 1 to 0 |
+| Mentor Collective | Not reported 2 to 1, claimed 273 to 274 | The same | One misprinted row, and evaluation items 16 to 13 |
+
+Both tests pass on the three new graphs.
+
+**To do, under step 3: a rule for a misprinted criterion number.** Mentor Collective prints "1.5.2.6 Row, column, and headers" on page 36 under Chapter 11, where the template prints 11.5.2.6. In the earlier reading the model passed the number as printed, no criterion matched, and 11.5.2.6 counted as not reported. In this reading the model passed 11.5.2.6 with the cell as printed, so the row holds Not Applicable and a `criterion_cell_differs` deviation keeps the misprint. No code decides between the two, so Mentor Collective's count of not reported is 1 or 2 from one reading to the next.
 
 **Not done.** `expand_unanswered.cypher` still finds the unclaimed criteria by its own test and does not read the edges. It gives stage 02 the same set today.
 
