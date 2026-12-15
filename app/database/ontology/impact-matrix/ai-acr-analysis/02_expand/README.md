@@ -191,6 +191,24 @@ A carried claim rests on three things, and each is a relationship:
 A line marked "Does not apply" carries nothing. A line the measured template
 does not print carries nothing.
 
+A row the document declares not evaluated is carried as not evaluated. Such a
+claim has `not_evaluated` true and no `CARRIES` edge.
+
+Two things stop a claim.
+
+| What the document does | Result |
+|---|---|
+| Prints a row for the criterion that claims a level or declares it not evaluated | No claim. The document answered the criterion directly. |
+| Says the criterion or its category is not applicable, not evaluated, out of the review or not part of the report | No claim, and a `CONTRADICTS_COVERAGE_NOTE` edge from that statement to the coverage note, with the number of claims withheld |
+
+The second is the document disagreeing with itself: its coverage note says the
+results apply there, and its heading, its standards table or its text says the
+category is out. The statement stands and the disagreement is kept as a
+finding. A statement that the answers are given elsewhere agrees with the
+coverage note and stops nothing. `user_queries/coverage_conflicts.cypher`
+lists the conflicts, and `test/test_carried_claims.py` tests the rule with no
+graph.
+
 ### The outcome of each unclaimed criterion
 
 Stage 01 leaves a `LEAVES_UNCLAIMED` edge for each criterion the template asks

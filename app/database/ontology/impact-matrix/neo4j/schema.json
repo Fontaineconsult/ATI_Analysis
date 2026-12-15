@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.43.0",
+  "version": "0.44.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -1991,12 +1991,12 @@
     },
     "CarriedClaim": {
       "label": "CarriedClaim",
-      "description": "A claim on a criterion the document prints no row for, carried from a result it does print. It rests on three things, each a relationship: the result (CARRIES), the catalog's 'Also applies to' link from the criterion that result is for (THROUGH), and the document's coverage note that says its results also document the other standard (LICENSED_BY). Stage 02 writes it.",
+      "description": "A claim on a criterion the document prints no row for, carried from a row it does print. It rests on three things, each a relationship: the result (CARRIES), the catalog's 'Also applies to' link from the criterion that result is for (THROUGH), and the document's coverage note that says its results also document the other standard (LICENSED_BY). A claim carried from a row declared not evaluated has no CARRIES edge. Stage 02 writes it. None is written for a criterion that has a row of its own with a claim, or for a criterion the document says is not applicable, not evaluated, out of the review or not part of the report. The second case is a conflict between that statement and the coverage note, kept as CONTRADICTS_COVERAGE_NOTE.",
       "properties": {
         "id": {
           "type": "STRING",
           "key": true,
-          "description": "The report id, 'carried', the criterion id and the result id, joined by '|'."
+          "description": "The report id, 'carried', the criterion id and the result id, joined by '|'. For a claim carried from a not-evaluated declaration, 'not-evaluated' and the id of the declared criterion stand in for the result id."
         },
         "basis": {
           "type": "STRING",
@@ -2007,6 +2007,11 @@
             "inferred"
           ],
           "description": "'resolved': the document points at something and stage 02 found what it points at. 'inferred': stage 02 concluded it from the whole, and the document does not say it. What stage 01 writes from the printed text has no basis property: it is stated. 'stated': written from the printed text, which is what stage 01 writes."
+        },
+        "not_evaluated": {
+          "type": "BOOLEAN",
+          "must_exist": true,
+          "description": "True when the claim is carried from a row the document declares not evaluated. The criterion is then not evaluated too, and the claim carries no result."
         }
       }
     },
@@ -3418,7 +3423,7 @@
     },
     "HAS_CARRIED_CLAIM": {
       "type": "HAS_CARRIED_CLAIM",
-      "description": "The criterion is claimed through a result printed for another criterion. A criterion is unreported only when it has no reported result, no not-evaluated declaration, no carried claim and no section statement.",
+      "description": "The criterion is claimed through a row printed for another criterion.",
       "from": {
         "node": "Criterion"
       },
@@ -3428,7 +3433,7 @@
     },
     "CARRIES": {
       "type": "CARRIES",
-      "description": "The printed result the claim carries.",
+      "description": "The printed result the claim carries. A claim carried from a not-evaluated declaration has none.",
       "from": {
         "node": "CarriedClaim"
       },
@@ -3454,6 +3459,31 @@
       },
       "to": {
         "node": "ReadingNote"
+      }
+    },
+    "CONTRADICTS_COVERAGE_NOTE": {
+      "type": "CONTRADICTS_COVERAGE_NOTE",
+      "description": "The statement and the coverage note disagree. The coverage note says the report's results also document a category or a criterion, and the statement says that same category or criterion is not applicable, not evaluated, out of the review or not part of the report. Stage 02 writes the edge and carries no claim there, so the graph holds one answer and the disagreement is a finding of its own. A statement that the answers are given elsewhere agrees with the coverage note and gets no edge.",
+      "from": {
+        "node": "SectionStatement"
+      },
+      "to": {
+        "node": "ReadingNote"
+      },
+      "properties": {
+        "claims_withheld": {
+          "type": "INTEGER",
+          "must_exist": true,
+          "description": "The number of carried claims the coverage note would have given and the statement withholds."
+        },
+        "basis": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "resolved"
+          ],
+          "description": "Always 'resolved'. Both sides are words of the document."
+        }
       }
     },
     "HAS_INCONSISTENCY": {

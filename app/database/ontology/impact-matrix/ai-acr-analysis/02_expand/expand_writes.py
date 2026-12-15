@@ -65,8 +65,16 @@ CARRIED = """
     UNWIND $p.rows AS row
     MATCH (t:Criterion {id: row.target_id}), (x:ReportedResult {id: row.result_id}), (w:Criterion {id: row.through_id}),
           (n:ReadingNote {id: row.note_id})
-    CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: '""" + RESOLVED + """'})
+    CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: '""" + RESOLVED + """', not_evaluated: false})
     CREATE (k)-[:CARRIES]->(x) CREATE (k)-[:THROUGH]->(w) CREATE (k)-[:LICENSED_BY]->(n)"""
+CARRIED_NOT_EVALUATED = """
+    UNWIND $p.rows AS row
+    MATCH (t:Criterion {id: row.target_id}), (w:Criterion {id: row.through_id}), (n:ReadingNote {id: row.note_id})
+    CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: '""" + RESOLVED + """', not_evaluated: true})
+    CREATE (k)-[:THROUGH]->(w) CREATE (k)-[:LICENSED_BY]->(n)"""
+CONFLICT = """
+    UNWIND $p.rows AS row MATCH (t:SectionStatement {id: row.statement_id}), (n:ReadingNote {id: row.note_id})
+    MERGE (t)-[x:CONTRADICTS_COVERAGE_NOTE]->(n) SET x.claims_withheld = row.claims_withheld, x.basis = '""" + RESOLVED + """'"""
 # What else in the document speaks to each criterion the report leaves unclaimed. This is the one place the order is set:
 # a heading's note, then the standards table, then the report's text, then a carried claim. Every count and the reader's page read the result.
 OUTCOMES = """

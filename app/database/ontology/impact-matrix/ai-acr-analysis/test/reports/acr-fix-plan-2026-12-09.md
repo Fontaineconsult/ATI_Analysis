@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.43.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.44.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -808,6 +808,37 @@ Issues E1, E2, E3. Depends on steps 4, 5 and 6.
 **Decide:** whether a carried claim should exist at all when the document's notes contradict its coverage note, or whether only the conflict is recorded.
 
 **Proves it:** Revel, Sage and Taylor & Francis keep the Chapter 9 claims and lose the 580 that contradict the documents. Wiley Online Library gets carried claims.
+
+**Decided by Daniel on 2026-12-15.** A carried claim that a statement of the document contradicts is not written. The conflict is recorded.
+
+### Done on 2026-12-15: points 1, 2 and 6, schema 0.44.0
+
+| # | What changed |
+|---|---|
+| 1 | No claim is carried to a criterion or a category that a statement says is not applicable, not evaluated, out of the review or not part of the report. The statement is a heading's note, the standards table or the report's text. A `CONTRADICTS_COVERAGE_NOTE` edge from the statement to the coverage note keeps the disagreement, with the number of claims withheld. A statement that the answers are given elsewhere stops nothing. |
+| 2 | No claim is carried to a criterion with a row of its own that claims a level or is declared not evaluated. A row that keeps the template's pointer or is blank does not stop a claim. |
+| 6 | A row declared not evaluated is carried as not evaluated. The claim has `not_evaluated` true and no result. |
+
+`user_queries/coverage_conflicts.cypher` lists the conflicts. The reader's page prints a line under a category whose statement withholds claims.
+
+**Proven by running stage 02 on the ten graphs read to the end.** No document was read again.
+
+| Document | Carried before | Now | Stopped by an own row | Withheld by a statement | Conflicts |
+|---|---|---|---|---|---|
+| Revel | 417 | 145 | 88 | 184 | 3 |
+| Sage | 408 | 229 | | 179 | 2 |
+| Cheqroom | 417 | 0 | | 417 | 6 |
+| Wiley Cochrane | 300 | 0 | | 300 | 4 |
+
+Revel's 88 and 184 and Sage's 179 are the figures of issue E1 in the run report. Revel keeps its claims in Clause 9, Clause 11 and Chapter 5, where it prints no statement. Cheqroom and Wiley Cochrane lose every claim, because their standards tables print No for Section 508 and EN 301 549 while their coverage notes say the results apply there.
+
+No count of unclaimed criteria moved. All 76 tests pass. `test/test_carried_claims.py` tests the rule on plain rows, with no graph and no model.
+
+**Not done.**
+
+- Point 6 is tested on plain rows only. No graph in the set carries from a not-evaluated row. Taylor & Francis, which the run report names for it, has no graph.
+- A statement about part of a category stops a claim only on a criterion it covers. The targets of carried claims are rows the template prints as pointers or not at all, so no such statement covers one today.
+- Points 3, 4, 5 and 7.
 
 ## Step 8. The evaluation section
 

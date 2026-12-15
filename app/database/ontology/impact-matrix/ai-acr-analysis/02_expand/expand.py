@@ -56,6 +56,7 @@ HEADING_NOTE = terms.value("SectionStatement.source", "heading_note")
 STANDARDS_TABLE = terms.value("SectionStatement.source", "standards_table")
 REPORT_TEXT = terms.value("SectionStatement.source", "report_text")
 NOT_INCLUDED = terms.value("SectionStatement.kind", "not_included")
+REFERS_ELSEWHERE = terms.value("SectionStatement.kind", "refers_elsewhere")
 EXTENTS = terms.values("SectionStatement.extent")
 WHOLE_GROUP = terms.value("SectionStatement.extent", "whole_group")
 HEADING_ROW = terms.value("INCLUDES_CRITERION.row_kind", "heading")
@@ -530,19 +531,58 @@ def coverage(notes, criteria):
     return category_rows, criterion_rows
 
 
-def carried(report_id, also, category_rows, criterion_rows, template):
-    """One carried claim for each printed result and each criterion its 'Also applies to' line names, where a coverage note
-    names that criterion or its category. A line the measured template does not print carries nothing."""
+def carried(report_id, also, undone, category_rows, criterion_rows, template, answered, spoken):
+    """The carried claims of a report. Returns (claims from results, claims from not-evaluated declarations, conflict rows, counts).
+
+    A claim is carried for each printed result, or each not-evaluated declaration, and each criterion its 'Also applies
+    to' line names, where a coverage note names that criterion or its category. A line the measured template does not
+    print carries nothing.
+
+    Two things stop a claim. The criterion has a row of its own that claims a level or is declared not evaluated: the
+    document answered it directly, and its ids are in `answered`. Or a statement of the document says the criterion or
+    its category is not applicable, not evaluated, out of the review or not part of the report: `spoken` maps each
+    such criterion id and category id to the statement. The second is a disagreement between the statement and the
+    coverage note. It gives a conflict row for the pair, with the number of claims withheld.
+    """
     licensed = {row["category_id"]: row["note_id"] for row in reversed(category_rows)}
     named = {row["criterion_id"]: row["note_id"] for row in reversed(criterion_rows)}
-    rows = {}   # two templates can word one 'Also applies to' line differently, which gives two links for one pair
-    for link in also:
+    rows, declared, withheld = {}, {}, {}   # two templates can word one 'Also applies to' line differently, which gives two links for one pair
+    counts = {"stopped_by_own_row": set(), "stopped_by_a_statement": set()}
+    for link in [dict(l, result_id=None) for l in undone] + list(also):
         note_id = named.get(link["target_id"]) or licensed.get(link["category_id"])
-        if note_id and (not template or template in (link["editions"] or [])):
-            claim_id = f"{report_id}|carried|{link['target_id']}|{link['result_id']}"
-            rows[claim_id] = {"id": claim_id, "target_id": link["target_id"], "result_id": link["result_id"],
-                              "through_id": link["through_id"], "note_id": note_id}
-    return list(rows.values())
+        if not note_id or (template and template not in (link["editions"] or [])):
+            continue
+        source = link["result_id"] or f"not-evaluated|{link['through_id']}"
+        claim_id = f"{report_id}|carried|{link['target_id']}|{source}"
+        if link["target_id"] in answered:
+            counts["stopped_by_own_row"].add(claim_id)
+            continue
+        statement_id = spoken.get(link["target_id"]) or spoken.get(link["category_id"])
+        if statement_id:
+            counts["stopped_by_a_statement"].add(claim_id)
+            withheld.setdefault((statement_id, note_id), set()).add(claim_id)
+            continue
+        row = {"id": claim_id, "target_id": link["target_id"], "result_id": link["result_id"], "through_id": link["through_id"], "note_id": note_id}
+        (rows if link["result_id"] else declared)[claim_id] = row
+    conflicts = [{"statement_id": statement_id, "note_id": note_id, "claims_withheld": len(claims)} for (statement_id, note_id), claims in withheld.items()]
+    return list(rows.values()), list(declared.values()), conflicts, {name: len(claims) for name, claims in counts.items()}
+
+
+def spoken_to(statement_rows, cover_rows, account_rows):
+    """Each category and criterion a statement says is not part of what the report answers, as {id: statement id}.
+
+    A statement that the answers are given elsewhere is left out: it agrees with a coverage note. The first statement
+    written for an id is kept, so a heading's note comes before the standards table and the report's text.
+    """
+    kind = {row.get("id") or row["section_id"] + "|statement": row["props"]["kind"] for row in statement_rows}
+    out = {}
+    for row in account_rows:
+        if kind.get(row["statement_id"]) not in (None, REFERS_ELSEWHERE):
+            out.setdefault(row["category_id"], row["statement_id"])
+    for row in cover_rows:
+        if kind.get(row["statement_id"]) not in (None, REFERS_ELSEWHERE):
+            out.setdefault(row["criterion_id"], row["statement_id"])
+    return out
 
 
 # ---- the stage -------------------------------------------------------------
@@ -566,6 +606,7 @@ def expand_graph(graph_hash):
     template = unanswered[0]["template"] if unanswered else None
     template_rows = queries.read(graph_hash, "template_rows", template=template) if template else []
     statements, covers, accounts, provisions = section_statements(db, report["id"], run_id, read("expand_sections"), unanswered, template_rows)
+    every, covering = list(statements), list(covers)   # every statement and cover row of the run, for the carried claims
     out["section_statements"] = writes.write(db, writes.STATEMENT, statements)
     out["provisions_named_by_a_statement"] = writes.write(db, writes.NAMES_PROVISION, provisions)
     out["criteria_covered_by_a_statement"] = writes.write(db, writes.COVERS, covers)
@@ -575,6 +616,7 @@ def expand_graph(graph_hash):
     out["standards_table_statements"] = writes.write(db, writes.SCOPE_STATEMENT, statements)
     writes.write(db, writes.RESTS_ON, standards)
     out["criteria_left_out_by_the_standards_table"] = writes.write(db, writes.COVERS, covers)
+    every, covering = every + statements, covering + covers
     # Each statement about a whole group accounts for the rows its category does not print.
     accounts += [{"statement_id": s["id"], "category_id": s["category_id"]} for s in statements]
 
@@ -585,13 +627,19 @@ def expand_graph(graph_hash):
     statements, covers, more = report_statements(db, run_id, report["id"], read("expand_report_text"), categories, unanswered, settled)
     out["report_text_statements"] = writes.write(db, writes.SCOPE_STATEMENT, statements)
     out["criteria_answered_in_report_text"] = writes.write(db, writes.COVERS, covers)
+    every, covering = every + statements, covering + covers
     accounts += more
     out["categories_accounted_for"] = writes.write(db, writes.ACCOUNTS, accounts)
 
     category_rows, criterion_rows = coverage(read("expand_coverage_notes"), criteria)
     out["categories_coverage_extends_to"] = writes.write(db, writes.EXTENDS_TO_CATEGORY, category_rows)
     out["criteria_coverage_names"] = writes.write(db, writes.EXTENDS_TO_CRITERION, criterion_rows)
-    out["carried_claims"] = writes.write(db, writes.CARRIED, carried(report["id"], read("expand_also_applies"), category_rows, criterion_rows, template))
+    claims, declared, conflicts, stopped = carried(report["id"], read("expand_also_applies"), read("expand_not_evaluated_also"), category_rows, criterion_rows,
+                                                  template, {c["criterion_id"] for c in read("expand_claimed")}, spoken_to(every, covering, accounts))
+    out["carried_claims"] = writes.write(db, writes.CARRIED, claims) + writes.write(db, writes.CARRIED_NOT_EVALUATED, declared)
+    out["carried_claims_not_evaluated"] = len(declared)
+    out["carried_claims_stopped"] = stopped
+    out["statements_that_contradict_a_coverage_note"] = writes.write(db, writes.CONFLICT, conflicts)
 
     # Last, because it reads the statements and the carried claims written above.
     out["unclaimed_criteria"] = writes.outcomes(db)

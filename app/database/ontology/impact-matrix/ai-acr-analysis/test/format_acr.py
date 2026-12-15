@@ -249,6 +249,10 @@ def layout_blocks(layout):
         out += text(f"[The report says \"{said[0]['quote']}\". That answers for {said[0]['covers']} criteria as {reason(said[0])} ({said[0]['basis']}). The document prints no rows here.]")
     else:
         out += text(f"[The note answers for {said[0]['covers']} criteria as {reason(said[0])} ({said[0]['basis']}). The document prints no rows here.]")
+    withheld = sum(t.get("withheld") or 0 for t in said)
+    if withheld:
+        out += text(f"[The coverage note says the report's results also answer for this category. The statement above says otherwise, so {withheld} carried "
+                    f"claim{'s are' if withheld != 1 else ' is'} withheld.]")
     return out, f"The template's {rows} for this category, which the document does not print"
 
 
@@ -374,6 +378,7 @@ def build(name):
     # How the document prints each category, written by stage 01. Empty on a graph read before the node existed.
     layouts = {row["category_id"]: row for row in read("format_layouts")}
     carried = {row["criterion_id"]: row for row in read("format_carried")}
+    headed = set()   # the categories whose heading the page prints
     mentions = {row["criterion_id"]: row for row in read("format_mentions")}
     referred = grouped(read("format_referred"))
     issues = grouped(read("format_statement_issues", terms=LESS_THAN_FULL))
@@ -495,6 +500,7 @@ def build(name):
                 if row is None:
                     break
                 category = row["category_id"]
+                headed.add(category)
                 if row["report_section"] != section:
                     section = row["report_section"]
                     out += heading(section, "=")
@@ -558,6 +564,14 @@ def build(name):
                 out += heading(f"{carry['standard']}: {carry['category']}", "-")
             name = carry["name"] if carry["name"] != carry["number"] else ""   # a criterion added from an 'Also applies to' line can have no name of its own
             cells.append([f"{carry['number']} {name or ''}".strip(), f"{carried_from(carry)} ({carry['basis']})"])
+
+    # 6c. Claims withheld in a category the page prints no heading for. A category with a heading has the line under it.
+    unseen = [row for row in read("format_conflicts") if row["category_id"] not in headed]
+    if unseen:
+        out += heading("Carried claims withheld in categories the template prints no row for", "=")
+        for row in unseen:
+            out += text(f"[{row['standard']}: {row['category']}. The coverage note says the report's results also answer for this category. The document says \"{row['quote']}\", "
+                        f"so {row['withheld']} carried claim{'s are' if row['withheld'] != 1 else ' is'} withheld.]")
 
     # 7. Rows that are no criterion of any standard.
     unmatched = sorted(read("format_unmatched"), key=lambda r: int(r["id"].split("|")[-2]))
