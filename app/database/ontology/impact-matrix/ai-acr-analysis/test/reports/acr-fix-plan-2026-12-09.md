@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.35.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.36.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -325,8 +325,8 @@ Issues G, F (truncated cells), M, H4, H7.
 | 2 | The comparison reads letters and digits only, and asks that every run of ten be in the text. A value joined across lines or pages passes. A value refused twice is let through with a `text_not_in_document` omission. |
 | 3 | A criteria cell passed short is refused when the document prints the template's next words right after it. |
 | 3 | The cell comparison reads letters and digits only. A list mark or a line break is no longer a difference. |
-| — | The prompt says that a summary, a "..." or a note in place of printed text is refused, and that the criteria cell is passed whole. |
-| — | A part declared as not recorded is sent back once before it is taken. `finish_reading` is then held once for the parts sent back and not declared again. A `parts_sent_back` decision keeps the list. |
+| | The prompt says that a summary, a "..." or a note in place of printed text is refused, and that the criteria cell is passed whole. |
+| | A part declared as not recorded is sent back once before it is taken. `finish_reading` is then held once for the parts sent back and not declared again. A `parts_sent_back` decision keeps the list. |
 
 **Decided:** the check ignores list marks, hyphenation at line ends and page breaks. Its cost is that a short joining word the model adds between two printed pieces is not caught.
 
@@ -464,6 +464,36 @@ Issues D1, D2, D4, D5, D6. Depends on steps 2 and 5.
 **Where:** `02_expand/expand.py`, `02_expand/section_statements.prompt.md`, `cypher_queries/expand.cypher`, `cypher_queries/unreported.cypher`, and `finish_reading`.
 
 **Proves it:** the nine documents that exclude Level AAA show 0 or 1 silent criteria. Revel shows 10.
+
+### Done on 2026-12-15: point 3 in part, schema 0.36.0
+
+Daniel ruled on 2026-12-15 that a criterion with no answer is not reported, whatever the reason. A blank row, template text in an answer row and a missing row are one count. A missing row is also a deviation, because the document left out a thing the template prints.
+
+| What changed |
+|---|
+| `conformance_counts.cypher` has one "Not reported" row. It counts every criterion of the template that no row claims a level for. The row "Rows printed with no answer" is gone. |
+| `finish_reading` writes a `row_omitted` deviation for a criterion whose table prints other rows. |
+| `finish_reading` writes one `row_omitted` deviation with a `count` for a category whose heading is printed with no rows under it. |
+| `finish_reading` writes one `section_omitted` deviation with a `count` for a category with no heading and no rows. |
+| The two stage 02 rows are named "No answer in a row, answered by the note under a heading" and "No answer in a row, claimed through another row". |
+
+The fifteen graphs in `rl_files/` got their deviations from the new function run on each file. No document was read again.
+
+| Document | Rows left out of a printed table | Under headings with no rows | In parts not printed |
+|---|---|---|---|
+| Mentor Collective | 1, which is 11.5.2.6 | | 31 in 1 part |
+| Sage | 1, which is 4.1.1 | 212 | |
+| Revel | | 185 | |
+| Cheqroom | | | 219 in 13 parts |
+| Wiley Cochrane | | | 155 in 10 parts |
+| Cambridge, Euromonitor | | | 31 in 1 part |
+| Euna | 1 | | 31 in 1 part |
+| NYT | 1 | 31 | |
+| The WCAG table copy | | | 48 in 2 parts |
+
+Five graphs have no template and get no deviation. That is point 7.
+
+**Not done:** a blank cell has no deviation of its own. The count does not yet separate a part the document says it leaves out from a part it is silent on. That is points 1 and 2.
 
 ## Step 7. Carried claims
 
@@ -656,6 +686,17 @@ This is the design already agreed and held: code turns the file into blocks, one
 | Cell-level row errors | 3 of 1,673 | 0 |
 
 4. Review three documents by hand again, one plain, one International and one non-standard, since the reviewers in the first run were models.
+
+## A page for checking a graph by eye
+
+Added 2026-12-15, outside the twelve steps. `test/format_acr.py <name> --html` writes one page for a graph to `html_reports/`, and `all --html` writes every graph with an index. The text output is unchanged apart from one string.
+
+- The page opens with the read status, the counts table and the front page fields.
+- Each row shows the criteria cell, a badge for each level it claims, the printed cell and the remark.
+- A row with no answer has the badge "Not reported" and a note that says which case it is: blank, the template's text, or no row printed.
+- Checkboxes filter the rows by level and state. The page says how many rows are shown.
+
+The page and the text output are printed from one list of blocks, so they cannot differ in content. The page was looked at on Sage and Mentor Collective. It was not checked with axe or by keyboard.
 
 ## Run time and cost
 

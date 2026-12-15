@@ -320,6 +320,16 @@ UNREPORTED = REPORT + f"""
     MATCH (e:Template {{id: $p.edition_id}})-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion)
     WHERE NOT {_CLAIMS}
     RETURN sum(CASE WHEN EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }} THEN 0 ELSE 1 END) AS no_row, count(c) AS n"""
+# Each category of a template with the answer rows the document leaves out of it. A row is printed when the document
+# has a result for its criterion or declares it not evaluated. 'headed' says the document prints the category's heading.
+OMITTED = REPORT + f"""
+    MATCH (e:Template {{id: $p.edition_id}})-[ik:INCLUDES_CATEGORY]->(k:ConformanceCategory)-[:HAS_CRITERION]->(c:Criterion)<-[i:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]-(e)
+    WITH k.id AS category, ik.heading AS heading, ik.position AS position, c, i,
+         EXISTS {{ (r)-[:HAS_SECTION]->(:PrintedSection)-[:PRESENTS]->(k) }} AS headed,
+         (EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }} OR EXISTS {{ (r)-[:DECLARES_NOT_EVALUATED]->(c) }}) AS printed
+    RETURN category, heading, position, headed, sum(CASE WHEN printed THEN 1 ELSE 0 END) AS printed_rows,
+           collect(CASE WHEN printed THEN null ELSE {{id: c.id, text: i.template_text}} END) AS missing
+    ORDER BY position"""
 FINISH = REPORT + "SET r.read_status = $p.status RETURN count(r) AS n"
 ADD_OMISSION = REPORT + """
     WITH r, COUNT { (r)-[:HAS_OMISSION]->(:Omission) } AS held
@@ -1479,6 +1489,33 @@ def _authorship(db, report_id):
                                 f"{f' {owner!r}' if owner else ''} or the owner's own team.")
 
 
+def _omitted(db, report_id, template_id):
+    """Note each answer row a template asks for that the document does not print, and say how many of each kind.
+
+    A row left out of a table that has other rows is one deviation for its criterion. A heading printed with no row
+    under it is one deviation for the category, and so is a part the document does not print at all. Each of the last
+    two carries the number of rows it stands for.
+    """
+    rows = under_heading = in_parts = parts = 0
+    for k in run(db, OMITTED, {"report_id": report_id, "edition_id": template_id}):
+        missing = [m for m in k["missing"] if m]
+        if not missing:
+            continue
+        if k["printed_rows"]:
+            rows += len(missing)
+            for m in missing:
+                _deviation(db, report_id, "row_omitted", m["id"], criterion_id=m["id"], expected_text=m["text"])
+        elif k["headed"]:
+            under_heading += len(missing)
+            _deviation(db, report_id, "row_omitted", k["category"], expected_text=k["heading"], count=len(missing))
+        else:
+            in_parts, parts = in_parts + len(missing), parts + 1
+            _deviation(db, report_id, "section_omitted", k["category"], expected_text=k["heading"], count=len(missing))
+    return (f" Of the criteria with no row, {rows} are left out of a table the document prints, {under_heading} are under a "
+            f"heading printed with no rows, and {in_parts} are in {parts} part{'s' if parts != 1 else ''} of the template the "
+            "document does not print. Each is noted as a deviation (row_omitted, section_omitted).")
+
+
 def _finish(db, report_id):
     """Say that the whole document has been read and recorded. Call it once, last.
 
@@ -1525,6 +1562,7 @@ def _finish(db, report_id):
         said += (f" Measured against the {'declared' if declared else 'best fitting'} template {measured['id']}, "
                  f"{unreported['n']} criteria it asks an answer for have no claim: {unreported['no_row']} have no row, and "
                  f"{unreported['n'] - unreported['no_row']} have a row that gives no answer.")
+        said += _omitted(db, report_id, measured["id"])
     authorship, evaluator, why = _authorship(db, report_id)
     if authorship:
         run(db, SET_REPORT_TEXT, {"report_id": report_id, "props": {"authorship": authorship}})

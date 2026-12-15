@@ -130,6 +130,15 @@ A criterion is in one of three states, and a reviewer asks a different question 
 - **No row.** The document prints nothing for it. Stage 02 then looks for a heading's note or a carried claim before
   the criterion counts as not reported.
 
+The counts table and the page call the last two **not reported**, since neither answers the criterion. The
+difference is kept on the row and in the deviations. Template text where an answer is due is a
+`template_text_as_answer` deviation. A row the document does not print is noted when the reading ends, against the
+template the document names or the best fit:
+
+- `row_omitted` for a criterion whose table has other rows.
+- `row_omitted` for a category, with the number of rows in `count`, when the heading is printed with no row under it.
+- `section_omitted` for a category, with the number of rows in `count`, when the document prints neither.
+
 A row that keeps the template's own text for a row that takes no answer, such as "Heading cell - no response
 required", is none of the three. It is not counted as a claim. The template is fitted on the answer rows the
 document prints, whether or not each gives an answer, since a printed row shows which template was used.
