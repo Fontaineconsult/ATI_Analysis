@@ -1,0 +1,58 @@
+// How many of each answer the document gives, one row per answer.
+// 'counted' says what the number counts. A level is counted in claims: a row answered for each component claims a level for each.
+// Every claim points at one of the template's five levels, whatever words the document prints, so the five rows are the same in every graph.
+// The rows marked 'criteria' are measured against the template the document names, or the best fit when it names none.
+// 'Not reported' is what is left: criteria the template asks an answer for that the document speaks to in no way.
+MATCH (r:Report)
+OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
+OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
+WITH coalesce(declared, matched) AS e
+RETURN 'Criteria the template asks an answer for' AS answer, 'criteria' AS counted,
+       COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(:Criterion) } AS number
+UNION ALL
+MATCH (r:Report), (t:ConformanceTerm)
+WITH t, COUNT { (r)-[:REPORTS]->(:ReportedResult)-[:CLAIMS_CONFORMANCE]->(t) } AS number
+WHERE t.in_template OR number > 0
+RETURN t.name AS answer, 'claims' AS counted, number
+UNION ALL
+MATCH (r:Report)
+RETURN 'Of those, read from words the template does not use' AS answer, 'claims' AS counted,
+       COUNT { (r)-[:REPORTS]->(:ReportedResult)-[k:CLAIMS_CONFORMANCE]->(:ConformanceTerm) WHERE k.fit = 'legacy' OR k.fit = 'reader' } AS number
+UNION ALL
+MATCH (r:Report)
+RETURN 'Rows that keep the text of a template row that takes no answer' AS answer, 'results' AS counted,
+       COUNT { (r)-[:REPORTS]->(x:ReportedResult) WHERE x.template_row IS NOT NULL } AS number
+UNION ALL
+MATCH (r:Report)
+RETURN 'Rows that claim no level' AS answer, 'results' AS counted,
+       COUNT { (r)-[:REPORTS]->(x:ReportedResult) WHERE x.template_row IS NULL AND NOT EXISTS { (x)-[:CLAIMS_CONFORMANCE]->(:ConformanceTerm) } } AS number
+UNION ALL
+MATCH (r:Report)
+RETURN 'Declared not evaluated' AS answer, 'criteria' AS counted, COUNT { (r)-[:DECLARES_NOT_EVALUATED]->(:Criterion) } AS number
+UNION ALL
+MATCH (r:Report)
+OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
+OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
+WITH r, coalesce(declared, matched) AS e
+RETURN 'No row, answered by the note under a heading' AS answer, 'criteria' AS counted,
+       COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
+               WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) }
+                 AND EXISTS { (:SectionStatement)-[:COVERS_CRITERION]->(c) } } AS number
+UNION ALL
+MATCH (r:Report)
+OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
+OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
+WITH r, coalesce(declared, matched) AS e
+RETURN 'No row, claimed through another row' AS answer, 'criteria' AS counted,
+       COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
+               WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) }
+                 AND NOT EXISTS { (:SectionStatement)-[:COVERS_CRITERION]->(c) } AND EXISTS { (c)-[:HAS_CARRIED_CLAIM]->(:CarriedClaim) } } AS number
+UNION ALL
+MATCH (r:Report)
+OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
+OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
+WITH r, coalesce(declared, matched) AS e
+RETURN 'Not reported' AS answer, 'criteria' AS counted,
+       COUNT { (e)-[:INCLUDES_CRITERION {row_kind: 'response'}]->(c:Criterion)
+               WHERE NOT EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) } AND NOT EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) }
+                 AND NOT EXISTS { (:SectionStatement)-[:COVERS_CRITERION]->(c) } AND NOT EXISTS { (c)-[:HAS_CARRIED_CLAIM]->(:CarriedClaim) } } AS number

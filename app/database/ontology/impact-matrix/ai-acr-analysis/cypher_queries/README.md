@@ -1,6 +1,9 @@
 # Cypher queries
 
-This folder holds the raw Cypher that reads a graph file in `rl_files/`.
+This folder holds the raw Cypher the programs run against a graph file in
+`rl_files/`: the stages, each stage's `verify.py` and `test/format_acr.py`.
+A query written for a person to ask of a graph is kept in `../user_queries/`.
+`queries.py` reads both folders, so a query is asked for by its name alone.
 
 ## One query per file
 
@@ -45,9 +48,8 @@ in the write functions the stages call.
 | `reading_notes.cypher` | Each note on how to read the report, and the template note it copies. |
 | `tool_errors.cypher` | Each call of a tool loop that ended in an error, and whether a later call made it good. |
 | `omissions.cypher` | Each part of the document the reading left unrecorded, with why and who declared it. |
-| `term_definitions.cypher` | Each conformance term with the template's definition, the document's, and the number of results that use it. |
+| `term_definitions.cypher` | Each conformance term with the template's definition, the document's, and the number of claims that point at it. |
 | `standing.cypher` | Every claim, with its standing against the declared template and whether it is printed out of its category. |
-| `unreported.cypher` | The criteria the declared template asks an answer for that the document makes no claim on. Uses the matched template when none is declared. |
 | `deviations.cypher` | Each place the document departs from the template, by kind. |
 | `decisions.cypher` | Each choice a stage made about how to read the document, with its reason. |
 | `expand.cypher` | What stage 02 added, one row per report: the connections found, and the criteria with no row split into covered by a section statement, carried, and silent. |

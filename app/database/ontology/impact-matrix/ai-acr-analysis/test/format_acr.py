@@ -16,7 +16,9 @@ the document does not print is marked with the heading's note that answers for
 it, or the results carried to it, before it is called unreported. A remark is
 followed by the views it names and the criteria it points to.
 
-The header says how the reading ended. A report that was not read to the end
+The header says how the reading ended. Under it, a table counts the answers:
+how many claims the document makes at each of the template's levels and how many criteria the
+document does not report (user_queries/conformance_counts.cypher). A report that was not read to the end
 prints its header and its reading notes and no layout. The reading notes at the
 foot list the decisions, what the reading left out, the row check, the calls
 that ended in an error and each run of each stage.
@@ -66,6 +68,8 @@ FRONT_PAGE = [("Name of Product/Version", "name_of_product_version"), ("Report D
               ("Product Description", "product_description"), ("Contact Information", "contact_information"),
               ("Notes", "notes"), ("Evaluation Methods Used", "evaluation_methods")]
 NOT_PRINTED = "[not in the document]"
+# What the counts table calls one of the things it counts.
+ONE_OF = {"results": "result", "criteria": "criterion", "claims": "claim"}
 
 
 def wrap(text, width):
@@ -264,6 +268,14 @@ def render(name):
     if template["status"] not in READ_TO_THE_END and not read("extract")[0]["criteria_with_result"] and not front["title"]:
         # Nothing was read from the file. There is no report to lay out, only how the reading ended.
         return "\n".join(out + reading_notes(read, front, deviations))
+
+    # 1b. The answers in numbers, before any of them is printed.
+    out += heading("The answers in numbers", "-")
+    out += table([[row["answer"], f"{row['number']} {ONE_OF.get(row['counted'], row['counted']) if row['number'] == 1 else row['counted']}"] for row in read("conformance_counts")],
+                 [("Answer", 60), ("How many", 20)])
+    out += wrap("A level is counted in claims. A row the document answers for each component claims a level for each. "
+                "Every claim is counted under one of the template's five levels, whatever words the document prints. "
+                "The rows counted in criteria are measured against the template named in the header.", WIDTH)
 
     # 2. The front page, in the template's order.
     out += heading(front["title"] or f"[Company] Accessibility Conformance Report  {NOT_PRINTED}", "=")

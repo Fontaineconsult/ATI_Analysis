@@ -111,9 +111,11 @@ A prompt still holds the procedure by hand: the order to read in, where a
 statement tends to sit, and when to stop. The schema says what a thing is. The
 prompt says how to find it.
 
-**Read queries are kept as raw Cypher.** Each query is its own file in
-`cypher_queries/`, named `<name>.cypher`. `queries.py` runs one against a graph
-file, which it opens read-only.
+**Read queries are kept as raw Cypher.** Each query is its own file, named
+`<name>.cypher`. `cypher_queries/` holds the queries the programs run.
+`user_queries/` holds the queries written for a person to ask of a graph.
+`queries.py` runs a query from either folder against a graph file, which it
+opens read-only.
 
 **Each run is logged in the graph file it worked on.** A stage run is a `Run` node on the report, and each call
 made in it is a `Call` node, written as the call happens. `run_log.py` writes them. `runs.cypher` and
