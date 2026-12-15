@@ -4,7 +4,7 @@
 // The rows marked 'criteria' are measured against the template the document names, or the best fit when it names none.
 // A criterion with no claim has a LEAVES_UNCLAIMED edge from the report, and the edge holds its outcome. Stage 02 sets
 // the outcome, so this query applies no rule of its own. A heading's note comes first, then the standards table, then a
-// result carried from another row. 'Not reported' is what is left: criteria the document speaks to in no way. An edge
+// sentence of the report outside its tables, then a result carried from another row. 'Not reported' is what is left: criteria the document speaks to in no way. An edge
 // with no outcome yet, on a graph stage 02 has not run on, is counted as not reported.
 // The row is blank, or holds the template's own text, or is not printed. The edge says which, in 'row'.
 // A graph with no template to measure against gives null for each 'criteria' row but 'Declared not evaluated'. The number is not known. It is not zero.
@@ -44,6 +44,13 @@ OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
 WITH r, coalesce(declared, matched) AS e
 RETURN 'No answer in a row, left out of the report by the standards table' AS answer, 'criteria' AS counted,
        CASE WHEN e IS NULL THEN null ELSE COUNT { (r)-[u:LEAVES_UNCLAIMED]->(:Criterion) WHERE coalesce(u.outcome, 'not_reported') = 'left_out_by_standards_table' } END AS number
+UNION ALL
+MATCH (r:Report)
+OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)
+OPTIONAL MATCH (r)-[:MATCHES_TEMPLATE]->(matched:Template)
+WITH r, coalesce(declared, matched) AS e
+RETURN 'No answer in a row, answered in the text of the report' AS answer, 'criteria' AS counted,
+       CASE WHEN e IS NULL THEN null ELSE COUNT { (r)-[u:LEAVES_UNCLAIMED]->(:Criterion) WHERE coalesce(u.outcome, 'not_reported') = 'answered_in_report_text' } END AS number
 UNION ALL
 MATCH (r:Report)
 OPTIONAL MATCH (r)-[:DECLARES_TEMPLATE]->(declared:Template)

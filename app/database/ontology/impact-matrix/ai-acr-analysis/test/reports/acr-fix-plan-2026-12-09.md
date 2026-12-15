@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.42.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.43.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -762,6 +762,36 @@ Under the rule of the step, the row names a unit of the template, Level AA. A ro
 | All tests | 48 pass. |
 
 **Not done.** A target stated outside the list of standards is not read. Euna also says "evaluated by Accessible Web for WCAG 2.2 AA conformance" under its evaluation methods, and CALIPSO says "evaluated against WCAG 2.1 AA success criteria" in its summary and prints no list of standards. The nine graphs read before this schema hold no `printed_name`, and none of them needs one.
+
+### Done on 2026-12-15: the report's text and an unlisted standard, schema 0.43.0
+
+Three cases were left, each the rule of the step at another place in the document. None has an example among the graphs read to the end, so each is tested on sentences written for it and on the two real sentences the example documents hold.
+
+| Case | What was built |
+|---|---|
+| A sentence outside the tables names categories | One request finds such sentences in the notes and the evaluation methods. `report_scope()` keeps a category only when the sentence prints its label or its title and no other category of the template shares it. |
+| A sentence states the level measured against | The same request returns the level. The program reads the level from the sentence by its own pattern and keeps it only when the two agree. Each higher level is `not_included`, `inferred`, where the standards list settles nothing. |
+| The document lists other standards and none of a category's | `standards_statements` writes a `not_included`, `inferred` statement. A document that lists no standard gets none. |
+
+The statements of the first two cases have the source `report_text`. A criterion they cover has the outcome `answered_in_report_text`, which comes after the standards table and before a carried claim. The counts table has a row for it.
+
+**Proven.**
+
+| Check | Result |
+|---|---|
+| The program's check on 18 sentences | Passes. Given a model that names every category and level, it reaches nothing the sentence does not print. |
+| The model with the check, three runs | All 18 right each time. Nine reach nothing, among them Statista's "The Revised 508 Standards incorporate by reference the WCAG 2.0 Level AA Success Criteria". |
+| Euna's graph from before 0.42.0, where the standards row was unread | Level AAA is answered by "This application has been evaluated by Accessible Web for WCAG 2.2 AA conformance", inferred. 31 criteria. |
+| The two standards-list tests | Pass, with no model. |
+| Stage 02 on the ten graphs | No count moved. Each graph's standards list already settles what its text says. |
+| All tests | 69 pass. |
+
+**Not done.**
+
+- "Chapter 4" and "Chapter 6" name nothing in an International template, because it also holds Clause 4 and Clause 6. A sentence that says "Chapter 4 of the Section 508 report" is not yet read with its standard.
+- The check cannot tell a level a sentence states as its target from one it mentions, or a category a sentence speaks to from one whose label it prints for another reason. The model decides both. One real note says "not fully WCAG 2.1 Level AA compliant", which mentions a level and states no target.
+- No graph read to the end needs any of the three, so no count in the test set shows them. CALIPSO has no graph, because the catalog holds no template it fits.
+- A sentence in the product description or the legal disclaimer is not read.
 
 ## Step 7. Carried claims
 

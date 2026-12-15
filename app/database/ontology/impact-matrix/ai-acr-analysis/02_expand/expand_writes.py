@@ -68,18 +68,19 @@ CARRIED = """
     CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: '""" + RESOLVED + """'})
     CREATE (k)-[:CARRIES]->(x) CREATE (k)-[:THROUGH]->(w) CREATE (k)-[:LICENSED_BY]->(n)"""
 # What else in the document speaks to each criterion the report leaves unclaimed. This is the one place the order is set:
-# a heading's note, then the standards table, then a carried claim. Every count and the reader's page read the result.
+# a heading's note, then the standards table, then the report's text, then a carried claim. Every count and the reader's page read the result.
 OUTCOMES = """
     MATCH (r:Report)-[u:LEAVES_UNCLAIMED]->(c:Criterion)
     WITH u, c, r, CASE WHEN EXISTS { (:PrintedSection)-[:HAS_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } THEN $p.note
-                 WHEN EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } THEN $p.table
+                 WHEN EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement {source: $p.from_table})-[:COVERS_CRITERION]->(c) } THEN $p.table
+                 WHEN EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement {source: $p.from_text})-[:COVERS_CRITERION]->(c) } THEN $p.text
                  WHEN EXISTS { (c)-[:HAS_CARRIED_CLAIM]->(:CarriedClaim) } THEN $p.carried
                  ELSE $p.none END AS outcome
     WITH u, c, r, outcome
     SET u.outcome = outcome,
         u.basis = CASE WHEN outcome = $p.none THEN $p.inferred
                        WHEN outcome = $p.note AND NOT EXISTS { (:PrintedSection)-[:HAS_STATEMENT]->(:SectionStatement)-[k:COVERS_CRITERION]->(c) WHERE k.basis = $p.resolved } THEN $p.inferred
-                       WHEN outcome = $p.table AND NOT EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement)-[k:COVERS_CRITERION]->(c) WHERE k.basis = $p.resolved } THEN $p.inferred
+                       WHEN outcome IN [$p.table, $p.text] AND NOT EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement)-[k:COVERS_CRITERION]->(c) WHERE k.basis = $p.resolved } THEN $p.inferred
                        ELSE $p.resolved END
     RETURN outcome, count(u) AS n"""
 CHUNK = 100
@@ -99,6 +100,9 @@ def outcomes(db):
     """Set the outcome of every unclaimed criterion. Returns the number of each outcome."""
     found = run(db, OUTCOMES, {"note": terms.value("LEAVES_UNCLAIMED.outcome", "answered_by_heading_note"),
                                "table": terms.value("LEAVES_UNCLAIMED.outcome", "left_out_by_standards_table"),
+                               "text": terms.value("LEAVES_UNCLAIMED.outcome", "answered_in_report_text"),
+                               "from_table": terms.value("SectionStatement.source", "standards_table"),
+                               "from_text": terms.value("SectionStatement.source", "report_text"),
                                "carried": terms.value("LEAVES_UNCLAIMED.outcome", "claimed_through_another_row"),
                                "none": terms.value("LEAVES_UNCLAIMED.outcome", "not_reported"),
                                "resolved": RESOLVED, "inferred": terms.value("LEAVES_UNCLAIMED.basis", "inferred")})

@@ -7,4 +7,4 @@ OPTIONAL MATCH (t)-[:ABOUT_CATEGORY]->(k:ConformanceCategory)
 RETURN c.id AS criterion_id, t.source AS source, s.heading_text AS heading_text, k.name AS category, t.kind AS kind, t.table_removed AS table_removed,
        coalesce(v.basis, t.basis) AS basis, t.quote AS quote,
        [(t)-[n:NAMES_PROVISION]->(g:Criterion) WHERE NOT n.excepted | g.number + ' ' + g.name] AS names
-ORDER BY (s IS NULL) DESC, s.position DESC
+ORDER BY (s IS NULL) DESC, t.source, s.position DESC

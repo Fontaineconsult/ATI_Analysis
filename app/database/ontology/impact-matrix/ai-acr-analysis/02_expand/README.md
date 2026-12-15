@@ -133,11 +133,36 @@ A category is a WCAG level, a Section 508 chapter or an EN 301 549 clause.
 | No row names the level, and a row names another level | `not_included`, `inferred` |
 | No row prints a Yes or a No, and the highest level a row names is below the category's, as in "WCAG 2.2, Level AA" | `not_included`, `inferred` |
 | No row prints a Yes or a No, and a row names the category's level or a higher one | None. The category is part of the report. |
-| The rows state nothing, or the document lists none of the standards | None |
+| The document lists other standards and none of the category's | `not_included`, `inferred` |
+| The rows state nothing, or the document lists no standard at all | None |
 
 The statement keeps the rows it rests on in `quote` and points at each standard
 through `RESTS_ON_STANDARD`. It covers each criterion of the category that no
 row claims a level for.
+
+### Statements from the report's text
+
+A sentence outside the tables can speak to a whole category. The text read is
+the front-page notes, the evaluation methods and any sentence stage 01
+recorded as the conformance target. One request finds the sentences, and
+`report_scope()` checks each against its own words. The prompt is
+`report_scope.prompt.md`.
+
+| The sentence | Statement |
+|---|---|
+| Prints a category's label, such as "Chapter 3" or "Level AAA", and no other category of the template has that label or number | The kind the model gives, `resolved` |
+| Prints a category's title, such as "Non-Web Documents", and no other category has that title | The kind the model gives, `inferred` |
+| States the WCAG level the report was measured against, as in "evaluated for WCAG 2.2 AA conformance" | `not_included`, `inferred`, for each higher level the standards list settles nothing about |
+
+A template that holds Chapter 5 and Clause 5 is one where a document may print
+either word for both, so "Chapter 5" names neither. The request is made only
+when some text prints a label or a title or names a level. The statement's
+source is `report_text`, and it hangs from the report as a standards
+statement does.
+
+`test/test_report_text.py` tests the rule on the sentences in
+`test/report_text_cases.json`, and tests the two standards-list rows above
+with no model.
 
 A criterion that a heading's note and the standards table both cover is counted
 under the heading's note.
@@ -176,12 +201,13 @@ an answer for and the report gives none for. The last step of this stage sets
 |---|---|---|
 | 1 | Answered by a heading's note | A heading's note about its whole group covers the criterion |
 | 2 | Left out by the standards table | A standards table statement covers it |
-| 3 | Claimed through another row | A result is carried to it |
-| 4 | Not reported | None of the three |
+| 3 | Answered in the report's text | A statement from the report's text covers it |
+| 4 | Claimed through another row | A result is carried to it |
+| 5 | Not reported | None of the four |
 
 The stored values are those of `LEAVES_UNCLAIMED.outcome` in `neo4j/schema.json`.
 
-The first three are `resolved` and the last is `inferred`. The order is set in
+The basis is that of the covering edge. A carried claim is `resolved` and the last is `inferred`. The order is set in
 `OUTCOMES` in `expand_writes.py` and nowhere else. `conformance_counts.cypher`,
 `unreported.cypher` and `test/format_acr.py` read the stored outcome and apply
 no rule of their own. `test/test_page_counts.py` checks that the page and the

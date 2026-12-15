@@ -27,7 +27,8 @@ GRAPHS = sorted(graph.stem for graph in (CORE / "rl_files").glob("*.rl"))
 # The rows of the counts table that count unclaimed criteria, and the state the page gives such a row.
 STATES = {"No answer in a row, left out of the report by the standards table": ["left_out"],
           "Not reported": ["not_reported"]}
-ELSEWHERE = ["No answer in a row, answered by the note under a heading", "No answer in a row, claimed through another row"]
+ELSEWHERE = ["No answer in a row, answered by the note under a heading", "No answer in a row, answered in the text of the report",
+             "No answer in a row, claimed through another row"]
 
 
 @pytest.mark.parametrize("graph", GRAPHS)
