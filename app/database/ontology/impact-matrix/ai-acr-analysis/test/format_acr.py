@@ -161,9 +161,6 @@ def carried_from(carry):
     return "; ".join(f"{number}: {term}" for number, term in pairs)
 
 
-LESS_THAN_FULL = ["partially-supports", "does-not-support"]   # the conformance terms that report an issue
-
-
 def grouped(rows):
     """Rows by the criterion whose row they belong under, each group in number order."""
     out = {}
@@ -172,19 +169,16 @@ def grouped(rows):
     return out
 
 
-def remarks_cell(row, mentions, referred, issues):
-    """The remarks as printed, then what stage 02 found in them, then what the rows they point to report."""
+def remarks_cell(row, mentions, referred):
+    """The remarks as printed, then what stage 02 found in them, then what the rows they point to report.
+
+    Nothing is added that the document does not point to. A remark that names no row stands alone.
+    """
     found = mentions.get(row["criterion_id"], {})
     marks = [f"[names view: {view}]" for view in found.get("views", [])]
     for target in referred.get(row["criterion_id"], []):
         said = f"{target['conformance'] or '[blank]'}. {target['remarks'] or '[no remark]'}" if target["reported"] else "[no row]"
         marks.append(f"[points to {target['number']} {target['name']}: {said}]")
-    behind = issues.get(row["criterion_id"], []) if row["remarks"] and not found.get("refers_to") else []
-    if behind:
-        # The remark names no row. Annex B of EN 301 549 says which requirements serve this user need.
-        marks.append("[names no row. Results short of full support on the requirements EN 301 549 Annex B ties to this need:]")
-        marks += [f"[{i['family']} {i['number']} {i['name']} ({i['relationship']}): {i['conformance']}. {i['remarks'] or '[no remark]'}]"
-                  for i in behind]
     return "\n".join([row["remarks"] or ""] + marks).strip()
 
 
@@ -195,9 +189,9 @@ def conformance_cell(row):
     return row["conformance"] or "[blank]"
 
 
-def reported_row(row, mentions, referred, issues):
+def reported_row(row, mentions, referred):
     """The three cells of a row the document prints, with what the row claims."""
-    cells = Row([criteria_cell(row), conformance_cell(row), remarks_cell(row, mentions, referred, issues)])
+    cells = Row([criteria_cell(row), conformance_cell(row), remarks_cell(row, mentions, referred)])
     cells.claims, cells.page = row["claims"], row.get("page")
     # A printed row with no level is not reported only when the graph says the report leaves its criterion unclaimed.
     # Any other such row is one the template asks no answer for: a row outside the template, or a row that takes none.
@@ -381,7 +375,6 @@ def build(name):
     headed = set()   # the categories whose heading the page prints
     mentions = {row["criterion_id"]: row for row in read("format_mentions")}
     referred = grouped(read("format_referred"))
-    issues = grouped(read("format_statement_issues", terms=LESS_THAN_FULL))
 
     banner = []
     if template["declared_template"]:
@@ -519,7 +512,7 @@ def build(name):
                     cells = []
                 out += [("group", row["group_name"], row["group_depth"])]
             if row["reported"]:
-                cells.append(reported_row(row, mentions, referred, issues))
+                cells.append(reported_row(row, mentions, referred))
                 note, state = outside_row(row, covered, carried)
                 if cells[-1].state == NOT_REPORTED and state:
                     # The row is printed and claims no level. The graph says what else speaks to its criterion.
@@ -546,7 +539,7 @@ def build(name):
                     break
                 category = (row["standard"], row["category"])
                 out += heading(f"{row['standard']}: {row['category']}", "-")
-            cells.append(reported_row(row, mentions, referred, issues))
+            cells.append(reported_row(row, mentions, referred))
 
     # 6b. Results carried to criteria the template prints no row for, such as the EN 301 549 Clause 9 criteria.
     beyond = [carry for carry in carried.values() if carry["criterion_id"] not in in_template]

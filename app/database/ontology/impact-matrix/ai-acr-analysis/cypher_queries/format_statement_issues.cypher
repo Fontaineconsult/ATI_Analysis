@@ -1,3 +1,5 @@
+// Not read by the page. The page prints only what the document says or points to, and the document says none of this.
+// Kept for a cross-check of a report against the standards, which is to be built as its own output.
 // For each functional performance row the document reports: the results that claim less than full support on the
 // requirements that serve that user need. The document does not say this. It is worked out from the standards.
 // A Section 508 criterion of Chapter 3 reaches its EN 301 549 statement through CORRESPONDS_TO. A requirement serves
