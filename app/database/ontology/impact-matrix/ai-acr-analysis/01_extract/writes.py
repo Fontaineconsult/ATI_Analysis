@@ -184,9 +184,12 @@ TEMPLATE_TEXTS = """
     MATCH (e:Template)-[i:INCLUDES_CRITERION]->(:Criterion {id: $p.criterion_id})
     RETURN e.id AS edition, e.template_version AS version, i.template_text AS text"""
 TEMPLATE_ROWS = f"""
-    MATCH (:Template)-[i:INCLUDES_CRITERION]->(:Criterion {{id: $p.criterion_id}})
+    MATCH (e:Template)-[i:INCLUDES_CRITERION]->(:Criterion {{id: $p.criterion_id}})
     WHERE i.row_kind <> '{RESPONSE_ROW}' AND i.instruction IS NOT NULL
-    RETURN DISTINCT i.row_kind AS row_kind, i.instruction AS instruction"""
+    RETURN i.row_kind AS row_kind, i.instruction AS instruction, max(e.template_version) AS version ORDER BY version DESC"""
+ANSWER_ROWS = f"MATCH (:Template)-[i:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(:Criterion {{id: $p.criterion_id}}) RETURN count(i) AS n"
+INSTRUCTIONS = """MATCH (e:Template)-[i:INCLUDES_CRITERION]->(:Criterion) WHERE i.instruction IS NOT NULL
+                  RETURN i.instruction AS instruction, max(e.template_version) AS version ORDER BY version DESC"""
 FIND_CRITERIA = REPORT + """
     MATCH (k:ConformanceCategory)-[:HAS_CRITERION]->(c:Criterion {number: $p.number})
     OPTIONAL MATCH (c)-[:HAS_REPORTED_RESULT]->(x:ReportedResult)<-[:REPORTS]-(r)
@@ -262,16 +265,22 @@ COUNT_UP_DEVIATION = "MATCH (d:Deviation {id: $p.id}) SET d.count = coalesce(d.c
 # The end
 LINK_DECLARED = REPORT + "MATCH (e:Template {id: $p.edition_id}) MERGE (r)-[:DECLARES_TEMPLATE]->(e) RETURN count(e) AS n"
 LINK_MATCHED = REPORT + "MATCH (e:Template {id: $p.edition_id}) MERGE (r)-[:MATCHES_TEMPLATE]->(e) RETURN count(e) AS n"
-CLAIMED = REPORT + """
-    RETURN COUNT { (c:Criterion) WHERE EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }
-                                    OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) } } AS n"""
+# What a row does for its criterion c. A criterion is claimed when a row claims a level for it or declares it not evaluated.
+# A row that keeps the template's own text takes no answer. Any other row with no level is printed and not answered.
+_CLAIMS = ("(EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult)-[:CLAIMS_CONFORMANCE]->(:ConformanceTerm) }"
+           " OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) })")
+_ANSWER_ROW = ("(EXISTS { (c)-[:HAS_REPORTED_RESULT]->(x:ReportedResult) WHERE x.template_row IS NULL }"
+               " OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) })")
+ROWS_FOR_CRITERIA = REPORT + f"""
+    RETURN COUNT {{ (c:Criterion) WHERE {_CLAIMS} }} AS claimed,
+           COUNT {{ (c:Criterion) WHERE {_ANSWER_ROW} AND NOT {_CLAIMS} }} AS not_answered,
+           COUNT {{ (c:Criterion)-[:HAS_REPORTED_RESULT]->(x:ReportedResult) WHERE x.template_row IS NOT NULL }} AS template_text"""
+# A template is fitted on the rows the document prints for an answer, whether or not each one gives an answer.
 FIT = REPORT + f"""
     MATCH (e:Template)
     RETURN e.id AS id, e.code AS code, e.template_version AS version,
            COUNT {{ (e)-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(:Criterion) }} AS asked,
-           COUNT {{ (e)-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion)
-                   WHERE EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }}
-                      OR EXISTS {{ (r)-[:DECLARES_NOT_EVALUATED]->(c) }} }} AS answered"""
+           COUNT {{ (e)-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion) WHERE {_ANSWER_ROW} }} AS answered"""
 # The standing of a claim against the declared template e: asked for by it, or outside it.
 _MEASURED = "CASE WHEN EXISTS {{ (e)-[:{asks}]->({thing}) }} THEN '" + IN_TEMPLATE + "' ELSE '" + OUTSIDE_TEMPLATE + "' END"
 STANDING_OF_RESULTS = REPORT + """
@@ -297,8 +306,8 @@ STANDINGS = REPORT + """
     RETURN results + declared AS standings"""
 UNREPORTED = REPORT + f"""
     MATCH (e:Template {{id: $p.edition_id}})-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion)
-    WHERE NOT EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }} AND NOT EXISTS {{ (r)-[:DECLARES_NOT_EVALUATED]->(c) }}
-    RETURN count(c) AS n"""
+    WHERE NOT {_CLAIMS}
+    RETURN sum(CASE WHEN EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }} THEN 0 ELSE 1 END) AS no_row, count(c) AS n"""
 FINISH = REPORT + "SET r.read_status = $p.status RETURN count(r) AS n"
 ADD_OMISSION = REPORT + """
     WITH r, COUNT { (r)-[:HAS_OMISSION]->(:Omission) } AS held
@@ -442,7 +451,7 @@ def _read_cell(db, conformance_text, best_fit=None):
     sentence that asks for it, and None when every level is read. An answer whose level is None fits no level.
     """
     text = (conformance_text or "").strip()
-    if not text:
+    if not text or _template_text(db, text):
         return [], None
     template_terms = [row["name"] for row in run(db, TEMPLATE_TERMS)]
     answers = [{"component": label, "printed_text": level, "level": None, "fit": None}
@@ -474,6 +483,13 @@ def _claim(db, report_id, result_id, conformance_text, answers):
     if not text:
         return " The conformance cell is blank, so no level is claimed."
     run(db, SET_CONFORMANCE_TEXT, {"result_id": result_id, "text": text})
+    instruction = _template_text(db, text)
+    if instruction:
+        # The template prints this text in rows that take no answer. This row takes one, so it is printed and not answered.
+        run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "template_text_as_answer", text, printed_text=text,
+                                                      expected_text=instruction)})
+        return (f" The conformance cell prints '{_flat(text)}', which the template prints in rows that take no answer. This row takes "
+                "an answer, so no level is claimed and it is noted as a deviation (template_text_as_answer).")
     said = []
     for answer in answers:
         printed, level, label = answer["printed_text"], answer["level"], answer["component"]
@@ -498,20 +514,57 @@ def _claim(db, report_id, result_id, conformance_text, answers):
     return " Levels read from the conformance cell: " + "; ".join(said) + ". The cell is kept as printed."
 
 
+def _same_text(printed, instruction):
+    """Whether a cell prints a template instruction, whole or its first line. The match is on letters only, because a dash,
+    a line break or a version number ('See WCAG 2.x section', 'See WCAG 2.2 section') can differ from the template's."""
+    letters = _letters(printed or "").replace("x", "")
+    return bool(letters) and letters in (_letters(instruction).replace("x", ""), _letters(instruction.split("\n")[0]).replace("x", ""))
+
+
+def _wording(text):
+    """A text as its letters and digits only, in lower case, to tell a real difference of wording from a typographic one.
+    A dash the file's text lost, a line break and letter case are not differences. 'See WCAG 2.2 section' for '2.x' is."""
+    return "".join(ch for ch in (text or "").lower() if ch.isalnum())
+
+
+def _as_printed(printed, instruction):
+    """Whether a cell prints a template instruction word for word, whole or its first line."""
+    return _wording(printed) in (_wording(instruction), _wording(instruction.split("\n")[0]))
+
+
 def _template_row(db, criterion_id, conformance_text):
-    """The kind of template row whose own text the conformance cell prints, such as 'heading', or None when the cell is an answer.
+    """The template row whose own text the conformance cell prints: (its kind, such as 'heading', its text). (None, None) for an answer.
 
     A template prints 'Heading cell - no response required' or 'See WCAG 2.x section' in the rows that take no answer.
-    A vendor who leaves that text in place has claimed nothing. The match is on letters only, because a dash, a
-    line break or a version number ('See WCAG 2.x section', 'See WCAG 2.2 section') can differ from the template's.
+    A vendor who leaves that text in place has claimed nothing. Templates word a row differently from version to
+    version. The text returned is the one the cell prints word for word, or else the newest template's.
     """
-    printed = _letters(conformance_text or "").replace("x", "")
-    if not printed:
-        return None
-    for row in run(db, TEMPLATE_ROWS, {"criterion_id": criterion_id}):
-        if printed == _letters(row["instruction"]).replace("x", ""):
-            return row["row_kind"]
-    return None
+    rows = [row for row in run(db, TEMPLATE_ROWS, {"criterion_id": criterion_id}) if _same_text(conformance_text, row["instruction"])]
+    if not rows:
+        return None, None
+    exact = [row for row in rows if _as_printed(conformance_text, row["instruction"])]
+    return (exact or rows)[0]["row_kind"], (exact or rows)[0]["instruction"]
+
+
+def _template_text(db, conformance_text):
+    """The template instruction a cell prints, whichever row the template prints it in, or None."""
+    rows = [row["instruction"] for row in run(db, INSTRUCTIONS) if _same_text(conformance_text, row["instruction"])]
+    return next((text for text in rows if _as_printed(conformance_text, text)), rows[0] if rows else None)
+
+
+def _instruction_check(db, report_id, found, conformance_text, answers, page, result_id):
+    """Note an answer on a row no template takes an answer for, unless the row's own instruction allows that answer."""
+    rows = run(db, TEMPLATE_ROWS, {"criterion_id": found["criterion_id"]})
+    levels = sorted({answer["level"] for answer in answers if answer["level"]})
+    if not rows or not levels or run(db, ANSWER_ROWS, {"criterion_id": found["criterion_id"]})[0]["n"]:
+        return ""
+    instruction = rows[0]["instruction"]
+    if all(_letters(level) in _letters(instruction) for level in levels):
+        return ""
+    _deviation(db, report_id, "instruction_not_followed", found["criterion_id"], criterion_id=found["criterion_id"], result_id=result_id,
+               page=page, printed_text=conformance_text.strip(), expected_text=instruction)
+    return (f" The template prints '{_flat(instruction)}' in this row and takes no answer for it. The answer is kept and noted "
+            "as a deviation (instruction_not_followed).")
 
 
 def _declared(db, report_id):
@@ -1144,7 +1197,7 @@ def record_reported_result(db, report_id, number: str, criterion_text: str, conf
         return _already(number, found)
     result_id = f"{report_id}|{found['criterion_id']}|all"
     claim, placed = _placement(section, found)
-    template_row = _template_row(db, found["criterion_id"], conformance_text)
+    template_row, instruction = _template_row(db, found["criterion_id"], conformance_text)
     answers, refusal = ([], None) if template_row else _read_cell(db, conformance_text, best_fit)
     if refusal:
         return refusal
@@ -1154,11 +1207,17 @@ def record_reported_result(db, report_id, number: str, criterion_text: str, conf
                          "props": {**_present(remarks_text=remarks_text, page=page), **kept}})
     if template_row:
         # The cell holds the template's own text for a row that takes no answer, so no conformance level is claimed.
+        differs = ""
+        if not _as_printed(conformance_text, instruction):
+            run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "template_text_wording", conformance_text.strip(),
+                                                          printed_text=conformance_text.strip(), expected_text=instruction)})
+            differs = f" The template words it '{_flat(instruction)}', and that is noted as a deviation (template_text_wording)."
         return (f"Recorded the row for {number} ({found['family']}: {found['name']}). The conformance cell prints the template's own "
-                f"text for a {template_row} row, so no conformance level is claimed." + placed
+                f"text for a {template_row} row, so no conformance level is claimed." + differs + placed
                 + _cell_check(db, report_id, found, criterion_text, page, result_id) + _no_heading(heading_text, section))
     return (f"Recorded the result for {number} ({found['family']}: {found['name']})." + placed
             + _claim(db, report_id, result_id, conformance_text, answers)
+            + _instruction_check(db, report_id, found, conformance_text, answers, page, result_id)
             + _cell_check(db, report_id, found, criterion_text, page, result_id) + _no_heading(heading_text, section))
 
 
@@ -1242,10 +1301,11 @@ def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: O
 # ---- the end ---------------------------------------------------------------
 
 def _matched(db, report_id, version_text):
-    """The template whose response rows best fit the criteria the document claims: (edition row, reason). None when nothing is claimed."""
-    claimed = run(db, CLAIMED, {"report_id": report_id})[0]["n"]
+    """The template whose response rows best fit the answer rows the document prints: (edition row, reason). None when it prints none."""
+    rows = run(db, ROWS_FOR_CRITERIA, {"report_id": report_id})[0]
+    claimed = rows["claimed"] + rows["not_answered"]
     if not claimed:
-        return None, "The document claims no criterion, so no template can be fitted to it."
+        return None, "The document prints no answer row for any criterion, so no template can be fitted to it."
     fits = run(db, FIT, {"report_id": report_id})
     same_version = [f for f in fits if _key(f["version"]) == _key(version_text)]
     if same_version:
@@ -1255,8 +1315,8 @@ def _matched(db, report_id, version_text):
     for f in pool:
         f["score"] = f["answered"] / (f["asked"] + claimed - f["answered"])
     best = sorted(pool, key=lambda f: (f["score"], f["version"], f["id"]))[-1]
-    return best, (f"Of {among}, {best['id']} fits best. The document claims {claimed} criteria. That template asks for "
-                  f"{best['asked']} answers, and the document gives {best['answered']} of them.")
+    return best, (f"Of {among}, {best['id']} fits best. The document prints an answer row for {claimed} criteria. That template "
+                  f"asks for {best['asked']} answers, and the document prints a row for {best['answered']} of them.")
 
 
 def _name_words(text):
@@ -1321,12 +1381,16 @@ def _finish(db, report_id):
     standings = run(db, STANDINGS, {"report_id": report_id})[0]["standings"]
     if declared:
         inside, outside = standings.count(IN_TEMPLATE), standings.count(OUTSIDE_TEMPLATE)
-        said += f" Criteria claimed: {len(standings)}, {inside} asked for by the declared template, {outside} outside it."
+        said += f" Rows printed for criteria: {len(standings)}, {inside} asked for by the declared template, {outside} outside it."
+    rows = run(db, ROWS_FOR_CRITERIA, {"report_id": report_id})[0]
+    said += (f" Criteria claimed: {rows['claimed']}. Criteria with a row that gives no answer: {rows['not_answered']}. "
+             f"Rows that keep the template's own text and take no answer: {rows['template_text']}.")
     measured = declared or best
     if measured:
-        unreported = run(db, UNREPORTED, {"report_id": report_id, "edition_id": measured["id"]})[0]["n"]
+        unreported = run(db, UNREPORTED, {"report_id": report_id, "edition_id": measured["id"]})[0]
         said += (f" Measured against the {'declared' if declared else 'best fitting'} template {measured['id']}, "
-                 f"{unreported} criteria it asks an answer for have no claim and count as unreported.")
+                 f"{unreported['n']} criteria it asks an answer for have no claim: {unreported['no_row']} have no row, and "
+                 f"{unreported['n'] - unreported['no_row']} have a row that gives no answer.")
     authorship, evaluator, why = _authorship(db, report_id)
     if authorship:
         run(db, SET_REPORT_TEXT, {"report_id": report_id, "props": {"authorship": authorship}})

@@ -120,6 +120,24 @@ A level read from words that are not the template's is noted once for each
 wording, as a `term_outside_template` deviation with the level it was read as.
 No claim points at a term the vendor made up.
 
+## Claimed, printed with no answer, and no row
+
+A criterion is in one of three states, and a reviewer asks a different question for each.
+
+- **Claimed.** A row claims a conformance level for it, or declares it not evaluated.
+- **Printed with no answer.** The document prints the row and gives no level in it. The cell is blank, or its text
+  states no level, or it holds template text that belongs in another kind of row.
+- **No row.** The document prints nothing for it. Stage 02 then looks for a heading's note or a carried claim before
+  the criterion counts as not reported.
+
+A row that keeps the template's own text for a row that takes no answer, such as "Heading cell - no response
+required", is none of the three. It is not counted as a claim. The template is fitted on the answer rows the
+document prints, whether or not each gives an answer, since a printed row shows which template was used.
+
+Three deviations come from template text. `template_text_wording` notes template text in other words, such as
+"See WCAG 2.2 section". `template_text_as_answer` notes template text in a row that takes an answer.
+`instruction_not_followed` notes an answer in a row no template takes an answer for.
+
 ## How the evaluation is recorded
 
 The kinds follow the W3C WCAG Evaluation Methodology (WCAG-EM) 2.0, which lists

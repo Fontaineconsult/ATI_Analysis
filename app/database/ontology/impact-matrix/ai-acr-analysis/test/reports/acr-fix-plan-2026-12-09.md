@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.33.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.34.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -269,6 +269,33 @@ Issues F (template text), D3, and part of C2.
 **Schema:** one or two new deviation kinds in `neo4j/schema.json`.
 
 **Proves it:** Mentor Collective 2019 shows 55 unanswered rows. The 117 template-text deviations across five documents are gone. Sage reports 97 claims, not 104.
+
+### Done on 2026-12-14: schema 0.34.0
+
+Point 1 was already built. The other four are built now.
+
+| # | What changed |
+|---|---|
+| 2 | Template text in other words, such as "See WCAG 2.2 section", is a `template_text_wording` deviation. A lost dash, letter case and line breaks are not differences. |
+| 2 | Template text in a row that takes an answer is a `template_text_as_answer` deviation. The row claims no level. The model is no longer asked to fit it. |
+| 3 | `finish_reading` counts a criterion as claimed only when a row claims a level for it or declares it not evaluated. Rows that keep the template's text are counted apart. |
+| 4 | A criterion has three states: claimed, printed with no answer, and no row. Daniel ruled on 2026-12-14 that a row printed with no answer is its own state. `extract.cypher` and the counts table give each. |
+| 4 | The template is still fitted on the answer rows the document prints, with or without an answer. This departs from the point as written, because a printed row shows which template was used. |
+| 5 | An answer in a row no template takes an answer for is an `instruction_not_followed` deviation, unless the row's instruction allows that answer. Only 11.8.2 has such an instruction, which allows "Not Applicable". |
+
+**Before and after, eleven documents read on 0.33.0 and again on 0.34.0.**
+
+| Document | What the new counts show |
+|---|---|
+| Mentor Collective | 273 criteria claimed, where the old count said 346. 69 rows keep template text. 3 rows are printed with no answer. 2 print "See WCAG 2.2 section" where an answer is due. |
+| Wiley Cochrane | 149 claimed and 33 template text rows. One answer on 602.3, which takes none. |
+| Revel | 124 claimed, 15 template text rows, 1 row with no answer, 2 answers in rows that take none. |
+| Sage | 93 claimed, 10 template text rows, 1 row with no answer. |
+| The other seven | Every row claims a level. Nothing changed but the new columns. |
+
+The level counts did not move in any document. Sage ended `parsed_with_gaps` this time and `parsed` the time before, with 32 sampled pages in one reading and none in the other. That is the model's variation on the evaluation section, which step 8 covers.
+
+The first reading on 0.34.0 noted 26 false wording differences in Mentor Collective, because the file's text drops the dash from "Heading cell – no response required". The comparison now reads letters and digits only.
 
 ## Step 3. Keep the criteria cell, and check that printed text is printed
 

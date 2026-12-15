@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -1613,6 +1613,8 @@
             "reading_note_differs",
             "term_outside_allowed_level",
             "instruction_not_followed",
+            "template_text_as_answer",
+            "template_text_wording",
             "placeholder_unfilled",
             "standards_cell_differs",
             "row_omitted",
@@ -1635,7 +1637,9 @@
                 "term_definition_differs": "the document defines a conformance term in other words than the declared template.",
                 "reading_note_differs": "a reading note worded differently from the declared template's.",
                 "term_outside_allowed_level": "a term used where the template does not allow it, such as 'Not Evaluated' on a Level AA row.",
-                "instruction_not_followed": "an answer that ignores the row's own instruction, such as 'Supports' where the row says to enter 'not applicable' when the product is not an authoring tool.",
+                "instruction_not_followed": "an answer in a row no template takes an answer for, where the row's own instruction does not allow that answer, such as 'Supports' in a row that says to see the WCAG section. expected_text holds the instruction.",
+                "template_text_as_answer": "a row that takes an answer prints the template's own text for a row that takes none, such as 'See WCAG 2.x section', one node per distinct wording. No level is claimed, so the criterion has a row and no answer.",
+                "template_text_wording": "a row that takes no answer prints the template's own text in other words, such as 'See WCAG 2.2 section' for 'See WCAG 2.x section', one node per distinct wording. A different or missing dash, letter case or line break is not a difference.",
                 "placeholder_unfilled": "template placeholder text left in place, such as 'TBD', '[Company]' or 'Include your company legal disclaimer here'.",
                 "standards_cell_differs": "a cell of the standards table worded or laid out differently from the template's.",
                 "row_omitted": "a row the declared template asks for that the document does not print, under a heading it does print.",
@@ -2736,7 +2740,7 @@
     },
     "HAS_REPORTED_RESULT": {
       "type": "HAS_REPORTED_RESULT",
-      "description": "The claim: the document reports this result for the criterion. Whether a test was run, and how, is for the EvaluationMethods and the review to show. A criterion with no such edge and no DECLARES_NOT_EVALUATED edge is unreported: the document says nothing about it. A result with no such edge is a row that fits no criterion, and a Deviation says what it printed.",
+      "description": "The document prints this row for the criterion. A criterion is claimed when such a row claims a conformance level, or when the report declares it not evaluated. A criterion whose row claims no level is printed and not answered: the vendor printed the row and gave no answer in it. A row that keeps the template's own text for a row that takes no answer, marked by template_row, is neither. A criterion with no such edge and no DECLARES_NOT_EVALUATED edge has no row: the document says nothing about it in its tables. Whether a test was run, and how, is for the EvaluationMethods and the review to show. A result with no such edge is a row that fits no criterion, and a Deviation says what it printed.",
       "from": {
         "node": "Criterion"
       },

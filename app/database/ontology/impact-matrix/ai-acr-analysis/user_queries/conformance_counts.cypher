@@ -24,7 +24,7 @@ RETURN 'Rows that keep the text of a template row that takes no answer' AS answe
        COUNT { (r)-[:REPORTS]->(x:ReportedResult) WHERE x.template_row IS NOT NULL } AS number
 UNION ALL
 MATCH (r:Report)
-RETURN 'Rows that claim no level' AS answer, 'results' AS counted,
+RETURN 'Rows printed with no answer' AS answer, 'results' AS counted,
        COUNT { (r)-[:REPORTS]->(x:ReportedResult) WHERE x.template_row IS NULL AND NOT EXISTS { (x)-[:CLAIMS_CONFORMANCE]->(:ConformanceTerm) } } AS number
 UNION ALL
 MATCH (r:Report)

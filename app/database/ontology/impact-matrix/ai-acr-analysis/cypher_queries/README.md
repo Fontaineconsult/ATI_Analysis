@@ -38,7 +38,7 @@ in the write functions the stages call.
 | File | Returns |
 |---|---|
 | `initialize.cypher` | What stage 00 added, one row per report: hash, status, source file, page count, product name, the size of the catalog, and the number of claims, which is 0. |
-| `extract.cypher` | What stage 01 added, one row per report: the front page fields, the declared and matched templates, and the counts of standards, headings, results, not-evaluated criteria, claims outside the declared template, unreported criteria, rows with no criterion and deviations. |
+| `extract.cypher` | What stage 01 added, one row per report: the front page fields, the declared and matched templates, and the counts of standards, headings, results, not-evaluated criteria, criteria claimed, criteria with a row and no answer, claims outside the declared template, unreported criteria, rows with no criterion and deviations. |
 | `evaluation_coverage.cypher` | One row for each kind of thing WCAG-EM 2.0 lists for an evaluation, with how many the document states. A 0 on a parsed report is a thing the document does not state. |
 | `test_configurations.cypher` | Each combination the product was tested in, split into its environment, user agent and assistive technology. |
 | `evaluation_items.cypher` | Each other thing the document states about its evaluation: evaluator, tool, method and the rest, with its kind and where it was found. |
