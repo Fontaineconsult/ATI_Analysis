@@ -1,5 +1,6 @@
 // What stage 01 added, one row per report: the front page, the template the document names and the one that fits best,
-// and the counts of what was recorded. 'unreported' is measured against the declared template, or the best fit when none is declared.
+// and the counts of what was recorded. A criterion is claimed when a row claims a level for it or declares it not evaluated.
+// 'unreported' counts the criteria with no row, and is measured against the declared template, or the best fit when none is declared.
 MATCH (r:Report)
 OPTIONAL MATCH (r)-[:ISSUED_BY]->(v:ProductOwner)
 OPTIONAL MATCH (r)-[:DESCRIBES]->(p:ProductName)
@@ -24,6 +25,11 @@ RETURN r.read_status AS status, r.title AS title, r.edition_text AS edition, r.e
        COUNT { (r)-[:HAS_SECTION]->(:PrintedSection) } AS headings_found,
        COUNT { (r)-[:REPORTS]->(:ReportedResult)<-[:HAS_REPORTED_RESULT]-(:Criterion) } AS criteria_with_result,
        COUNT { (r)-[:DECLARES_NOT_EVALUATED]->(:Criterion) } AS criteria_not_evaluated,
+       COUNT { (c:Criterion) WHERE EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult)-[:CLAIMS_CONFORMANCE]->(:ConformanceTerm) }
+                                OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) } } AS criteria_claimed,
+       COUNT { (c:Criterion)-[:HAS_REPORTED_RESULT]->(x:ReportedResult)
+               WHERE x.template_row IS NULL AND NOT EXISTS { (x)-[:CLAIMS_CONFORMANCE]->(:ConformanceTerm) } } AS criteria_with_row_and_no_answer,
+       COUNT { (:Criterion)-[:HAS_REPORTED_RESULT]->(x:ReportedResult) WHERE x.template_row IS NOT NULL } AS rows_with_template_text,
        COUNT { (r)-[:REPORTS]->(:ReportedResult)<-[k:HAS_REPORTED_RESULT]-(:Criterion) WHERE k.standing = 'outside_declared_template' }
          + COUNT { (r)-[k:DECLARES_NOT_EVALUATED]->(:Criterion) WHERE k.standing = 'outside_declared_template' } AS claims_outside_declared_template,
        COUNT { (r)-[:REPORTS]->(:ReportedResult)<-[k:HAS_REPORTED_RESULT]-(:Criterion) WHERE k.placement = 'out_of_category' }

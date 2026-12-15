@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.33.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.37.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -270,6 +270,33 @@ Issues F (template text), D3, and part of C2.
 
 **Proves it:** Mentor Collective 2019 shows 55 unanswered rows. The 117 template-text deviations across five documents are gone. Sage reports 97 claims, not 104.
 
+### Done on 2026-12-14: schema 0.34.0
+
+Point 1 was already built. The other four are built now.
+
+| # | What changed |
+|---|---|
+| 2 | Template text in other words, such as "See WCAG 2.2 section", is a `template_text_wording` deviation. A lost dash, letter case and line breaks are not differences. |
+| 2 | Template text in a row that takes an answer is a `template_text_as_answer` deviation. The row claims no level. The model is no longer asked to fit it. |
+| 3 | `finish_reading` counts a criterion as claimed only when a row claims a level for it or declares it not evaluated. Rows that keep the template's text are counted apart. |
+| 4 | A criterion has three states: claimed, printed with no answer, and no row. Daniel ruled on 2026-12-14 that a row printed with no answer is its own state. `extract.cypher` and the counts table give each. |
+| 4 | The template is still fitted on the answer rows the document prints, with or without an answer. This departs from the point as written, because a printed row shows which template was used. |
+| 5 | An answer in a row no template takes an answer for is an `instruction_not_followed` deviation, unless the row's instruction allows that answer. Only 11.8.2 has such an instruction, which allows "Not Applicable". |
+
+**Before and after, eleven documents read on 0.33.0 and again on 0.34.0.**
+
+| Document | What the new counts show |
+|---|---|
+| Mentor Collective | 273 criteria claimed, where the old count said 346. 69 rows keep template text. 3 rows are printed with no answer. 2 print "See WCAG 2.2 section" where an answer is due. |
+| Wiley Cochrane | 149 claimed and 33 template text rows. One answer on 602.3, which takes none. |
+| Revel | 124 claimed, 15 template text rows, 1 row with no answer, 2 answers in rows that take none. |
+| Sage | 93 claimed, 10 template text rows, 1 row with no answer. |
+| The other seven | Every row claims a level. Nothing changed but the new columns. |
+
+The level counts did not move in any document. Sage ended `parsed_with_gaps` this time and `parsed` the time before, with 32 sampled pages in one reading and none in the other. That is the model's variation on the evaluation section, which step 8 covers.
+
+The first reading on 0.34.0 noted 26 false wording differences in Mentor Collective, because the file's text drops the dash from "Heading cell – no response required". The comparison now reads letters and digits only.
+
 ## Step 3. Keep the criteria cell, and check that printed text is printed
 
 Issues G, F (truncated cells), M, H4, H7.
@@ -288,6 +315,40 @@ Issues G, F (truncated cells), M, H4, H7.
 **Decide:** how strict the printed-text check is about list marks, hyphenation at line ends and text joined across a page break. Too strict and good values are refused.
 
 **Proves it:** the 111 false `criterion_cell_differs` in Taylor & Francis and Sage are gone. Taylor & Francis's added cell text is in the graph. Nine documents no longer have composed configuration text.
+
+### Done on 2026-12-14: points 1 to 3, schema 0.35.0
+
+| # | What changed |
+|---|---|
+| 1 | Every row keeps its criteria cell in `criteria_cell_text`. The property was in the schema and nothing wrote it. |
+| 2 | Each value passed as printed text is looked for in the document before its call reaches a write function. Words the text does not hold are refused and named. `what_text` and `why_text` are the model's own words and are not checked. |
+| 2 | The comparison reads letters and digits only, and asks that every run of ten be in the text. A value joined across lines or pages passes. A value refused twice is let through with a `text_not_in_document` omission. |
+| 3 | A criteria cell passed short is refused when the document prints the template's next words right after it. |
+| 3 | The cell comparison reads letters and digits only. A list mark or a line break is no longer a difference. |
+| | The prompt says that a summary, a "..." or a note in place of printed text is refused, and that the criteria cell is passed whole. |
+| | A part declared as not recorded is sent back once before it is taken. `finish_reading` is then held once for the parts sent back and not declared again. A `parts_sent_back` decision keeps the list. |
+
+**Decided:** the check ignores list marks, hyphenation at line ends and page breaks. Its cost is that a short joining word the model adds between two printed pieces is not caught.
+
+**Proven before any reading was paid for.** The calls held in eleven graphs were replayed against each document's text. Of about 4,400 values, one held words the text does not: Sage's "Evaluation Methods Used", with "(28 pages listed in table)" in it. 154 criteria cells in Cheqroom, Wiley Cochrane and Sage were short.
+
+**Eleven documents, read on 0.33.0 and again on 0.35.0.**
+
+| Document | `criterion_cell_differs` before | After | Other change |
+|---|---|---|---|
+| Cheqroom | 78 | 0 | |
+| Sage | 55 | 0 | The 28 tested pages and the downloads are recorded as 31 views. Three earlier readings on this branch recorded none. |
+| Cambridge | 1 | 0 | |
+| Mentor Collective | 58 | 57 | The document prints its cells without "(Level A)". These differences are real. |
+| Revel | 56 | 56 | The document prints its cells without the "Also applies to" lines. Real. |
+| Wiley Cochrane | 50 | 50 | The cells differ from the template further down. Real. |
+| The WCAG table copy | 3 | 1 | Ends `parsed_with_gaps`. The model was sent back for the remarks cells and declared them again. |
+
+No level count moved in any document. No call was refused for unprinted words or a short cell in the final reading: the two prompt lines were enough, and the checks stand behind them. The eleven readings cost 6.09 dollars before and 6.20 after.
+
+**What the check does not catch.** A value made of printed pieces with other pieces left out passes. Sage's methods field is 2,053 characters after the change and held "..." before it, and nothing says the 2,053 are the whole field.
+
+**Not done:** points 4, 5 and 6.
 
 ## Step 4. Components and digital products
 
@@ -403,6 +464,134 @@ Issues D1, D2, D4, D5, D6. Depends on steps 2 and 5.
 **Where:** `02_expand/expand.py`, `02_expand/section_statements.prompt.md`, `cypher_queries/expand.cypher`, `cypher_queries/unreported.cypher`, and `finish_reading`.
 
 **Proves it:** the nine documents that exclude Level AAA show 0 or 1 silent criteria. Revel shows 10.
+
+### Done on 2026-12-15: point 3 in part, schema 0.36.0
+
+Daniel ruled on 2026-12-15 that a criterion with no answer is not reported, whatever the reason. A blank row, template text in an answer row and a missing row are one count. A missing row is also a deviation, because the document left out a thing the template prints.
+
+| What changed |
+|---|
+| `conformance_counts.cypher` has one "Not reported" row. It counts every criterion of the template that no row claims a level for. The row "Rows printed with no answer" is gone. |
+| `finish_reading` writes a `row_omitted` deviation for a criterion whose table prints other rows. |
+| `finish_reading` writes one `row_omitted` deviation with a `count` for a category whose heading is printed with no rows under it. |
+| `finish_reading` writes one `section_omitted` deviation with a `count` for a category with no heading and no rows. |
+| The two stage 02 rows are named "No answer in a row, answered by the note under a heading" and "No answer in a row, claimed through another row". |
+
+The fifteen graphs in `rl_files/` got their deviations from the new function run on each file. No document was read again.
+
+| Document | Rows left out of a printed table | Under headings with no rows | In parts not printed |
+|---|---|---|---|
+| Mentor Collective | 1, which is 11.5.2.6 | | 31 in 1 part |
+| Sage | 1, which is 4.1.1 | 212 | |
+| Revel | | 185 | |
+| Cheqroom | | | 219 in 13 parts |
+| Wiley Cochrane | | | 155 in 10 parts |
+| Cambridge, Euromonitor | | | 31 in 1 part |
+| Euna | 1 | | 31 in 1 part |
+| NYT | 1 | 31 | |
+| The WCAG table copy | | | 48 in 2 parts |
+
+Five graphs have no template and get no deviation. That is point 7.
+
+**Not done:** a blank cell has no deviation of its own. The count does not yet separate a part the document says it leaves out from a part it is silent on. That is points 1 and 2.
+
+### Done on 2026-12-15: points 1, 3, 4, 5 and 7, schema 0.37.0
+
+| # | What changed |
+|---|---|
+| 1 | `record_standard` reads the "Included In Report" cell into `level_a`, `level_aa`, `level_aaa` or `included` on the `COVERS` edge. The properties were in the schema and nothing wrote them. |
+| 1 | Stage 02 writes a `not_included` statement for each category the standards table leaves out, with the rows it rests on. A cell that prints No is `resolved`. A cell that names other levels and not this one is `inferred`. |
+| 1 | A statement has a `source`, which is `heading_note` or `standards_table`. The second hangs on the report through `HAS_SCOPE_STATEMENT` and names its category and its standards. |
+| 3 | The counts give each criterion with no claim once: answered by a heading's note, left out by the standards table, claimed through another row, or not reported. `unreported.cypher` lists them with a `spoken_to_by` column. |
+| 4 | The model gives each heading statement an `extent`. A note about part of its group is kept and covers nothing. |
+| 5 | A statement covers a row printed blank, not only a missing row. Stage 02 now asks for the criteria no row claims a level for. |
+| 7 | A graph with no template gives null for each count measured against a template. The page prints "not known". `finish_reading` says the number is not known and is not zero. |
+
+The reader's page gives a row left out by the standards table its own badge and filter.
+
+**Proven on the ten graphs read to the end.** The standards cells were filled in from the text each graph holds. Stage 02 was then run on each graph, twice. No document was read again.
+
+| Document | Not reported before | After | What moved |
+|---|---|---|---|
+| Mentor Collective | 33 | 2 | Level AAA is left out by "Levels AAA (NO)". 6.2.2.1 is blank and 11.5.2.6 is not printed. |
+| Cheqroom | 219 | 0 | Level AAA, Section 508 and EN 301 549 each print No. |
+| Wiley Cochrane | 155 | 0 | Level AAA and EN 301 549 print No. |
+| Cambridge | 31 | 0 | Level AAA prints No. |
+| Euromonitor | 31 | 0 | The rows name Level A and Level AA only, so the statement is `inferred`. |
+| Revel | 0 | 30 | The Chapter 5 note speaks to closed functionality only and no longer answers for the whole clause. |
+| Sage | 1 | 31 | The Clause 5 note is about closed functionality too. 4.1.1 is the other one. |
+| NYT | 1 | 1 | |
+| Euna | 32 | 32 | The standards row has an empty cell. This is a real gap. |
+| The WCAG table copy | 48 | 48 | The document has no standards table. |
+
+Cambridge was then read again through all three stages, as the one test of `record_standard` in a real reading. Its three WCAG rows hold Level A and AA as included and Level AAA as not included, and its counts match the table.
+
+The step asked for Revel to show 10. It shows 30, which is every answer row of Clause 5.
+
+**Found on the way.**
+
+- The first run read Sage's Clause 11 note as part of its group. The note says "it does not apply to websites, and there was no authoring tool functionality". A rule in the prompt now says that a note with any part about the whole group is `whole_group`. The second run read it so.
+- Two runs gave Sage's removed tables the kind `not_applicable` and then `table_removed`. The note says both. That is point 6.
+- Cheqroom and Wiley Cochrane carry 417 and 300 claims into standards their own tables mark No. That is step 7, point 1.
+- Mentor Collective's rows 10.1.1.1 and 11.1.1.1 are outside every International template, which prints a span row in their place. They are not in the count.
+
+**Not done:** points 2 and 6. Point 6 is taken up in the section below. A standard the table does not list at all gives no statement, because there are no words for it to rest on. A level is judged across the three WCAG rows together, so a document that lists WCAG 2.1 and not 2.2 is not told apart.
+
+### To do: the note reaches the page, and a removed table is a fact in the graph
+
+Ruled by Daniel on 2026-12-15. A note that answers for a group must be carried forward to the final rendering in the document's own words. The rendering may leave a table out and print the note in its place when the document does so. That choice must be read from the graph. The rendering must not work it out.
+
+**What is wrong today.**
+
+- The page prints "no row. The note under 'Chapter 5: Software' answers for it: table_removed (resolved)" on each of the chapter's 25 rows. The note itself, "Table removed as the product is entirely web-based.", is not on the row.
+- The page prints all 25 template rows for a table the document removed. The document prints one sentence there.
+- Nothing in the graph says how the document sets a category out. `format_acr.py` infers it from the number of rows, and `_omitted` in `writes.py` infers it a second time for the deviations. `PrintedSection.layout` is in the schema and no function sets it.
+- `table_removed` is a kind of statement beside `not_applicable`. The first says what the document did with the table. The second says why. Sage's note says both, and two runs of stage 02 chose one each. This is point 6.
+
+**What to build.**
+
+1. **Record how the document prints each category of the measured template.** One node for each top category: a WCAG level, a Section 508 chapter or an EN 301 549 clause. Stage 01 writes it in `finish_reading`, because it is a fact about what is printed. It has one of three values.
+
+   | Value | The document |
+   |---|---|
+   | `table` | prints the heading and rows under it |
+   | `heading_only` | prints the heading and no rows |
+   | `not_printed` | prints neither |
+
+   The node keeps the number of answer rows the template asks for and the number the document prints. It links to the report, the category and each printed section that presents the category. A category split across two headings links to both. A category with some rows and a note about the rest is a `table`. A document with no template gets no nodes.
+2. **Link the node to what accounts for its missing rows.** Stage 02 writes the link, from the node to the statement of a heading's note or of the standards table. A node with no link is not accounted for. The four cases the page needs then read off the graph.
+
+   | Printed as | Linked to | The page calls it |
+   |---|---|---|
+   | `table` | anything | a table |
+   | `heading_only` | a heading's note about the whole group | a note in place of the table |
+   | `not_printed` | a standards table statement | left out by the standards table |
+   | `heading_only` or `not_printed` | nothing, or a note about part of the group | a gap |
+
+3. **Split what a statement says from what the document did with the table.** The statement's kind keeps the reason: not evaluated, not applicable, out of review scope, not included, refers elsewhere. `table_removed` leaves the list of kinds and becomes a true or false property on the statement. Sage's note is then `not_applicable` with the table removed, on every run. A note that says only "Table removed" and gives no reason is `not_included`.
+4. **Keep the two omission deviations in stage 01.** `_omitted` writes the node first and then writes `row_omitted` and `section_omitted` from it. It no longer counts rows a second time.
+5. **Render from the node and its link.**
+   - A table: the rows, as today. A note about the rows prints above them.
+   - A note in place of the table: the heading, the note in the document's words with its page, and one line that says how many criteria the note answers for and as what. The rows are folded, and a control opens them.
+   - Left out by the standards table: the heading and the standards cells that leave it out. The rows are folded in the same way.
+   - A gap: the heading and a red note. The rows stay open, each marked not reported. A heading printed with no rows and a note that states nothing is a gap.
+   - Folded rows are counted in the filter's "N of N rows shown", so the number matches the counts table.
+6. **Print the note on a row that is shown.** Where a covered row is printed, such as a blank row under a heading with a note, the row carries the note's words and not the stored kind and basis. The basis moves to the purple program note.
+7. **Give the user queries the same node.** `conformance_counts.cypher` and `unreported.cypher` read it, so a count and the page cannot disagree.
+
+**Decided by Daniel on 2026-12-15.**
+
+- The fact is a node. It can hold links to the sections and the statement, which an edge cannot.
+- Stage 01 writes how the category is printed. Stage 02 writes only the link to the statement. A graph is then complete after stage 01, and stage 02 adds no printed fact.
+- Rows left out by the standards table are folded on the page, like the rows under a note.
+- A category with some rows and a note about the rest is a `table`. There is no further value.
+- A bare "Table removed" is `not_included` for now.
+
+**A gap this leaves.** A document can remove several tables in one paragraph at its front, away from any heading. A statement comes only from a heading's note or the standards table, so nothing can account for those categories. They will show as gaps. Reading such a paragraph into statements is a later piece.
+
+**Proves it:** Sage's Chapter 5 prints its heading, its sentence and "answers for 25 criteria as not applicable, table removed", with the rows folded. Two runs of stage 02 on Sage and on Revel give the same kind for every note. Mentor Collective's Level AAA prints the three standards cells with the rows folded. Euna's Level AAA prints 31 rows marked not reported. No count moves in any graph. The page and `conformance_counts` give the same numbers for every graph. No line of `format_acr.py` counts rows to decide a layout.
+
+**Not started.** Daniel asked for this to be planned and not built yet. It is the next piece of step 6, and it takes a schema of its own after 0.37.0.
 
 ## Step 7. Carried claims
 
@@ -595,6 +784,17 @@ This is the design already agreed and held: code turns the file into blocks, one
 | Cell-level row errors | 3 of 1,673 | 0 |
 
 4. Review three documents by hand again, one plain, one International and one non-standard, since the reviewers in the first run were models.
+
+## A page for checking a graph by eye
+
+Added 2026-12-15, outside the twelve steps. `test/format_acr.py <name> --html` writes one page for a graph to `html_reports/`, and `all --html` writes every graph with an index. The text output is unchanged apart from one string.
+
+- The page opens with the read status, the counts table and the front page fields.
+- Each row shows the criteria cell, a badge for each level it claims, the printed cell and the remark.
+- A row with no answer has the badge "Not reported" and a note that says which case it is: blank, the template's text, or no row printed.
+- Checkboxes filter the rows by level and state. The page says how many rows are shown.
+
+The page and the text output are printed from one list of blocks, so they cannot differ in content. The page was looked at on Sage and Mentor Collective. It was not checked with axe or by keyboard.
 
 ## Run time and cost
 

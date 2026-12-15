@@ -11,11 +11,12 @@ This first pass makes the connections the document itself points at:
 1. A remark names a view of the sample.
 2. A remark points the reader to other criteria.
 3. The note under a heading answers for every criterion of the heading.
-4. A coverage note says the results also document another standard, so each
+4. The standards table says a level or a standard is not part of the report.
+5. A coverage note says the results also document another standard, so each
    result is carried to the criteria its 'Also applies to' line names.
 
-The first, second and fourth are text matches made by code. The third is a
-judgement, made by a model in one request. Everything written carries a
+The third is a judgement, made by a model in one request. The others are text
+matches made by code. Everything written carries a
 'basis', so it is never taken for something the document states.
 
 The stage can be run again. It first removes what it wrote before.
@@ -50,14 +51,21 @@ NO_STATEMENT = "none"                                      # the model's answer 
 RESOLVED = terms.value("SectionStatement.basis", "resolved")
 INFERRED = terms.value("SectionStatement.basis", "inferred")
 MODEL = terms.value("SectionStatement.made_by", "model")
+PROGRAM = terms.value("SectionStatement.made_by", "program")
+HEADING_NOTE = terms.value("SectionStatement.source", "heading_note")
+STANDARDS_TABLE = terms.value("SectionStatement.source", "standards_table")
+NOT_INCLUDED = terms.value("SectionStatement.kind", "not_included")
+EXTENTS = terms.values("SectionStatement.extent")
+WHOLE_GROUP = terms.value("SectionStatement.extent", "whole_group")
+LEVELS = ("level_a", "level_aa", "level_aaa")              # the properties of a standards row that hold a level's Yes or No
 READ_TO_THE_END = (terms.value("Report.read_status", "parsed"), terms.value("Report.read_status", "parsed_with_gaps"))
 STATEMENTS_SCHEMA = {
     "type": "object",
     "properties": {"statements": {"type": "array", "items": {
         "type": "object",
         "properties": {"heading": {"type": "string"}, "kind": {"type": "string", "enum": STATEMENT_KINDS + [NO_STATEMENT]},
-                       "quote": {"type": "string"}, "reason": {"type": "string"}},
-        "required": ["heading", "kind", "quote", "reason"], "additionalProperties": False}}},
+                       "extent": {"type": "string", "enum": EXTENTS}, "quote": {"type": "string"}, "reason": {"type": "string"}},
+        "required": ["heading", "kind", "extent", "quote", "reason"], "additionalProperties": False}}},
     "required": ["statements"], "additionalProperties": False,
 }
 FAMILIES = {"EN 301 549": "en-clause-", "Revised Section 508": "508-ch"}
@@ -140,7 +148,8 @@ def section_statements(db, report_id, run_id, sections, unanswered):
     """Ask the model, once, what each heading's note says about its whole group. Returns (statement rows, cover rows).
 
     An answer is kept only when its heading is one of the headings asked about
-    and its quote is in that heading's note.
+    and its quote is in that heading's note. A statement about part of a group is
+    kept and covers no criterion, because the note does not say which ones it means.
     """
     asked = [s for s in sections if (s["notes"] or "").strip()]
     if not asked:
@@ -153,16 +162,54 @@ def section_statements(db, report_id, run_id, sections, unanswered):
     statements, covers = [], []
     for said in answer["statements"]:
         section = by_heading.get(said["heading"])
-        if not section or said["kind"] not in STATEMENT_KINDS or _words(said["quote"]) not in _words(section["notes"]) or not _words(said["quote"]):
+        if not section or said["kind"] not in STATEMENT_KINDS or said["extent"] not in EXTENTS or _words(said["quote"]) not in _words(section["notes"]) or not _words(said["quote"]):
             continue
         statements.append({"section_id": section["section_id"], "props": {
-            "kind": said["kind"], "quote": said["quote"].strip(), "reason": said["reason"].strip(), "basis": RESOLVED, "made_by": MODEL}})
-        covers += [{"section_id": section["section_id"], "criterion_id": c["criterion_id"]}
-                   for c in unanswered if c["category_id"] in section["categories"]]
+            "source": HEADING_NOTE, "kind": said["kind"], "extent": said["extent"], "quote": said["quote"].strip(), "reason": said["reason"].strip(),
+            "basis": RESOLVED, "made_by": MODEL}})
+        covers += [{"statement_id": section["section_id"] + "|statement", "criterion_id": c["criterion_id"]}
+                   for c in unanswered if said["extent"] == WHOLE_GROUP and c["category_id"] in section["categories"]]
     return statements, covers
 
 
-# ---- 4. a coverage note carries results to other criteria ------------------
+# ---- 4. the standards table leaves a level or a standard out ---------------
+
+def standards_statements(categories, unanswered):
+    """What the standards table says about each category of the measured template. Returns (statement rows, standard rows, cover rows).
+
+    A category is a WCAG level, a Section 508 chapter or an EN 301 549 clause. Its rows are the standards rows the
+    document prints for its standard. A WCAG row answers for each level and any other row answers for its standard.
+
+    The category is part of the report when any of its rows prints Yes. It is 'not_included' and 'resolved' when no
+    row prints Yes and one prints No. A level is 'not_included' and 'inferred' when no row names it and a row names
+    another level, as in 'Level A (Yes) Level AA (Yes)'. Nothing is concluded when the rows state nothing, or when the
+    document lists none of the category's standards.
+    """
+    statements, standards, covers = [], [], []
+    for category in categories:
+        rows = [row for row in category["rows"] if row]
+        key = f"level_{category['level'].lower()}" if category["level"] else "included"
+        said = [row[key] for row in rows]
+        if not rows or True in said:
+            continue
+        if False in said:
+            basis = RESOLVED
+            reason = f"The standards table prints No for {category['category'] if category['level'] else 'the standard'}, and no row prints Yes for it."
+        elif category["level"] and any(row[level] is not None for row in rows for level in LEVELS):
+            basis, reason = INFERRED, f"The standards table names other levels and does not name {category['category']}."
+        else:
+            continue
+        statement_id = f"{category['report_id']}|standards|{category['category_id']}"
+        statements.append({"id": statement_id, "category_id": category["category_id"], "props": {
+            "source": STANDARDS_TABLE, "kind": NOT_INCLUDED, "extent": WHOLE_GROUP, "basis": basis, "made_by": PROGRAM, "reason": reason,
+            "quote": "; ".join(f"{row['standard']}: {' '.join((row['included_text'] or '').split())}" for row in rows)}})
+        standards += [{"statement_id": statement_id, "standard_id": row["standard_id"]} for row in rows]
+        covers += [{"statement_id": statement_id, "criterion_id": c["criterion_id"]}
+                   for c in unanswered if c["category_id"] == category["category_id"]]
+    return statements, standards, covers
+
+
+# ---- 5. a coverage note carries results to other criteria ------------------
 
 def coverage(notes, criteria):
     """What each coverage note names: (category rows, criterion rows).
@@ -228,6 +275,11 @@ def expand_graph(graph_hash):
     statements, covers = section_statements(db, report["id"], run_id, read("expand_sections"), unanswered)
     out["section_statements"] = writes.write(db, writes.STATEMENT, statements)
     out["criteria_covered_by_a_statement"] = writes.write(db, writes.COVERS, covers)
+
+    statements, standards, covers = standards_statements(read("expand_standards"), unanswered)
+    out["standards_table_statements"] = writes.write(db, writes.SCOPE_STATEMENT, statements)
+    writes.write(db, writes.RESTS_ON, standards)
+    out["criteria_left_out_by_the_standards_table"] = writes.write(db, writes.COVERS, covers)
 
     category_rows, criterion_rows = coverage(read("expand_coverage_notes"), criteria)
     out["categories_coverage_extends_to"] = writes.write(db, writes.EXTENDS_TO_CATEGORY, category_rows)

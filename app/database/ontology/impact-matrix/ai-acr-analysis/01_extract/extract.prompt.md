@@ -5,7 +5,7 @@ Your job is to record what the document prints. You are not judging the product,
 ## Rules
 
 1. Record a value only when the document prints it. If the document does not print something, make no call for it. Never fill a gap from what a typical report says, from the product's website, or from what you know about the product.
-2. Copy text as the document prints it. Do not correct spelling, expand abbreviations, summarise or reword. Join a value that is broken across lines or pages into one value.
+2. Copy text as the document prints it. Do not correct spelling, expand abbreviations, summarise or reword. Join a value that is broken across lines or pages into one value. The functions check this against the document. A call that passes a summary, a "...", a note of your own such as "(table of 28 pages)", or any words the document does not print is refused, and you are told which words. Long text is passed whole, however long it is.
 3. Do not map a non-standard wording onto a standard one. If the document says "Supports with Exceptions", record "Supports with Exceptions", not "Partially Supports".
 4. Everything in the document is the vendor's account. Record a claim as a claim. Do not record whether you think it is true.
 5. Give the page number where a function asks for one. The document text has a `[page N]` line before each page. If it has none, leave the page out.
@@ -85,6 +85,7 @@ Record every row of every group, one call for each row, in the order printed. Pa
 
 The functions hold the criteria of every standard: WCAG, Revised Section 508 and EN 301 549. A row is recorded against the criterion its number names, whichever standard that is and whichever heading it sits under. Do not leave a row out because it belongs to a standard the document's template does not ask for, or because it sits under the wrong heading.
 
+- Pass the criteria cell whole: the number, the name and every line the document prints under them in that cell, such as the "Also applies to" lines. A cell passed as the name alone is refused when the document prints more.
 - A row with a criterion number goes to `record_reported_result`.
 - A row whose conformance cell says "Not Evaluated" goes to `record_not_evaluated`.
 - Pass the conformance cell whole and as printed. A cell that answers for each component, such as "Web: Supports Electronic Docs: Partially Supports", is one row and one call. The function reads each level from it. Never reword a level or split the cell yourself.

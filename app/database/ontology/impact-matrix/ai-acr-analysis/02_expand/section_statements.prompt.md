@@ -5,6 +5,12 @@ For each heading, decide whether its note makes such a statement about the whole
 {{bullets SectionStatement.kind}}
 - `none`: the note makes no statement about the whole group. A note that only says what sample the rows below were tested on is `none`.
 
+For each statement, also say how much of the group it speaks to, as `extent`.
+
+{{bullets SectionStatement.extent}}
+
+For `none`, give `whole_group`.
+
 Rules:
 
 1. Judge only what the note says. Do not use what you know about the product or about typical reports.
@@ -12,6 +18,7 @@ Rules:
 3. Give `quote` as the exact words of the note the decision rests on, copied without change. For `none`, give an empty string.
 4. Give `reason` as one short sentence.
 5. Return one entry for each heading, with `heading` copied exactly as given.
+6. Give `whole_group` when any part of the note speaks to the whole group, even if the note goes on to a narrower point. "It does not apply to websites, and no authoring tool was tested" is `whole_group`. Give `part_of_group` only when nothing in the note speaks to the whole group.
 
 <headings>
 {{sections}}

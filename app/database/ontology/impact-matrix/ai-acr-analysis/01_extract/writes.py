@@ -49,6 +49,18 @@ RESPONSE_ROW = terms.value("INCLUDES_CRITERION.row_kind", "response")
 PROGRAM = terms.value("Decision.made_by", "program")
 MODEL = terms.value("Decision.made_by", "model")
 OMISSION_KINDS = terms.values("Omission.kind")
+# The check that text passed as printed is in the document: the length of the runs it looks for, in letters and digits,
+# and how often one value is refused before it is let through and noted.
+PRINTED_RUN = terms.setting("Omission.kind", "printed_check")["shortest_run"]
+PRINTED_REFUSALS = terms.setting("Omission.kind", "printed_check")["refusals"]
+# The parts a reader declared unrecorded and was sent back to record, for each report, and the most that are sent back.
+# A part is held as said until it is declared a second time. FINISH_ASKED holds the reports whose finish was held for them.
+ASKED_AGAIN = {}
+FINISH_ASKED = set()
+ASK_AGAIN_MOST = terms.setting("Omission.kind", "ask_again_most")
+# The arguments that hold the reader's own words. Every other argument whose name ends in _text holds printed text.
+OWN_WORDS = ("what_text", "why_text")
+NOT_IN_DOCUMENT = terms.value("Omission.kind", "text_not_in_document")
 GAP_KINDS = terms.setting("Omission.kind", "gap_kinds")       # the kinds that leave a gap in the reading
 MODEL_KINDS = terms.setting("Omission.kind", "model_kinds")   # the kinds the model may declare
 ROWS_UNACCOUNTED = terms.value("Omission.kind", "rows_unaccounted")
@@ -171,7 +183,8 @@ ADD_PART = {part: f"""
 # The catalog
 STANDARDS = """
     MATCH (s:Standard) OPTIONAL MATCH (:Template)-[l:LISTS_STANDARD]->(s)
-    RETURN s.id AS id, s.name AS name, s.family AS family, s.version AS version, collect(DISTINCT l.row_name) AS row_names
+    RETURN s.id AS id, s.name AS name, s.family AS family, s.version AS version, s.has_levels AS has_levels,
+           collect(DISTINCT l.row_name) AS row_names
     ORDER BY id"""
 CATEGORIES = """
     MATCH (k:ConformanceCategory) OPTIONAL MATCH (:Template)-[i:INCLUDES_CATEGORY]->(k)
@@ -184,9 +197,12 @@ TEMPLATE_TEXTS = """
     MATCH (e:Template)-[i:INCLUDES_CRITERION]->(:Criterion {id: $p.criterion_id})
     RETURN e.id AS edition, e.template_version AS version, i.template_text AS text"""
 TEMPLATE_ROWS = f"""
-    MATCH (:Template)-[i:INCLUDES_CRITERION]->(:Criterion {{id: $p.criterion_id}})
+    MATCH (e:Template)-[i:INCLUDES_CRITERION]->(:Criterion {{id: $p.criterion_id}})
     WHERE i.row_kind <> '{RESPONSE_ROW}' AND i.instruction IS NOT NULL
-    RETURN DISTINCT i.row_kind AS row_kind, i.instruction AS instruction"""
+    RETURN i.row_kind AS row_kind, i.instruction AS instruction, max(e.template_version) AS version ORDER BY version DESC"""
+ANSWER_ROWS = f"MATCH (:Template)-[i:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(:Criterion {{id: $p.criterion_id}}) RETURN count(i) AS n"
+INSTRUCTIONS = """MATCH (e:Template)-[i:INCLUDES_CRITERION]->(:Criterion) WHERE i.instruction IS NOT NULL
+                  RETURN i.instruction AS instruction, max(e.template_version) AS version ORDER BY version DESC"""
 FIND_CRITERIA = REPORT + """
     MATCH (k:ConformanceCategory)-[:HAS_CRITERION]->(c:Criterion {number: $p.number})
     OPTIONAL MATCH (c)-[:HAS_REPORTED_RESULT]->(x:ReportedResult)<-[:REPORTS]-(r)
@@ -262,16 +278,22 @@ COUNT_UP_DEVIATION = "MATCH (d:Deviation {id: $p.id}) SET d.count = coalesce(d.c
 # The end
 LINK_DECLARED = REPORT + "MATCH (e:Template {id: $p.edition_id}) MERGE (r)-[:DECLARES_TEMPLATE]->(e) RETURN count(e) AS n"
 LINK_MATCHED = REPORT + "MATCH (e:Template {id: $p.edition_id}) MERGE (r)-[:MATCHES_TEMPLATE]->(e) RETURN count(e) AS n"
-CLAIMED = REPORT + """
-    RETURN COUNT { (c:Criterion) WHERE EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }
-                                    OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) } } AS n"""
+# What a row does for its criterion c. A criterion is claimed when a row claims a level for it or declares it not evaluated.
+# A row that keeps the template's own text takes no answer. Any other row with no level is printed and not answered.
+_CLAIMS = ("(EXISTS { (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult)-[:CLAIMS_CONFORMANCE]->(:ConformanceTerm) }"
+           " OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) })")
+_ANSWER_ROW = ("(EXISTS { (c)-[:HAS_REPORTED_RESULT]->(x:ReportedResult) WHERE x.template_row IS NULL }"
+               " OR EXISTS { (r)-[:DECLARES_NOT_EVALUATED]->(c) })")
+ROWS_FOR_CRITERIA = REPORT + f"""
+    RETURN COUNT {{ (c:Criterion) WHERE {_CLAIMS} }} AS claimed,
+           COUNT {{ (c:Criterion) WHERE {_ANSWER_ROW} AND NOT {_CLAIMS} }} AS not_answered,
+           COUNT {{ (c:Criterion)-[:HAS_REPORTED_RESULT]->(x:ReportedResult) WHERE x.template_row IS NOT NULL }} AS template_text"""
+# A template is fitted on the rows the document prints for an answer, whether or not each one gives an answer.
 FIT = REPORT + f"""
     MATCH (e:Template)
     RETURN e.id AS id, e.code AS code, e.template_version AS version,
            COUNT {{ (e)-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(:Criterion) }} AS asked,
-           COUNT {{ (e)-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion)
-                   WHERE EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }}
-                      OR EXISTS {{ (r)-[:DECLARES_NOT_EVALUATED]->(c) }} }} AS answered"""
+           COUNT {{ (e)-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion) WHERE {_ANSWER_ROW} }} AS answered"""
 # The standing of a claim against the declared template e: asked for by it, or outside it.
 _MEASURED = "CASE WHEN EXISTS {{ (e)-[:{asks}]->({thing}) }} THEN '" + IN_TEMPLATE + "' ELSE '" + OUTSIDE_TEMPLATE + "' END"
 STANDING_OF_RESULTS = REPORT + """
@@ -297,8 +319,18 @@ STANDINGS = REPORT + """
     RETURN results + declared AS standings"""
 UNREPORTED = REPORT + f"""
     MATCH (e:Template {{id: $p.edition_id}})-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion)
-    WHERE NOT EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }} AND NOT EXISTS {{ (r)-[:DECLARES_NOT_EVALUATED]->(c) }}
-    RETURN count(c) AS n"""
+    WHERE NOT {_CLAIMS}
+    RETURN sum(CASE WHEN EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }} THEN 0 ELSE 1 END) AS no_row, count(c) AS n"""
+# Each category of a template with the answer rows the document leaves out of it. A row is printed when the document
+# has a result for its criterion or declares it not evaluated. 'headed' says the document prints the category's heading.
+OMITTED = REPORT + f"""
+    MATCH (e:Template {{id: $p.edition_id}})-[ik:INCLUDES_CATEGORY]->(k:ConformanceCategory)-[:HAS_CRITERION]->(c:Criterion)<-[i:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]-(e)
+    WITH k.id AS category, ik.heading AS heading, ik.position AS position, c, i,
+         EXISTS {{ (r)-[:HAS_SECTION]->(:PrintedSection)-[:PRESENTS]->(k) }} AS headed,
+         (EXISTS {{ (c)-[:HAS_REPORTED_RESULT]->(:ReportedResult) }} OR EXISTS {{ (r)-[:DECLARES_NOT_EVALUATED]->(c) }}) AS printed
+    RETURN category, heading, position, headed, sum(CASE WHEN printed THEN 1 ELSE 0 END) AS printed_rows,
+           collect(CASE WHEN printed THEN null ELSE {{id: c.id, text: i.template_text}} END) AS missing
+    ORDER BY position"""
 FINISH = REPORT + "SET r.read_status = $p.status RETURN count(r) AS n"
 ADD_OMISSION = REPORT + """
     WITH r, COUNT { (r)-[:HAS_OMISSION]->(:Omission) } AS held
@@ -442,7 +474,7 @@ def _read_cell(db, conformance_text, best_fit=None):
     sentence that asks for it, and None when every level is read. An answer whose level is None fits no level.
     """
     text = (conformance_text or "").strip()
-    if not text:
+    if not text or _template_text(db, text):
         return [], None
     template_terms = [row["name"] for row in run(db, TEMPLATE_TERMS)]
     answers = [{"component": label, "printed_text": level, "level": None, "fit": None}
@@ -474,6 +506,13 @@ def _claim(db, report_id, result_id, conformance_text, answers):
     if not text:
         return " The conformance cell is blank, so no level is claimed."
     run(db, SET_CONFORMANCE_TEXT, {"result_id": result_id, "text": text})
+    instruction = _template_text(db, text)
+    if instruction:
+        # The template prints this text in rows that take no answer. This row takes one, so it is printed and not answered.
+        run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "template_text_as_answer", text, printed_text=text,
+                                                      expected_text=instruction)})
+        return (f" The conformance cell prints '{_flat(text)}', which the template prints in rows that take no answer. This row takes "
+                "an answer, so no level is claimed and it is noted as a deviation (template_text_as_answer).")
     said = []
     for answer in answers:
         printed, level, label = answer["printed_text"], answer["level"], answer["component"]
@@ -498,20 +537,57 @@ def _claim(db, report_id, result_id, conformance_text, answers):
     return " Levels read from the conformance cell: " + "; ".join(said) + ". The cell is kept as printed."
 
 
+def _same_text(printed, instruction):
+    """Whether a cell prints a template instruction, whole or its first line. The match is on letters only, because a dash,
+    a line break or a version number ('See WCAG 2.x section', 'See WCAG 2.2 section') can differ from the template's."""
+    letters = _letters(printed or "").replace("x", "")
+    return bool(letters) and letters in (_letters(instruction).replace("x", ""), _letters(instruction.split("\n")[0]).replace("x", ""))
+
+
+def _wording(text):
+    """A text as its letters and digits only, in lower case, to tell a real difference of wording from a typographic one.
+    A dash the file's text lost, a line break and letter case are not differences. 'See WCAG 2.2 section' for '2.x' is."""
+    return "".join(ch for ch in (text or "").lower() if ch.isalnum())
+
+
+def _as_printed(printed, instruction):
+    """Whether a cell prints a template instruction word for word, whole or its first line."""
+    return _wording(printed) in (_wording(instruction), _wording(instruction.split("\n")[0]))
+
+
 def _template_row(db, criterion_id, conformance_text):
-    """The kind of template row whose own text the conformance cell prints, such as 'heading', or None when the cell is an answer.
+    """The template row whose own text the conformance cell prints: (its kind, such as 'heading', its text). (None, None) for an answer.
 
     A template prints 'Heading cell - no response required' or 'See WCAG 2.x section' in the rows that take no answer.
-    A vendor who leaves that text in place has claimed nothing. The match is on letters only, because a dash, a
-    line break or a version number ('See WCAG 2.x section', 'See WCAG 2.2 section') can differ from the template's.
+    A vendor who leaves that text in place has claimed nothing. Templates word a row differently from version to
+    version. The text returned is the one the cell prints word for word, or else the newest template's.
     """
-    printed = _letters(conformance_text or "").replace("x", "")
-    if not printed:
-        return None
-    for row in run(db, TEMPLATE_ROWS, {"criterion_id": criterion_id}):
-        if printed == _letters(row["instruction"]).replace("x", ""):
-            return row["row_kind"]
-    return None
+    rows = [row for row in run(db, TEMPLATE_ROWS, {"criterion_id": criterion_id}) if _same_text(conformance_text, row["instruction"])]
+    if not rows:
+        return None, None
+    exact = [row for row in rows if _as_printed(conformance_text, row["instruction"])]
+    return (exact or rows)[0]["row_kind"], (exact or rows)[0]["instruction"]
+
+
+def _template_text(db, conformance_text):
+    """The template instruction a cell prints, whichever row the template prints it in, or None."""
+    rows = [row["instruction"] for row in run(db, INSTRUCTIONS) if _same_text(conformance_text, row["instruction"])]
+    return next((text for text in rows if _as_printed(conformance_text, text)), rows[0] if rows else None)
+
+
+def _instruction_check(db, report_id, found, conformance_text, answers, page, result_id):
+    """Note an answer on a row no template takes an answer for, unless the row's own instruction allows that answer."""
+    rows = run(db, TEMPLATE_ROWS, {"criterion_id": found["criterion_id"]})
+    levels = sorted({answer["level"] for answer in answers if answer["level"]})
+    if not rows or not levels or run(db, ANSWER_ROWS, {"criterion_id": found["criterion_id"]})[0]["n"]:
+        return ""
+    instruction = rows[0]["instruction"]
+    if all(_letters(level) in _letters(instruction) for level in levels):
+        return ""
+    _deviation(db, report_id, "instruction_not_followed", found["criterion_id"], criterion_id=found["criterion_id"], result_id=result_id,
+               page=page, printed_text=conformance_text.strip(), expected_text=instruction)
+    return (f" The template prints '{_flat(instruction)}' in this row and takes no answer for it. The answer is kept and noted "
+            "as a deviation (instruction_not_followed).")
 
 
 def _declared(db, report_id):
@@ -528,7 +604,10 @@ def _declared(db, report_id):
 
 
 def _cell_check(db, report_id, found, criterion_text, page, result_id=None):
-    """Compare the printed Criteria cell with the template's. The template is the one the document names, where it asks for the criterion."""
+    """Compare the printed Criteria cell with the template's. The template is the one the document names, where it asks for the criterion.
+
+    The comparison reads letters and digits only. A list mark, a line break or a dash the file sets differently is not a difference.
+    """
     printed = _flat(criterion_text)
     texts = run(db, TEMPLATE_TEXTS, {"criterion_id": found["criterion_id"]})
     if not printed or not texts:
@@ -537,12 +616,12 @@ def _cell_check(db, report_id, found, criterion_text, page, result_id=None):
     own = [t for t in texts if declared and t["edition"] == declared["id"]]
     if own:
         expected, whose = own[0]["text"], f"The {declared['id']} template"
-    elif any(_flat(t["text"]) == printed for t in texts):
+    elif any(_plain(t["text"]) == _plain(printed) for t in texts):
         return ""
     else:
         newest = sorted(texts, key=lambda t: (t["version"], t["edition"]))[-1]
         expected, whose = newest["text"], f"No template prints the cell that way. The {newest['edition']} template"
-    if printed == _flat(expected):
+    if _plain(printed) == _plain(expected):
         return ""
     _deviation(db, report_id, "criterion_cell_differs", found["criterion_id"], criterion_id=found["criterion_id"],
                result_id=result_id, page=page, printed_text=criterion_text.strip(), expected_text=expected)
@@ -647,18 +726,19 @@ def _no_heading(heading_text, section):
     return ""
 
 
-def _unmatched_result(db, report_id, section, remarks_text, page):
+def _unmatched_result(db, report_id, section, remarks_text, page, criterion_text=None):
     prefix = f"{report_id}|unmatched|"
     n = run(db, COUNT_UNMATCHED, {"report_id": report_id, "prefix": prefix})[0]["n"] + 1
     result_id = f"{prefix}{n}|all"
     run(db, ADD_UNMATCHED_RESULT, {"report_id": report_id, "result_id": result_id, "section_id": section["id"] if section else None,
-                                   "props": _present(remarks_text=remarks_text, page=page)})
+                                   "props": _present(remarks_text=remarks_text, page=page,
+                                                     criteria_cell_text=(criterion_text or "").strip() or None)})
     return result_id, n
 
 
 def _ambiguous(db, report_id, number, held, section, criterion_text, conformance_text, remarks_text, page, answers):
     """Keep a row whose number two standards use, where nothing settles which one it is."""
-    result_id, n = _unmatched_result(db, report_id, section, remarks_text, page)
+    result_id, n = _unmatched_result(db, report_id, section, remarks_text, page, criterion_text)
     printed = (criterion_text or "").strip() or number
     deviation = _deviation(db, report_id, "ambiguous_row", str(n), result_id=result_id, page=page, printed_text=printed)
     run(db, ADD_CANDIDATES, {"id": deviation, "criteria": [c["criterion_id"] for c in held]})
@@ -1055,6 +1135,31 @@ def record_vendor_name(db, report_id, name: str) -> str:
 
 # ---- standards and headings ------------------------------------------------
 
+LEVEL_IN_CELL = re.compile(r"Levels?\s+(AAA|AA|A)\b[^A-Za-z0-9]*(yes|no)\b", re.IGNORECASE)   # 'Level AAA (No)', 'Levels AAA (NO)'
+WHOLE_CELL = re.compile(r"[^A-Za-z0-9]*(yes|no)[^A-Za-z0-9]*", re.IGNORECASE)                        # '(Yes)', 'No'
+
+
+def _standards_cell(included_text, has_levels):
+    """What an 'Included In Report' cell says, as the properties of its COVERS edge.
+
+    A standard with levels gets level_a, level_aa and level_aaa, each only when the cell names the level with a Yes or
+    a No. Any other standard gets 'included', only when the whole cell is a Yes or a No.
+    """
+    cell = included_text or ""
+    if has_levels:
+        return {f"level_{level.lower()}": answer.lower() == "yes" for level, answer in LEVEL_IN_CELL.findall(cell)}
+    whole = WHOLE_CELL.fullmatch(cell)
+    return {"included": whole.group(1).lower() == "yes"} if whole else {}
+
+
+def _cell_said(read):
+    """One sentence on how a standards cell was read, for the function's reply."""
+    if not read:
+        return " The cell states no Yes or No the program can read, so the row is kept as printed and nothing is concluded from it."
+    names = {"level_a": "Level A", "level_aa": "Level AA", "level_aaa": "Level AAA", "included": "the standard"}
+    return " Read as: " + ", ".join(f"{names[k]} {'included' if v else 'not included'}" for k, v in read.items()) + "."
+
+
 def record_standard(db, report_id, standard_name: str, included_text: Optional[str] = None, page: Optional[int] = None) -> str:
     """Record one row of the applicable standards table.
 
@@ -1074,8 +1179,9 @@ def record_standard(db, report_id, standard_name: str, included_text: Optional[s
                 "and noted as a deviation (unlisted_standard).")
     for standard in standards:
         run(db, ADD_COVERS, {"report_id": report_id, "standard_id": standard["id"], "standing": UNSET,
-                             "props": _present(included_text=included_text, page=page)})
-    said = f"Recorded the row for {_quoted(s['name'] for s in standards)}."
+                             "props": {**_present(included_text=included_text, page=page),
+                                       **_standards_cell(included_text, standard["has_levels"])}})
+    said = f"Recorded the row for {_quoted(s['name'] for s in standards)}." + _cell_said(_standards_cell(included_text, standards[0]["has_levels"]))
     if not exact:
         said += f" The document words the row '{name}', which no template prints that way. It was read as that standard."
     return said
@@ -1142,23 +1248,33 @@ def record_reported_result(db, report_id, number: str, criterion_text: str, conf
                            + _no_heading(heading_text, section))
     if found["result_id"] or found["declared"]:
         return _already(number, found)
+    short = _shortened(db, report_id, found, criterion_text)
+    if short:
+        return short
     result_id = f"{report_id}|{found['criterion_id']}|all"
     claim, placed = _placement(section, found)
-    template_row = _template_row(db, found["criterion_id"], conformance_text)
+    template_row, instruction = _template_row(db, found["criterion_id"], conformance_text)
     answers, refusal = ([], None) if template_row else _read_cell(db, conformance_text, best_fit)
     if refusal:
         return refusal
     kept = _present(template_row=template_row, template_row_text=conformance_text.strip()) if template_row else {}
     run(db, ADD_RESULT, {"report_id": report_id, "criterion_id": found["criterion_id"], "result_id": result_id, "standing": UNSET,
                          "claim": claim, "section_id": section["id"] if section else None,
-                         "props": {**_present(remarks_text=remarks_text, page=page), **kept}})
+                         "props": {**_present(remarks_text=remarks_text, page=page,
+                                              criteria_cell_text=(criterion_text or "").strip() or None), **kept}})
     if template_row:
         # The cell holds the template's own text for a row that takes no answer, so no conformance level is claimed.
+        differs = ""
+        if not _as_printed(conformance_text, instruction):
+            run(db, COUNT_UP_DEVIATION, {"id": _deviation(db, report_id, "template_text_wording", conformance_text.strip(),
+                                                          printed_text=conformance_text.strip(), expected_text=instruction)})
+            differs = f" The template words it '{_flat(instruction)}', and that is noted as a deviation (template_text_wording)."
         return (f"Recorded the row for {number} ({found['family']}: {found['name']}). The conformance cell prints the template's own "
-                f"text for a {template_row} row, so no conformance level is claimed." + placed
+                f"text for a {template_row} row, so no conformance level is claimed." + differs + placed
                 + _cell_check(db, report_id, found, criterion_text, page, result_id) + _no_heading(heading_text, section))
     return (f"Recorded the result for {number} ({found['family']}: {found['name']})." + placed
             + _claim(db, report_id, result_id, conformance_text, answers)
+            + _instruction_check(db, report_id, found, conformance_text, answers, page, result_id)
             + _cell_check(db, report_id, found, criterion_text, page, result_id) + _no_heading(heading_text, section))
 
 
@@ -1187,9 +1303,13 @@ def record_not_evaluated(db, report_id, number: str, criterion_text: str, confor
                            _read_cell(db, conformance_text)[0]) + _no_heading(heading_text, section))
     if found["result_id"] or found["declared"]:
         return _already(number, found)
+    short = _shortened(db, report_id, found, criterion_text)
+    if short:
+        return short
     claim, placed = _placement(section, found)
     run(db, ADD_NOT_EVALUATED, {"report_id": report_id, "criterion_id": found["criterion_id"], "standing": UNSET, "printed_text": text,
                                 "props": {**claim, **_present(remarks_text=remarks_text, page=page,
+                                                              criteria_cell_text=(criterion_text or "").strip() or None,
                                                               heading_text=heading_text if section else None)}})
     said = f"Recorded that {number} ({found['family']}: {found['name']}) is declared not evaluated." + placed
     if text != "Not Evaluated":
@@ -1225,7 +1345,7 @@ def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: O
     answers, refusal = _read_cell(db, conformance_text, best_fit)
     if refusal:
         return refusal
-    result_id, n = _unmatched_result(db, report_id, section, remarks_text, page)
+    result_id, n = _unmatched_result(db, report_id, section, remarks_text, page, criterion_text)
     printed = (criterion_text or "").strip() or (number or "").strip() or "(blank Criteria cell)"
     if found:
         _deviation(db, report_id, "repeated_criterion", f"{found['criterion_id']}|{n}", criterion_id=found["criterion_id"],
@@ -1239,13 +1359,124 @@ def record_unmatched_row(db, report_id, criterion_text: str, conformance_text: O
     return said + _claim(db, report_id, result_id, conformance_text, answers) + _no_heading(heading_text, section)
 
 
+# ---- is the text printed? ---------------------------------------------------
+
+# The document's text for each report being read, as letters and digits only, and every run of PRINTED_RUN of them.
+DOCUMENT = {}
+# How often a value was refused, and the values let through after that, for each report.
+REFUSED = {}
+LET_THROUGH = {}
+
+
+def _plain(text):
+    """A text as its letters and digits only, in lower case. Spacing, punctuation, list marks and line breaks are set aside."""
+    return "".join(ch for ch in (text or "").lower() if ch.isalnum())
+
+
+def note_document_text(report_id, text):
+    """Keep the document's text for the printed-text check. Stage 01 calls it before the model reads."""
+    flat = _plain(re.sub(r"\[page \d+\]", "", text or ""))
+    DOCUMENT[report_id] = (flat, {flat[at:at + PRINTED_RUN] for at in range(len(flat) - PRINTED_RUN + 1)})
+    REFUSED[report_id], LET_THROUGH[report_id] = {}, set()
+
+
+def _unprinted(report_id, value):
+    """The words of a value the document does not print, as the value prints them. Empty when the document prints all of it.
+
+    The value may join lines, cells or pages of the document. Every run of PRINTED_RUN letters and digits in it must be
+    in the document. A shorter stretch between two such runs passes when the document holds it at all, so a short
+    joining word the reader adds is not caught. A phrase the reader writes is.
+    """
+    if report_id not in DOCUMENT:
+        return []
+    flat, runs = DOCUMENT[report_id]
+    at_in_value = [at for at, ch in enumerate(value) if ch.isalnum()]
+    letters = _plain(value)
+    if len(letters) < PRINTED_RUN:
+        return [] if letters in flat else [value.strip()]
+    covered = [False] * len(letters)
+    for at in range(len(letters) - PRINTED_RUN + 1):
+        if letters[at:at + PRINTED_RUN] in runs:
+            covered[at:at + PRINTED_RUN] = [True] * PRINTED_RUN
+    missing, at = [], 0
+    while at < len(letters):
+        if covered[at]:
+            at += 1
+            continue
+        end = at
+        while end < len(letters) and not covered[end]:
+            end += 1
+        if end - at >= PRINTED_RUN or letters[at:end] not in flat:
+            # Widen the stretch to whole words of the value, so the reader is shown words and not pieces of them.
+            first, last = at_in_value[at], at_in_value[end - 1]
+            while first > 0 and not value[first - 1].isspace():
+                first -= 1
+            while last + 1 < len(value) and not value[last + 1].isspace():
+                last += 1
+            missing.append(_flat(value[first:last + 1]))
+        at = end
+    return missing
+
+
+def not_printed(db, report_id, function_name, values):
+    """Refuse a call that passes, as printed text, words the document does not print. None when the call may go on.
+
+    A value refused PRINTED_REFUSALS times is let through, and an Omission says the graph holds words the text does not.
+    """
+    for name, value in values.items():
+        if not name.endswith("_text") or name in OWN_WORDS or not isinstance(value, str) or not value.strip():
+            continue
+        key = _plain(value)
+        if key in LET_THROUGH.get(report_id, ()):
+            continue
+        missing = _unprinted(report_id, value)
+        if not missing:
+            continue
+        shown = "; ".join(f"'{part[:160]}'" for part in missing[:4]) + (f" and {len(missing) - 4} more" if len(missing) > 4 else "")
+        count = REFUSED[report_id][key] = REFUSED[report_id].get(key, 0) + 1
+        if count > PRINTED_REFUSALS:
+            LET_THROUGH[report_id].add(key)
+            note_omission(db, report_id, NOT_IN_DOCUMENT, f"{function_name}, {name}: {shown}",
+                          f"The reader passed these words as printed {count} times and the document's text does not hold them.")
+            continue
+        return (f"Nothing written. {name} holds words the document does not print: {shown}. Pass the text as the document "
+                "prints it, whole, with nothing added, summarised or left out. A '...' or a note of your own in place of "
+                "printed text is refused.")
+    return None
+
+
+def _shortened(db, report_id, found, criterion_text):
+    """Refuse a criteria cell passed short of what the document prints. None when the cell may go on.
+
+    The cell is short when a template's cell starts with it and the document prints the template's next words right
+    after it. A cell refused PRINTED_REFUSALS times is let through, and the difference is then noted as a deviation.
+    """
+    if report_id not in DOCUMENT:
+        return None
+    flat, _ = DOCUMENT[report_id]
+    passed = _plain(criterion_text)
+    for text in run(db, TEMPLATE_TEXTS, {"criterion_id": found["criterion_id"]}):
+        whole = _plain(text["text"])
+        more = whole[len(passed):len(passed) + 2 * PRINTED_RUN]
+        if not passed or not whole.startswith(passed) or len(more) < PRINTED_RUN or passed + more not in flat:
+            continue
+        count = REFUSED[report_id][("cell", passed)] = REFUSED[report_id].get(("cell", passed), 0) + 1
+        if count > PRINTED_REFUSALS:
+            return None
+        rest = _flat(text["text"][len(criterion_text.strip()):])[:80]
+        return (f"Nothing written. The criteria cell is passed as '{_flat(criterion_text)}'. The document prints more in that cell, "
+                f"starting '{rest}'. Pass the whole cell, with every line printed under the name.")
+    return None
+
+
 # ---- the end ---------------------------------------------------------------
 
 def _matched(db, report_id, version_text):
-    """The template whose response rows best fit the criteria the document claims: (edition row, reason). None when nothing is claimed."""
-    claimed = run(db, CLAIMED, {"report_id": report_id})[0]["n"]
+    """The template whose response rows best fit the answer rows the document prints: (edition row, reason). None when it prints none."""
+    rows = run(db, ROWS_FOR_CRITERIA, {"report_id": report_id})[0]
+    claimed = rows["claimed"] + rows["not_answered"]
     if not claimed:
-        return None, "The document claims no criterion, so no template can be fitted to it."
+        return None, "The document prints no answer row for any criterion, so no template can be fitted to it."
     fits = run(db, FIT, {"report_id": report_id})
     same_version = [f for f in fits if _key(f["version"]) == _key(version_text)]
     if same_version:
@@ -1255,8 +1486,8 @@ def _matched(db, report_id, version_text):
     for f in pool:
         f["score"] = f["answered"] / (f["asked"] + claimed - f["answered"])
     best = sorted(pool, key=lambda f: (f["score"], f["version"], f["id"]))[-1]
-    return best, (f"Of {among}, {best['id']} fits best. The document claims {claimed} criteria. That template asks for "
-                  f"{best['asked']} answers, and the document gives {best['answered']} of them.")
+    return best, (f"Of {among}, {best['id']} fits best. The document prints an answer row for {claimed} criteria. That template "
+                  f"asks for {best['asked']} answers, and the document prints a row for {best['answered']} of them.")
 
 
 def _name_words(text):
@@ -1283,6 +1514,33 @@ def _authorship(db, report_id):
         return None, None, (f"The document names the evaluator {named} and no owner of the product, so the two cannot be compared.")
     return VENDOR_STAFF, None, (f"The document names the evaluator {named}, which is the product's owner"
                                 f"{f' {owner!r}' if owner else ''} or the owner's own team.")
+
+
+def _omitted(db, report_id, template_id):
+    """Note each answer row a template asks for that the document does not print, and say how many of each kind.
+
+    A row left out of a table that has other rows is one deviation for its criterion. A heading printed with no row
+    under it is one deviation for the category, and so is a part the document does not print at all. Each of the last
+    two carries the number of rows it stands for.
+    """
+    rows = under_heading = in_parts = parts = 0
+    for k in run(db, OMITTED, {"report_id": report_id, "edition_id": template_id}):
+        missing = [m for m in k["missing"] if m]
+        if not missing:
+            continue
+        if k["printed_rows"]:
+            rows += len(missing)
+            for m in missing:
+                _deviation(db, report_id, "row_omitted", m["id"], criterion_id=m["id"], expected_text=m["text"])
+        elif k["headed"]:
+            under_heading += len(missing)
+            _deviation(db, report_id, "row_omitted", k["category"], expected_text=k["heading"], count=len(missing))
+        else:
+            in_parts, parts = in_parts + len(missing), parts + 1
+            _deviation(db, report_id, "section_omitted", k["category"], expected_text=k["heading"], count=len(missing))
+    return (f" Of the criteria with no row, {rows} are left out of a table the document prints, {under_heading} are under a "
+            f"heading printed with no rows, and {in_parts} are in {parts} part{'s' if parts != 1 else ''} of the template the "
+            "document does not print. Each is noted as a deviation (row_omitted, section_omitted).")
 
 
 def _finish(db, report_id):
@@ -1321,12 +1579,20 @@ def _finish(db, report_id):
     standings = run(db, STANDINGS, {"report_id": report_id})[0]["standings"]
     if declared:
         inside, outside = standings.count(IN_TEMPLATE), standings.count(OUTSIDE_TEMPLATE)
-        said += f" Criteria claimed: {len(standings)}, {inside} asked for by the declared template, {outside} outside it."
+        said += f" Rows printed for criteria: {len(standings)}, {inside} asked for by the declared template, {outside} outside it."
+    rows = run(db, ROWS_FOR_CRITERIA, {"report_id": report_id})[0]
+    said += (f" Criteria claimed: {rows['claimed']}. Criteria with a row that gives no answer: {rows['not_answered']}. "
+             f"Rows that keep the template's own text and take no answer: {rows['template_text']}.")
     measured = declared or best
     if measured:
-        unreported = run(db, UNREPORTED, {"report_id": report_id, "edition_id": measured["id"]})[0]["n"]
+        unreported = run(db, UNREPORTED, {"report_id": report_id, "edition_id": measured["id"]})[0]
         said += (f" Measured against the {'declared' if declared else 'best fitting'} template {measured['id']}, "
-                 f"{unreported} criteria it asks an answer for have no claim and count as unreported.")
+                 f"{unreported['n']} criteria it asks an answer for have no claim: {unreported['no_row']} have no row, and "
+                 f"{unreported['n'] - unreported['no_row']} have a row that gives no answer.")
+        said += _omitted(db, report_id, measured["id"])
+    else:
+        said += (" No template of the catalog fits the document, so the criteria it leaves out cannot be counted. Their number is "
+                 "not known. It is not zero.")
     authorship, evaluator, why = _authorship(db, report_id)
     if authorship:
         run(db, SET_REPORT_TEXT, {"report_id": report_id, "props": {"authorship": authorship}})
@@ -1731,6 +1997,17 @@ def record_not_recorded(db, report_id, kind: str, what_text: str, why_text: str,
         return "Nothing written: what_text is blank. Say what is left out and where it is."
     if not (why_text or "").strip():
         return "Nothing written: why_text is blank. Say why it is left out."
+    if kind in GAP_KINDS:
+        # A gap is declared twice before it is taken. The first answer sends the reader back to record the part.
+        asked = ASKED_AGAIN.setdefault(report_id, {})
+        if _plain(what_text) in asked:
+            asked[_plain(what_text)] = None   # declared a second time, so it is taken below
+        elif len(asked) < ASK_AGAIN_MOST:
+            asked[_plain(what_text)] = _flat(what_text)
+            return ("Nothing written. Record this part now. Its length is not a reason to leave it out: a document is read "
+                    "whole, over as many turns as it takes, and long text is passed whole. Text that says nothing about the "
+                    "product needs no call at all. If something other than length stops you, make this same call again with "
+                    "the same what_text, and say in why_text what stops you.")
     n = note_omission(db, report_id, kind, what_text, why_text, page, made_by=MODEL)
     if kind in GAP_KINDS:
         return (f"Noted omission {n}. The report will be marked as read with gaps, and nothing will be concluded from the absence "
@@ -1783,6 +2060,19 @@ def finish_reading(db, report_id, not_rows: Optional[List[str]] = None) -> str:
                     "document, pass it in not_rows. A row you cannot record is declared with record_not_recorded and stays in this list.")
         note_omission(db, report_id, ROWS_UNACCOUNTED, f"{len(unaccounted)} row{'s' if len(unaccounted) != 1 else ''} with a criterion number the text holds: {shown}",
                       f"finish_reading was refused {state['refusals']} times and the rows were still not recorded.")
+    # A part the reader declared unrecorded and was sent back for is either recorded by now or declared again.
+    # Nothing can check which, so the finish is held once to ask, and what the reader then leaves standing is kept as a decision.
+    sent_back = [part for part in ASKED_AGAIN.get(report_id, {}).values() if part]
+    if sent_back:
+        listed = "; ".join(f"'{part[:200]}'" for part in sent_back)
+        if report_id not in FINISH_ASKED:
+            FINISH_ASKED.add(report_id)
+            return (f"Not finished. You declared these parts unrecorded and were sent back to record them: {listed}. For each one, "
+                    "look at what you have recorded since. If the part is not recorded in full, record it now, or call "
+                    "record_not_recorded again with the same what_text. Then call finish_reading again.")
+        decisions.record(db, report_id, STAGE, "parts_sent_back", decided="recorded, by the reader's account",
+                         reason=f"The reader declared these parts unrecorded, was sent back to record them, and did not declare "
+                                f"them again: {listed}. Nothing checks that they were recorded.", made_by=MODEL)
     said = ""
     if not run(db, DIGITAL_PRODUCTS, {"report_id": report_id}):
         # Every report has at least one digital product. With no version named, one stands for the product as a whole.

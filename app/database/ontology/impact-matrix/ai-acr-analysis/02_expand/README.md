@@ -6,7 +6,8 @@ This stage connects what stage 01 recorded.
 
 Stage 01 records the document one printed item at a time. A document also says
 things across its items. A remark names a page of the sample. A note under a
-heading answers for every criterion of the heading. A sentence before the
+heading answers for every criterion of the heading. The standards table says
+Level AAA is not part of the report. A sentence before the
 tables says the results also stand for another standard. This stage reads the
 whole record and writes those connections.
 
@@ -38,6 +39,7 @@ stage can be run again. It first removes what it wrote before.
 | A remark names a view of the sample | `(ReportedResult)-[:NAMES_VIEW]->(View)` | Code |
 | A remark points to other criteria | `(ReportedResult)-[:REFERS_TO]->(Criterion)` | Code |
 | A heading's note answers for all its criteria | `(PrintedSection)-[:HAS_STATEMENT]->(SectionStatement)-[:COVERS_CRITERION]->(Criterion)` | Model, one request |
+| The standards table leaves a level or a standard out | `(Report)-[:HAS_SCOPE_STATEMENT]->(SectionStatement)-[:COVERS_CRITERION]->(Criterion)` | Code |
 | A coverage note names other standards | `(ReadingNote)-[:EXTENDS_TO_CATEGORY]->(ConformanceCategory)` and `-[:EXTENDS_TO_CRITERION]->(Criterion)` | Code |
 | A result is carried to a criterion it also applies to | `(Criterion)-[:HAS_CARRIED_CLAIM]->(CarriedClaim)` | Code |
 
@@ -64,9 +66,35 @@ the values of `SectionStatement.kind` in `neo4j/schema.json`, and the prompt,
 `section_statements.prompt.md`, is told them from there.
 
 An answer is kept only when its quote is in the note. The statement then covers
-each criterion the measured template asks for under that heading that has no
-row. Those criteria are no longer unreported: the document speaks to them
-through the heading.
+each criterion the measured template asks for under that heading that no row
+claims a level for. A blank row is covered as a missing row is. Those criteria
+are no longer silent: the document speaks to them through the heading.
+
+The model also gives each statement an `extent`. A note that speaks to part of
+its group, such as a Chapter 5 note about closed functionality only, is kept
+as `part_of_group` and covers no criterion. The note does not say which
+criteria it means.
+
+### Standards table statements
+
+Stage 01 reads each "Included In Report" cell into a Yes or a No: one for each
+level a WCAG row names, and one for the standard on any other row. This stage
+turns them into statements, one for each category of the measured template.
+A category is a WCAG level, a Section 508 chapter or an EN 301 549 clause.
+
+| The rows for the category's standard | Statement |
+|---|---|
+| Any row prints Yes | None. The category is part of the report. |
+| No row prints Yes, and one prints No | `not_included`, `resolved` |
+| No row names the level, and a row names another level | `not_included`, `inferred` |
+| The rows state nothing, or the document lists none of the standards | None |
+
+The statement keeps the rows it rests on in `quote` and points at each standard
+through `RESTS_ON_STANDARD`. It covers each criterion of the category that no
+row claims a level for.
+
+A criterion that a heading's note and the standards table both cover is counted
+under the heading's note.
 
 ### Carried claims
 
@@ -87,8 +115,9 @@ does not print carries nothing.
 
 It runs `expand.cypher`, `view_mentions.cypher`, `references.cypher`,
 `section_statements.cypher`, `carried_claims.cypher` and `runs.cypher`.
-`expand.cypher` splits the criteria with no row into those a section statement
-covers, those with a carried claim, and those the document is silent on.
+`expand.cypher` splits the criteria with no claim into those a heading's note
+answers for, those the standards table leaves out, those with a carried claim,
+and those the document is silent on.
 
 ## Inputs and outputs
 
@@ -98,6 +127,10 @@ covers, those with a carried claim, and those the document is silent on.
 | Output | The same file with the connections added. The status does not change. |
 
 ## Not in this pass
+
+- A level or a standard left out by a stated conformance target, when the standards table says nothing.
+- A standard the standards table does not list at all.
+- A note that makes two kinds of statement at once.
 
 - Which version of the product a statement is about.
 - Views that are states of one view, and likely processes.

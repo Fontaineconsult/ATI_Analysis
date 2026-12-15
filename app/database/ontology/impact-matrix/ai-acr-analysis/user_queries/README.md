@@ -25,7 +25,7 @@ A name is used in one folder only, so the folder is never part of the name.
 
 | File | Returns |
 |---|---|
-| `conformance_counts.cypher` | How many of each answer the document gives, one row per answer. The claims at each of the template's five levels, the claims read from words that are not the template's, the rows that claim no level, the criteria declared not evaluated, and the criteria with no row. The last row, `Not reported`, counts the criteria the template asks an answer for that the document speaks to in no way. |
-| `unreported.cypher` | The criteria the declared template asks an answer for that the document makes no claim on, one row each. Uses the matched template when none is declared. |
+| `conformance_counts.cypher` | How many of each answer the document gives, one row per answer. The claims at each of the template's five levels, the claims read from words that are not the template's, the criteria declared not evaluated, and the criteria with no claim. Each of those is counted once: answered by a heading's note, left out of the report by the standards table, claimed through another row, or `Not reported`. A criterion is not reported when its row is blank, holds the template's own text or is not printed, and the document speaks to it nowhere else. A graph with no template gives null for these rows, because the number is not known. |
+| `unreported.cypher` | The criteria the declared template asks an answer for that the document makes no claim on, one row each, with whether its row is printed and how the document speaks to it outside the row. Uses the matched template when none is declared. |
 
 `test/format_acr.py` prints `conformance_counts` as a table under its header.

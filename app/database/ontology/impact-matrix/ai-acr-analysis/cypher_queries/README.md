@@ -38,7 +38,7 @@ in the write functions the stages call.
 | File | Returns |
 |---|---|
 | `initialize.cypher` | What stage 00 added, one row per report: hash, status, source file, page count, product name, the size of the catalog, and the number of claims, which is 0. |
-| `extract.cypher` | What stage 01 added, one row per report: the front page fields, the declared and matched templates, and the counts of standards, headings, results, not-evaluated criteria, claims outside the declared template, unreported criteria, rows with no criterion and deviations. |
+| `extract.cypher` | What stage 01 added, one row per report: the front page fields, the declared and matched templates, and the counts of standards, headings, results, not-evaluated criteria, criteria claimed, criteria with a row and no answer, claims outside the declared template, unreported criteria, rows with no criterion and deviations. |
 | `evaluation_coverage.cypher` | One row for each kind of thing WCAG-EM 2.0 lists for an evaluation, with how many the document states. A 0 on a parsed report is a thing the document does not state. |
 | `test_configurations.cypher` | Each combination the product was tested in, split into its environment, user agent and assistive technology. |
 | `evaluation_items.cypher` | Each other thing the document states about its evaluation: evaluator, tool, method and the rest, with its kind and where it was found. |
@@ -52,12 +52,12 @@ in the write functions the stages call.
 | `standing.cypher` | Every claim, with its standing against the declared template and whether it is printed out of its category. |
 | `deviations.cypher` | Each place the document departs from the template, by kind. |
 | `decisions.cypher` | Each choice a stage made about how to read the document, with its reason. |
-| `expand.cypher` | What stage 02 added, one row per report: the connections found, and the criteria with no row split into covered by a section statement, carried, and silent. |
+| `expand.cypher` | What stage 02 added, one row per report: the connections found, and the criteria with no claim split into answered by a heading's note, left out by the standards table, carried, and silent. |
 | `view_mentions.cypher` | Each result whose remark names a view of the sample. |
 | `references.cypher` | Each result whose remark points to other criteria. |
-| `section_statements.cypher` | What the note under each heading says about all its criteria, and how many it answers for. |
+| `section_statements.cypher` | What the document says about all the criteria of a category at once, in a heading's note or in the standards table, with the extent of each statement and how many criteria it answers for. |
 | `carried_claims.cypher` | Each criterion claimed through a result printed for another criterion. |
-| `expand_*.cypher` | The inputs stage 02 reads: results, views, criteria, sections, unanswered criteria, coverage notes and 'Also applies to' links. |
+| `expand_*.cypher` | The inputs stage 02 reads: results, views, criteria, sections, unanswered criteria, the standards rows of each category, coverage notes and 'Also applies to' links. |
 | `runs.cypher` | Each run of each stage: when, which model, how many calls, why it stopped, what it said and its token counts. |
 | `turns.cypher` | Each turn of each model loop: its seconds, the seconds spent in graph writes, its calls and its token counts. |
 | `calls.cypher` | Every call of every run, in order: the function or prompt, the values passed and the answer. |
@@ -68,7 +68,7 @@ in the write functions the stages call.
 | `format_rows.cypher` | Every row one template asks for, with what the document reports for it. Takes `template`. |
 | `format_outside.cypher` | The claims on criteria one template does not ask for, by category. Takes `template`. |
 | `format_unmatched.cypher` | Rows with no criterion of their own: in no standard, a repeat, or a number two standards share. |
-| `format_covered.cypher` | Each criterion a heading's note answers for, with the heading, the kind of statement and its basis. |
+| `format_covered.cypher` | Each criterion a statement answers for, with the kind of statement, its basis, and the heading or the standards rows it comes from. |
 | `format_carried.cypher` | Each criterion claimed through results printed for other criteria, with those criteria, the conformance they claim and the basis. |
 | `format_mentions.cypher` | For each result, the views of the sample its remark names and the criteria it points to. |
 | `format_referred.cypher` | For each result whose remark points to other criteria, what the document reports for each of them. |

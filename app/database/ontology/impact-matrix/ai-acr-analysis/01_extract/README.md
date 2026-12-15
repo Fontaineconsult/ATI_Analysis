@@ -63,7 +63,7 @@ to `record_unmatched_row`.
 | `record_process`, `record_process_step` | One complete process the document names, and its steps in order. |
 | `record_term_definition` | The document's definition of one conformance term. |
 | `record_reading_note` | One note that tells the reader how to read the report, such as what the tables also cover. |
-| `record_standard` | One row of the applicable standards table. |
+| `record_standard` | One row of the applicable standards table. The program reads the cell into a Yes or a No for each level it names, or for the standard. |
 | `record_criteria_heading` | One heading the document prints over criteria rows, and its notes. |
 | `record_reported_result` | One result for one criterion, with each conformance level its cell claims. |
 | `record_not_evaluated` | That one criterion is declared not evaluated. |
@@ -119,6 +119,51 @@ the words printed for that level and says in `fit` how the level was read.
 A level read from words that are not the template's is noted once for each
 wording, as a `term_outside_template` deviation with the level it was read as.
 No claim points at a term the vendor made up.
+
+## Claimed, printed with no answer, and no row
+
+A criterion is in one of three states, and a reviewer asks a different question for each.
+
+- **Claimed.** A row claims a conformance level for it, or declares it not evaluated.
+- **Printed with no answer.** The document prints the row and gives no level in it. The cell is blank, or its text
+  states no level, or it holds template text that belongs in another kind of row.
+- **No row.** The document prints nothing for it. Stage 02 then looks for a heading's note or a carried claim before
+  the criterion counts as not reported.
+
+The counts table and the page call the last two **not reported**, since neither answers the criterion. The
+difference is kept on the row and in the deviations. Template text where an answer is due is a
+`template_text_as_answer` deviation. A row the document does not print is noted when the reading ends, against the
+template the document names or the best fit:
+
+- `row_omitted` for a criterion whose table has other rows.
+- `row_omitted` for a category, with the number of rows in `count`, when the heading is printed with no row under it.
+- `section_omitted` for a category, with the number of rows in `count`, when the document prints neither.
+
+A row that keeps the template's own text for a row that takes no answer, such as "Heading cell - no response
+required", is none of the three. It is not counted as a claim. The template is fitted on the answer rows the
+document prints, whether or not each gives an answer, since a printed row shows which template was used.
+
+Three deviations come from template text. `template_text_wording` notes template text in other words, such as
+"See WCAG 2.2 section". `template_text_as_answer` notes template text in a row that takes an answer.
+`instruction_not_followed` notes an answer in a row no template takes an answer for.
+
+## Printed text is checked against the document
+
+Every argument whose name ends in `_text` holds text the document prints, apart from `what_text` and `why_text`,
+which hold the model's own words. Before a call reaches its write function, each such value is looked for in the
+document's text. A value that holds words the text does not is refused, and the answer names the words.
+
+- **The comparison reads letters and digits only.** Spacing, punctuation, list marks, line breaks and page breaks
+  are set aside, so a value joined across lines or pages passes.
+- **Every run of ten letters and digits must be in the text.** A summary, a "..." standing for a table or a note
+  of the model's own is caught. A short joining word the model adds between two printed pieces is not.
+- **A value refused twice is let through the third time.** An `Omission` of kind `text_not_in_document` then says
+  the graph holds words the text does not, and the report ends as `parsed_with_gaps`.
+
+The row functions also refuse a criteria cell passed short. A cell is short when a template's cell starts with it
+and the document prints the template's next words right after it. The cell is kept on the row as
+`criteria_cell_text`. The two numbers, the run length and the count of refusals, are in the schema beside
+`Omission.kind`.
 
 ## How the evaluation is recorded
 
@@ -252,6 +297,13 @@ part that a function takes leaves a gap. Content about the product that no
 function takes is noted with the kind `no_function` and leaves the status
 alone. The program writes an `Omission` too: for rows the check found
 unrecorded, and for a call that ended in an error.
+
+A part declared as not recorded is taken on the second call, not the first. The first answer sends the model
+back to record the part and says that length is no reason to leave it out. The same call made again is taken.
+At most four parts in a reading are sent back this way.
+`finish_reading` is then held once. It lists the parts that were sent back and not declared again, and asks the
+model to record each or declare it. Nothing can check that such a part was recorded. A `parts_sent_back` decision
+keeps the list, so a reviewer can see what the model first meant to leave out.
 
 ## When a call fails
 
