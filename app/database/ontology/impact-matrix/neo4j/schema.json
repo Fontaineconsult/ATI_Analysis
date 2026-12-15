@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -2089,15 +2089,17 @@
             "not_recorded",
             "no_function",
             "call_failed",
-            "rows_unaccounted"
+            "rows_unaccounted",
+            "text_not_in_document"
           ],
-          "description": "Why the part is not in the graph. 'not_recorded': a function takes it and the reader did not record it. 'no_function': it bears on the product's accessibility or its evaluation and no function takes it. 'call_failed': a call for it ended in an error and was not made good. 'rows_unaccounted': the document's text holds criterion numbers with no row recorded. Every kind but 'no_function' leaves a gap, as listed under extensions.custom.gap_kinds.",
+          "description": "Why the part is not in the graph. 'not_recorded': a function takes it and the reader did not record it. 'no_function': it bears on the product's accessibility or its evaluation and no function takes it. 'call_failed': a call for it ended in an error and was not made good. 'rows_unaccounted': the document's text holds criterion numbers with no row recorded. 'text_not_in_document': the reader passed, as printed text, words the document's text does not hold, and passed them again after being refused. Every kind but 'no_function' leaves a gap, as listed under extensions.custom.gap_kinds.",
           "extensions": {
             "custom": {
               "gap_kinds": [
                 "not_recorded",
                 "call_failed",
-                "rows_unaccounted"
+                "rows_unaccounted",
+                "text_not_in_document"
               ],
               "model_kinds": [
                 "not_recorded",
@@ -2108,9 +2110,15 @@
                   "not_recorded": "a function takes it and you did not record it: a list too long to finish, a page you could not read, rows you skipped.",
                   "no_function": "it says something about the product's accessibility or how it was evaluated, and no function takes it, such as a summary table of conformance or a remediation roadmap.",
                   "call_failed": "set by the program when a call ended in an error. Do not pass it.",
-                  "rows_unaccounted": "set by the program when the text holds criterion numbers with no row recorded. Do not pass it."
+                  "rows_unaccounted": "set by the program when the text holds criterion numbers with no row recorded. Do not pass it.",
+                  "text_not_in_document": "set by the program when words passed as printed text are not in the document. Do not pass it."
                 }
-              }
+              },
+              "printed_check": {
+                "shortest_run": 10,
+                "refusals": 2
+              },
+              "ask_again_most": 4
             }
           }
         },
@@ -2817,6 +2825,10 @@
         "heading_text": {
           "type": "STRING",
           "description": "The heading the row is printed under, as printed."
+        },
+        "criteria_cell_text": {
+          "type": "STRING",
+          "description": "The Criteria cell of the row as printed, whole."
         }
       }
     },

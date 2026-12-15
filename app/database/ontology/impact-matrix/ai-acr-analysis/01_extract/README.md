@@ -138,6 +138,24 @@ Three deviations come from template text. `template_text_wording` notes template
 "See WCAG 2.2 section". `template_text_as_answer` notes template text in a row that takes an answer.
 `instruction_not_followed` notes an answer in a row no template takes an answer for.
 
+## Printed text is checked against the document
+
+Every argument whose name ends in `_text` holds text the document prints, apart from `what_text` and `why_text`,
+which hold the model's own words. Before a call reaches its write function, each such value is looked for in the
+document's text. A value that holds words the text does not is refused, and the answer names the words.
+
+- **The comparison reads letters and digits only.** Spacing, punctuation, list marks, line breaks and page breaks
+  are set aside, so a value joined across lines or pages passes.
+- **Every run of ten letters and digits must be in the text.** A summary, a "..." standing for a table or a note
+  of the model's own is caught. A short joining word the model adds between two printed pieces is not.
+- **A value refused twice is let through the third time.** An `Omission` of kind `text_not_in_document` then says
+  the graph holds words the text does not, and the report ends as `parsed_with_gaps`.
+
+The row functions also refuse a criteria cell passed short. A cell is short when a template's cell starts with it
+and the document prints the template's next words right after it. The cell is kept on the row as
+`criteria_cell_text`. The two numbers, the run length and the count of refusals, are in the schema beside
+`Omission.kind`.
+
 ## How the evaluation is recorded
 
 The kinds follow the W3C WCAG Evaluation Methodology (WCAG-EM) 2.0, which lists
@@ -270,6 +288,13 @@ part that a function takes leaves a gap. Content about the product that no
 function takes is noted with the kind `no_function` and leaves the status
 alone. The program writes an `Omission` too: for rows the check found
 unrecorded, and for a call that ended in an error.
+
+A part declared as not recorded is taken on the second call, not the first. The first answer sends the model
+back to record the part and says that length is no reason to leave it out. The same call made again is taken.
+At most four parts in a reading are sent back this way.
+`finish_reading` is then held once. It lists the parts that were sent back and not declared again, and asks the
+model to record each or declare it. Nothing can check that such a part was recorded. A `parts_sent_back` decision
+keeps the list, so a reviewer can see what the model first meant to leave out.
 
 ## When a call fails
 

@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.34.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-14. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.35.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -315,6 +315,40 @@ Issues G, F (truncated cells), M, H4, H7.
 **Decide:** how strict the printed-text check is about list marks, hyphenation at line ends and text joined across a page break. Too strict and good values are refused.
 
 **Proves it:** the 111 false `criterion_cell_differs` in Taylor & Francis and Sage are gone. Taylor & Francis's added cell text is in the graph. Nine documents no longer have composed configuration text.
+
+### Done on 2026-12-14: points 1 to 3, schema 0.35.0
+
+| # | What changed |
+|---|---|
+| 1 | Every row keeps its criteria cell in `criteria_cell_text`. The property was in the schema and nothing wrote it. |
+| 2 | Each value passed as printed text is looked for in the document before its call reaches a write function. Words the text does not hold are refused and named. `what_text` and `why_text` are the model's own words and are not checked. |
+| 2 | The comparison reads letters and digits only, and asks that every run of ten be in the text. A value joined across lines or pages passes. A value refused twice is let through with a `text_not_in_document` omission. |
+| 3 | A criteria cell passed short is refused when the document prints the template's next words right after it. |
+| 3 | The cell comparison reads letters and digits only. A list mark or a line break is no longer a difference. |
+| — | The prompt says that a summary, a "..." or a note in place of printed text is refused, and that the criteria cell is passed whole. |
+| — | A part declared as not recorded is sent back once before it is taken. `finish_reading` is then held once for the parts sent back and not declared again. A `parts_sent_back` decision keeps the list. |
+
+**Decided:** the check ignores list marks, hyphenation at line ends and page breaks. Its cost is that a short joining word the model adds between two printed pieces is not caught.
+
+**Proven before any reading was paid for.** The calls held in eleven graphs were replayed against each document's text. Of about 4,400 values, one held words the text does not: Sage's "Evaluation Methods Used", with "(28 pages listed in table)" in it. 154 criteria cells in Cheqroom, Wiley Cochrane and Sage were short.
+
+**Eleven documents, read on 0.33.0 and again on 0.35.0.**
+
+| Document | `criterion_cell_differs` before | After | Other change |
+|---|---|---|---|
+| Cheqroom | 78 | 0 | |
+| Sage | 55 | 0 | The 28 tested pages and the downloads are recorded as 31 views. Three earlier readings on this branch recorded none. |
+| Cambridge | 1 | 0 | |
+| Mentor Collective | 58 | 57 | The document prints its cells without "(Level A)". These differences are real. |
+| Revel | 56 | 56 | The document prints its cells without the "Also applies to" lines. Real. |
+| Wiley Cochrane | 50 | 50 | The cells differ from the template further down. Real. |
+| The WCAG table copy | 3 | 1 | Ends `parsed_with_gaps`. The model was sent back for the remarks cells and declared them again. |
+
+No level count moved in any document. No call was refused for unprinted words or a short cell in the final reading: the two prompt lines were enough, and the checks stand behind them. The eleven readings cost 6.09 dollars before and 6.20 after.
+
+**What the check does not catch.** A value made of printed pieces with other pieces left out passes. Sage's methods field is 2,053 characters after the change and held "..." before it, and nothing says the 2,053 are the whole field.
+
+**Not done:** points 4, 5 and 6.
 
 ## Step 4. Components and digital products
 

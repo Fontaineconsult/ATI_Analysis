@@ -85,8 +85,9 @@ def bind(function, db, report_id, run_id, calls):
         if status != PARSING:
             said = f"Nothing written: the reading of this report is over. Its status is '{status}'. Make no more calls."
         else:
-            # Run the real write function on this report's graph file. It answers with a sentence.
-            said = function(db, report_id, **values)
+            # Text passed as printed must be in the document. A call that passes other words is refused before any write.
+            # Otherwise run the real write function on this report's graph file. It answers with a sentence.
+            said = writes.not_printed(db, report_id, function.__name__, values) or function(db, report_id, **values)
         # Write the call into the graph file now, so a run that stops part way still leaves it behind.
         run_log.call(db, run_id, len(calls) + 1, function.__name__, values, said)   # kept in the graph as it happens
         # Keep the call in memory, with the seconds it took, so extract() can return every call at the end.
@@ -162,6 +163,7 @@ def extract(acr_path):
     # finish_reading can refuse a reading that leaves a row out.
     text = document.read(path)
     writes.note_rows_in_text(db, sha256, text)
+    writes.note_document_text(sha256, text)
     # A report an earlier run left at 'parsing' is carried on from, not read again from the top.
     first_message = carry_on_message(db) or FIRST_MESSAGE
     # Run the model. This line returns only when the model stops, for whatever reason.
