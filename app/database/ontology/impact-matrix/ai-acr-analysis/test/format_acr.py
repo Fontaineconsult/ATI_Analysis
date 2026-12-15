@@ -199,7 +199,10 @@ def reported_row(row, mentions, referred, issues):
     """The three cells of a row the document prints, with what the row claims."""
     cells = Row([criteria_cell(row), conformance_cell(row), remarks_cell(row, mentions, referred, issues)])
     cells.claims, cells.page = row["claims"], row.get("page")
-    cells.state = "template_text" if row.get("template_row") else "claimed" if row["claims"] or row["not_evaluated"] else "not_reported"
+    # A printed row with no level is not reported only when the graph says the report leaves its criterion unclaimed.
+    # Any other such row is one the template asks no answer for: a row outside the template, or a row that takes none.
+    cells.state = ("template_text" if row.get("template_row") else "claimed" if row["claims"] or row["not_evaluated"]
+                   else "not_reported" if row.get("outcome") else "no_answer_due")
     return cells
 
 
@@ -241,19 +244,31 @@ def layout_blocks(layout):
     return out, f"The template's {rows} for this category, which the document does not print"
 
 
-def outside_row(row, covered, carried):
-    """How the document speaks to a criterion outside its row, as (note, state). (None, None) when it does not.
+BY_NOTE = terms.value("LEAVES_UNCLAIMED.outcome", "answered_by_heading_note")
+BY_TABLE = terms.value("LEAVES_UNCLAIMED.outcome", "left_out_by_standards_table")
+BY_CARRY = terms.value("LEAVES_UNCLAIMED.outcome", "claimed_through_another_row")
+BY_NOTHING = terms.value("LEAVES_UNCLAIMED.outcome", "not_reported")
+# The state a row takes on the page for each outcome the graph holds. Both carried and noted criteria are answered outside the row.
+STATE_OF = {BY_NOTE: "elsewhere", BY_TABLE: "left_out", BY_CARRY: "elsewhere", BY_NOTHING: "not_reported"}
 
-    A heading's note comes first, then the standards table, then results carried from other rows.
+
+def outside_row(row, covered, carried):
+    """How the document speaks to an unclaimed criterion outside its row, as (note, state). (None, None) for a claimed one.
+
+    The outcome is read from the graph, where stage 02 set it. Nothing here decides which source comes first. The
+    statement or the carried results are looked up only for the words of the note.
     """
+    outcome = row.get("outcome")
+    if not outcome:
+        return None, None
     note, carry = covered.get(row["criterion_id"]), carried.get(row["criterion_id"])
-    if note and note["source"] == STANDARDS_TABLE:
-        return f"The standards table leaves {note['category']} out of the report: {note['quote']} ({note['basis']})", "left_out"
-    if note:
-        return f"The note under '{note['heading_text']}' says \"{note['quote']}\" (read as {reason(note)}, {note['basis']})", "elsewhere"
-    if carry:
-        return f"Carried ({carry['basis']}) from {carried_from(carry)}", "elsewhere"
-    return None, None
+    if outcome == BY_NOTHING:
+        return None, STATE_OF[outcome]
+    if outcome == BY_CARRY:
+        return f"Carried ({carry['basis']}) from {carried_from(carry)}", STATE_OF[outcome]
+    if outcome == BY_TABLE:
+        return f"The standards table leaves {note['category']} out of the report: {note['quote']} ({note['basis']})", STATE_OF[outcome]
+    return f"The note under '{note['heading_text']}' says \"{note['quote']}\" (read as {reason(note)}, {note['basis']})", STATE_OF[outcome]
 
 
 def no_row(row, covered, carried):
@@ -487,9 +502,9 @@ def build(name):
             if row["reported"]:
                 cells.append(reported_row(row, mentions, referred, issues))
                 note, state = outside_row(row, covered, carried)
-                if cells[-1].state == NOT_REPORTED and note:
-                    # The row is printed and claims no level, and the document speaks to its criterion somewhere else.
-                    cells[-1][1] = f"{cells[-1][1]} [{note}]".strip()
+                if cells[-1].state == NOT_REPORTED and state:
+                    # The row is printed and claims no level. The graph says what else speaks to its criterion.
+                    cells[-1][1] = f"{cells[-1][1]} [{note}]".strip() if note else cells[-1][1]
                     cells[-1].state = state
             elif row["row_kind"] != "response":
                 cells.append(Row([criteria_cell(row), row["instruction"] or "", ""]))
@@ -598,7 +613,7 @@ NOTE = re.compile(r"\[([^\[\]]+)\]")
 # does not print are all not reported. The note in the cell says which.
 NOT_REPORTED = "not_reported"
 STATES = {NOT_REPORTED: "Not reported", "left_out": "Left out by the standards table", "elsewhere": "Answered outside the row",
-          "template_text": "Template text"}
+          "no_answer_due": "No level, and the template asks for none", "template_text": "Template text"}
 
 CSS = """
 :root { --ink:#1A202C; --ink2:#2D3748; --line:#CBD5E0; --page:#eceef2; --card:#fff; --brand:#354A7A; --brand-dark:#2A3A62; --wash:#F4F6FB;
@@ -640,7 +655,7 @@ thead th { background:var(--wash); color:var(--brand-dark); font-size:13px; }
 td .printed { white-space:pre-wrap; }
 table.criteria th:nth-child(1) { width:30%; } table.criteria th:nth-child(2) { width:22%; }
 table.counts { max-width:640px; table-layout:auto; } table.counts td:last-child { white-space:nowrap; }
-tr.not_reported td { background:#FFF5F5; } tr.elsewhere td { background:#FFFBEB; } tr.left_out td { background:#F1F5F9; } tr.template_text td { background:#F7F8FA; }
+tr.not_reported td { background:#FFF5F5; } tr.elsewhere td { background:#FFFBEB; } tr.left_out td { background:#F1F5F9; } tr.no_answer_due td { background:#F7F8FA; } tr.template_text td { background:#F7F8FA; }
 .badge { display:inline-block; padding:1px 9px; border-radius:999px; border:1.5px solid; font-size:12.5px; font-weight:700; margin:0 4px 4px 0; }
 .badge .comp { font-weight:500; }
 .lv-supports { background:#E6F4EA; color:#14532D; border-color:#14532D; }

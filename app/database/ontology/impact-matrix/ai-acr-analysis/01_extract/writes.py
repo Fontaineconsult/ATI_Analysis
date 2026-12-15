@@ -331,6 +331,16 @@ OMITTED = REPORT + f"""
     RETURN category, heading, position, headed, sum(CASE WHEN printed THEN 1 ELSE 0 END) AS printed_rows,
            collect(CASE WHEN printed THEN null ELSE {{id: c.id, text: i.template_text}} END) AS missing
     ORDER BY position"""
+# Each criterion a template asks an answer for that the report gives none for, with the cell of its row when one is printed.
+UNCLAIMED = REPORT + f"""
+    MATCH (e:Template {{id: $p.edition_id}})-[:INCLUDES_CRITERION {{row_kind: '{RESPONSE_ROW}'}}]->(c:Criterion)
+    WHERE NOT {_CLAIMS}
+    OPTIONAL MATCH (r)-[:REPORTS]->(x:ReportedResult)<-[:HAS_REPORTED_RESULT]-(c)
+    RETURN c.id AS criterion_id, x IS NOT NULL AS printed, x.conformance_text AS cell"""
+ADD_UNCLAIMED = REPORT + """
+    UNWIND $p.rows AS row MATCH (c:Criterion {id: row.criterion_id})
+    MERGE (r)-[u:LEAVES_UNCLAIMED]->(c) SET u.row = row.row
+    RETURN count(u) AS n"""
 # How the document prints one category, as a node of its own, linked to each heading the document prints for it.
 ADD_LAYOUT = REPORT + """
     MATCH (k:ConformanceCategory {id: $p.category_id})
@@ -1527,6 +1537,28 @@ def _authorship(db, report_id):
                                 f"{f' {owner!r}' if owner else ''} or the owner's own team.")
 
 
+ROW_BLANK = terms.value("LEAVES_UNCLAIMED.row", "blank")
+ROW_TEMPLATE_TEXT = terms.value("LEAVES_UNCLAIMED.row", "template_text")
+ROW_NO_LEVEL = terms.value("LEAVES_UNCLAIMED.row", "no_level_stated")
+ROW_NOT_PRINTED = terms.value("LEAVES_UNCLAIMED.row", "not_printed")
+
+
+def _unclaimed(db, report_id, template_id):
+    """Record each criterion a template asks an answer for that the report gives none for, with what its row prints.
+
+    A row is blank, holds the template's own text, holds other words that state no level, or is not printed. Stage 02
+    adds what else in the document speaks to the criterion. Every count of unanswered criteria reads these edges.
+    """
+    rows = []
+    for c in run(db, UNCLAIMED, {"report_id": report_id, "edition_id": template_id}):
+        cell = (c["cell"] or "").strip()
+        row = ROW_NOT_PRINTED if not c["printed"] else ROW_BLANK if not cell else ROW_TEMPLATE_TEXT if _template_text(db, cell) else ROW_NO_LEVEL
+        rows.append({"criterion_id": c["criterion_id"], "row": row})
+    for at in range(0, len(rows), 100):
+        run(db, ADD_UNCLAIMED, {"report_id": report_id, "rows": rows[at:at + 100]})
+    return len(rows)
+
+
 TABLE = terms.value("CategoryLayout.printed_as", "table")
 HEADING_ONLY = terms.value("CategoryLayout.printed_as", "heading_only")
 NOT_PRINTED = terms.value("CategoryLayout.printed_as", "not_printed")
@@ -1611,6 +1643,7 @@ def _finish(db, report_id):
                  f"{unreported['n']} criteria it asks an answer for have no claim: {unreported['no_row']} have no row, and "
                  f"{unreported['n'] - unreported['no_row']} have a row that gives no answer.")
         said += _omitted(db, report_id, measured["id"])
+        _unclaimed(db, report_id, measured["id"])
     else:
         said += (" No template of the catalog fits the document, so the criteria it leaves out cannot be counted. Their number is "
                  "not known. It is not zero.")

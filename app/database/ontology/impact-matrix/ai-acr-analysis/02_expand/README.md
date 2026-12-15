@@ -126,15 +126,35 @@ A carried claim rests on three things, and each is a relationship:
 A line marked "Does not apply" carries nothing. A line the measured template
 does not print carries nothing.
 
+### The outcome of each unclaimed criterion
+
+Stage 01 leaves a `LEAVES_UNCLAIMED` edge for each criterion the template asks
+an answer for and the report gives none for. The last step of this stage sets
+`outcome` on each edge, taking the first that fits.
+
+| Order | Outcome | When |
+|---|---|---|
+| 1 | Answered by a heading's note | A heading's note about its whole group covers the criterion |
+| 2 | Left out by the standards table | A standards table statement covers it |
+| 3 | Claimed through another row | A result is carried to it |
+| 4 | Not reported | None of the three |
+
+The stored values are those of `LEAVES_UNCLAIMED.outcome` in `neo4j/schema.json`.
+
+The first three are `resolved` and the last is `inferred`. The order is set in
+`OUTCOMES` in `expand_writes.py` and nowhere else. `conformance_counts.cypher`,
+`unreported.cypher` and `test/format_acr.py` read the stored outcome and apply
+no rule of their own. `test/test_page_counts.py` checks that the page and the
+counts table give the same numbers for every graph in `rl_files/`.
+
 ## Verifying the stage
 
     python verify.py <hash>
 
 It runs `expand.cypher`, `view_mentions.cypher`, `references.cypher`,
 `section_statements.cypher`, `carried_claims.cypher` and `runs.cypher`.
-`expand.cypher` splits the criteria with no claim into those a heading's note
-answers for, those the standards table leaves out, those with a carried claim,
-and those the document is silent on.
+`expand.cypher` gives the number of criteria with no claim and the number the
+document is silent on.
 
 ## Inputs and outputs
 

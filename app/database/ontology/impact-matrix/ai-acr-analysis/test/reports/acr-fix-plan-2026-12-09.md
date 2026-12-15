@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.38.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.39.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -605,7 +605,7 @@ Built as the section above sets out, on branch `acr-step-6-category-node`.
 | 6 | A covered row prints the note's words, then the reason and the basis. |
 | 7 | `user_queries/category_layouts.cypher` lists each category with its layout and what accounts for it. `unreported.cypher` gives the layout of each criterion's category. |
 
-**Point 7 is built in part.** `conformance_counts.cypher` still counts criterion by criterion and does not read the node. The page takes a row's state from the same statements the count reads, in the same order, so the two agree on every graph today. Nothing enforces that.
+**Point 7 was built in part here, and finished at 0.39.0 in the section below.** `conformance_counts.cypher` still counts criterion by criterion and does not read the node. The page takes a row's state from the same statements the count reads, in the same order, so the two agree on every graph today. Nothing enforces that.
 
 **Proven on the ten graphs read to the end.** The nodes were written by the new function on each graph. Stage 02 was then run on each. No document was read for this.
 
@@ -625,6 +625,32 @@ Cambridge was then read again through all three stages, as the one test of the n
 Folds by page: Cheqroom 13, Wiley Cochrane 10, Revel 9, Sage 7 and one each for Cambridge, Euromonitor, Mentor Collective and NYT.
 
 **Not done.** The page was looked at on Sage only, in one screenshot. It was not checked with axe or by keyboard. The front paragraph that removes several tables is still the gap named above.
+
+### Done on 2026-12-15: one stored outcome for each unclaimed criterion, schema 0.39.0
+
+This finishes point 7 of the section above. The rule that sorts an unclaimed criterion was written three times: in `conformance_counts.cypher`, in `unreported.cypher` and in `format_acr.py`. The category node could not replace the three copies, because the graph holds one node for a category and the counts need one outcome for a criterion.
+
+| # | What changed |
+|---|---|
+| 1 | `finish_reading` writes a `LEAVES_UNCLAIMED` edge from the report to each criterion the template asks an answer for and the report gives none for. Its `row` is `blank`, `template_text`, `no_level_stated` or `not_printed`. This is the home of the detail that left the counts table at 0.36.0. |
+| 2 | The last step of stage 02 sets `outcome` and `basis` on each edge. The order of a heading's note, the standards table and a carried claim is set there and nowhere else. |
+| 3 | `conformance_counts.cypher`, `unreported.cypher`, `expand.cypher` and the page read the stored outcome. The Python rule in `format_acr.py` is gone. |
+| 4 | A printed row with no level whose criterion the template asks no answer for has the badge "No level, and the template asks for none". It was badged "Not reported". |
+| 5 | `test/test_page_counts.py` tallies the page's badges for every graph in `rl_files/` and compares them with the counts table, level by level and outcome by outcome. |
+
+**Proven on the ten graphs read to the end.** The edges were written by the new function on each graph, and stage 02 was run on each. Cambridge was then read again through all three stages.
+
+| Check | Result |
+|---|---|
+| Counts | No count moved in any graph. |
+| The new test | Passes on all ten graphs. Five graphs have no template and are skipped. |
+| Mentor Collective's page | Two "Not reported" badges, which is the count. It showed four. Rows 10.1.1.1 and 11.1.1.1 have the new badge. |
+| Mentor Collective's two | 6.2.2.1 is `blank` and 11.5.2.6 is `not_printed`. Both are in a table the document prints. |
+| Cambridge, read again | 31 edges, each `not_printed` and `left_out_by_standards_table`. |
+
+Of 979 unclaimed criteria across the ten graphs, 978 have no row and one has a blank cell. No graph holds a `template_text` or `no_level_stated` row, so those two values are untested on a document.
+
+**Not done.** `expand_unanswered.cypher` still finds the unclaimed criteria by its own test and does not read the edges. It gives stage 02 the same set today.
 
 ## Step 7. Carried claims
 

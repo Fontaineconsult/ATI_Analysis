@@ -293,6 +293,9 @@ def expand_graph(graph_hash):
     out["criteria_coverage_names"] = writes.write(db, writes.EXTENDS_TO_CRITERION, criterion_rows)
     out["carried_claims"] = writes.write(db, writes.CARRIED, carried(report["id"], read("expand_also_applies"), category_rows, criterion_rows, template))
 
+    # Last, because it reads the statements and the carried claims written above.
+    out["unclaimed_criteria"] = writes.outcomes(db)
+
     run_log.finish(db, run_id)
     acr_graph.checkpoint(db)
     return out

@@ -52,7 +52,7 @@ in the write functions the stages call.
 | `standing.cypher` | Every claim, with its standing against the declared template and whether it is printed out of its category. |
 | `deviations.cypher` | Each place the document departs from the template, by kind. |
 | `decisions.cypher` | Each choice a stage made about how to read the document, with its reason. |
-| `expand.cypher` | What stage 02 added, one row per report: the connections found, and the criteria with no claim split into answered by a heading's note, left out by the standards table, carried, and silent. |
+| `expand.cypher` | What stage 02 added, one row per report: the connections found, the number of criteria with no claim, and the number the document is silent on. |
 | `view_mentions.cypher` | Each result whose remark names a view of the sample. |
 | `references.cypher` | Each result whose remark points to other criteria. |
 | `section_statements.cypher` | What the document says about all the criteria of a category at once, in a heading's note or in the standards table, with the extent of each statement and how many criteria it answers for. |

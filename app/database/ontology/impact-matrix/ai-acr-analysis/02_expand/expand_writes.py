@@ -27,6 +27,7 @@ CLEAR = [
     "MATCH (k:CarriedClaim) DETACH DELETE k",
     "MATCH (:ReadingNote)-[k:EXTENDS_TO_CATEGORY]->(:ConformanceCategory) DELETE k",
     "MATCH (:ReadingNote)-[k:EXTENDS_TO_CRITERION]->(:Criterion) DELETE k",
+    "MATCH (:Report)-[u:LEAVES_UNCLAIMED]->(:Criterion) REMOVE u.outcome, u.basis",
 ]
 NAMES_VIEW = """
     UNWIND $p.rows AS row MATCH (x:ReportedResult {id: row.result_id}), (v:View {id: row.view_id})
@@ -63,6 +64,16 @@ CARRIED = """
           (n:ReadingNote {id: row.note_id})
     CREATE (t)-[:HAS_CARRIED_CLAIM]->(k:CarriedClaim {id: row.id, basis: '""" + RESOLVED + """'})
     CREATE (k)-[:CARRIES]->(x) CREATE (k)-[:THROUGH]->(w) CREATE (k)-[:LICENSED_BY]->(n)"""
+# What else in the document speaks to each criterion the report leaves unclaimed. This is the one place the order is set:
+# a heading's note, then the standards table, then a carried claim. Every count and the reader's page read the result.
+OUTCOMES = """
+    MATCH (r:Report)-[u:LEAVES_UNCLAIMED]->(c:Criterion)
+    WITH u, CASE WHEN EXISTS { (:PrintedSection)-[:HAS_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } THEN $p.note
+                 WHEN EXISTS { (r)-[:HAS_SCOPE_STATEMENT]->(:SectionStatement)-[:COVERS_CRITERION]->(c) } THEN $p.table
+                 WHEN EXISTS { (c)-[:HAS_CARRIED_CLAIM]->(:CarriedClaim) } THEN $p.carried
+                 ELSE $p.none END AS outcome
+    SET u.outcome = outcome, u.basis = CASE WHEN outcome = $p.none THEN $p.inferred ELSE $p.resolved END
+    RETURN outcome, count(u) AS n"""
 CHUNK = 100
 
 
@@ -74,6 +85,16 @@ def report(db):
 def clear(db):
     for statement in CLEAR:
         run(db, statement)
+
+
+def outcomes(db):
+    """Set the outcome of every unclaimed criterion. Returns the number of each outcome."""
+    found = run(db, OUTCOMES, {"note": terms.value("LEAVES_UNCLAIMED.outcome", "answered_by_heading_note"),
+                               "table": terms.value("LEAVES_UNCLAIMED.outcome", "left_out_by_standards_table"),
+                               "carried": terms.value("LEAVES_UNCLAIMED.outcome", "claimed_through_another_row"),
+                               "none": terms.value("LEAVES_UNCLAIMED.outcome", "not_reported"),
+                               "resolved": RESOLVED, "inferred": terms.value("LEAVES_UNCLAIMED.basis", "inferred")})
+    return {row["outcome"]: row["n"] for row in found}
 
 
 def write(db, statement, rows):

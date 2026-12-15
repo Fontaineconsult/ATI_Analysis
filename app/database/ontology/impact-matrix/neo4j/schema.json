@@ -1,6 +1,6 @@
 {
   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
-  "version": "0.38.0",
+  "version": "0.39.0",
   "id": "vpat-acr",
   "name": "VPAT Accessibility Conformance Report",
   "description": "A catalog of what a VPAT can ask for, and one Accessibility Conformance Report (ACR) assembled on it from what its document prints. Standard, ConformanceCategory, Criterion, Component and ConformanceTerm are the catalog: every standard and every criterion of every VPAT edition, held once. Template is one VPAT template, and its INCLUDES edges say which categories and criteria that template asks for and how it words them. The catalog is the same in every graph file and no report is attached to it in advance. ProductOwner, ProductName and Report are the slots one ACR fills. A criterion is claimed when the document reports on it: it gets a ReportedResult, or the report declares it not evaluated. A criterion with neither edge is unreported. A claim is never refused because the document's template does not ask for the criterion. It is recorded against the real criterion, and its 'standing' property says whether the template the document names asks for it. The review of a report starts from that template: whether the vendor did what the template it names asks. What the document reports beyond it is kept and marked. Everything on the report side is the vendor's account: a result is text the vendor reports for a criterion, and its conformance level is a claim resting on that text. Rule for every report-side property: it exists only when the source document printed it. Nothing is defaulted and nothing is stored as an empty string, so a missing property on a report whose read_status is 'parsed' means the document did not hold it. Nothing non-standard is kept as an odd property on a catalog node. A row that fits no criterion of any standard, and each other place the document departs from the template, is a Deviation node that keeps what was printed. Each choice a stage makes about how to read the document is a Decision node, with what was decided and why. Each run of a stage is a Run node, and each call made in it is a Call node, so how a graph came to hold what it holds can be read from the graph itself. Runs and calls are a record of the analysis. They are never read as the vendor's account.",
@@ -2891,6 +2891,47 @@
         "criteria_cell_text": {
           "type": "STRING",
           "description": "The Criteria cell of the row as printed, whole."
+        }
+      }
+    },
+    "LEAVES_UNCLAIMED": {
+      "type": "LEAVES_UNCLAIMED",
+      "description": "The template the report is measured against asks an answer for this criterion, and the report gives none: no row claims a level for it and it is not declared not evaluated. Stage 01 writes the edge when the reading ends, with what the document prints in the row. Stage 02 adds the outcome: what else in the document speaks to the criterion. Every count of unanswered criteria reads this edge. A report with no template to measure against has none.",
+      "from": {
+        "node": "Report"
+      },
+      "to": {
+        "node": "Criterion"
+      },
+      "properties": {
+        "row": {
+          "type": "STRING",
+          "must_exist": true,
+          "one_of": [
+            "blank",
+            "template_text",
+            "no_level_stated",
+            "not_printed"
+          ],
+          "description": "What the document prints for the criterion's row. 'blank': the row is printed with an empty conformance cell. 'template_text': the cell holds text the template prints in rows that take no answer, such as 'See WCAG 2.x section'. 'no_level_stated': the cell holds other words that state no conformance level. 'not_printed': the document prints no row."
+        },
+        "outcome": {
+          "type": "STRING",
+          "one_of": [
+            "answered_by_heading_note",
+            "left_out_by_standards_table",
+            "claimed_through_another_row",
+            "not_reported"
+          ],
+          "description": "What else in the document speaks to the criterion, as stage 02 found it. The first that fits is taken, in this order. 'answered_by_heading_note': a heading's note about its whole group covers it. 'left_out_by_standards_table': the standards table marks its level or standard as not part of the report. 'claimed_through_another_row': a result is carried to it from another criterion's row. 'not_reported': none of the three, so the document speaks to it in no way. Absent until stage 02 has run, and a criterion with no outcome is counted as not reported."
+        },
+        "basis": {
+          "type": "STRING",
+          "one_of": [
+            "resolved",
+            "inferred"
+          ],
+          "description": "The basis of the outcome, set with it. 'resolved' when the document speaks to the criterion and stage 02 found where. 'inferred' for 'not_reported', which is concluded from finding nothing."
         }
       }
     },

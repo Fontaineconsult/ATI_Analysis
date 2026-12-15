@@ -147,6 +147,12 @@ each heading the document prints for the category. The three deviations above
 are written from the node. Why rows are missing is not on the node. Stage 02
 links it to the statement that accounts for them.
 
+Last, `finish_reading` writes a `LEAVES_UNCLAIMED` edge from the report to each
+criterion that template asks an answer for and the report gives none for. The
+edge's `row` says what the document prints for the criterion: a blank cell, the
+template's own text, other words that state no level, or no row. Stage 02 adds
+the outcome to the edge. Every count of unanswered criteria reads these edges.
+
 A row that keeps the template's own text for a row that takes no answer, such as "Heading cell - no response
 required", is none of the three. It is not counted as a claim. The template is fitted on the answer rows the
 document prints, whether or not each gives an answer, since a printed row shows which template was used.
