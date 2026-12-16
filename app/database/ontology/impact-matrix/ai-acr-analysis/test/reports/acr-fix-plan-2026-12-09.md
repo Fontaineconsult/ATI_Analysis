@@ -1,6 +1,6 @@
 # Plan: fixing what the 26-ACR run found
 
-Date: 2026-12-09, last updated 2026-12-15. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.46.0 now. Issue codes such as A1 and D2 refer to that report.
+Date: 2026-12-09, last updated 2026-12-16. Source: `acr-run-report-2026-12-09.md` in this folder. Schema: 0.17.0 when the plan was written and 0.48.0 now. Issue codes such as A1 and D2 refer to that report.
 
 The plan records work in dated sections under the step the work belongs to. Schemas 0.18.0 to 0.20.0 and the commit that streams the tool loop have no section of their own here. Their commit messages are the record.
 
@@ -1100,6 +1100,26 @@ Added 2026-12-15, outside the twelve steps. `test/format_acr.py <name> --html` w
 - Checkboxes filter the rows by level and state. The page says how many rows are shown.
 
 The page and the text output are printed from one list of blocks, so they cannot differ in content. The page was looked at on Sage and Mentor Collective. It was not checked with axe or by keyboard.
+
+### Done on 2026-12-16: the page's words come from the schema, schemas 0.47.0 and 0.48.0
+
+Daniel read the counts on a page and could not tell their meaning. The labels were written in the graph's vocabulary, such as "No answer in a row, claimed through another row".
+
+**Schema 0.47.0.** The schema holds a label and a plain definition for each count, under `extensions.custom.report_counts`, and a heading with a definition for each of three groups, under `report_count_groups`. The page prints the counts by group in a table with the columns Count, How many and What it means. `conformance_counts.cypher` returns an `id` for each row. The page has a "Not reported" tile beside the five levels.
+
+**Schema 0.48.0.** The page takes its other words from the schema too.
+
+- **`report_row_marks`.** The mark on a row that gives no level. A row's state on the page is now the outcome the graph stores, so each outcome has a mark of its own. The marks "Answered outside the row" and "Left out by the standards table" are gone.
+- **`report_labels`.** The reader's words for a basis, for a level printed in other words and for the reason a statement gives. A note prints "(the document says so)" where it printed "(resolved)".
+- **`report_glossary`.** The terms the page defines in its last section, "Terms used on this page". The legend links to the section.
+
+The page says "answer" where it said "claim", and "the program passes no WCAG answer here" where it said "carried claims are withheld".
+
+**Every description in the schema follows the writing guide.** The 414 descriptions and the 47 value descriptions were rewritten. No description reaches a prompt. The prompts read `extensions.custom.prompt`, which this change leaves alone, so no document needed a second reading. The check for that compares the schema with the committed one after removing each description, and finds no other difference. One fact was corrected on the way: `placement` has the value `in_category`, which the old description left out.
+
+Checks: `test_page_counts.py` compares the count of each outcome with the rows that carry its mark, for every graph. A new test fails when an outcome has no mark, or a basis, fit or statement kind has no label. 98 tests pass and 7 are skipped. The stub was rebuilt and its catalog is unchanged.
+
+Not done: the prompt text under `extensions.custom.prompt` keeps its old wording, because a change there changes the readings. The page still prints three graph values as they are: the read status, the authorship and the kind of a deviation.
 
 ## Run time and cost
 

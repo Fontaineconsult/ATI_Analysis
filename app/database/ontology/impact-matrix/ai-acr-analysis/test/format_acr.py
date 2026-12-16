@@ -18,7 +18,7 @@ what that template asks for, in the template's order, and after that what the
 document reports beyond it. Everything printed comes from the graph. Where the
 document printed nothing, the text says so in square brackets.
 
-What stage 02 added is printed in square brackets too, with its basis. The head of each category comes from its
+What stage 02 added is printed in square brackets too, with its basis in the reader's words. The head of each category comes from its
 CategoryLayout: the note the document prints there, what accounts for rows it
 does not print, and whether the template's rows are folded away. A row
 that claims no level is marked with the heading's note that answers for it, the
@@ -26,12 +26,18 @@ standards table that leaves its level out, or the results carried to it, before
 it is called not reported. A remark is
 followed by the views it names and the criteria it points to.
 
-The header says how the reading ended. Under it, a table counts the answers:
-how many claims the document makes at each of the template's levels and how many criteria the
-document does not report (user_queries/conformance_counts.cypher). A report that was not read to the end
+The header says how the reading ended. Under it, the counts are printed in three groups: what the
+template asks for, the answers the document gives, and the criteria with no level in their own row
+(user_queries/conformance_counts.cypher). Each count has a label and a plain definition, which the
+schema holds under extensions.custom.report_counts. A report that was not read to the end
 prints its header and its reading notes and no layout. The reading notes at the
 foot list the decisions, what the reading left out, the row check, the calls
 that ended in an error and each run of each stage.
+
+The page's own words are held in the schema, under extensions.custom: the label and definition of each
+count (report_counts), the mark on a row that gives no level (report_row_marks), the words for a basis, for a level
+printed in other words and for the reason a statement gives (report_labels), and the terms the last section of the
+page defines (report_glossary).
 """
 import html
 import re
@@ -81,17 +87,27 @@ FRONT_PAGE = [("Name of Product/Version", "name_of_product_version"), ("Report D
               ("Notes", "notes"), ("Evaluation Methods Used", "evaluation_methods")]
 NOT_PRINTED = "[not in the document]"
 # What the counts table calls one of the things it counts.
-ONE_OF = {"results": "result", "criteria": "criterion", "claims": "claim"}
+ONE_OF = {"rows": "row", "criteria": "criterion", "claims": "answer"}
+MANY = {"claims": "answers"}   # the page calls a claim an answer, which is the word its headings use
 # What the counts table counts a level in, and the fit of a claim whose printed words are the level's own.
 CLAIMS = "claims"
 EXACT = terms.value("CLAIMS_CONFORMANCE.fit", "exact")
 PAGES = CORE / "html_reports"
+# The words the page uses for a reader who has not read the schema. All of them are held in the schema.
+MARKS = terms.report_row_marks()              # the mark on a row that gives no level: {state: {'label', 'definition'}}
+BASIS = terms.report_labels("basis")
+FIT = terms.report_labels("fit")
+STATEMENT_KIND = terms.report_labels("statement_kind")
+DECLARED = "declared_not_evaluated"           # the states a row takes that are no outcome of the graph
+TEMPLATE_TEXT = "template_text_rows"
+NO_LEVEL_ASKED = "no_level_asked"
+assert {DECLARED, TEMPLATE_TEXT, NO_LEVEL_ASKED} <= set(MARKS)
 
 
 class Row(list):
     """The cells of one table row. A criteria row also says what it claims, for the page's badges and filter."""
     claims = None    # the levels the row claims, when it is a row of a criteria table
-    state = None     # 'claimed', 'not_reported', 'elsewhere', 'left_out' or 'template_text'
+    state = None     # 'claimed', or the id of one of the schema's row marks
     page = None      # the page of the document the row is printed on
 
 
@@ -155,8 +171,13 @@ def by_number(number):
     return [int(part) if part.isdigit() else 0 for part in number.split(".")]
 
 
+def basis(held):
+    """The basis of a fact in the reader's words. A basis the schema gives no words for is printed as it is."""
+    return BASIS.get(held, {}).get("label", held)
+
+
 def carried_from(carry):
-    """The results a carried claim rests on, as 'number: conformance' pairs in number order."""
+    """The WCAG rows whose answers pass to a criterion, as 'number: conformance' pairs in number order."""
     pairs = sorted(zip(carry["through"], carry["conformance"]), key=lambda pair: by_number(pair[0]))
     return "; ".join(f"{number}: {term}" for number, term in pairs)
 
@@ -175,7 +196,7 @@ def remarks_cell(row, mentions, referred):
     Nothing is added that the document does not point to. A remark that names no row stands alone.
     """
     found = mentions.get(row["criterion_id"], {})
-    marks = [f"[names view: {view}]" for view in found.get("views", [])]
+    marks = [f"[names the sampled view {view['name']} ({basis(view['basis'])})]" for view in found.get("views", [])]
     for target in referred.get(row["criterion_id"], []):
         said = f"{target['conformance'] or '[blank]'}. {target['remarks'] or '[no remark]'}" if target["reported"] else "[no row]"
         marks.append(f"[points to {target['number']} {target['name']}: {said}]")
@@ -185,7 +206,7 @@ def remarks_cell(row, mentions, referred):
 def conformance_cell(row):
     """The conformance cell as printed. A cell that keeps the template's own text for a row that takes no answer is marked."""
     if row.get("template_row"):
-        return f"{row['template_row_text']}\n[the template's own text: {row['template_row']} row, no level claimed]"
+        return f"{row['template_row_text']}\n[the template's own text for a {row['template_row']} row, which takes no level]"
     return row["conformance"] or "[blank]"
 
 
@@ -195,8 +216,8 @@ def reported_row(row, mentions, referred):
     cells.claims, cells.page = row["claims"], row.get("page")
     # A printed row with no level is not reported only when the graph says the report leaves its criterion unclaimed.
     # Any other such row is one the template asks no answer for: a row outside the template, or a row that takes none.
-    cells.state = ("template_text" if row.get("template_row") else "claimed" if row["claims"] or row["not_evaluated"]
-                   else "not_reported" if row.get("outcome") else "no_answer_due")
+    cells.state = (TEMPLATE_TEXT if row.get("template_row") else "claimed" if row["claims"] else DECLARED if row["not_evaluated"]
+                   else NOT_REPORTED if row.get("outcome") else NO_LEVEL_ASKED)
     return cells
 
 
@@ -208,8 +229,8 @@ HEADING_ONLY = terms.value("CategoryLayout.printed_as", "heading_only")
 
 
 def reason(statement):
-    """The reason a statement gives, in words, and whether it says the table was removed."""
-    return statement["kind"].replace("_", " ") + (", table removed" if statement.get("table_removed") else "")
+    """The reason a statement gives, in the reader's words, and whether it says the vendor removed the table."""
+    return STATEMENT_KIND[statement["kind"]]["label"] + (", table removed" if statement.get("table_removed") else "")
 
 
 def layout_blocks(layout):
@@ -238,15 +259,15 @@ def layout_blocks(layout):
                               f"the template asks for, and nothing it says accounts for the other {layout['not_reported']}]"), None
         return out + text(f"[gap: the document prints {printed} for this category, and nothing it says accounts for the {rows} the template asks for]"), None
     if said[0]["source"] == STANDARDS_TABLE:
-        out += text(f"[The standards table leaves this category out of the report: {said[0]['quote']} ({said[0]['basis']}). The document prints no rows for it.]")
+        out += text(f"[The document's list of standards leaves this category out of the report. It prints {said[0]['quote']} ({basis(said[0]['basis'])}). The document prints no rows for this category.]")
     elif said[0]["source"] == REPORT_TEXT:
-        out += text(f"[The report says \"{said[0]['quote']}\". That answers for {said[0]['covers']} criteria as {reason(said[0])} ({said[0]['basis']}). The document prints no rows here.]")
+        out += text(f"[The report says \"{said[0]['quote']}\". The program read the sentence as {reason(said[0])} for {said[0]['covers']} criteria ({basis(said[0]['basis'])}). The document prints no rows here.]")
     else:
-        out += text(f"[The note answers for {said[0]['covers']} criteria as {reason(said[0])} ({said[0]['basis']}). The document prints no rows here.]")
+        out += text(f"[The program read the note as {reason(said[0])} for {said[0]['covers']} criteria ({basis(said[0]['basis'])}). The document prints no rows here.]")
     withheld = sum(t.get("withheld") or 0 for t in said)
     if withheld:
-        out += text(f"[The coverage note says the report's results also answer for this category. The statement above says otherwise, so {withheld} carried "
-                    f"claim{'s are' if withheld != 1 else ' is'} withheld.]")
+        out += text(f"[Another note in the document says its WCAG answers also apply to this category. The statement above says otherwise, so the program "
+                    f"passes no WCAG answer here. {withheld} answer{'s' if withheld != 1 else ''} would have passed.]")
     return out, f"The template's {rows} for this category, which the document does not print"
 
 
@@ -255,8 +276,8 @@ BY_TABLE = terms.value("LEAVES_UNCLAIMED.outcome", "left_out_by_standards_table"
 BY_TEXT = terms.value("LEAVES_UNCLAIMED.outcome", "answered_in_report_text")
 BY_CARRY = terms.value("LEAVES_UNCLAIMED.outcome", "claimed_through_another_row")
 BY_NOTHING = terms.value("LEAVES_UNCLAIMED.outcome", "not_reported")
-# The state a row takes on the page for each outcome the graph holds. Both carried and noted criteria are answered outside the row.
-STATE_OF = {BY_NOTE: "elsewhere", BY_TABLE: "left_out", BY_TEXT: "elsewhere", BY_CARRY: "elsewhere", BY_NOTHING: "not_reported"}
+# The state a row takes on the page is the outcome itself. The schema holds a row mark for each one.
+assert {BY_NOTE, BY_TABLE, BY_TEXT, BY_CARRY, BY_NOTHING} <= set(MARKS)
 
 
 def outside_row(row, covered, carried):
@@ -270,20 +291,20 @@ def outside_row(row, covered, carried):
         return None, None
     note, carry = covered.get(row["criterion_id"]), carried.get(row["criterion_id"])
     if outcome == BY_NOTHING:
-        return None, STATE_OF[outcome]
+        return None, outcome
     if outcome == BY_CARRY:
-        return f"Carried ({carry['basis']}) from {carried_from(carry)}", STATE_OF[outcome]
+        return f"Takes the answer of {carried_from(carry)} ({basis(carry['basis'])})", outcome
     if outcome == BY_TABLE:
-        return f"The standards table leaves {note['category']} out of the report: {note['quote']} ({note['basis']})", STATE_OF[outcome]
+        return f"The document's list of standards leaves out {note['category']}. It prints {note['quote']} ({basis(note['basis'])})", outcome
     if outcome == BY_TEXT:
-        return f"The report says \"{note['quote']}\" (read as {reason(note)}, {note['basis']})", STATE_OF[outcome]
+        return f"The report says \"{note['quote']}\", read as {reason(note)} ({basis(note['basis'])})", outcome
     names = note.get("names") or []
     about = f" about {', '.join(names[:3])}" + (f" and {len(names) - 3} more" if len(names) > 3 else "") if names else ""
-    return f"The note under '{note['heading_text']}' says \"{note['quote']}\" (read as {reason(note)}{about}, {note['basis']})", STATE_OF[outcome]
+    return f"The note under '{note['heading_text']}' says \"{note['quote']}\", read as {reason(note)}{about} ({basis(note['basis'])})", outcome
 
 
 def no_row(row, covered, carried):
-    """What stands in for a row the document does not print: a heading's note, the standards table, carried results, or nothing."""
+    """What stands in for a row the document does not print: a heading's note, the list of standards, a WCAG row's answer, or nothing."""
     note, state = outside_row(row, covered, carried)
     return f"[no row. {note}]" if note else "[no row printed]"
 
@@ -399,10 +420,7 @@ def build(name):
 
     # 1b. The answers in numbers, before any of them is printed.
     out += heading("The answers in numbers", "-")
-    out += [("counts", read("conformance_counts"))]
-    out += text("A level is counted in claims. A row the document answers for each component claims a level for each. "
-                "Every claim is counted under one of the template's five levels, whatever words the document prints. "
-                "The rows counted in criteria are measured against the template named in the header.")
+    out += [("counts", defined_counts(read("conformance_counts")))]
 
     # 2. The front page, in the template's order.
     out += heading(front["title"] or f"[Company] Accessibility Conformance Report  {NOT_PRINTED}", "=")
@@ -520,7 +538,7 @@ def build(name):
                     cells[-1].state = state
             elif row["row_kind"] != "response":
                 cells.append(Row([criteria_cell(row), row["instruction"] or "", ""]))
-                cells[-1].state = "template_text"
+                cells[-1].state = TEMPLATE_TEXT
             else:
                 cells.append(Row([criteria_cell(row), no_row(row, covered, carried), ""]))
                 cells[-1].state = outside_row(row, covered, carried)[1] or NOT_REPORTED
@@ -544,27 +562,27 @@ def build(name):
     # 6b. Results carried to criteria the template prints no row for, such as the EN 301 549 Clause 9 criteria.
     beyond = [carry for carry in carried.values() if carry["criterion_id"] not in in_template]
     if beyond:
-        out += heading("Carried to criteria the template prints no row for", "=")
+        out += heading("Criteria outside the template's rows, answered through a WCAG row", "=")
         category, cells = None, []
         for carry in beyond + [None]:
             if carry is None or (carry["standard"], carry["category"]) != category:
                 if cells:
-                    out += table(cells, [("Criterion", 40), ("Carried from", 75)])
+                    out += table(cells, [("Criterion", 40), ("Answer taken from", 75)])
                     cells = []
                 if carry is None:
                     break
                 category = (carry["standard"], carry["category"])
                 out += heading(f"{carry['standard']}: {carry['category']}", "-")
             name = carry["name"] if carry["name"] != carry["number"] else ""   # a criterion added from an 'Also applies to' line can have no name of its own
-            cells.append([f"{carry['number']} {name or ''}".strip(), f"{carried_from(carry)} ({carry['basis']})"])
+            cells.append([f"{carry['number']} {name or ''}".strip(), f"{carried_from(carry)} ({basis(carry['basis'])})"])
 
     # 6c. Claims withheld in a category the page prints no heading for. A category with a heading has the line under it.
     unseen = [row for row in read("format_conflicts") if row["category_id"] not in headed]
     if unseen:
-        out += heading("Carried claims withheld in categories the template prints no row for", "=")
+        out += heading("WCAG answers the program did not pass on, in categories outside the template's rows", "=")
         for row in unseen:
-            out += text(f"[{row['standard']}: {row['category']}. The coverage note says the report's results also answer for this category. The document says \"{row['quote']}\", "
-                        f"so {row['withheld']} carried claim{'s are' if row['withheld'] != 1 else ' is'} withheld.]")
+            out += text(f"[{row['standard']}: {row['category']}. A note in the document says its WCAG answers also apply to this category. The document also says \"{row['quote']}\", "
+                        f"so the program passes no WCAG answer here. {row['withheld']} answer{'s' if row['withheld'] != 1 else ''} would have passed.]")
 
     # 7. Rows that are no criterion of any standard.
     unmatched = sorted(read("format_unmatched"), key=lambda r: int(r["id"].split("|")[-2]))
@@ -574,20 +592,65 @@ def build(name):
         for r in unmatched:
             rows.append(Row([(r["criteria"] or "") + f"\n[{r['kind']}]" + (f"\n[under: {r['printed_under']}]" if r["printed_under"] else ""),
                              r["conformance"] or "[blank]", r["remarks"] or ""]))
-            rows[-1].claims, rows[-1].state = r["claims"], "claimed" if r["claims"] else "not_reported"
+            rows[-1].claims, rows[-1].state = r["claims"], "claimed" if r["claims"] else NOT_REPORTED
         out += table(rows)
 
     if front["legal_disclaimer"]:
         out += heading("Legal Disclaimer", "-") + text(front["legal_disclaimer"])
 
     # 8. How the reading went: the choices made, what was left out, and where the document departs from the template.
-    return out + reading_notes(read, front, deviations)
+    # 9. The terms the page uses, each defined once.
+    return out + reading_notes(read, front, deviations) + heading(GLOSSARY, "=") + [("glossary", glossary())]
 
 
-def counts_rows(counts):
-    """The counts as (answer, number) pairs. A null number is a count with no template to measure against."""
-    return [[row["answer"], "not known: no template to measure against" if row["number"] is None
-             else f"{row['number']} {ONE_OF.get(row['counted'], row['counted']) if row['number'] == 1 else row['counted']}"] for row in counts]
+GLOSSARY = "Terms used on this page"
+
+
+def glossary():
+    """The page's terms by group: [(group label, [(term, definition)])]. The schema holds every one of them.
+
+    The row marks and the two kinds of words the notes use, for a basis and for a level printed in other words, are
+    groups of their own. Their definitions are the ones the schema gives the marks and the labels.
+    """
+    out = [(group["label"], [(entry["term"], entry["definition"]) for entry in group["entries"]]) for group in terms.report_glossary()]
+    out.append(("Marks on a row that gives no level", [(mark["label"], mark["definition"]) for mark in MARKS.values()]))
+    out.append(("Words in a note that say where a reading comes from", [(f"({held['label']})", held["definition"]) for held in BASIS.values()]))
+    out.append(("Words beside a badge for a level printed in other words", [(held["label"], held["definition"]) for held in FIT.values()]))
+    return out
+
+
+LEVEL_GROUP = "answers"   # the group of the schema's report counts that the five levels are printed in
+
+
+def defined_counts(counts):
+    """The counts, each with the label, the definition and the group the schema gives its id, in the page's order.
+
+    The schema's report_counts hold a label and a plain definition for every count but the five levels. A level
+    keeps the template's name and the template's own definition, and comes first in the group of answers.
+    """
+    known = {entry["id"]: entry for entry in terms.report_counts()}
+    out = []
+    for row in counts:
+        entry = known.get(row["id"])
+        if entry:
+            out.append(dict(row, answer=entry["label"], definition=entry["definition"], group=entry["group"], level=False))
+        else:
+            out.append(dict(row, definition=f"The template's definition: {row['definition']}" if row["definition"] else "", group=LEVEL_GROUP, level=True))
+    order = list(terms.report_count_groups())
+    return sorted(out, key=lambda row: (order.index(row["group"]), not row["level"]))   # the sort keeps the query's order inside a group
+
+
+def how_many(row):
+    """A count as words. A null number is a count with no template to measure against."""
+    if row["number"] is None:
+        return "not known: no template to measure against"
+    return f"{row['number']} {ONE_OF.get(row['counted'], row['counted']) if row['number'] == 1 else MANY.get(row['counted'], row['counted'])}"
+
+
+def counts_groups(counts):
+    """The counts by group: [(group label, group definition, rows)], in the schema's order."""
+    groups = terms.report_count_groups()
+    return [(held["label"], held["definition"], [row for row in counts if row["group"] == name]) for name, held in groups.items()]
 
 
 def to_text(blocks):
@@ -608,7 +671,14 @@ def to_text(blocks):
         elif kind == "table":
             out += table_text(block[1], block[2])
         elif kind == "counts":
-            out += table_text(counts_rows(block[1]), [("Answer", 60), ("How many", 20)])
+            for label, definition, rows in counts_groups(block[1]):
+                out += ["", label, *wrap(definition, WIDTH)]
+                out += table_text([[row["answer"], how_many(row), row["definition"]] for row in rows], [("Count", 40), ("How many", 14), ("What it means", 62)])
+        elif kind == "glossary":
+            for label, entries in block[1]:
+                out += ["", label]
+                for term, definition in entries:
+                    out += wrap(f"{term}. {definition}", WIDTH)
         elif kind == "text":
             out += wrap(block[1], WIDTH)
         elif kind == "line":
@@ -632,8 +702,7 @@ NOTE = re.compile(r"\[([^\[\]]+)\]")
 # What a row that claims no level is called. A blank row, template text where an answer is due and a row the document
 # does not print are all not reported. The note in the cell says which.
 NOT_REPORTED = "not_reported"
-STATES = {NOT_REPORTED: "Not reported", "left_out": "Left out by the standards table", "elsewhere": "Answered outside the row",
-          "no_answer_due": "No level, and the template asks for none", "template_text": "Template text"}
+STATES = {state: mark["label"] for state, mark in MARKS.items()}
 
 CSS = """
 :root { --ink:#1A202C; --ink2:#2D3748; --line:#CBD5E0; --page:#eceef2; --card:#fff; --brand:#354A7A; --brand-dark:#2A3A62; --wash:#F4F6FB;
@@ -674,8 +743,13 @@ th, td { border:1px solid var(--line); padding:6px 9px; vertical-align:top; text
 thead th { background:var(--wash); color:var(--brand-dark); font-size:13px; }
 td .printed { white-space:pre-wrap; }
 table.criteria th:nth-child(1) { width:30%; } table.criteria th:nth-child(2) { width:22%; }
-table.counts { max-width:640px; table-layout:auto; } table.counts td:last-child { white-space:nowrap; }
-tr.not_reported td { background:#FFF5F5; } tr.elsewhere td { background:#FFFBEB; } tr.left_out td { background:#F1F5F9; } tr.no_answer_due td { background:#F7F8FA; } tr.template_text td { background:#F7F8FA; }
+table.counts { table-layout:auto; } table.counts th[scope=row] { font-weight:600; width:26%; } table.counts td:nth-child(2) { white-space:nowrap; width:12%; }
+table.counts tr.gap th, table.counts tr.gap td { background:#FFF5F5; }
+p.means { max-width:80ch; margin:2px 0 8px; }
+tr.not_reported td { background:#FFF5F5; } tr.answered_by_heading_note td, tr.answered_in_report_text td, tr.claimed_through_another_row td { background:#FFFBEB; }
+tr.left_out_by_standards_table td { background:#F1F5F9; } tr.no_level_asked td, tr.template_text_rows td { background:#F7F8FA; }
+dl.terms { margin:6px 0 14px; } dl.terms dt { font-weight:700; color:var(--ink2); margin-top:8px; } dl.terms dd { margin:2px 0 0; max-width:85ch; }
+.legend a { font-weight:600; }
 .badge { display:inline-block; padding:1px 9px; border-radius:999px; border:1.5px solid; font-size:12.5px; font-weight:700; margin:0 4px 4px 0; }
 .badge .comp { font-weight:500; }
 .lv-supports { background:#E6F4EA; color:#14532D; border-color:#14532D; }
@@ -683,6 +757,8 @@ tr.not_reported td { background:#FFF5F5; } tr.elsewhere td { background:#FFFBEB;
 .lv-does-not-support { background:#FDE8E8; color:#7F1D1D; border-color:#7F1D1D; }
 .lv-not-applicable { background:#E2E8F0; color:#1A202C; border-color:#2D3748; }
 .lv-not-evaluated { background:#EDE9FE; color:#3F2F73; border-color:#3F2F73; }
+.lv-not-reported { background:#FFF5F5; color:#7F1D1D; border-color:#7F1D1D; border-style:dashed; }
+.tile .s { display:block; font-size:12px; font-weight:400; }
 .st { background:#fff; color:#1A202C; border-color:#1A202C; border-style:dashed; }
 .filter fieldset { border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; }
 .filter legend { font-weight:700; color:var(--brand); padding:0; margin-right:10px; float:left; }
@@ -766,9 +842,9 @@ def badges(row):
         component = f'<span class="comp">{esc(claim["component"])}: </span>' if claim["component"] else ""
         out.append(f'<span class="badge lv-{esc(claim["id"])}">{component}{esc(claim["level"])}</span>')
         if claim["fit"] != EXACT:
-            out.append(f'<div class="note">read as {esc(claim["level"])} ({esc(claim["fit"])} fit)</div>')
-    if row.state in STATES:
-        out.append(f'<span class="badge st">{STATES[row.state]}</span>')
+            out.append(f'<div class="note">read as {esc(claim["level"])} ({esc(FIT.get(claim["fit"], {}).get("label", claim["fit"]))})</div>')
+    if row.state in MARKS:
+        out.append(f'<span class="badge st" title="{esc(MARKS[row.state]["definition"])}">{esc(MARKS[row.state]["label"])}</span>')
     return "".join(out)
 
 
@@ -798,7 +874,7 @@ def table_html(rows, columns):
 def to_html(blocks):
     """The blocks as one page with its own styles and no outside files."""
     about = blocks[0][2]
-    levels = [row for row in next((b[1] for b in blocks if b[0] == "counts"), []) if row["counted"] == CLAIMS and not row["answer"].startswith("Of those")]
+    levels = [row for row in next((b[1] for b in blocks if b[0] == "counts"), []) if row["level"]]
     body, toc, open_section, fields, items, ids = [], [], False, [], [], {}
 
     def close_runs():
@@ -827,11 +903,23 @@ def to_html(blocks):
             body.append(f'<h{2 if top else 3} id="{anchor}">{noted(block[1])}</h{2 if top else 3}>')
             toc.append(f'<li class="{"" if top else "sub"}"><a href="#{anchor}">{esc(block[1])}</a></li>')
         elif kind == "counts":
-            tiles = [row for row in block[1] if row in levels]
+            # The five levels are answers the document gives. 'Not reported' is no answer at all: the criteria the
+            # template asks for that the document speaks to in no way. It gets a tile of its own, set apart by a broken border.
+            missing = [row for row in block[1] if row["id"] == NOT_REPORTED and row["number"] is not None]
+            tiles = [row for row in block[1] if row in levels] + missing
             body.append('<div class="tiles">' + "".join(
-                f'<div class="tile lv-{slug(row["answer"])}"><span class="n">{row["number"]}</span><span class="l">{esc(row["answer"])}</span></div>' for row in tiles) + "</div>")
-            body.append('<table class="counts"><caption>The other counts</caption><thead><tr><th scope="col">Answer</th><th scope="col">How many</th></tr></thead><tbody>'
-                        + "".join(f'<tr><th scope="row" style="font-weight:400">{esc(a)}</th><td>{esc(n)}</td></tr>' for a, n in counts_rows([r for r in block[1] if r not in tiles])) + "</tbody></table>")
+                f'<div class="tile lv-{slug(row["answer"])}"><span class="n">{row["number"]}</span><span class="l">{esc(row["answer"])}</span>'
+                + ('<span class="s">criteria the document says nothing about</span>' if row in missing else '<span class="s">answers in the document</span>')
+                + '</div>' for row in tiles) + "</div>")
+            # Every count with what it means, under the heading of its group. The words come from the schema.
+            for label, definition, rows in counts_groups(block[1]):
+                body.append(f'<h4 class="group">{esc(label)}</h4><p class="means">{esc(definition)}</p>'
+                            '<table class="counts"><thead><tr><th scope="col">Count</th><th scope="col">How many</th><th scope="col">What it means</th></tr></thead><tbody>'
+                            + "".join(f'<tr class="{"gap" if row["id"] == NOT_REPORTED else ""}"><th scope="row">{esc(row["answer"])}</th><td>{esc(how_many(row))}</td><td>{esc(row["definition"])}</td></tr>'
+                                      for row in rows) + "</tbody></table>")
+        elif kind == "glossary":
+            for label, entries in block[1]:
+                body.append(f'<h3>{esc(label)}</h3><dl class="terms">' + "".join(f"<dt>{esc(term)}</dt><dd>{esc(definition)}</dd>" for term, definition in entries) + "</dl>")
         elif kind == "table":
             body.append(table_html(block[1], block[2]))
         elif kind == "fold":
@@ -866,8 +954,7 @@ def to_html(blocks):
     shade = "" if status == READ_IN_FULL else " gaps" if status == READ_WITH_GAPS else " stopped"
     banner = "".join(f"<p>{esc(b[1])}</p>" for b in blocks[0][1] if not b[1].startswith("Source:"))
     boxes = "".join(f'<label><input type="checkbox" value="{slug(row["answer"])}" checked> <span>{esc(row["answer"])}</span></label>' for row in levels)
-    boxes += "".join(f'<label><input type="checkbox" value="{state}" checked> <span>{said}</span></label>' for state, said in STATES.items())
-    boxes += '<label><input type="checkbox" value="claimed" checked> <span>Declared not evaluated</span></label>'
+    boxes += "".join(f'<label><input type="checkbox" value="{state}" checked> <span>{esc(said)}</span></label>' for state, said in STATES.items())
     has_rows = any(b[0] == "table" and any(isinstance(r, Row) and r.state for r in b[1]) for b in blocks)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -880,7 +967,9 @@ def to_html(blocks):
 <div class="legend"><strong>How to read this page</strong><span>Plain text is what the document prints.</span>
 <span><span class="note">A purple note is what the program added.</span></span>
 <span><span class="note missing">A red note marks something missing.</span></span>
-<span><span class="badge lv-supports">A badge</span> is the template level a claim was read as.</span></div>
+<span><span class="badge lv-supports">A badge</span> is the template level an answer was read as.</span>
+<span><span class="badge st">A broken border</span> marks a row that gives no level.</span>
+{f'<a href="#{slug(GLOSSARY)}">Terms used on this page</a>' if any(b[0] == "glossary" for b in blocks) else ""}</div>
 {f'<form class="filter"><fieldset><legend>Show criteria rows</legend>{boxes}<output id="shown" aria-live="polite"></output></fieldset></form>' if has_rows else ""}
 {"".join(body)}
 </main></div>{f"<script>{SCRIPT}</script>" if has_rows else ""}</body></html>"""

@@ -71,7 +71,7 @@ in the write functions the stages call.
 | `format_layouts.cypher` | How the document prints each category of the measured template, with the headings and notes it prints for it and the statements that account for its missing rows. |
 | `format_covered.cypher` | Each criterion a statement answers for, with the kind of statement, its basis, and the heading or the standards rows it comes from. |
 | `format_carried.cypher` | Each criterion claimed through results printed for other criteria, with those criteria, the conformance they claim and the basis. |
-| `format_mentions.cypher` | For each result, the views of the sample its remark names and the criteria it points to. |
+| `format_mentions.cypher` | For each result, the views of the sample its remark names, each with the basis of the match, and the criteria the remark points to. |
 | `format_referred.cypher` | For each result whose remark points to other criteria, what the document reports for each of them. |
 | `format_statement_issues.cypher` | For each functional performance row, the results short of full support on the requirements that serve that user need. Takes `terms`. The page no longer reads it, because the document says none of it. It is kept for a later cross-check. |
 

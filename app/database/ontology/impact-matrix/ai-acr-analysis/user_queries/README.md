@@ -30,4 +30,21 @@ A name is used in one folder only, so the folder is never part of the name.
 | `coverage_conflicts.cypher` | Where the document disagrees with itself: a statement says a category is out and the coverage note says the report's results answer for it. One row for each pair, with the number of carried claims withheld. |
 | `unreported.cypher` | The criteria the declared template asks an answer for that the document makes no claim on, one row each, with what the document prints for its row, the outcome stage 02 stored for it, and how the document prints its category. Uses the matched template when none is declared. |
 
-`test/format_acr.py` prints `conformance_counts` as a table under its header.
+Each row of `conformance_counts` has an `id`. The schema holds a label and a
+plain definition for each id, under `extensions.custom.report_counts`, and a
+heading with its own definition for each group of counts, under
+`report_count_groups`. Both are written for a person who has not read the
+schema. `terms.report_counts()` returns them. The query repeats the label in
+`answer`, and `test/test_page_counts.py` fails when the two differ.
+
+`test/format_acr.py` prints the counts under its header, in their groups, each
+with its definition. A new count needs an entry in the schema before the page
+can print it.
+
+The schema holds the page's other words in the same place. `report_row_marks`
+holds the mark on a row that gives no level, and a mark that matches a count
+takes the count's definition. `report_labels` holds the reader's words for a
+basis, for a level printed in other words and for the reason a statement
+gives. `report_glossary` holds the terms the page defines in its last
+section. `terms.report_row_marks()`, `terms.report_labels(kind)` and
+`terms.report_glossary()` return them.

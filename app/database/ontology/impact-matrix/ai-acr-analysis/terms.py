@@ -146,6 +146,53 @@ def questions():
     return dict(SCHEMA.get("extensions", {}).get("custom", {}).get("review_questions", {}))
 
 
+def report_counts():
+    """The counts a reader's page prints for a report, in the schema's order: [{'id', 'group', 'counted', 'label', 'definition'}].
+
+    The label and the definition are written for a person who reads the page and has not read the schema.
+    """
+    return [dict(entry) for entry in SCHEMA.get("extensions", {}).get("custom", {}).get("report_counts", [])]
+
+
+def report_count_groups():
+    """The headings the counts are printed under, in the schema's order: {id: {'label', 'definition'}}."""
+    return dict(SCHEMA.get("extensions", {}).get("custom", {}).get("report_count_groups", {}))
+
+
+def _custom(name, empty):
+    return SCHEMA.get("extensions", {}).get("custom", {}).get(name, empty)
+
+
+def report_row_marks():
+    """The marks a reader's page puts on a criteria row that gives no level, in the schema's order: {id: {'label', 'definition'}}.
+
+    A mark that stands for one of the report counts takes that count's definition, so the two cannot differ.
+    """
+    counts = {entry["id"]: entry for entry in report_counts()}
+    marks = {}
+    for entry in _custom("report_row_marks", []):
+        if "count" in entry and entry["count"] not in counts:
+            raise TermError(f"The row mark '{entry['id']}' names the count '{entry['count']}', which schema {VERSION} does not hold.")
+        marks[entry["id"]] = {"label": entry["label"], "definition": counts[entry["count"]]["definition"] if "count" in entry else entry["definition"]}
+    return marks
+
+
+def report_labels(kind):
+    """The words a reader's page uses for the values of one kind of schema list: {value: {'label', 'definition'}}.
+
+    The kinds are 'basis', 'fit' and 'statement_kind'.
+    """
+    held = _custom("report_labels", {})
+    if kind not in held:
+        raise TermError(f"Schema {VERSION} holds no reader's labels for '{kind}'.")
+    return {name: dict(entry) for name, entry in held[kind].items()}
+
+
+def report_glossary():
+    """The terms a reader's page defines, by group, in the schema's order: [{'id', 'label', 'entries': [{'term', 'definition'}]}]."""
+    return [dict(group, entries=[dict(entry) for entry in group["entries"]]) for group in _custom("report_glossary", [])]
+
+
 def review_use(path):
     """The review questions the property answers: {value: [question ids]} for a property with a list,
     and {None: [question ids]} for a property that answers them whatever its value. Empty when it answers none."""
